@@ -198,4 +198,27 @@ modula_filter_list_test_assert(
 	'grouped new list replaces, sanitized, without blank entries'
 );
 
+// Names a grouped save removes from the list, whose items then lose them.
+modula_filter_list_test_assert(
+	array( 'asd' ) === modula_filter_list_removed_names_on_grouped_save( $modula_grouped_existing, array( 'filters' => array( 'filters' => array( 'hello' ) ) ), array( 'filters' => array( 'filters' => array( 'hello' ) ) ) ),
+	'grouped save reports the names it removes'
+);
+modula_filter_list_test_assert(
+	array( 'asd', 'hello' ) === modula_filter_list_removed_names_on_grouped_save( $modula_grouped_existing, array( 'filters' => array( 'filters' => array() ) ), $modula_grouped_clear ),
+	'grouped explicit clear reports every name'
+);
+modula_filter_list_test_assert(
+	array() === modula_filter_list_removed_names_on_grouped_save( $modula_grouped_existing, array( 'filters' => array( 'filters' => array( '' ) ) ), $modula_grouped_placeholder ),
+	'grouped placeholder save, which keeps the list, removes nothing'
+);
+modula_filter_list_test_assert(
+	array() === modula_filter_list_removed_names_on_grouped_save( $modula_grouped_existing, array( 'layout' => array( 'gutter' => 4 ) ), array( 'filters' => array( 'filters' => array() ) ) ),
+	'grouped save without the list removes nothing'
+);
+modula_filter_list_test_assert(
+	array() === modula_filter_list_removed_names_on_grouped_save( array(), array( 'filters' => array( 'filters' => array( 'asd' ) ) ), array( 'filters' => array( 'filters' => array( 'asd' ) ) ) )
+		&& array( 'asd' ) === modula_filter_list_removed_names_on_grouped_save( array( 'filters' => array( 'filters' => array( 'asd' ) ) ), array( 'filters' => array( 'filters' => array( 'asd' ) ) ), array() ),
+	'grouped save without a stored or resolved list reads it as the placeholder'
+);
+
 exit( $failures > 0 ? 1 : 0 );

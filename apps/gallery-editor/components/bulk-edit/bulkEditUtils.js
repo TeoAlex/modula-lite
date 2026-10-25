@@ -73,36 +73,13 @@ export function filterBulkEditRowsByStoreIndices(rows, storeIndices) {
 	return rows.filter((row) => allowed.has(row.__storeIndex));
 }
 
-/**
- * @param {unknown} filters
- * @return {string[]}
- */
-export function parseFiltersField(filters) {
-	if (Array.isArray(filters)) {
-		return filters.map((t) => String(t).trim()).filter(Boolean);
-	}
-	if (typeof filters === 'string') {
-		return filters
-			.split(',')
-			.map((t) => t.trim())
-			.filter(Boolean);
-	}
-	return [];
-}
-
-/**
- * @param {unknown} filters
- * @return {string}
- */
-export function filtersFieldToString(filters) {
-	if (Array.isArray(filters)) {
-		return filters
-			.map((t) => String(t).trim())
-			.filter(Boolean)
-			.join(',');
-	}
-	return typeof filters === 'string' ? filters : '';
-}
+// An image's filter tags and the gallery's filter names: editor-shell's
+// rules, shared with the Albums editor's members.
+export {
+	parseFilterTags as parseFiltersField,
+	formatFilterTags as filtersFieldToString,
+	filterListNames as galleryFilterSuggestions,
+} from 'editor-shell/logic';
 
 /**
  * @param {Record<string, unknown>} editor
@@ -145,17 +122,6 @@ export function bulkEditWatermarkTargetIds(rows, selectedIds) {
 		: rows;
 	const ids = targets.map(bulkEditNumericAttachmentId).filter((id) => id > 0);
 	return [...new Set(ids)];
-}
-
-/**
- * Gallery-level filter name suggestions for FormTokenField.
- *
- * @param {unknown} filtersArr `filters.filters` from form values.
- * @return {string[]}
- */
-export function galleryFilterSuggestions(filtersArr) {
-	const raw = Array.isArray(filtersArr) ? filtersArr : [];
-	return raw.map((t) => String(t).trim()).filter(Boolean);
 }
 
 /**

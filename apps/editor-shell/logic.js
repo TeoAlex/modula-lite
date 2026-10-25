@@ -33,6 +33,20 @@ export { findSettingRow, settingAnchorProps } from './sidebar/settingAnchor';
 export { getItemEditPager } from './sidebar/itemEditPager';
 export { fieldControlId } from './fields/fieldControlId';
 export {
+	countFilterTags,
+	filterListNames,
+	formatFilterTags,
+	mergeFilterTagsIntoList,
+	parseFilterTags,
+	stripFilterTags,
+	stripOrphanFilterTags,
+} from './fields/filterTags';
+export {
+	filterNameFromSuggestion,
+	filterTokenSuggestions,
+	NEW_FILTER_TOKEN_PREFIX,
+} from './fields/filterTokenSuggestions';
+export {
 	createEditorHistory,
 	EDITOR_HISTORY_MAX_PAST,
 } from './history/editorHistoryStack';

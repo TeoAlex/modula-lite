@@ -220,27 +220,11 @@ class Writer {
 	 * @return void
 	 */
 	private static function strip_removed_gallery_filter_names_from_images( $id, array $existing, array $incoming, array $sanitized ) {
-		if ( ! function_exists( 'modula_gallery_filter_list_removed_names' ) ) {
+		if ( ! function_exists( 'modula_filter_list_removed_names_on_grouped_save' ) ) {
 			return;
 		}
 
-		$key_present = isset( $incoming['filters'] ) && is_array( $incoming['filters'] )
-			&& array_key_exists( 'filters', $incoming['filters'] );
-		if ( ! $key_present ) {
-			return;
-		}
-
-		$existing_list = ( isset( $existing['filters'] ) && is_array( $existing['filters'] )
-			&& array_key_exists( 'filters', $existing['filters'] ) )
-			? $existing['filters']['filters']
-			: array( '' );
-
-		$resolved_list = ( isset( $sanitized['filters'] ) && is_array( $sanitized['filters'] )
-			&& array_key_exists( 'filters', $sanitized['filters'] ) )
-			? $sanitized['filters']['filters']
-			: array( '' );
-
-		$removed = modula_gallery_filter_list_removed_names( $existing_list, $resolved_list );
+		$removed = modula_filter_list_removed_names_on_grouped_save( $existing, $incoming, $sanitized );
 		if ( empty( $removed ) ) {
 			return;
 		}

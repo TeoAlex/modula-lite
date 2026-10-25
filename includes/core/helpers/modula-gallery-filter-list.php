@@ -381,6 +381,37 @@ function modula_protect_filter_list_on_grouped_save( array $existing, array $inc
 }
 
 /**
+ * Names a grouped save removes from `filters.filters`, after
+ * modula_protect_filter_list_on_grouped_save() resolved the list. The writer
+ * strips them from its items before writing the settings, so read-time repair
+ * cannot refill them. Shared by the gallery and album settings writers.
+ *
+ * @param array<string, array<string, mixed>> $existing  Grouped settings before merge.
+ * @param array<string, array<string, mixed>> $incoming  Raw PATCH body.
+ * @param array<string, array<string, mixed>> $sanitized Sanitized settings after protect.
+ * @return string[] Removed names; none when the save does not carry the list.
+ */
+function modula_filter_list_removed_names_on_grouped_save( array $existing, array $incoming, array $sanitized ) {
+	$key_present = isset( $incoming['filters'] ) && is_array( $incoming['filters'] )
+		&& array_key_exists( 'filters', $incoming['filters'] );
+	if ( ! $key_present ) {
+		return array();
+	}
+
+	$existing_list = ( isset( $existing['filters'] ) && is_array( $existing['filters'] )
+		&& array_key_exists( 'filters', $existing['filters'] ) )
+		? $existing['filters']['filters']
+		: array( '' );
+
+	$resolved_list = ( isset( $sanitized['filters'] ) && is_array( $sanitized['filters'] )
+		&& array_key_exists( 'filters', $sanitized['filters'] ) )
+		? $sanitized['filters']['filters']
+		: array( '' );
+
+	return modula_gallery_filter_list_removed_names( $existing_list, $resolved_list );
+}
+
+/**
  * Repair a wiped gallery filter list from image tags when needed.
  *
  * @param mixed $stored_list Current gallery-level filters.

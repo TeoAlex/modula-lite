@@ -5,7 +5,11 @@
 import { useId, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { TokenPicker } from 'admin-ui';
-import { AdminUiScope } from 'editor-shell';
+import {
+	AdminUiScope,
+	filterNameFromSuggestion,
+	filterTokenSuggestions,
+} from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import {
 	filtersFieldToString,
@@ -13,10 +17,6 @@ import {
 	parseFiltersField,
 } from '../bulk-edit/bulkEditUtils';
 import { mergeTagsIntoGalleryFilterSettings } from '../bulk-edit/bulkEditSave';
-import {
-	filterNameFromSuggestion,
-	filterTokenSuggestions,
-} from './filterTokenSuggestions';
 
 /**
  * @param {string} name

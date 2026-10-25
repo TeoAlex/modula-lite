@@ -2,6 +2,7 @@
  * Persist bulk-edit drafts via v2 REST (no Backbone).
  */
 import { asGalleryItemList } from 'gallery-shared/preview';
+import { mergeFilterTagsIntoList } from 'editor-shell/logic';
 import { saveMergedGalleryItems } from '../../api/galleryUploadApi';
 import {
 	isEmbeddedGalleryItemRow,
@@ -201,20 +202,11 @@ export function collectNewFilterTagsFromDraft(items, localChanges) {
  * @param {string[]}                                            newTags
  */
 export function mergeTagsIntoGalleryFilterSettings(form, newTags) {
-	if (!newTags.length) {
-		return;
-	}
-	const current = form.state.values?.filters?.filters;
-	const list = Array.isArray(current) ? [...current] : [];
-	let changed = false;
-	for (const tag of newTags) {
-		const t = String(tag).trim();
-		if (t && !list.includes(t)) {
-			list.push(t);
-			changed = true;
-		}
-	}
-	if (changed) {
+	const list = mergeFilterTagsIntoList(
+		form.state.values?.filters?.filters,
+		newTags
+	);
+	if (list) {
 		form.setFieldValue(['filters', 'filters'], list);
 	}
 }

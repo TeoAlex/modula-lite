@@ -1,6 +1,7 @@
 /**
- * Search results for an image's filters field: the gallery's filters that
- * contain the query, then "Add “query”" when the query names a new filter.
+ * Search results for an item's filters field (a gallery image, an album
+ * member): the editor's filters that contain the query, then "Add “query”"
+ * when the query names a new filter.
  * Enter adds the highlighted result, the first match, as the old token field
  * did; with no match, the only result adds the typed filter.
  */
