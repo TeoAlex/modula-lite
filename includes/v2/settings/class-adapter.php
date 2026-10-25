@@ -101,8 +101,44 @@ class Adapter {
 		);
 	}
 
+	/**
+	 * Whether a flat import keeps a field's value as stored: a list of text, such
+	 * as the filter names (`007`, `0`, `1`), is not cast entry by entry, and the
+	 * sanitizer types the entries by the schema's `items`. Lists of numbers or
+	 * objects keep the import's cast, since the visitor shortcode reads the import
+	 * unsanitized. Shared with the album adapter (Pro).
+	 *
+	 * @param array<string, mixed>|null $definition The field's schema definition, `items` included.
+	 * @return bool
+	 */
+	public static function keeps_text_list_as_stored( $definition ) {
+		return is_array( $definition )
+			&& isset( $definition['type'], $definition['items']['type'] )
+			&& 'array' === $definition['type']
+			&& 'string' === $definition['items']['type'];
+	}
+
+	/**
+	 * Schema definition of the grouped field a flat key maps to.
+	 *
+	 * @param string $flat_key Flat modula-settings key.
+	 * @return array<string, mixed>|null Null when the flat key is unmapped or has no definition.
+	 */
+	private static function get_definition_for_flat_key( $flat_key ) {
+		$map = Field_Registry::get_flat_to_grouped_mapping();
+		if ( ! isset( $map[ $flat_key ] ) ) {
+			return null;
+		}
+		$entry  = $map[ $flat_key ];
+		$schema = Registry::get_schema();
+		return $schema[ $entry['group'] ][ $entry['key'] ] ?? null;
+	}
+
 	private static function normalize_for_grouped( $value, $flat_key ) {
 		if ( '' === $value || null === $value ) {
+			return $value;
+		}
+		if ( self::keeps_text_list_as_stored( self::get_definition_for_flat_key( $flat_key ) ) ) {
 			return $value;
 		}
 		if ( is_array( $value ) ) {
