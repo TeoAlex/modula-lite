@@ -1,13 +1,11 @@
 /**
- * Takeover Filters category: isolated filter bar preview with real positioning.
+ * Takeover Filters category: gallery-shared's Filters preview, the static bar
+ * over a "Gallery" block, its chips counting the gallery's images.
  * The live preview mounts it only once the gallery has filter names.
  */
-import {
-	FiltersPreviewHint,
-	FiltersPreviewShell,
-} from 'gallery-shared/preview';
-import FiltersPreviewGalleryStub from './FiltersPreviewGalleryStub';
-import FiltersPreviewBar from './FiltersPreviewBar';
+import { __ } from '@wordpress/i18n';
+import { FiltersPreviewPanel as SharedFiltersPreviewPanel } from 'gallery-shared/preview';
+import { usePreviewReduxStoreItems } from '../../../hooks/usePreviewReduxStoreItems';
 
 /**
  * @param {{
@@ -21,25 +19,15 @@ export default function FiltersPreviewPanel({
 	groupedSettings,
 	previewViewport,
 }) {
+	const previewItems = usePreviewReduxStoreItems(true);
+
 	return (
-		<div className="modula-gallery-takeover__filters-preview">
-			<FiltersPreviewHint
-				groupedSettings={groupedSettings}
-				previewViewport={previewViewport}
-			/>
-			<FiltersPreviewShell
-				rootId={galleryId}
-				groupedSettings={groupedSettings}
-				previewViewport={previewViewport}
-				bar={
-					<FiltersPreviewBar
-						groupedSettings={groupedSettings}
-						previewViewport={previewViewport}
-					/>
-				}
-			>
-				<FiltersPreviewGalleryStub />
-			</FiltersPreviewShell>
-		</div>
+		<SharedFiltersPreviewPanel
+			rootId={galleryId}
+			groupedSettings={groupedSettings}
+			previewViewport={previewViewport}
+			items={previewItems}
+			contentLabel={__('Gallery', 'modula-best-grid-gallery')}
+		/>
 	);
 }

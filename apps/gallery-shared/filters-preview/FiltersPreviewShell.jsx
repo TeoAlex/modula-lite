@@ -1,8 +1,7 @@
 /**
  * The Filters tab preview's visitor root: the filter bar's colours and
  * alignment (`buildFilterBarDynamicCss`) and its positions around the
- * content, as the visitor lays them out. Shared by the gallery editor (a
- * stub block) and the Albums editor (the album's members).
+ * content (the panel's neutral block), as the visitor lays them out.
  *
  * @package
  */
@@ -22,15 +21,13 @@ import {
 
 /**
  * `rootId` is the gallery or album id of the root (`#modula-{id}`); `bar` is
- * drawn at each position the settings give, while the bar shows; `className`
- * is the editor's own class on the root.
+ * drawn at each position the settings give, while the bar shows.
  *
  * @param {{
  *   rootId: number,
  *   groupedSettings: Object,
  *   previewViewport: 'desktop'|'tablet'|'mobile',
  *   bar: import('react').ReactElement,
- *   className?: string,
  *   children: import('react').ReactNode,
  * }} props
  */
@@ -39,7 +36,6 @@ export default function FiltersPreviewShell({
 	groupedSettings,
 	previewViewport,
 	bar,
-	className = '',
 	children,
 }) {
 	const filterPositioning = resolveFilterPositioning({}, groupedSettings);
@@ -61,8 +57,7 @@ export default function FiltersPreviewShell({
 	)
 		? ` ${THEME_INHERIT_CONTROLS_ROOT_CLASS}`
 		: '';
-	const editorClass = className ? ` ${className}` : '';
-	const shellClass = `modula modula-gallery modula-gallery-modern modula-gallery-initialized modula-gallery-chrome-ready modula-gallery-takeover__filters-preview-shell${themeInheritClass}${editorClass}`;
+	const shellClass = `modula modula-gallery modula-gallery-modern modula-gallery-initialized modula-gallery-chrome-ready modula-gallery-takeover__filters-preview-shell${themeInheritClass}`;
 
 	const rootSelector = galleryRootSelector(rootId);
 	const filterDynamicCss = useMemo(

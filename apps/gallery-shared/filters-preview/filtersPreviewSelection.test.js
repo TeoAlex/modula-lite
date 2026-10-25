@@ -1,14 +1,11 @@
 /**
  * Seam: the Filters tab preview's current filter. The preview opens on the
- * Selected-by-default filter (or the first one when All is hidden), and a
- * chip's items are the visitor's matches for it (the album's members, until
- * album ticket 28).
+ * Selected-by-default filter (or the first one when All is hidden).
  *
  * @package
  */
 
 import {
-	filtersPreviewItems,
 	initialFiltersPreviewKey,
 	parseFiltersPreviewKey,
 } from './filtersPreviewSelection';
@@ -27,13 +24,6 @@ function settings(filters = {}) {
 		},
 	};
 }
-
-const items = [
-	{ id: 1, filters: 'Beach,City' },
-	{ id: 2, filters: 'Mountains' },
-	{ id: 3, filters: '' },
-	{ id: 4, filters: ['Beach'] },
-];
 
 describe('initialFiltersPreviewKey', () => {
 	it('opens on All when All is the default', () => {
@@ -77,30 +67,5 @@ describe('parseFiltersPreviewKey', () => {
 		expect(parseFiltersPreviewKey('category')).toEqual([
 			{ key: 'category', value: '' },
 		]);
-	});
-});
-
-describe('filtersPreviewItems', () => {
-	it('shows every item on All', () => {
-		expect(filtersPreviewItems(items, 'all')).toBe(items);
-	});
-
-	it('shows only the items that carry the current filter', () => {
-		expect(
-			filtersPreviewItems(items, 'category:Beach').map((item) => item.id)
-		).toEqual([1, 4]);
-		expect(
-			filtersPreviewItems(items, 'category:Mountains').map(
-				(item) => item.id
-			)
-		).toEqual([2]);
-	});
-
-	it('shows nothing for a filter no item carries', () => {
-		expect(filtersPreviewItems(items, 'category:Snow')).toEqual([]);
-	});
-
-	it('reads a missing list as no items', () => {
-		expect(filtersPreviewItems(undefined, 'category:Beach')).toEqual([]);
 	});
 });

@@ -1,13 +1,11 @@
 /**
  * The Filters tab preview's current filter, as a chip key (`all` or
  * `key:value`, see `resolveFilterBarDefaultActiveKey`). Shared by the gallery
- * editor and the Albums editor; the items a key shows follow the visitor's
- * match (`filterItems`).
+ * editor and the Albums editor.
  *
  * @package
  */
 
-import { filterItems } from '../store/clientLogic';
 import {
 	buildFilteringFromSettings,
 	resolveFilterBarDefaultActiveKey,
@@ -48,18 +46,4 @@ export function parseFiltersPreviewKey(currentKey) {
 			value: currentKey.slice(sep + 1),
 		},
 	];
-}
-
-/**
- * @param {unknown} items      Rows that carry filters (`filters`).
- * @param {string}  currentKey A chip key.
- * @return {Object[]} The rows the visitor shows for it; `items` itself on All.
- */
-export function filtersPreviewItems(items, currentKey) {
-	const rows = Array.isArray(items) ? items : [];
-	const [active] = parseFiltersPreviewKey(currentKey);
-	if (!active) {
-		return rows;
-	}
-	return filterItems(rows, active.key, active.value);
 }

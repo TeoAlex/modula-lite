@@ -1,70 +1,12 @@
-@use '../../variables' as *;
 @use '../../../../frontend-gallery/gallery-chrome';
 @use '../../../../gallery-shared/filters-preview/filters-preview';
 
 .modula-gallery-takeover__live-preview-body--filters-preview {
-	position: relative;
-	flex: 1;
-	min-height: 320px;
-	display: flex;
-	flex-direction: column;
-	overflow: auto;
-	background: var(--mod-se-preview-bg);
 
-	@include filters-preview.filters-preview-bar;
+	@include filters-preview.filters-preview-body;
 }
 
-.modula-gallery-takeover__filters-preview {
-	flex: 1;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	min-height: 280px;
-	width: 100%;
-	padding: $mod-space-24 $mod-space-16;
-	box-sizing: border-box;
-}
-
-@include filters-preview.filters-preview-hint;
-
-.modula-gallery-takeover__filters-preview-shell {
-	width: 100%;
-	max-width: min(100%, 720px);
-	margin: 0 auto;
-}
-
-.modula-gallery-takeover__filters-preview-gallery-stub {
-	display: flex !important;
-	align-items: center;
-	justify-content: center;
-	flex: 1 1 auto;
-	width: 100%;
-	min-width: 0;
-	min-height: 200px;
-	margin: 0;
-	padding: $mod-space-24;
-	border: 1px dashed rgb(0 0 0 / 12%);
-	border-radius: $mod-radius-4;
-	background: rgb(0 0 0 / 3%);
-	box-sizing: border-box;
-}
-
-.modula-gallery-takeover__filters-preview-gallery-stub-label {
-	color: var(--mod-se-preview-ink-muted);
-	font-size: 0.8125rem;
-	letter-spacing: 0.02em;
-	text-transform: uppercase;
-	user-select: none;
-}
-
-.modula-takeover__preview-wrap--mobile,
-.modula-takeover__preview-wrap--tablet {
-
-	.modula-gallery-takeover__filters-preview-gallery-stub {
-		min-height: 160px;
-	}
-}
+@include filters-preview.filters-preview-panel;
 
 .modula-gallery-takeover__live-preview-body {
 
@@ -73,9 +15,7 @@
 
 .modula-settings-editor__app[data-appearance='dark'] {
 	.modula-gallery-takeover__live-preview-body--filters-preview {
-		.modula-gallery-takeover__filters-preview-gallery-stub {
-			border-color: rgb(255 255 255 / 14%);
-			background: rgb(255 255 255 / 4%);
-		}
+
+		@include filters-preview.filters-preview-stub-dark;
 	}
 }
