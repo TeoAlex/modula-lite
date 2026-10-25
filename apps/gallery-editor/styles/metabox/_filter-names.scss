@@ -1,49 +1,10 @@
 // Filters tab: gallery filter names as chips, then a "New filter" field and
-// Add (canvas: 6px gaps).
+// Add (editor-shell's filter-name-list, shared with the Albums editor).
 @use '../variables' as *;
+@use '../../../editor-shell/styles/filter-name-list' as *;
 
-.modula-settings-editor__filter-name-list {
-	display: flex;
-	flex-direction: column;
-	align-items: stretch;
-	gap: $mod-space-8;
-	max-width: 100%;
-}
-
-.modula-settings-editor__filter-name-list-chips {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: $mod-space-6;
-}
-
-.modula-settings-editor__filter-name-list-add {
-	display: flex;
-	gap: $mod-space-6;
-
-	.modula-admin-field {
-		flex: 1 1 auto;
-		min-width: 0;
-	}
-}
-
-.modula-settings-editor__filter-name-list-chip-wrap {
-	display: inline-flex;
-	max-width: 100%;
-}
-
-.modula-settings-editor__filter-name-list-chip-edit {
-	display: inline-flex;
-	min-width: 120px;
-	max-width: 220px;
-}
-
-.modula-settings-editor__filter-name-list-help {
-	margin: 0;
-	font-size: 12px;
-	line-height: 1.45;
-	color: var(--mod-se-ink-3, #8b8b93);
-}
+// The chips, the New filter field and Add.
+@include filter-name-list;
 
 // Legacy row list (kept for metabox / older markup if still referenced).
 .modula-settings-editor__filter-name-list-box {

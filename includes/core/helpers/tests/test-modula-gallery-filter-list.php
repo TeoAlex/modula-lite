@@ -157,4 +157,45 @@ modula_filter_list_test_assert(
 	'after classic clear-all strip, repair does not refill'
 );
 
+if ( ! function_exists( 'sanitize_text_field' ) ) {
+	/**
+	 * WordPress stub: keeps core's name; strip_tags() stands in for core's tag stripping.
+	 *
+	 * @param string $value Value.
+	 * @return string
+	 */
+	function sanitize_text_field( $value ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- WordPress stub.
+		return trim( strip_tags( (string) $value ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- No WordPress in this CLI test.
+	}
+}
+
+// The grouped writers' rule (gallery and album settings writers).
+$modula_grouped_existing  = array( 'filters' => array( 'filters' => array( 'asd', 'hello' ) ) );
+$modula_grouped_sanitized = array(
+	'filters' => array(
+		'filters'       => array( '' ),
+		'showFilterBar' => true,
+	),
+);
+$modula_grouped_unrelated = modula_protect_filter_list_on_grouped_save( $modula_grouped_existing, array( 'layout' => array( 'gutter' => 4 ) ), $modula_grouped_sanitized );
+modula_filter_list_test_assert(
+	array( 'asd', 'hello' ) === $modula_grouped_unrelated['filters']['filters'] && true === $modula_grouped_unrelated['filters']['showFilterBar'],
+	'grouped save without the list keeps it and the other filter keys'
+);
+$modula_grouped_placeholder = modula_protect_filter_list_on_grouped_save( $modula_grouped_existing, array( 'filters' => array( 'filters' => array( '' ) ) ), $modula_grouped_sanitized );
+modula_filter_list_test_assert(
+	array( 'asd', 'hello' ) === $modula_grouped_placeholder['filters']['filters'],
+	'grouped placeholder save keeps the list'
+);
+$modula_grouped_clear = modula_protect_filter_list_on_grouped_save( $modula_grouped_existing, array( 'filters' => array( 'filters' => array() ) ), $modula_grouped_sanitized );
+modula_filter_list_test_assert(
+	array() === $modula_grouped_clear['filters']['filters'],
+	'grouped explicit empty list clears'
+);
+$modula_grouped_new = modula_protect_filter_list_on_grouped_save( $modula_grouped_existing, array( 'filters' => array( 'filters' => array( '<b>Kids</b>', ' ' ) ) ), $modula_grouped_sanitized );
+modula_filter_list_test_assert(
+	array( 'Kids' ) === $modula_grouped_new['filters']['filters'],
+	'grouped new list replaces, sanitized, without blank entries'
+);
+
 exit( $failures > 0 ? 1 : 0 );

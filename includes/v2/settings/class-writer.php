@@ -120,8 +120,10 @@ class Writer {
 			}
 			$sanitized = $selected;
 		}
-		if ( ! $preserve_unrequested || isset( $incoming['filters']['filters'] ) ) {
-			$sanitized = self::protect_gallery_filter_list_on_save( $existing, $incoming, $sanitized );
+		// Keep a non-empty filter list when sanitize fills the placeholder default.
+		$writes_filter_list = ! $preserve_unrequested || isset( $incoming['filters']['filters'] );
+		if ( $writes_filter_list ) {
+			$sanitized = modula_protect_filter_list_on_grouped_save( $existing, $incoming, $sanitized );
 		}
 		if ( ! $preserve_unrequested ) {
 			self::strip_removed_gallery_filter_names_from_images( $id, $existing, $incoming, $sanitized );
@@ -203,57 +205,6 @@ class Writer {
 			$base[ $group ] = array_merge( $base[ $group ], $keys );
 		}
 		return $base;
-	}
-
-	/**
-	 * Keep a non-empty gallery filter list when sanitize fills schema placeholder defaults.
-	 *
-	 * @param array<string, array<string, mixed>> $existing  Grouped settings before merge.
-	 * @param array<string, array<string, mixed>> $incoming  Raw PATCH body.
-	 * @param array<string, array<string, mixed>> $sanitized Sanitized merged settings.
-	 * @return array<string, array<string, mixed>>
-	 */
-	private static function protect_gallery_filter_list_on_save( array $existing, array $incoming, array $sanitized ) {
-		if ( ! function_exists( 'modula_resolve_gallery_filter_list_save' ) ) {
-			return $sanitized;
-		}
-
-		$key_present = isset( $incoming['filters'] ) && is_array( $incoming['filters'] )
-			&& array_key_exists( 'filters', $incoming['filters'] );
-
-		$existing_list = ( isset( $existing['filters'] ) && is_array( $existing['filters'] )
-			&& array_key_exists( 'filters', $existing['filters'] ) )
-			? $existing['filters']['filters']
-			: array( '' );
-
-		/*
-		 * Use the client payload when the key was present. Schema sanitize fills
-		 * default `['']` for empty arrays, which would block intentional clear.
-		 */
-		$incoming_list = $key_present ? $incoming['filters']['filters'] : null;
-
-		if ( ! isset( $sanitized['filters'] ) || ! is_array( $sanitized['filters'] ) ) {
-			$sanitized['filters'] = array();
-		}
-
-		$resolved = modula_resolve_gallery_filter_list_save(
-			$incoming_list,
-			$existing_list,
-			$key_present
-		);
-
-		if ( is_array( $resolved ) ) {
-			$resolved = array_map(
-				static function ( $entry ) {
-					return sanitize_text_field( (string) $entry );
-				},
-				$resolved
-			);
-		}
-
-		$sanitized['filters']['filters'] = $resolved;
-
-		return $sanitized;
 	}
 
 	/**
