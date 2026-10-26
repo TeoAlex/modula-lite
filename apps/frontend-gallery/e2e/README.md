@@ -200,8 +200,10 @@ keeps its order; Lite checks that the toolbar has no Sort. The helpers are in
 `gallery-reorder.cjs`.
 Use `--spec gallery-width-unit.spec.cjs` for Gallery width's px / % toggle:
 switching keeps the number, Undo puts the unit back, a px width saves and
-reopens, and an anonymous visitor's gallery takes that width. It writes back
-the `visible` gallery's stored width in `finally`.
+reopens, and an anonymous visitor's gallery takes that width. Its Custom grid
+case (ticket 100) shows the row on the `betaCustomGrid` gallery, narrows the
+canvas live to 50% and checks the visitor's gallery at half its column. Each
+test writes back its gallery's stored width in `finally`.
 Use `--spec custom-grid-save-during-gesture.spec.cjs` for a Custom Grid unlock
 followed by a slow resize while `save-merged-items` is delayed (`page.route`):
 a save already in flight lands without cancelling the resize, a save scheduled

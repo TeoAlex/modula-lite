@@ -143,6 +143,7 @@ describe('index', () => {
 		['the default gallery', {}],
 		['a slider', { general: { type: 'slider' } }],
 		['a video gallery', { general: { type: 'video' } }],
+		['a custom grid', { general: { type: 'custom-grid' } }],
 		[
 			'a gallery with its toggles on',
 			{
