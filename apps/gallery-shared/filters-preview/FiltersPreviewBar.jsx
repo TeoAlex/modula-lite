@@ -32,6 +32,10 @@ import {
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
+/** The static bar's root, beside the visitor's `filters` class. */
+export const FILTERS_PREVIEW_BAR_CLASS =
+	'modula-gallery-takeover__filters-preview-bar';
+
 /**
  * @param {{
  *   label: string,
@@ -54,18 +58,24 @@ function FilterPreviewLabel({ label, count, showCount }) {
 }
 
 /**
+ * `items` are the rows the chips count (gallery images, album members);
+ * `style` holds the root's custom properties on the canvas
+ * (`canvasFiltersPreviewBarStyle`).
+ *
  * @param {{
  *   groupedSettings: Object,
  *   previewViewport?: 'desktop'|'tablet'|'mobile',
  *   items: Object[],
  *   ariaLabel?: string,
- * }} props `items`: the rows the chips count (gallery images, album members).
+ *   style?: Object,
+ * }} props
  */
 export default function FiltersPreviewBar({
 	groupedSettings,
 	previewViewport = 'desktop',
 	items,
 	ariaLabel = 'Gallery filters',
+	style,
 }) {
 	const filtersSettings = groupedSettings?.filters || {};
 	const { availableFilters } = useMemo(
@@ -140,7 +150,9 @@ export default function FiltersPreviewBar({
 
 	const allIsCurrent = isFilterBarAllCurrent({ activeFilters });
 	const isPhone = isFilterBarPhoneViewport({}, previewViewport);
-	const containerClass = buildFilterBarContainerClasses();
+	// The marker class carries the static look wherever the bar is drawn: the
+	// Filters tab and the canvas (Lite ticket 96).
+	const containerClass = `${buildFilterBarContainerClasses()} ${FILTERS_PREVIEW_BAR_CLASS}`;
 	const useDropdown = shouldUseFilterDropdown({
 		dropdownFilters,
 		enableMobileDropdownFilters,
@@ -175,6 +187,7 @@ export default function FiltersPreviewBar({
 		return (
 			<div
 				className={`${containerClass} filters--dropdown`}
+				style={style}
 				role="group"
 				aria-label={ariaLabel}
 			>
@@ -277,6 +290,7 @@ export default function FiltersPreviewBar({
 	return (
 		<div
 			className={`${containerClass}${collapseClass}`}
+			style={style}
 			role="group"
 			aria-label={ariaLabel}
 		>

@@ -28,6 +28,7 @@ export * from './context/GalleryPreviewEagerLayoutsContext';
 export * from './context/GalleryPreviewAdminActionsContext';
 export * from './context/GalleryPreviewHoverTileContext';
 export * from './context/GalleryPreviewCustomGridScaleContext';
+export * from './context/GalleryPreviewFilterBarContext';
 export * from './layouts/eagerLayouts';
 export {
 	default as FreeformLayout,
@@ -76,6 +77,8 @@ export * from './utils/themeInheritControls';
 export * from './utils/filterBarModel';
 export * from './utils/filterImageUsageCounts';
 export { default as FiltersPreviewPanel } from './filters-preview/FiltersPreviewPanel';
+export { default as CanvasFiltersPreviewBar } from './filters-preview/CanvasFiltersPreviewBar';
+export { FILTERS_PREVIEW_BAR_CLASS } from './filters-preview/FiltersPreviewBar';
 export * from './utils/contentBlockContrast';
 export * from './utils/contentBlockBackground';
 export * from './utils/contentBlockLayout';

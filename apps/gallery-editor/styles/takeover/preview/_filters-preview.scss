@@ -8,9 +8,17 @@
 
 @include filters-preview.filters-preview-panel;
 
+// The static bar around the canvas tiles on the other tabs (Lite ticket 96).
 .modula-gallery-takeover__live-preview-body {
 
+	@include filters-preview.filters-preview-bar;
 	@include filters-preview.filters-preview-select-surface;
+}
+
+// On the stage only: the Filters tab draws its bar on the preview surface.
+.modula-gallery-takeover__live-preview-gallery-shell {
+
+	@include filters-preview.filters-preview-canvas-bar;
 }
 
 .modula-settings-editor__app[data-appearance='dark'] {

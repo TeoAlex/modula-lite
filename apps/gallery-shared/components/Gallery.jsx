@@ -16,6 +16,7 @@ import {
 } from '@wordpress/element';
 import { useSelector, shallowEqual } from 'react-redux';
 import { GalleryPreviewEagerLayoutsContext } from '../context/GalleryPreviewEagerLayoutsContext';
+import { GalleryPreviewFilterBarContext } from '../context/GalleryPreviewFilterBarContext';
 import { getLayoutLoader, resolveGalleryLayoutType } from '../layouts';
 import GalleryDynamicStyle from './GalleryDynamicStyle';
 import { useModulaGalleryLightbox } from '../lightbox/lightboxOpenFacade';
@@ -88,6 +89,7 @@ function GalleryFilterBar() {
 
 export default function Gallery() {
 	const eagerLayoutMap = useContext(GalleryPreviewEagerLayoutsContext);
+	const PreviewFilterBar = useContext(GalleryPreviewFilterBarContext);
 	const {
 		config,
 		settings,
@@ -159,8 +161,13 @@ export default function Gallery() {
 	useHoverPointer(lightboxHostRef, motionAllowed);
 	useLayoutMotion(lightboxHostRef, settings, config, motionAllowed);
 
+	// Only the visitor filters: the settings-editor canvas draws the static
+	// bar its editor provides, or none (Lite ticket 96).
+	const PlacedFilterBar = isSettingsEditorPreview(metadata)
+		? PreviewFilterBar
+		: GalleryFilterBar;
 	const showFilters =
-		!skipFilters && filtering.enabled && !isSettingsEditorPreview(metadata);
+		!skipFilters && filtering.enabled && PlacedFilterBar !== null;
 	const filterPositioning = resolveFilterPositioning(config, settings);
 	const filterPlacements = resolveFilterBarPlacements(filterPositioning);
 	const filterLayoutShellClass = resolveFilterLayoutShellClass(
@@ -182,14 +189,14 @@ export default function Gallery() {
 			</Suspense>
 			<div className={filterLayoutShellClass}>
 				{showFilters && filterPlacements.before ? (
-					<GalleryFilterBar />
+					<PlacedFilterBar />
 				) : null}
 				<GalleryLayout
 					layoutType={layoutType}
 					EagerLayout={eagerLayoutMap?.[layoutType] ?? null}
 				/>
 				{showFilters && filterPlacements.after ? (
-					<GalleryFilterBar />
+					<PlacedFilterBar />
 				) : null}
 			</div>
 			{showPagination && (

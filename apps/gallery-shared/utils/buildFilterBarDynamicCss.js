@@ -13,10 +13,10 @@ function safeColor(value) {
 }
 
 /**
- * @param {string} align
- * @return {string}
+ * @param {string} align The "Alignment" setting (`filterTextAlignment`).
+ * @return {string} Its flex value, or '' for Inherit.
  */
-function flexAlignValue(align) {
+export function flexAlignValue(align) {
 	switch (align) {
 		case 'center':
 			return 'center';

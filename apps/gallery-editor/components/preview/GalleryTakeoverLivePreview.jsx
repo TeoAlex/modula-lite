@@ -2,10 +2,13 @@
  * Live gallery preview: items from React Query bootstrap; settings from TanStack Form (reactive).
  */
 import {
+	CanvasFiltersPreviewBar,
 	EAGER_LAYOUTS,
+	FILTERS_PREVIEW_BAR_CLASS,
 	Gallery,
 	GalleryPreviewAdminActionsContext,
 	GalleryPreviewEagerLayoutsContext,
+	GalleryPreviewFilterBarContext,
 	GalleryPreviewHoverTileContext,
 	buildFilteringFromSettings,
 	isEmbeddedGalleryItemRow,
@@ -40,12 +43,16 @@ import { setGalleryPreviewAdminActions } from '../../utils/previewAdminActionsRe
 import { notifyPreviewAdminActionsListeners } from '../../hooks/useGalleryPreviewAdminActionsOptional';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
 
-/** Clicks on these keep the tile selection: tiles, their chrome and any control. */
+/**
+ * Clicks on these keep the tile selection: tiles, their chrome, the static
+ * filter bar and any control.
+ */
 const KEEPS_ITEM_SELECTION = [
 	'.modula-gallery-preview-item-admin',
 	'.modula-tile-toolbar',
 	'.modula-freeform-selection',
 	'[data-modula-freeform-item]',
+	`.${FILTERS_PREVIEW_BAR_CLASS}`,
 	'button',
 	'a',
 	'input',
@@ -434,7 +441,13 @@ function GalleryTakeoverLivePreviewMounted({
 												<GalleryPreviewHoverTileContext.Provider
 													value={hoverTile}
 												>
-													<Gallery />
+													<GalleryPreviewFilterBarContext.Provider
+														value={
+															CanvasFiltersPreviewBar
+														}
+													>
+														<Gallery />
+													</GalleryPreviewFilterBarContext.Provider>
 												</GalleryPreviewHoverTileContext.Provider>
 											</div>
 										</GalleryPreviewEagerLayoutsContext.Provider>
