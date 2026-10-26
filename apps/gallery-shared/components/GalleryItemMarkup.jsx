@@ -200,6 +200,7 @@ export function GalleryItemTextContent({
  * @param {string}                    [props.sliderCaptionDescribedById] - `aria-describedby` target on slide image.
  * @param {import('react').ReactNode} [props.previewAdminToolbar]        - Settings-editor hover actions above overlays.
  * @param {import('react').ReactNode} [props.itemChrome]                 - A host's chrome above the image (GalleryItemChromeContext).
+ * @param {Function|null}             [props.renderItemContent]          - A host's content for a tile whose text sits on the image (GalleryItemContentContext).
  * @param {boolean}                   [props.suppressOverlayText]        - Hide overlay title/caption (story/slider own caption chrome).
  * @param {import('react').ReactNode} [props.videoPlayOverlay]           - Play icon for mixed-gallery video tiles.
  * @param {import('react').ReactNode} [props.videoPreviewNode]           - Hover / autoplay video preview layer.
@@ -216,6 +217,7 @@ export default function GalleryItemMarkup({
 	sliderCaptionDescribedById = undefined,
 	previewAdminToolbar = null,
 	itemChrome = null,
+	renderItemContent = null,
 	slotMeasureRef = undefined,
 	suppressOverlayText = false,
 	eagerImageMount = false,
@@ -299,6 +301,11 @@ export default function GalleryItemMarkup({
 		/>
 	) : null;
 	const lightboxLinkLabel = resolveLightboxLinkLabel(item, imgAttrs?.alt);
+	/** The tile link's props but its label, wherever the tile draws it (or a host does). */
+	const tileLinkProps = {
+		...mergeReactClassNameProps(linkAttrs, linkClasses),
+		href: linkHref || '#',
+	};
 	const rootInlineStyle = parseInlineStyle(itemAttrs?.style);
 	const itemFillsParentSlot = style?.height === '100%';
 	if (captionBelowImage && !itemFillsParentSlot) {
@@ -475,11 +482,7 @@ export default function GalleryItemMarkup({
 	);
 	const sliderLinkBlock =
 		showLink && hoistSliderChromeIntoMedia ? (
-			<a
-				{...mergeReactClassNameProps(linkAttrs, linkClasses)}
-				href={linkHref || '#'}
-				aria-label={lightboxLinkLabel}
-			/>
+			<a {...tileLinkProps} aria-label={lightboxLinkLabel} />
 		) : null;
 
 	const sliderMediaChildren = (
@@ -579,14 +582,7 @@ export default function GalleryItemMarkup({
 					ref={imageAreaRef}
 				>
 					{showLink && (
-						<a
-							{...mergeReactClassNameProps(
-								linkAttrs,
-								linkClasses
-							)}
-							href={linkHref || '#'}
-							aria-label={lightboxLinkLabel}
-						/>
+						<a {...tileLinkProps} aria-label={lightboxLinkLabel} />
 					)}
 					<div className="modula-item-hover-media">
 						{imageBlock}
@@ -660,6 +656,36 @@ export default function GalleryItemMarkup({
 	]
 		.filter(Boolean)
 		.join(' ');
+	const overlayRootStyle = {
+		...rootInlineStyle,
+		position: 'relative',
+		...(isCarouselSlide ? {} : { width: '100%' }),
+		...style,
+	};
+
+	// Slides keep their carousel chrome; a host draws tiles only.
+	const hostLink = showLink
+		? { ...tileLinkProps, 'aria-label': lightboxLinkLabel }
+		: null;
+	const hostContent =
+		renderItemContent && !isCarouselSlide
+			? renderItemContent(item, { link: hostLink })
+			: null;
+	if (hostContent) {
+		return (
+			<div
+				ref={imageAreaRef}
+				{...itemAttrsSansStyle}
+				className={overlayRootClass}
+				data-modula-image-id={item.id}
+				style={overlayRootStyle}
+			>
+				{hostContent}
+				{itemChrome}
+				{previewAdminMount}
+			</div>
+		);
+	}
 
 	return (
 		<div
@@ -667,19 +693,10 @@ export default function GalleryItemMarkup({
 			{...itemAttrsSansStyle}
 			className={overlayRootClass}
 			data-modula-image-id={item.id}
-			style={{
-				...rootInlineStyle,
-				position: 'relative',
-				...(isCarouselSlide ? {} : { width: '100%' }),
-				...style,
-			}}
+			style={overlayRootStyle}
 		>
 			{!hoistSliderChromeIntoMedia && showLink ? (
-				<a
-					{...mergeReactClassNameProps(linkAttrs, linkClasses)}
-					href={linkHref || '#'}
-					aria-label={lightboxLinkLabel}
-				/>
+				<a {...tileLinkProps} aria-label={lightboxLinkLabel} />
 			) : null}
 			{isCarouselSlide ? null : (
 				<div className="modula-item-hover-media">

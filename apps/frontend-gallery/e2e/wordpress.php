@@ -2260,7 +2260,28 @@ $album_visitor_ids = array(
 			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Over sea', 'caption' => 'Over caption' ),
 			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Over hills' ),
 		),
-		array( 'effect' => 'pufrobo', 'contentPlacement' => 'inside-image', 'hide_description' => '1', 'cursor' => 'custom', 'uploadCursor' => $attachments[0]['id'] ),
+		// Ticket 05: the gallery's still hover holds the text on the image, so its look stays checkable without a hover.
+		array( 'effect' => 'pufrobo', 'motion_hover' => 'none-with-captions', 'contentPlacement' => 'inside-image', 'hide_description' => '1', 'cursor' => 'custom', 'uploadCursor' => $attachments[0]['id'] ),
+		array( 'beta', 'gate' )
+	),
+	// Ticket 05: a new album's Motion (auto: Flip wave and Tilt on a Grid album), Darken on hover, still on phones.
+	'motionPreset' => $album_visitor_album(
+		'Album visitor motion preset',
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Preset sea', 'caption' => 'Preset caption' ),
+			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Preset hills' ),
+		),
+		array( 'motion_entrance' => 'auto', 'motion_hover' => 'auto', 'motion_speed' => 'normal', 'motion_phones' => '0', 'dimOverlay' => '1', 'hoverColor' => 'rgba(0, 0, 0, 0.4)', 'contentPlacement' => 'inside-image', 'enable_lightbox' => '1' ),
+		array( 'beta', 'gate' )
+	),
+	// Ticket 05: a migrated album whose classic effect (Layla) matches no preset, so it plays the effect (custom).
+	'motionCustom' => $album_visitor_album(
+		'Album visitor motion custom',
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Classic sea', 'caption' => 'Classic caption' ),
+			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Classic hills' ),
+		),
+		array( 'effect' => 'layla', 'hoverColor' => '#1e3a8a', 'hoverOpacity' => 50, 'hoverPadding' => 20, 'enable_lightbox' => '1' ),
 		array( 'beta', 'gate' )
 	),
 	'classic'    => $album_visitor_album( 'Album visitor classic', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
@@ -2357,6 +2378,7 @@ $contents = array(
 	'albumVisitorLayout' => '<h2>Responsive album</h2>' . $album_visitor_shortcode( 'responsive' ) . '<h2>Sections album</h2>' . $album_visitor_shortcode( 'sections' ) . '<h2>Limited album</h2>' . $album_visitor_shortcode( 'limit' ),
 	'albumVisitorLazy' => '<div style="height:3000px">Above the album</div>' . $album_visitor_shortcode( 'lazy' ),
 	'albumVisitorText' => '<h2>Text under the image</h2>' . $album_visitor_shortcode( 'textUnder' ) . '<h2>Text on the image</h2>' . $album_visitor_shortcode( 'textOver' ),
+	'albumVisitorMotion' => '<h2>Catalog preset</h2>' . $album_visitor_shortcode( 'motionPreset' ) . '<h2>Classic effect</h2>' . $album_visitor_shortcode( 'motionCustom' ),
 );
 $pages = array();
 $page_ids = array();

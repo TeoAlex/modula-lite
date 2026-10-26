@@ -9,6 +9,7 @@ import { memo, useContext } from '@wordpress/element';
 import { useSelector } from 'react-redux';
 import { GalleryPreviewHoverTileContext } from '../context/GalleryPreviewHoverTileContext';
 import { GalleryItemChromeContext } from '../context/GalleryItemChromeContext';
+import { GalleryItemContentContext } from '../context/GalleryItemContentContext';
 import { getGalleryItemViewModel } from '../utils/galleryItemViewModel';
 import { useSlotDimensions } from '../hooks/useSlotDimensions';
 import { isEmbeddedGalleryItemRow } from '../utils/embeddedGalleryItemKinds';
@@ -80,6 +81,7 @@ function GalleryItem({
 	const metadata = useSelector((s) => s.gallery.metadata || {});
 	const previewHoverTile = useContext(GalleryPreviewHoverTileContext);
 	const renderItemChrome = useContext(GalleryItemChromeContext);
+	const renderItemContent = useContext(GalleryItemContentContext);
 	/*
 	 * Primitive deeplink index — avoid selecting the full items array so
 	 * unrelated content-block patches do not re-render every image tile.
@@ -185,6 +187,7 @@ function GalleryItem({
 			imageWrapperClass={imageWrapperClass}
 			previewAdminToolbar={previewAdminToolbar}
 			itemChrome={renderItemChrome ? renderItemChrome(itemData) : null}
+			renderItemContent={renderItemContent}
 			slotMeasureRef={needsSlotMeasure ? slotRef : undefined}
 			videoPlayOverlay={videoPlayOverlay}
 			videoPreviewNode={videoPreviewNode}

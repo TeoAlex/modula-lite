@@ -1,15 +1,17 @@
 /**
- * Album visitor frontend (Pro album-frontend tickets 01–04): which albums
+ * Album visitor frontend (Pro album-frontend tickets 01–05): which albums
  * render with the new frontend, Beta Grid, Custom grid and Slider albums as
  * visitors see them, their layout settings (responsive columns, sections,
- * "Galleries to show", width, lazy load), and their member text, image count
- * and cursor.
+ * "Galleries to show", width, lazy load), their member text, image count
+ * and cursor, and what their Motion puts on the tiles (no animation is
+ * measured; the maintainer checks the motion itself).
  *
  * Fixtures (wordpress.php, "Album visitor frontend"): Beta Grid, Custom grid,
- * Slider, responsive, sections, limited, lazy and text albums whose rollout
- * gate the visitor fixture turns on, a classic album, a Beta album with the
- * gate off, and a filter-only Beta album on a page where the visitor fixture
- * turns `modula_album_takeover_ui` on. Cleanup removes them with the run.
+ * Slider, responsive, sections, limited, lazy, text and Motion albums whose
+ * rollout gate the visitor fixture turns on, a classic album, a Beta album
+ * with the gate off, and a filter-only Beta album on a page where the
+ * visitor fixture turns `modula_album_takeover_ui` on. Cleanup removes them
+ * with the run.
  */
 const fs = require('fs');
 const path = require('path');
@@ -59,11 +61,10 @@ async function tileBoxes(tiles) {
  * @param {Object}                            evidence
  * @param {string}                            url
  * @param {{ width: number, height: number }} [viewport] The visitor's window; the suite's desktop by default.
+ * @param {Object}                            [options]  Browser context options; the suite's visitor asks for reduced motion.
  */
-async function openVisitorPage(evidence, url, viewport) {
-	const visitor = await (viewport
-		? evidence.anonymous(viewport)
-		: evidence.anonymous());
+async function openVisitorPage(evidence, url, viewport, options = {}) {
+	const visitor = await evidence.anonymous(viewport, options);
 	const page = await visitor.newPage();
 	const scripts = [];
 	page.on('request', (request) => {
@@ -637,6 +638,14 @@ test("under the image, each member shows its title, caption and image count in t
 		await evidence.capture(page, 'album-text-under');
 		await page.emulateMedia({ colorScheme: 'dark' });
 		await evidence.capture(page, 'album-text-under-dark');
+
+		// Ticket 05: it plays its classic "Under Image", whose cover dims to the classic opacity on hover.
+		const tile = album.locator('[data-modula-image-id]').first();
+		await expect(tile).toHaveClass(/\bmodula-album-classic-under\b/);
+		await tile.hover();
+		await expect(
+			tile.locator('.modula-item-hover-media .modula-item-picture-stack')
+		).toHaveCSS('opacity', '0.5');
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}
@@ -711,6 +720,141 @@ test("on the image, the title sits on the gallery's scrim in the gallery's white
 		await evidence.capture(page, 'album-text-over');
 		await page.emulateMedia({ colorScheme: 'dark' });
 		await evidence.capture(page, 'album-text-over-dark');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+/**
+ * @param {import('@playwright/test').Locator} locator
+ * @param {string}                             name    Custom property.
+ * @return {Promise<string>} Its value on the element.
+ */
+function cssVar(locator, name) {
+	return locator.evaluate(
+		(element, property) =>
+			window.getComputedStyle(element).getPropertyValue(property).trim(),
+		name
+	);
+}
+
+test('a new Grid album plays Flip wave as its tiles enter view and Tilt on hover, darkened with its Dim color, and holds still on phones while Animate on phones is off, and under reduced motion', async ({
+	evidence,
+}) => {
+	// Motion plays only for a visitor who does not ask for less.
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorMotion,
+		undefined,
+		{ reducedMotion: 'no-preference' }
+	);
+	try {
+		const album = visitorAlbum(page, albums.motionPreset);
+		const tiles = album.locator('[data-modula-image-id]');
+		await expect(tiles).toHaveCount(2);
+		await expect(album).not.toHaveClass(/\bmodula-motion-held\b/);
+		// Each tile waits for its entrance and plays it once, as a gallery's.
+		for (const tile of await tiles.all()) {
+			await expect(tile).toHaveAttribute(
+				'data-modula-entrance',
+				'played'
+			);
+		}
+		const tile = tiles.first();
+		await expect(tile).toHaveClass(/\bmodula-hover-card--tilt\b/);
+		await expect(tile).toHaveClass(/\bmodula-hover-card--dim-addon\b/);
+		expect(await cssVar(tile, '--modula-hover-overlay-tint')).toBe(
+			'#000000'
+		);
+		expect(await cssVar(tile, '--modula-hover-dim-active-opacity')).toBe(
+			'0.4'
+		);
+		// The preset album draws no classic effect.
+		await expect(album).not.toHaveClass(/\bmodula-album-classic-hover\b/);
+		await tile.hover();
+		await evidence.capture(page, 'album-motion-preset-hover');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+
+	const phone = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorMotion,
+		{ width: 375, height: 800 },
+		{ reducedMotion: 'no-preference' }
+	);
+	try {
+		const album = visitorAlbum(phone.page, albums.motionPreset);
+		await expect(album.locator('[data-modula-image-id]')).toHaveCount(2);
+		await expect(album).toHaveClass(/\bmodula-motion-held\b/);
+		await expect(album.locator('[data-modula-entrance]')).toHaveCount(0);
+	} finally {
+		await evidence.closeVisitor(phone.visitor);
+	}
+
+	// The suite's visitor asks for reduced motion: no tile waits for an entrance.
+	const reduced = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorMotion
+	);
+	try {
+		const album = visitorAlbum(reduced.page, albums.motionPreset);
+		await expect(album).toHaveClass(/\bmodula-respect-reduced-motion\b/);
+		await expect(album.locator('[data-modula-image-id]')).toHaveCount(2);
+		await expect(album.locator('[data-modula-entrance]')).toHaveCount(0);
+	} finally {
+		await evidence.closeVisitor(reduced.visitor);
+	}
+});
+
+test('a migrated album whose classic effect matches no preset plays that effect in the classic markup, over its Dim color, with its classic opacity', async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorMotion
+	);
+	try {
+		const album = visitorAlbum(page, albums.motionCustom);
+		await expect(album).toHaveClass(/\bmodula-album-classic-hover\b/);
+		const tiles = album.locator('[data-modula-image-id]');
+		await expect(tiles).toHaveCount(2);
+		const tile = tiles.first();
+		await expect(tile).not.toHaveClass(/\bmodula-hover-v2\b/);
+		const item = tile.locator('.modula-album-classic-item');
+		await expect(item).toHaveClass(/\beffect-layla\b/);
+		// The Dim color's tint behind the cover, and the classic padding.
+		await expect(item).toHaveCSS('background-color', 'rgb(30, 58, 138)');
+		await expect(item.locator('h2.jtg-title')).toHaveText('Classic sea');
+		await expect(item.locator('.jtg-description')).toHaveText(
+			'Classic caption'
+		);
+		await expect(item.locator('.figc-inner')).toHaveCSS(
+			'padding-top',
+			'20px'
+		);
+		// The classic effect stylesheet, scoped to this album, lays out the text area.
+		await expect(item.locator('.figc')).toHaveCSS('position', 'absolute');
+		// The tile keeps its cover's proportions, as the preset album's tile with the same cover.
+		const presetTile = visitorAlbum(page, albums.motionPreset)
+			.locator('[data-modula-image-id]')
+			.first();
+		const [classicBox, presetBox] = await Promise.all([
+			tile.boundingBox(),
+			presetTile.boundingBox(),
+		]);
+		expect(Math.abs(classicBox.height - presetBox.height)).toBeLessThan(1);
+
+		// Darken on hover (on, from its opacity 50): the hovered cover's classic opacity.
+		await tile.hover();
+		await expect(item.locator('img.pic')).toHaveCSS('opacity', '0.5');
+		await evidence.capture(page, 'album-motion-custom-hover');
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await evidence.capture(page, 'album-motion-custom-hover-dark');
+
+		// The tile's link opens the member's images, as every album tile does.
+		await item.locator('a.gallery-link[data-modula-album-member]').click();
+		await expect(page.locator('.modula-fancybox-container')).toBeVisible();
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}
