@@ -1,8 +1,8 @@
 /**
  * A host's own chrome on each image tile, drawn above the image (outside the
- * media shell, so "Zoom on hover" does not scale it). Pro's Album visitor
- * frontend draws a member's image count with it. Default null: the gallery
- * draws none.
+ * media shell, so "Zoom on hover" does not scale it), and on a slider slide's
+ * image. Pro's Album visitor frontend draws a member's image count and
+ * download button with it. Default null: the gallery draws none.
  *
  * @package
  */

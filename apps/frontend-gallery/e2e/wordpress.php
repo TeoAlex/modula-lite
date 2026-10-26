@@ -2299,6 +2299,23 @@ $album_visitor_ids = array(
 		array( 'enable_lightbox' => '1', 'lightbox_toolbar' => '0', 'enable_share' => '1', 'enable_thumbs' => '1', 'autostart_thumbs' => '1', 'lightbox_thumbsPosition' => 'left' ),
 		array( 'beta', 'gate' )
 	),
+	// Ticket 08: every download setting, on an album in two sections (a nested album, then a gallery).
+	'downloads'  => $album_visitor_album(
+		'Album visitor downloads',
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Download sea' ),
+			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Download trips' ),
+		),
+		array( 'merge_items' => '0', 'albums_title_label' => 'Sub-albums', 'galleries_title_label' => 'Collections', 'enable_lightbox' => '1', 'enable_download_albums' => '1', 'download_gallery_button_albums' => '1', 'download_gallery_button_position_albums' => 'top_right', 'download_gallery_button_color_albums' => 'rgba(255, 51, 102, 0.8)', 'download_all_gallery_button_albums' => '1', 'download_all_lightbox_button_albums' => '1', 'download_image_sizes_albums' => 'medium', 'download_all_label_albums' => 'Take the album', 'download_all_position_albums' => 'above_below_gallery', 'download_all_hposition_albums' => 'right', 'download_all_gallery_button_icon_albums' => '1', 'download_all_gallery_icon_color_albums' => '', 'download_all_color_albums' => '#112233', 'download_all_background_color_albums' => '#ffcc00', 'custom_zip_name_albums' => 'e2e-album-downloads-%%album_id%%' ),
+		array( 'beta', 'gate' )
+	),
+	// Ticket 08: a Slider album's member button, and no Download all with its toggle off.
+	'downloadsSlider' => $album_visitor_album(
+		'Album visitor downloads slider',
+		array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Download slide' ) ),
+		array( 'album_type' => 'slider', 'enable_lightbox' => '1', 'enable_download_albums' => '1', 'download_gallery_button_albums' => '1', 'download_gallery_button_position_albums' => 'bottom_left', 'download_gallery_button_color_albums' => '#00aa55', 'download_all_gallery_button_albums' => '0' ),
+		array( 'beta', 'gate' )
+	),
 	'classic'    => $album_visitor_album( 'Album visitor classic', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
 	'gateOff'    => $album_visitor_album( 'Album visitor gate off', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'beta' ) ),
 	'filterOnly' => $album_visitor_album( 'Album visitor filter only', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
@@ -2349,6 +2366,21 @@ $albums['visitor'] = array_merge(
 		'cover'         => basename( get_attached_file( $attachments[1]['id'] ), '.jpg' ),
 		'cursorUrl'     => wp_get_attachment_image_url( $attachments[0]['id'], 'full' ),
 		'tree'          => $album_visitor_tree_catalog,
+		// What the downloads album's ZIP holds: its gallery's images and its nested album's, at "Download size" Medium.
+		'downloadZipEntries' => array_values(
+			array_unique(
+				array_map(
+					static function ( $row ) {
+						$medium = wp_get_attachment_image_src( $row['id'], 'medium' );
+						if ( false === $medium ) {
+							WP_CLI::error( 'The download album fixture has an image without a Medium file.' );
+						}
+						return basename( $medium[0] );
+					},
+					$images
+				)
+			)
+		),
 	)
 );
 $album_visitor_shortcode = static function ( $name ) use ( $album_visitor_ids ) {
@@ -2426,6 +2458,7 @@ $contents = array(
 	'albumVisitorText' => '<h2>Text under the image</h2>' . $album_visitor_shortcode( 'textUnder' ) . '<h2>Text on the image</h2>' . $album_visitor_shortcode( 'textOver' ),
 	'albumVisitorMotion' => '<h2>Catalog preset</h2>' . $album_visitor_shortcode( 'motionPreset' ) . '<h2>Classic effect</h2>' . $album_visitor_shortcode( 'motionCustom' ),
 	'albumVisitorLightbox' => '<h2>Sharing, no close button</h2>' . $album_visitor_shortcode( 'lightboxShare' ) . '<h2>No toolbar</h2>' . $album_visitor_shortcode( 'lightboxBare' ),
+	'albumVisitorDownloads' => '<h2>Downloads</h2>' . $album_visitor_shortcode( 'downloads' ) . '<h2>Slider downloads</h2>' . $album_visitor_shortcode( 'downloadsSlider' ),
 );
 $pages = array();
 $page_ids = array();

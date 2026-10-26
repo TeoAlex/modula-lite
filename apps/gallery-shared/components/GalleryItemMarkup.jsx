@@ -505,6 +505,8 @@ export default function GalleryItemMarkup({
 			{!hoistSliderChromeIntoMedia && slideChrome
 				? previewAdminMount
 				: null}
+			{/* A slide draws a host's chrome on its image; a tile draws it outside the media shell. */}
+			{isCarouselSlide ? itemChrome : null}
 		</>
 	);
 

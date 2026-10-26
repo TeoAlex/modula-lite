@@ -1,17 +1,18 @@
 /**
- * Album visitor frontend (Pro album-frontend tickets 01–07): which albums
+ * Album visitor frontend (Pro album-frontend tickets 01–08): which albums
  * render with the new frontend, Beta Grid, Custom grid and Slider albums as
  * visitors see them, their layout settings (responsive columns, sections,
  * "Galleries to show", width, lazy load), their member text, image count
  * and cursor, what their Motion puts on the tiles (no animation is
  * measured; the maintainer checks the motion itself), the lightbox a
  * gallery member opens: its toolbar, close button, thumbnail strip and
- * share, and nested albums: their standalone pages, Back to album and the
- * sibling navigation, in Beta and mixed trees.
+ * share, nested albums: their standalone pages, Back to album and the
+ * sibling navigation, in Beta and mixed trees, and downloads: each member's
+ * button, Download all and the album's ZIP.
  *
  * Fixtures (wordpress.php, "Album visitor frontend"): Beta Grid, Custom grid,
- * Slider, responsive, sections, limited, lazy, text, Motion and lightbox
- * albums whose rollout gate the visitor fixture turns on, a classic album, a Beta album
+ * Slider, responsive, sections, limited, lazy, text, Motion, lightbox and
+ * download albums whose rollout gate the visitor fixture turns on, a classic album, a Beta album
  * with the gate off, a filter-only Beta album on a page where the
  * visitor fixture turns `modula_album_takeover_ui` on, and two nested trees
  * (`tree`: a Beta parent with Beta, classic and Beta children; a classic
@@ -1208,6 +1209,272 @@ test("with the album's lightbox off, a gallery member opens its standalone page,
 		// mount replaces the root's content: Lite editor-redesign ticket 94
 		// adds the assertion with its fix.
 		await evidence.capture(page, 'nested-gallery-standalone');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+/**
+ * The ZIP records this spec reads (PKWARE APPNOTE 4.3.12, 4.3.16): the end
+ * of central directory record, which locates the entries, and each
+ * central directory entry, which names one file.
+ */
+const ZIP = Object.freeze({
+	endSignature: Buffer.from([0x50, 0x4b, 0x05, 0x06]),
+	endLength: 22,
+	endEntryCount: 10,
+	endDirectoryOffset: 16,
+	entryNameLength: 28,
+	entryExtraLength: 30,
+	entryCommentLength: 32,
+	entryLength: 46,
+});
+
+/**
+ * Reads the names in a ZIP's central directory (the download extension
+ * stores its images uncompressed, so the archive's body is not scanned).
+ *
+ * @param {Buffer} zip ZIP archive.
+ * @return {string[]} Its entries' names, in archive order; none without a directory.
+ */
+function zipEntryNames(zip) {
+	const end = zip.lastIndexOf(ZIP.endSignature, zip.length - ZIP.endLength);
+	if (end === -1) {
+		return [];
+	}
+	const count = zip.readUInt16LE(end + ZIP.endEntryCount);
+	const names = [];
+	let entry = zip.readUInt32LE(end + ZIP.endDirectoryOffset);
+	for (let read = 0; read < count; read++) {
+		const nameLength = zip.readUInt16LE(entry + ZIP.entryNameLength);
+		const name = entry + ZIP.entryLength;
+		names.push(zip.toString('utf8', name, name + nameLength));
+		entry +=
+			ZIP.entryLength +
+			nameLength +
+			zip.readUInt16LE(entry + ZIP.entryExtraLength) +
+			zip.readUInt16LE(entry + ZIP.entryCommentLength);
+	}
+	return names;
+}
+
+/**
+ * @param {import('@playwright/test').Locator} link A download link.
+ * @return {Promise<string|null>} The post its `modula-id` names.
+ */
+async function downloadTarget(link) {
+	return new URL(await link.getAttribute('href')).searchParams.get(
+		'modula-id'
+	);
+}
+
+test("every download setting shows: Download all above the first section and below the last, in its label, alignment and colors, its icon in the text color; each member's button in its corner and color; and the lightbox's Download All", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorDownloads
+	);
+	try {
+		const id = albums.downloads;
+		const shell = page.locator(
+			`#jtg-album-${id}[data-modula-album-visitor]`
+		);
+		const albumsSection = shell.locator(`#modula-album-${id}-albums`);
+		const galleriesSection = shell.locator(`#modula-album-${id}`);
+		await expect(galleriesSection.locator('.modula-item')).toHaveCount(1);
+
+		// "Above & below album": once above the first section, under its
+		// heading, and once below the last, as the classic album's sections.
+		const buttons = shell.locator('.modula-download-all-button');
+		await expect(buttons).toHaveCount(2);
+		const above = albumsSection.locator('.modula-download-all-button');
+		const below = galleriesSection.locator('.modula-download-all-button');
+		const [heading, aboveBox, firstTile, lastTile, belowBox] =
+			await Promise.all([
+				albumsSection
+					.locator('h3.modula-item-album-title')
+					.boundingBox(),
+				above.boundingBox(),
+				albumsSection.locator('.modula-item').boundingBox(),
+				galleriesSection.locator('.modula-item').boundingBox(),
+				below.boundingBox(),
+			]);
+		expect(aboveBox.y).toBeGreaterThanOrEqual(heading.y + heading.height);
+		expect(firstTile.y).toBeGreaterThanOrEqual(
+			aboveBox.y + aboveBox.height
+		);
+		expect(belowBox.y).toBeGreaterThanOrEqual(lastTile.y + lastTile.height);
+
+		for (const button of [above, below]) {
+			const link = button.locator('a.modula-download-all');
+			await expect(link).toHaveText('Take the album');
+			// The whole album's ZIP, as the classic button's `jtg-album-{id}`.
+			expect(await downloadTarget(link)).toBe(`album-${id}`);
+			await expect(button).toHaveCSS('text-align', 'right');
+			await expect(link).toHaveCSS('color', 'rgb(17, 34, 51)');
+			await expect(link).toHaveCSS(
+				'background-color',
+				'rgb(255, 204, 0)'
+			);
+			// No "Icon color": the icon follows the text, as the gallery's.
+			await expect(link.locator('svg')).toHaveCSS(
+				'fill',
+				'rgb(17, 34, 51)'
+			);
+		}
+		const [aboveLink, albumBox] = await Promise.all([
+			above.locator('a').boundingBox(),
+			galleriesSection.boundingBox(),
+		]);
+		expect(
+			Math.abs(
+				aboveLink.x + aboveLink.width - (albumBox.x + albumBox.width)
+			)
+		).toBeLessThanOrEqual(10);
+
+		// "Download one image": each member's own ZIP, at the top right in its color, shown on hover.
+		const tiles = shell.locator('.modula-item');
+		await expect(tiles).toHaveCount(2);
+		for (const tile of await tiles.all()) {
+			const memberDownload = tile.locator(
+				'a.modula-album-member-download'
+			);
+			await expect(memberDownload).toHaveCount(1);
+			expect(await downloadTarget(memberDownload)).toBe(
+				await tile
+					.locator('a[data-modula-album-member]')
+					.getAttribute('data-modula-album-member')
+			);
+			await expect(memberDownload).toHaveAttribute('download', '');
+			await expect(memberDownload).toHaveAttribute(
+				'aria-label',
+				/^Download Download (sea|trips)$/
+			);
+			// The member's own download settings gate its ZIP, as the classic
+			// button's: the fixture's gallery and nested album keep theirs off.
+			const memberZip = await visitor.request.get(
+				await memberDownload.getAttribute('href'),
+				{ maxRedirects: 0 }
+			);
+			expect(memberZip.status()).toBe(403);
+			await expect(memberDownload).toHaveCSS(
+				'color',
+				'rgba(255, 51, 102, 0.8)'
+			);
+			await expect(memberDownload).toHaveCSS('opacity', '0');
+			await tile.hover();
+			await expect(memberDownload).toHaveCSS('opacity', '1');
+			const [tileBox, buttonBox] = await Promise.all([
+				tile.boundingBox(),
+				memberDownload.boundingBox(),
+			]);
+			expect(Math.round(buttonBox.y - tileBox.y)).toBe(25);
+			expect(
+				Math.round(
+					tileBox.x + tileBox.width - (buttonBox.x + buttonBox.width)
+				)
+			).toBe(25);
+		}
+		await evidence.capture(page, 'album-downloads');
+
+		// The lightbox's Download All zips the whole album too, first in its toolbar.
+		const lightbox = await openMemberLightbox(page, id);
+		const lightboxDownloadAll = lightbox.locator(
+			'.f-carousel__toolbar .modula-fancybox-button.download-all'
+		);
+		await expect(lightboxDownloadAll).toBeVisible();
+		expect(await downloadTarget(lightboxDownloadAll)).toBe(`album-${id}`);
+		await evidence.capture(page, 'album-downloads-lightbox');
+		// The extension's progress script takes the lightbox's button too.
+		const starting = page.waitForRequest(
+			(request) =>
+				request.url().includes('/admin-ajax.php') &&
+				/action=modula_start_download/.test(request.postData() || '')
+		);
+		const downloading = page.waitForEvent('download');
+		await lightboxDownloadAll.click();
+		expect(
+			new URLSearchParams((await starting).postData()).get('gallery_id')
+		).toBe(`album-${id}`);
+		expect(await (await downloading).failure()).toBeNull();
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test('Download all builds the album\'s ZIP through the download extension: its galleries\' images at "Download size", under its ZIP name', async ({
+	evidence,
+}, testInfo) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorDownloads
+	);
+	try {
+		const id = albums.downloads;
+		const link = page
+			.locator(`#jtg-album-${id}[data-modula-album-visitor]`)
+			.locator('a.modula-download-all')
+			.first();
+		const starting = page.waitForRequest(
+			(request) =>
+				request.url().includes('/admin-ajax.php') &&
+				/action=modula_start_download/.test(request.postData() || '')
+		);
+		const downloading = page.waitForEvent('download');
+		await link.click();
+		// The extension's progress script builds the ZIP in chunks, as for a gallery's button.
+		expect(
+			new URLSearchParams((await starting).postData()).get('gallery_id')
+		).toBe(`album-${id}`);
+		const download = await downloading;
+		expect(await download.failure()).toBeNull();
+		expect(download.suggestedFilename()).toBe(
+			`e2e-album-downloads-${id}.zip`
+		);
+		const archive = testInfo.outputPath('album.zip');
+		await download.saveAs(archive);
+		const names = zipEntryNames(fs.readFileSync(archive));
+		expect([...new Set(names)].sort()).toEqual(
+			[...albums.downloadZipEntries].sort()
+		);
+		expect(names.every((name) => /-300x225\.jpg$/.test(name))).toBe(true);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test("a Slider album draws each member's download button on its slide, in its corner and color, and no Download all with its toggle off", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorDownloads
+	);
+	try {
+		const shell = page.locator(
+			`#jtg-album-${albums.downloadsSlider}[data-modula-album-visitor]`
+		);
+		const slide = shell.locator('.f-carousel__slide.is-selected');
+		const memberDownload = slide.locator('a.modula-album-member-download');
+		await expect(memberDownload).toHaveCount(1);
+		// On a slide it shows without a hover, as the classic slider's.
+		await expect(memberDownload).toHaveCSS('opacity', '1');
+		await expect(memberDownload).toHaveCSS('color', 'rgb(0, 170, 85)');
+		const [imageBox, buttonBox] = await Promise.all([
+			slide.locator('img').first().boundingBox(),
+			memberDownload.boundingBox(),
+		]);
+		expect(Math.round(buttonBox.x - imageBox.x)).toBe(25);
+		expect(
+			Math.round(
+				imageBox.y + imageBox.height - (buttonBox.y + buttonBox.height)
+			)
+		).toBe(25);
+		await expect(shell.locator('.modula-download-all-button')).toHaveCount(
+			0
+		);
+		await evidence.capture(page, 'album-downloads-slider');
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}

@@ -8,6 +8,7 @@
 
 import { useContext } from '@wordpress/element';
 import { useSelector } from 'react-redux';
+import { GalleryItemChromeContext } from '../context/GalleryItemChromeContext';
 import { GalleryPreviewAdminActionsContext } from '../context/GalleryPreviewAdminActionsContext';
 import { getGalleryItemViewModel } from '../utils/galleryItemViewModel';
 import { getTileLinkRenderOptions } from '../utils/resolveGalleryItemLink';
@@ -35,6 +36,7 @@ export default function SliderItem({ itemData, config }) {
 	// A host that edits its slides draws its chrome on every one (Lite ticket 92).
 	const slideChrome =
 		useContext(GalleryPreviewAdminActionsContext)?.slideChrome === true;
+	const renderItemChrome = useContext(GalleryItemChromeContext);
 
 	if (isEmbeddedGalleryItemRow(itemData)) {
 		return <EmbeddedGalleryItem itemData={itemData} config={config} />;
@@ -96,6 +98,7 @@ export default function SliderItem({ itemData, config }) {
 			suppressOverlayText
 			previewAdminToolbar={previewAdminToolbar}
 			slideChrome={slideChrome}
+			itemChrome={renderItemChrome ? renderItemChrome(itemData) : null}
 			eagerImageMount
 		/>
 	);
