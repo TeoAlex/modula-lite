@@ -199,6 +199,7 @@ export function GalleryItemTextContent({
  * @param {import('react').ReactNode} [props.sliderCaptionNode]          - &lt;figcaption&gt; for slider image info.
  * @param {string}                    [props.sliderCaptionDescribedById] - `aria-describedby` target on slide image.
  * @param {import('react').ReactNode} [props.previewAdminToolbar]        - Settings-editor hover actions above overlays.
+ * @param {import('react').ReactNode} [props.itemChrome]                 - A host's chrome above the image (GalleryItemChromeContext).
  * @param {boolean}                   [props.suppressOverlayText]        - Hide overlay title/caption (story/slider own caption chrome).
  * @param {import('react').ReactNode} [props.videoPlayOverlay]           - Play icon for mixed-gallery video tiles.
  * @param {import('react').ReactNode} [props.videoPreviewNode]           - Hover / autoplay video preview layer.
@@ -214,6 +215,7 @@ export default function GalleryItemMarkup({
 	sliderCaptionNode = null,
 	sliderCaptionDescribedById = undefined,
 	previewAdminToolbar = null,
+	itemChrome = null,
 	slotMeasureRef = undefined,
 	suppressOverlayText = false,
 	eagerImageMount = false,
@@ -615,6 +617,7 @@ export default function GalleryItemMarkup({
 							</div>
 						) : null}
 					</div>
+					{itemChrome}
 					{previewAdminMount}
 					{expandableSocials}
 				</div>
@@ -689,6 +692,7 @@ export default function GalleryItemMarkup({
 					) : null}
 				</div>
 			)}
+			{isCarouselSlide ? null : itemChrome}
 			{isCarouselSlide ? null : previewAdminMount}
 			{captionPopover}
 			{/*

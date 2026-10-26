@@ -2243,6 +2243,26 @@ $album_visitor_ids = array(
 	),
 	// Ticket 03: lazy load, below a tall block, mounts as it nears the viewport.
 	'lazy'       => $album_visitor_album( 'Album visitor lazy', $album_visitor_pair, array( 'lazy_load' => '1' ), array( 'beta', 'gate' ) ),
+	// Ticket 04: text under the image with rgba colors, per-device sizes, the image count and a cursor.
+	'textUnder'  => $album_visitor_album(
+		'Album visitor text under',
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Count sea', 'caption' => 'Sea caption' ),
+			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Count trips' ),
+		),
+		array( 'effect' => 'under', 'contentPlacement' => 'below-image', 'titleColor' => 'rgba(200, 30, 30, 0.8)', 'titleFontSize' => 20, 'mobileTitleFontSize' => 11, 'captionColor' => '#123456', 'captionFontSize' => 15, 'mobileCaptionFontSize' => 9, 'backgroundColor' => 'rgba(10, 20, 30, 0.5)', 'hoverPadding' => 16, 'display_image_count' => '1', 'imageCountColor' => 'rgba(255, 200, 0, 0.9)', 'imageCountFontSize' => 13, 'cursor' => 'crosshair' ),
+		array( 'beta', 'gate' )
+	),
+	// Ticket 04: text on the image with the default colors, the caption hidden, and an uploaded cursor.
+	'textOver'   => $album_visitor_album(
+		'Album visitor text over',
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Over sea', 'caption' => 'Over caption' ),
+			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Over hills' ),
+		),
+		array( 'effect' => 'pufrobo', 'contentPlacement' => 'inside-image', 'hide_description' => '1', 'cursor' => 'custom', 'uploadCursor' => $attachments[0]['id'] ),
+		array( 'beta', 'gate' )
+	),
 	'classic'    => $album_visitor_album( 'Album visitor classic', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
 	'gateOff'    => $album_visitor_album( 'Album visitor gate off', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'beta' ) ),
 	'filterOnly' => $album_visitor_album( 'Album visitor filter only', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
@@ -2261,6 +2281,7 @@ $albums['visitor'] = array_merge(
 		'lightboxCount' => count( $images ),
 		'firstImageUrl' => wp_get_original_image_url( $images[0]['id'] ),
 		'cover'         => basename( get_attached_file( $attachments[1]['id'] ), '.jpg' ),
+		'cursorUrl'     => wp_get_attachment_image_url( $attachments[0]['id'], 'full' ),
 	)
 );
 $album_visitor_shortcode = static function ( $name ) use ( $album_visitor_ids ) {
@@ -2335,6 +2356,7 @@ $contents = array(
 	'albumVisitorTakeover' => $album_visitor_shortcode( 'filterOnly' ),
 	'albumVisitorLayout' => '<h2>Responsive album</h2>' . $album_visitor_shortcode( 'responsive' ) . '<h2>Sections album</h2>' . $album_visitor_shortcode( 'sections' ) . '<h2>Limited album</h2>' . $album_visitor_shortcode( 'limit' ),
 	'albumVisitorLazy' => '<div style="height:3000px">Above the album</div>' . $album_visitor_shortcode( 'lazy' ),
+	'albumVisitorText' => '<h2>Text under the image</h2>' . $album_visitor_shortcode( 'textUnder' ) . '<h2>Text on the image</h2>' . $album_visitor_shortcode( 'textOver' ),
 );
 $pages = array();
 $page_ids = array();

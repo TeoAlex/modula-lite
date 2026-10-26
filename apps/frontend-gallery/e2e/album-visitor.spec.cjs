@@ -1,14 +1,15 @@
 /**
- * Album visitor frontend (Pro album-frontend tickets 01–03): which albums
+ * Album visitor frontend (Pro album-frontend tickets 01–04): which albums
  * render with the new frontend, Beta Grid, Custom grid and Slider albums as
- * visitors see them, and their layout settings (responsive columns, sections,
- * "Galleries to show", width, lazy load).
+ * visitors see them, their layout settings (responsive columns, sections,
+ * "Galleries to show", width, lazy load), and their member text, image count
+ * and cursor.
  *
  * Fixtures (wordpress.php, "Album visitor frontend"): Beta Grid, Custom grid,
- * Slider, responsive, sections, limited and lazy albums whose rollout gate the
- * visitor fixture turns on, a classic album, a Beta album with the gate off,
- * and a filter-only Beta album on a page where the visitor fixture turns
- * `modula_album_takeover_ui` on. Cleanup removes them with the run.
+ * Slider, responsive, sections, limited, lazy and text albums whose rollout
+ * gate the visitor fixture turns on, a classic album, a Beta album with the
+ * gate off, and a filter-only Beta album on a page where the visitor fixture
+ * turns `modula_album_takeover_ui` on. Cleanup removes them with the run.
  */
 const fs = require('fs');
 const path = require('path');
@@ -552,6 +553,164 @@ test('with lazy load on, the album mounts as it nears the viewport, and its cove
 			'loading',
 			'lazy'
 		);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+/**
+ * @param {import('@playwright/test').Locator} locator
+ * @param {'::before'|'::after'}               pseudo
+ * @return {Promise<{ opacity: string, backgroundImage: string }>} The pseudo-element's computed look.
+ */
+function pseudoLook(locator, pseudo) {
+	return locator.evaluate((element, which) => {
+		const style = window.getComputedStyle(element, which);
+		return {
+			opacity: style.opacity,
+			backgroundImage: style.backgroundImage,
+		};
+	}, pseudo);
+}
+
+test("under the image, each member shows its title, caption and image count in the album's colors and sizes, rgba included, on its background, with its cursor", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorText
+	);
+	try {
+		const album = visitorAlbum(page, albums.textUnder);
+		await expect(album.locator('.modula-item')).toHaveCount(2);
+		const caption = album.locator('.modula-item-below-caption').first();
+		const title = caption.locator('.modula-title');
+		await expect(title).toHaveText('Count sea');
+		await expect(title).toHaveCSS('color', 'rgba(200, 30, 30, 0.8)');
+		await expect(title).toHaveCSS('font-size', '20px');
+		const description = caption.locator('.jtg-description');
+		await expect(description).toHaveText('Sea caption');
+		await expect(description).toHaveCSS('color', 'rgb(18, 52, 86)');
+		await expect(description).toHaveCSS('font-size', '15px');
+		// The text sits right under the cover, on the album's background, with its padding.
+		await expect(caption).toHaveCSS(
+			'background-color',
+			'rgba(10, 20, 30, 0.5)'
+		);
+		await expect(caption).toHaveCSS('padding-top', '16px');
+		await expect(caption).toHaveCSS('margin-top', '0px');
+
+		// "N images" for a gallery, "N galleries" for a nested album, on each cover.
+		const counts = album.locator('.modula-album-image-count');
+		await expect(counts).toHaveText([
+			`${albums.lightboxCount} images`,
+			'1 gallery',
+		]);
+		await expect(counts.first()).toHaveCSS(
+			'color',
+			'rgba(255, 200, 0, 0.9)'
+		);
+		await expect(counts.first()).toHaveCSS('font-size', '13px');
+		const [countBox, coverBox] = await Promise.all([
+			counts.first().boundingBox(),
+			album.locator('.modula-item-image-area').first().boundingBox(),
+		]);
+		expect(countBox.x).toBeGreaterThanOrEqual(coverBox.x);
+		expect(countBox.y + countBox.height).toBeLessThanOrEqual(
+			coverBox.y + coverBox.height
+		);
+		// Painted over the cover: above its siblings, the media shell and the tile link.
+		const layers = await counts.first().evaluate((count) =>
+			Array.from(count.parentElement.children, (layer) => ({
+				isCount: layer === count,
+				zIndex: Number(window.getComputedStyle(layer).zIndex) || 0,
+			}))
+		);
+		const countLayer = layers.find((layer) => layer.isCount).zIndex;
+		for (const layer of layers.filter((entry) => !entry.isCount)) {
+			expect(countLayer).toBeGreaterThan(layer.zIndex);
+		}
+
+		await expect(
+			album.locator('a[data-modula-album-member]').first()
+		).toHaveCSS('cursor', 'crosshair');
+		await evidence.capture(page, 'album-text-under');
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await evidence.capture(page, 'album-text-under-dark');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+
+	// On a phone, the album's phone sizes.
+	const phone = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorText,
+		{ width: 375, height: 800 }
+	);
+	try {
+		const caption = visitorAlbum(phone.page, albums.textUnder)
+			.locator('.modula-item-below-caption')
+			.first();
+		await expect(caption.locator('.modula-title')).toHaveCSS(
+			'font-size',
+			'11px'
+		);
+		await expect(caption.locator('.jtg-description')).toHaveCSS(
+			'font-size',
+			'9px'
+		);
+	} finally {
+		await evidence.closeVisitor(phone.visitor);
+	}
+});
+
+test("on the image, the title sits on the gallery's scrim in the gallery's white, a hidden caption and the image count stay off, and an uploaded cursor shows", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorText
+	);
+	try {
+		const album = visitorAlbum(page, albums.textOver);
+		const tile = album.locator('.modula-item').first();
+		await expect(album.locator('.modula-item')).toHaveCount(2);
+		// The gallery's still hover: text always shown, in its text grid.
+		await expect(tile).toHaveClass(/\bmodula-hover-v2--free-slots\b/);
+		await expect(tile).toHaveClass(
+			/\bmodula-hover-visibility--title--always\b/
+		);
+		const title = tile.locator('.figc .modula-title');
+		await expect(title).toHaveText('Over sea');
+		await expect(title).toBeVisible();
+		// The album's default black reads as the gallery's white on the image.
+		await expect(title).toHaveCSS('color', 'rgb(255, 255, 255)');
+		await expect
+			.poll(() => pseudoLook(tile.locator('.figc-inner'), '::before'))
+			.toEqual({
+				opacity: '1',
+				backgroundImage: expect.stringContaining('linear-gradient'),
+			});
+
+		await expect(album.getByText('Over caption')).toHaveCount(0);
+		await expect(album.locator('.modula-item-below-caption')).toHaveCount(
+			0
+		);
+		await expect(album.locator('.modula-album-image-count')).toHaveCount(0);
+		await expect(
+			album.locator('a[data-modula-album-member]').first()
+		).toHaveCSS(
+			'cursor',
+			new RegExp(
+				`^url\\("${albums.cursorUrl.replace(
+					/[.*+?^${}()|[\]\\]/g,
+					'\\$&'
+				)}"\\), auto$`
+			)
+		);
+		await evidence.capture(page, 'album-text-over');
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await evidence.capture(page, 'album-text-over-dark');
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}
