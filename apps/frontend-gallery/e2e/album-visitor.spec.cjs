@@ -1,5 +1,5 @@
 /**
- * Album visitor frontend (Pro album-frontend tickets 01–09): which albums
+ * Album visitor frontend (Pro album-frontend tickets 01–10): which albums
  * render with the new frontend, Beta Grid, Custom grid and Slider albums as
  * visitors see them, their layout settings (responsive columns, sections,
  * "Galleries to show", width, lazy load), their member text, image count
@@ -8,12 +8,14 @@
  * gallery member opens: its toolbar, close button, thumbnail strip and
  * share, nested albums: their standalone pages, Back to album and the
  * sibling navigation, in Beta and mixed trees, downloads: each member's
- * button, Download all and the album's ZIP, and protection: the password
- * form and Image Guardian.
+ * button, Download all and the album's ZIP, protection: the password
+ * form and Image Guardian, and what the extensions add to the lightbox:
+ * EXIF, the license, video and fullscreen, with the gallery lightbox's events.
  *
  * Fixtures (wordpress.php, "Album visitor frontend"): Beta Grid, Custom grid,
  * Slider, responsive, sections, limited, lazy, text, Motion, lightbox,
- * download, password-protected and Image Guardian albums whose rollout gate the visitor fixture turns on, a classic album, a Beta album
+ * download, password-protected, Image Guardian and extras (EXIF, license,
+ * video, fullscreen) albums whose rollout gate the visitor fixture turns on, a classic album, a Beta album
  * with the gate off, a filter-only Beta album on a page where the
  * visitor fixture turns `modula_album_takeover_ui` on, and two nested trees
  * (`tree`: a Beta parent with Beta, classic and Beta children; a classic
@@ -390,8 +392,11 @@ async function openMemberLightbox(page, id) {
 		`.modula-fancybox-container.modula-lightbox-album-${id}`
 	);
 	await expect(lightbox).toBeVisible();
+	// The slide's image, not one its caption shows (a license badge).
 	await expect(
-		lightbox.locator('.fancybox__slide.is-selected img:not(.is-clone)')
+		lightbox.locator(
+			'.fancybox__slide.is-selected img.f-panzoom__content:not(.is-clone)'
+		)
 	).toHaveAttribute('src', guardedFile(albums.firstImageUrl));
 	return lightbox;
 }
@@ -1695,6 +1700,126 @@ test("Image Guardian: a cover's right-click and drag are blocked with the protec
 		await expect.poll(() => loadedWidth(slide)).toBeGreaterThan(0);
 		expect(await blocksOn(slide, 'contextmenu')).toBe(true);
 		await evidence.capture(page, 'album-guardian-lightbox');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+/**
+ * The gallery lightbox's document events, which replace the classic album's.
+ * `modula_fancybox_Carousel_reveal` is left out: Fancybox v6 emits no
+ * `reveal`, so a gallery never fires it either (Lite ticket 95).
+ */
+const LIGHTBOX_EVENTS = [
+	'modula_fancybox_before_open',
+	'modula_fancybox_init',
+	'modula_fancybox_ready',
+	'modula_fancybox_Carousel_ready',
+	'modula_fancybox_Carousel_change',
+	'modula_fancybox_custom_Carousel_selectSlide',
+	'modula_fancybox_close',
+	'modula_fancybox_destroy',
+];
+
+/**
+ * The gallery lightbox's events (`LIGHTBOX_EVENTS`) a page hears, in order,
+ * each with the image its slide shows when it names one.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function recordLightboxEvents(page) {
+	await page.evaluate((names) => {
+		window.modulaE2eLightboxEvents = [];
+		names.forEach((name) =>
+			document.addEventListener(name, (event) =>
+				window.modulaE2eLightboxEvents.push({
+					name,
+					imageId: event.detail?.imageId ?? null,
+				})
+			)
+		);
+	}, LIGHTBOX_EVENTS);
+}
+
+test("a gallery member's lightbox shows its EXIF as the album asks, its license, its video and the fullscreen button, and fires the gallery lightbox's events", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorExtras
+	);
+	try {
+		await recordLightboxEvents(page);
+		const caption = (lightbox) =>
+			lightbox.locator('.fancybox__slide.is-selected .f-caption');
+
+		// "Take Gallery setting": the camera its gallery shows, not its ISO;
+		// the image's own license (CC BY), not the gallery's (CC BY-SA), before
+		// the EXIF, as in a gallery's lightbox.
+		const lightbox = await openMemberLightbox(page, albums.extras);
+		await expect(caption(lightbox).locator('.modula-exif')).toHaveText([
+			'E2E Visitor Camera',
+		]);
+		await expect(
+			caption(lightbox).locator('.modula-image-licensing-caption')
+		).toContainText('(CC BY 4.0)');
+		expect(
+			await caption(lightbox).evaluate(
+				(node) =>
+					node.innerHTML.indexOf(
+						'modula-image-licensing-caption-wrap'
+					) < node.innerHTML.indexOf('modula-exif')
+			)
+		).toBe(true);
+		// Its gallery shows the fullscreen button, so the album's lightbox does.
+		await expect(
+			lightbox.locator('[data-fullscreen-action="toggle"]')
+		).toBeVisible();
+		await evidence.capture(page, 'album-extras-lightbox');
+
+		// The video row plays its video, over its own thumbnail.
+		await page.keyboard.press('ArrowRight');
+		const video = lightbox.locator('.fancybox__slide.is-selected video');
+		await expect(video).toBeVisible();
+		expect(
+			await video.evaluate(
+				(node) => node.currentSrc || node.querySelector('source')?.src
+			)
+		).toMatch(/\/sample\.mp4$/);
+		await evidence.capture(page, 'album-extras-video');
+
+		await page.keyboard.press('Escape');
+		await expect(lightbox).toHaveCount(0);
+
+		// The gallery lightbox's events, which replace the classic album's
+		// `modula_albums_fancybox_lightbox_*` (the table is in ticket 10).
+		const events = await page.evaluate(
+			() => window.modulaE2eLightboxEvents
+		);
+		const names = events.map((event) => event.name);
+		expect(names).toEqual(expect.arrayContaining(LIGHTBOX_EVENTS));
+		expect(names.indexOf('modula_fancybox_before_open')).toBe(0);
+		expect(names.at(-1)).toBe('modula_fancybox_destroy');
+		expect(
+			events.find(
+				(event) =>
+					event.name === 'modula_fancybox_custom_Carousel_selectSlide'
+			).imageId
+		).toBe(albums.extrasImageId);
+
+		// "Display EXIF data": every field the image has; "Hide EXIF data": none.
+		const exifOn = await openMemberLightbox(page, albums.extrasExifOn);
+		await expect(caption(exifOn).locator('.modula-exif')).toHaveText([
+			'E2E Visitor Camera',
+			'400',
+		]);
+		await page.keyboard.press('Escape');
+		await expect(exifOn).toHaveCount(0);
+		const exifOff = await openMemberLightbox(page, albums.extrasExifOff);
+		await expect(
+			caption(exifOff).locator('.modula-image-licensing-caption')
+		).toBeVisible();
+		await expect(caption(exifOff).locator('.modula-exif')).toHaveCount(0);
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}

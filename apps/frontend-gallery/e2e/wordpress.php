@@ -2139,6 +2139,22 @@ foreach ( array( 'beta' => $images, 'classic' => array_slice( $images, 3 ) ) as 
 	}
 	$album_visitor_galleries[ $kind ] = $id;
 }
+// Ticket 10: a Beta gallery whose lightbox shows EXIF (its camera, not its ISO), a license (the
+// image's own, over the gallery's), a video row and the fullscreen button.
+$album_visitor_extras_gallery = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'publish', 'post_title' => 'Album visitor extras gallery' ) );
+update_post_meta( $album_visitor_extras_gallery, 'modula-settings', array_merge( $settings, array( 'lightbox' => 'fancybox', 'enable_exif' => 1, 'exif_camera' => 1, 'exif_iso' => 0, 'show_on_lightbox' => 1, 'image_licensing' => 'by-sa', 'enable_fullscreen' => 1, 'open_fullscreen' => 0 ) ) );
+update_post_meta(
+	$album_visitor_extras_gallery,
+	'modula-images',
+	array(
+		array_merge( $images[0], array( 'exif_camera' => 'E2E Visitor Camera', 'exif_iso' => '400', 'image_licensing' => 'by' ) ),
+		array_merge( $images[1], array( 'id' => 'video_template_e2e_album', 'video_template' => 1, 'video_url' => $uploads['baseurl'] . '/' . $run . '/sample.mp4', 'video_thumbnail' => $attachments[1]['url'] ) ),
+	)
+);
+wp_update_post( array( 'ID' => $album_visitor_extras_gallery ) );
+update_post_meta( $album_visitor_extras_gallery, '_modula_beta', 1 );
+$album_visitor_extras_member = array( array( 'id' => $album_visitor_extras_gallery, 'itemType' => 'modula-gallery', 'title' => 'Extras sea' ) );
+
 $album_visitor_custom_url = 'https://example.invalid/album-visitor-custom/';
 // What unlocks the protected album (ticket 09), and what its form says.
 $album_visitor_login = array(
@@ -2342,6 +2358,10 @@ $album_visitor_ids = array(
 		array( 'enable_lightbox' => '1', 'protection' => '0', 'blur_protection' => '0', 'url_protection' => '0' ),
 		array( 'beta', 'gate' )
 	),
+	// Ticket 10: the extras gallery behind each "Show EXIF data" choice.
+	'extras'        => $album_visitor_album( 'Album visitor extras', $album_visitor_extras_member, array( 'enable_lightbox' => '1', 'displayExif' => 'default' ), array( 'beta', 'gate' ) ),
+	'extrasExifOn'  => $album_visitor_album( 'Album visitor extras EXIF on', $album_visitor_extras_member, array( 'enable_lightbox' => '1', 'displayExif' => 'on' ), array( 'beta', 'gate' ) ),
+	'extrasExifOff' => $album_visitor_album( 'Album visitor extras EXIF off', $album_visitor_extras_member, array( 'enable_lightbox' => '1', 'displayExif' => 'off' ), array( 'beta', 'gate' ) ),
 	'classic'    => $album_visitor_album( 'Album visitor classic', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
 	'gateOff'    => $album_visitor_album( 'Album visitor gate off', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'beta' ) ),
 	'filterOnly' => $album_visitor_album( 'Album visitor filter only', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
@@ -2397,6 +2417,7 @@ $albums['visitor'] = array_merge(
 		'firstImageUrl' => wp_get_original_image_url( $images[0]['id'] ),
 		'cover'         => basename( get_attached_file( $attachments[1]['id'] ), '.jpg' ),
 		'cursorUrl'     => wp_get_attachment_image_url( $attachments[0]['id'], 'full' ),
+		'extrasImageId' => $images[0]['id'],
 		'tree'          => $album_visitor_tree_catalog,
 		'protectedLogin' => $album_visitor_login,
 		// What the downloads album's ZIP holds: its gallery's images and its nested album's, at "Download size" Medium.
@@ -2494,6 +2515,7 @@ $contents = array(
 	'albumVisitorDownloads' => '<h2>Downloads</h2>' . $album_visitor_shortcode( 'downloads' ) . '<h2>Slider downloads</h2>' . $album_visitor_shortcode( 'downloadsSlider' ),
 	'albumVisitorProtected' => $album_visitor_shortcode( 'protected' ),
 	'albumVisitorGuardian' => '<h2>Guardian on</h2>' . $album_visitor_shortcode( 'guardian' ) . '<h2>Guardian off</h2>' . $album_visitor_shortcode( 'guardianOff' ),
+	'albumVisitorExtras' => '<h2>EXIF from the gallery</h2>' . $album_visitor_shortcode( 'extras' ) . '<h2>EXIF on</h2>' . $album_visitor_shortcode( 'extrasExifOn' ) . '<h2>EXIF off</h2>' . $album_visitor_shortcode( 'extrasExifOff' ),
 );
 $pages = array();
 $page_ids = array();
