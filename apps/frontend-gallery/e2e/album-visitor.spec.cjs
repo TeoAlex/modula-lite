@@ -30,6 +30,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const { expectSideFilterBars } = require('./filter-bars.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -2054,7 +2055,7 @@ test("an album's filter bar opens on its default filter, counts a member under e
 	}
 });
 
-test("each filter setting changes an album's bar as a gallery's: on the left with no All and no counts, a dropdown below the tiles, one bar per section, and none on a Slider album", async ({
+test("each filter setting changes an album's bar as a gallery's: on the left with no All and no counts, one on each side, a dropdown below the tiles, one bar per section, and none on a Slider album", async ({
 	evidence,
 }) => {
 	const { visitor, page } = await openVisitorPage(
@@ -2062,9 +2063,7 @@ test("each filter setting changes an album's bar as a gallery's: on the left wit
 		catalog.pages.albumVisitorFilterBar
 	);
 	try {
-		// Left of the tiles ("Left and right" puts both bars on the right of a
-		// Grid's tiles, in galleries too: Lite editor-redesign ticket 97).
-		// Hide All shows every member with no filter current.
+		// Left of the tiles. Hide All shows every member with no filter current.
 		const side = visitorAlbum(page, albums.filtersSide);
 		const sideBar = side.locator('.filters');
 		await expect(sideBar).toHaveCount(1);
@@ -2079,6 +2078,18 @@ test("each filter setting changes an album's bar as a gallery's: on the left wit
 		expect(barBox.x + barBox.width).toBeLessThanOrEqual(itemsBox.x + 1);
 		await filterLink(sideBar, 'Hills').click();
 		await expectMembers(side, ['Filter hills']);
+
+		// Left and right: one bar on each side of a Grid's tiles, which fill the space between.
+		const leftRight = visitorAlbum(page, albums.filtersLeftRight);
+		await expectSideFilterBars(leftRight, 'left_right');
+		await expectMembers(leftRight, FILTERED_MEMBERS);
+		await filterLink(leftRight.locator('.filters').last(), 'Hills').click();
+		await expectMembers(leftRight, ['Filter hills']);
+		await expect(
+			leftRight.locator(
+				'.filters a[data-filter="Hills"][aria-current="true"]'
+			)
+		).toHaveCount(2);
 
 		// Dropdown, below the tiles.
 		const dropdown = visitorAlbum(page, albums.filtersDropdown);

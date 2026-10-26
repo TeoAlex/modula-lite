@@ -259,31 +259,20 @@
 	gap: 0.65rem;
 }
 
-.modula-gallery-filter-layout--left>.modula-items,
-.modula-gallery-filter-layout--right>.modula-items,
-.modula-gallery-filter-layout--left-right>.modula-items {
+/*
+ * The layout's root, whatever its class: Grid's is
+ * `.modula-masonry-react-host`, not `.modula-items`. A bar's loading
+ * placeholder is not the layout.
+ */
+$side-filter-layout: ":is(.modula-gallery-filter-layout--left, .modula-gallery-filter-layout--right, .modula-gallery-filter-layout--left-right) > :not(.filters, .modula-gallery__chunk-loading)";
+
+/*
+ * The layout fills the row between the bars, which keep the DOM order the
+ * gallery renders them in: before and/or after the layout.
+ */
+#{$side-filter-layout} {
 	flex: 1 1 auto;
 	min-width: 0;
-}
-
-.modula-gallery-filter-layout--right>.filters {
-	order: 2;
-}
-
-.modula-gallery-filter-layout--right>.modula-items {
-	order: 1;
-}
-
-.modula-gallery-filter-layout--left-right>.filters:first-of-type {
-	order: 1;
-}
-
-.modula-gallery-filter-layout--left-right>.modula-items {
-	order: 2;
-}
-
-.modula-gallery-filter-layout--left-right>.filters:last-of-type {
-	order: 3;
 }
 
 @media screen and (max-width: 782px) {
@@ -299,7 +288,6 @@
 	.modula-gallery-filter-layout--left-right>.filters {
 		max-width: none;
 		width: 100%;
-		order: 0;
 	}
 
 	.modula-gallery-filter-layout--left>.filters .modula_menu__list,
@@ -307,6 +295,11 @@
 	.modula-gallery-filter-layout--left-right>.filters .modula_menu__list {
 		flex-direction: row;
 		flex-wrap: wrap;
+	}
+
+	/* Stacked, every bar sits above the tiles. */
+	#{$side-filter-layout} {
+		order: 1;
 	}
 }
 
@@ -324,7 +317,6 @@
 	.modula-gallery-filter-layout--left-right>.filters {
 		max-width: none;
 		width: 100%;
-		order: 0;
 	}
 
 	.modula-gallery-filter-layout--left>.filters .modula_menu__list,
@@ -332,5 +324,9 @@
 	.modula-gallery-filter-layout--left-right>.filters .modula_menu__list {
 		flex-direction: row;
 		flex-wrap: wrap;
+	}
+
+	#{$side-filter-layout} {
+		order: 1;
 	}
 }

@@ -669,7 +669,19 @@ $settings = array_merge( Modula_CPT_Fields_Helper::get_defaults(), array( 'type'
 $galleries = array();
 // The customer's eager custom grid, rendered by the classic shortcode and by Beta.
 $custom_grid_fixtures = array( 'classicCustomGrid', 'betaCustomGrid' );
-foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative', 'classicCustomGrid', 'betaCustomGrid', 'socialMasonry', 'socialCreative', 'socialBelow', 'socialFolded', 'socialHoverBuilder', 'socialStripFolded' ) as $name ) {
+// Lite editor-redesign ticket 97: side filter bars around each layout type with filters.
+$filter_sides_fixtures = array(
+	'filterSidesGrid'       => array( 'filterPositioning' => 'left_right' ),
+	'filterSidesGridLeft'   => array( 'filterPositioning' => 'left' ),
+	'filterSidesGridRight'  => array( 'filterPositioning' => 'right' ),
+	'filterSidesJustified'  => array( 'filterPositioning' => 'left_right', 'grid_type' => 'automatic' ),
+	'filterSidesCustomGrid' => array( 'filterPositioning' => 'left_right', 'type' => 'custom-grid', 'columns' => 12 ),
+	'filterSidesCreative'   => array( 'filterPositioning' => 'left_right', 'type' => 'creative-gallery' ),
+	'filterSidesUniform'    => array( 'filterPositioning' => 'left_right', 'type' => 'uniform-grid' ),
+	'filterSidesFit'        => array( 'filterPositioning' => 'left_right', 'type' => 'fit-grid' ),
+	'filterSidesPolaroid'   => array( 'filterPositioning' => 'left_right', 'type' => 'polaroid' ),
+);
+foreach ( array_merge( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative', 'classicCustomGrid', 'betaCustomGrid', 'socialMasonry', 'socialCreative', 'socialBelow', 'socialFolded', 'socialHoverBuilder', 'socialStripFolded' ), array_keys( $filter_sides_fixtures ) ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'privateAccess' === $name ? 'private' : 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'layoutStability' === $name ) {
@@ -727,6 +739,9 @@ foreach ( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classi
 				$flat['hideAllFilter'] = 1;
 			}
 		}
+	}
+	if ( isset( $filter_sides_fixtures[ $name ] ) ) {
+		$flat = array_merge( $flat, $filter_sides_fixtures[ $name ] );
 	}
 	if ( 0 === strpos( $name, 'classicCreative' ) ) {
 		// Customer setup: eager Creative Gallery whose saved `columns` is not images per row.
@@ -2378,6 +2393,7 @@ $album_visitor_ids = array(
 	// Ticket 11: album filters on members (a gallery with two), in the album's classic flat keys.
 	'filters'           => $album_visitor_filter_album( 'Album visitor filters', array( 'defaultActiveFilter' => 'sea', 'allFilterLabel' => 'Everything', 'filterTextAlignment' => 'center', 'filterLinkColor' => '#0a141e', 'filterLinkHoverColor' => '#1e140a' ) ),
 	'filtersSide'       => $album_visitor_filter_album( 'Album visitor filters side', array( 'filterPositioning' => 'left', 'hideAllFilter' => '1', 'showFilterCount' => '0' ) ),
+	'filtersLeftRight'  => $album_visitor_filter_album( 'Album visitor filters both sides', array( 'filterPositioning' => 'left_right' ) ),
 	'filtersDropdown'   => $album_visitor_filter_album( 'Album visitor filters dropdown', array( 'dropdownFilters' => '1', 'filterPositioning' => 'bottom' ) ),
 	'filtersOff'        => $album_visitor_filter_album( 'Album visitor filters off', array( 'show_filter_bar' => '0', 'defaultActiveFilter' => 'Hills' ) ),
 	'filtersSections'   => $album_visitor_filter_album( 'Album visitor filters sections', array( 'merge_items' => '0', 'album_type' => 'custom-grid' ) ),
@@ -2517,6 +2533,7 @@ $contents = array(
 	'filterClassic' => $shortcode( 'filterClassic' ),
 	'filterClassicFirst' => $shortcode( 'filterClassic' ) . $shortcode( 'filterServer' ),
 	'filterBetaFirst' => $shortcode( 'filterServer' ) . $shortcode( 'filterClassic' ),
+	'filterSides' => implode( '', array_map( $shortcode, array_keys( $filter_sides_fixtures ) ) ),
 	'layoutStability' => '<style>body:has(#e2e-layout-stage) { margin:0; } body:has(#e2e-layout-stage) header, body:has(#e2e-layout-stage) .entry-header { display:none; } #e2e-layout-stage { width:calc(100vw - 120px); max-width:1230px; margin:0 auto; font-family:Arial,sans-serif; } #e2e-layout-after { height:100px; background:#ddd; }</style><div id="e2e-layout-stage">' . $shortcode( 'layoutStability' ) . '<p id="e2e-layout-after">Content after the gallery</p></div>',
 	'layoutStabilityOffscreen' => '<div style="height:6000px" aria-hidden="true"></div>' . $shortcode( 'layoutStability' ),
 	'layoutStabilityHidden' => '<button type="button" onclick="document.getElementById(\'e2e-layout-hidden\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show Parallax tab</button><section id="e2e-layout-hidden" hidden>' . $shortcode( 'layoutStability' ) . '</section>',
@@ -2562,7 +2579,7 @@ $contents = array(
 	'albumVisitorProtected' => $album_visitor_shortcode( 'protected' ),
 	'albumVisitorGuardian' => '<h2>Guardian on</h2>' . $album_visitor_shortcode( 'guardian' ) . '<h2>Guardian off</h2>' . $album_visitor_shortcode( 'guardianOff' ),
 	'albumVisitorFilters' => $album_visitor_shortcode( 'filters' ),
-	'albumVisitorFilterBar' => '<h2>Left</h2>' . $album_visitor_shortcode( 'filtersSide' ) . '<h2>Dropdown below</h2>' . $album_visitor_shortcode( 'filtersDropdown' ) . '<h2>Bar off</h2>' . $album_visitor_shortcode( 'filtersOff' ) . '<h2>Sections</h2>' . $album_visitor_shortcode( 'filtersSections' ) . '<h2>Slider</h2>' . $album_visitor_shortcode( 'filtersSlider' ),
+	'albumVisitorFilterBar' => '<h2>Left</h2>' . $album_visitor_shortcode( 'filtersSide' ) . '<h2>Left and right</h2>' . $album_visitor_shortcode( 'filtersLeftRight' ) . '<h2>Dropdown below</h2>' . $album_visitor_shortcode( 'filtersDropdown' ) . '<h2>Bar off</h2>' . $album_visitor_shortcode( 'filtersOff' ) . '<h2>Sections</h2>' . $album_visitor_shortcode( 'filtersSections' ) . '<h2>Slider</h2>' . $album_visitor_shortcode( 'filtersSlider' ),
 	'albumVisitorFilterPhone' => '<h2>Collapse on phones</h2>' . $album_visitor_shortcode( 'filtersCollapse' ) . '<h2>Dropdown on phones</h2>' . $album_visitor_shortcode( 'filtersMobileMenu' ),
 	'albumVisitorExtras' => '<h2>EXIF from the gallery</h2>' . $album_visitor_shortcode( 'extras' ) . '<h2>EXIF on</h2>' . $album_visitor_shortcode( 'extrasExifOn' ) . '<h2>EXIF off</h2>' . $album_visitor_shortcode( 'extrasExifOff' ),
 );

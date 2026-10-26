@@ -209,9 +209,12 @@ Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including
 hidden-All dropdowns), independent
-galleries, and classic controls alone or in either mixed classic/Beta order.
-It owns six small filtered galleries in the shared catalog. Compatible Pro
-exercises authoring and classic filters; Lite verifies the unfiltered fallback.
+galleries, classic controls alone or in either mixed classic/Beta order, and
+side bars ("Left", "Right", "Left and right") beside each layout type with
+filters, and above its tiles on a phone (`$filter_sides_fixtures`,
+`filter-bars.cjs`, which `album-visitor` shares). It owns small filtered galleries in the shared catalog. Compatible Pro
+exercises authoring, side bars and classic filters; Lite verifies the
+unfiltered fallback.
 The mixed cases also exercise modern pagination readiness and independent actions.
 Use `--spec responsive-images.spec.cjs` for saved SpeedUp and responsive delivery.
 Use `--spec mobile-crop-delivery.spec.cjs` for custom 600px crops, native encoding,
