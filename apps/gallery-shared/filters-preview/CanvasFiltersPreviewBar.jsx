@@ -26,7 +26,14 @@ function selectCanvasFilterBarInputs(state) {
 	};
 }
 
-export default function CanvasFiltersPreviewBar() {
+/**
+ * The context takes the component, not an element: an editor that names its
+ * bar otherwise provides a wrapper that passes `ariaLabel`. Without it, the
+ * Filters tab's default.
+ *
+ * @param {{ ariaLabel?: string }} props
+ */
+export default function CanvasFiltersPreviewBar({ ariaLabel }) {
 	const { settings, previewViewport, items } = useSelector(
 		selectCanvasFilterBarInputs,
 		shallowEqual
@@ -42,6 +49,7 @@ export default function CanvasFiltersPreviewBar() {
 			groupedSettings={settings}
 			previewViewport={previewViewport}
 			items={items}
+			ariaLabel={ariaLabel}
 			style={style}
 		/>
 	);
