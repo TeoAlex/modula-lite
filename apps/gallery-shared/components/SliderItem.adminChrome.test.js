@@ -1,10 +1,9 @@
 /*
- * Seam: the settings-editor tile chrome on a slider slide. A slide whose
- * caption sits on the image, or that has none, draws no chrome in the
- * gallery editor (Lite ticket 92). A host that edits its slides (Pro's Albums
- * editor: a click opens the member's panel, the trash removes it) asks for
- * the chrome on every slide (`slideChrome`); the gallery's slides do not
- * change.
+ * Seam: the settings-editor tile chrome on a slider slide. Every slide draws
+ * it (select hit, selection outline, trash), whatever its caption: the
+ * gallery editor opens the slide in the Image panel and trashes it from the
+ * canvas, Pro's Albums editor opens and removes the member (Lite ticket 92).
+ * The visitor's slides draw none.
  *
  * @jest-environment jsdom
  */
@@ -30,19 +29,19 @@ const item = {
 	imgAttributes: { width: 300, height: 200 },
 };
 
+const MOUNT_SELECTOR = '.modula-item-preview-admin-mount';
+
 /**
- * @param {Object} slider `slider.*` settings.
- * @return {Object} Preloaded state of a slider in the settings-editor preview.
+ * @param {Object} slider         `slider.*` settings.
+ * @param {string} displayContext The gallery's display context; '' for the visitor.
+ * @return {Object} Preloaded state of a one-slide slider.
  */
-function previewState(slider) {
+function sliderState(slider, displayContext) {
 	return buildPreloadedState(
 		{
 			settings: { general: { type: 'slider' }, slider },
 			items: [item],
-			metadata: {
-				galleryId: 'slide-chrome-test',
-				displayContext: SETTINGS_EDITOR_PREVIEW,
-			},
+			metadata: { galleryId: 'slide-chrome-test', displayContext },
 		},
 		null
 	);
@@ -53,11 +52,14 @@ describe('SliderItem settings-editor chrome', () => {
 	let root;
 
 	/**
-	 * @param {Object} slider  `slider.*` settings.
-	 * @param {Object} actions Host admin actions.
+	 * @param {Object} slider                                   `slider.*` settings.
+	 * @param {string} [displayContext=SETTINGS_EDITOR_PREVIEW] The gallery's display context; '' for the visitor.
 	 */
-	async function renderSlide(slider, actions) {
-		const state = previewState(slider);
+	async function renderSlide(
+		slider,
+		displayContext = SETTINGS_EDITOR_PREVIEW
+	) {
+		const state = sliderState(slider, displayContext);
 		await act(async () => {
 			root.render(
 				createElement(
@@ -65,7 +67,12 @@ describe('SliderItem settings-editor chrome', () => {
 					{ store: createGalleryStore(state) },
 					createElement(
 						GalleryPreviewAdminActionsContext.Provider,
-						{ value: actions },
+						{
+							value: {
+								selectItem: jest.fn(),
+								removeItem: jest.fn(),
+							},
+						},
 						createElement(SliderItem, {
 							itemData: item,
 							config: state.gallery.config,
@@ -93,46 +100,55 @@ describe('SliderItem settings-editor chrome', () => {
 
 	const noCaption = { imageInfo: false };
 	const captionOnImage = { imageInfo: true, imageInfoPosition: 'bot_inside' };
+	const captionOutside = {
+		imageInfo: true,
+		imageInfoPosition: 'bot_outside',
+	};
 
 	it.each([
 		['without a caption', noCaption],
 		['with its caption on the image', captionOnImage],
+		['with its caption outside the image', captionOutside],
 	])(
-		"draws a host's chrome on a slide %s, inside its image wrapper",
+		'draws one chrome on a slide %s, inside its image wrapper',
 		async (label, slider) => {
-			await renderSlide(slider, {
-				selectItem: jest.fn(),
-				removeItem: jest.fn(),
-				slideChrome: true,
-			});
+			await renderSlide(slider);
+			expect(mount.querySelectorAll(MOUNT_SELECTOR)).toHaveLength(1);
+			const wrapper = mount.querySelector('.modula-slider-image-wrapper');
 			expect(
-				mount.querySelector(
-					'.modula-slider-image-wrapper .modula-gallery-preview-item-admin__select-hit'
+				wrapper.querySelector(
+					'.modula-gallery-preview-item-admin__select-hit'
+				)
+			).not.toBeNull();
+			expect(
+				wrapper.querySelector(
+					'.modula-gallery-preview-item-admin__trash'
 				)
 			).not.toBeNull();
 		}
 	);
 
-	it.each([
-		['without a caption', noCaption],
-		['with its caption on the image', captionOnImage],
-	])('keeps a gallery slide %s without chrome', async (label, slider) => {
-		await renderSlide(slider, {
-			selectItem: jest.fn(),
-			removeItem: jest.fn(),
-		});
-		expect(
-			mount.querySelector('.modula-item-preview-admin-mount')
-		).toBeNull();
+	it('draws the chrome above a caption on the image', async () => {
+		await renderSlide(captionOnImage);
+		// Document order: the later of the two paints on top.
+		const layers = mount.querySelectorAll(`figcaption, ${MOUNT_SELECTOR}`);
+		expect(layers).toHaveLength(2);
+		expect(layers[0].tagName).toBe('FIGCAPTION');
+		expect(layers[1].matches(MOUNT_SELECTOR)).toBe(true);
 	});
 
-	it('keeps the chrome of a slide with its caption outside, as before', async () => {
-		await renderSlide(
-			{ imageInfo: true, imageInfoPosition: 'bot_outside' },
-			{ selectItem: jest.fn(), removeItem: jest.fn() }
-		);
+	it('keeps an outside caption out of the chrome, on the slide media', async () => {
+		await renderSlide(captionOutside);
 		expect(
-			mount.querySelectorAll('.modula-item-preview-admin-mount')
-		).toHaveLength(1);
+			mount.querySelector(
+				`.modula-slider-slide-media > ${MOUNT_SELECTOR}`
+			)
+		).not.toBeNull();
+		expect(mount.querySelector(`${MOUNT_SELECTOR} figcaption`)).toBeNull();
+	});
+
+	it('draws no chrome on the visitor slide', async () => {
+		await renderSlide(noCaption, '');
+		expect(mount.querySelector(MOUNT_SELECTOR)).toBeNull();
 	});
 });

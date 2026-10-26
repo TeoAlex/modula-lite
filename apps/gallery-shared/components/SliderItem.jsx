@@ -9,7 +9,6 @@
 import { useContext } from '@wordpress/element';
 import { useSelector } from 'react-redux';
 import { GalleryItemChromeContext } from '../context/GalleryItemChromeContext';
-import { GalleryPreviewAdminActionsContext } from '../context/GalleryPreviewAdminActionsContext';
 import { getGalleryItemViewModel } from '../utils/galleryItemViewModel';
 import { getTileLinkRenderOptions } from '../utils/resolveGalleryItemLink';
 import { isEmbeddedGalleryItemRow } from '../utils/embeddedGalleryItemKinds';
@@ -33,9 +32,6 @@ export default function SliderItem({ itemData, config }) {
 			s.gallery.metadata?.displayContext === 'settings-editor-preview' ||
 			s.gallery.metadata?.staticStoryLayout === true
 	);
-	// A host that edits its slides draws its chrome on every one (Lite ticket 92).
-	const slideChrome =
-		useContext(GalleryPreviewAdminActionsContext)?.slideChrome === true;
 	const renderItemChrome = useContext(GalleryItemChromeContext);
 
 	if (isEmbeddedGalleryItemRow(itemData)) {
@@ -97,7 +93,8 @@ export default function SliderItem({ itemData, config }) {
 			 */
 			suppressOverlayText
 			previewAdminToolbar={previewAdminToolbar}
-			slideChrome={slideChrome}
+			/* Every slide is selected, opened and trashed on the canvas, whatever its caption (Lite ticket 92). */
+			slideChrome
 			itemChrome={renderItemChrome ? renderItemChrome(itemData) : null}
 			eagerImageMount
 		/>
