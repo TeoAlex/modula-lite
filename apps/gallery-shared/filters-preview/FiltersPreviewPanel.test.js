@@ -63,6 +63,14 @@ describe('FiltersPreviewPanel', () => {
 		);
 	}
 
+	function chipStyle(label) {
+		const chip = Array.from(
+			mount.querySelectorAll('.modula_menu__link')
+		).find((link) => link.textContent.trim() === label);
+		expect(chip).toBeDefined();
+		return window.getComputedStyle(chip);
+	}
+
 	beforeEach(() => {
 		mount = document.createElement('div');
 		document.body.appendChild(mount);
@@ -95,6 +103,33 @@ describe('FiltersPreviewPanel', () => {
 			mount.querySelectorAll('.modula_menu__link')
 		).map((chip) => chip.textContent.replace(/\s+/g, ' ').trim());
 		expect(chips).toEqual(['All (3)', 'Beach (2)', 'City (2)']);
+	});
+
+	it('draws the chips in the set Color, and the current one in Color on hover, as the visitor does', () => {
+		renderPanel(
+			settings({
+				showFilterCount: false,
+				filterLinkColor: '#0a141e',
+				filterLinkHoverColor: '#1e140a',
+			})
+		);
+		expect(chipStyle('City').color).toBe('rgb(10, 20, 30)');
+		expect(chipStyle('Beach').color).toBe('rgb(30, 20, 10)');
+		// jsdom keeps a border colour as written; it resolves `color` only.
+		expect(chipStyle('Beach').borderBottomColor).toBe('#1e140a');
+	});
+
+	it('draws the current chip in Color when Color on hover is unset', () => {
+		renderPanel(
+			settings({ showFilterCount: false, filterLinkColor: '#0a141e' })
+		);
+		expect(chipStyle('Beach').color).toBe('rgb(10, 20, 30)');
+	});
+
+	it('leaves the chips in the default ink with no colour set', () => {
+		renderPanel(settings({ showFilterCount: false }));
+		expect(mount.querySelector('style')).toBeNull();
+		expect(chipStyle('City').color).toBe('');
 	});
 
 	it('names the bar for the editor', () => {
