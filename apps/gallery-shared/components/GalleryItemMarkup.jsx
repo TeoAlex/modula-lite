@@ -199,6 +199,7 @@ export function GalleryItemTextContent({
  * @param {import('react').ReactNode} [props.sliderCaptionNode]          - &lt;figcaption&gt; for slider image info.
  * @param {string}                    [props.sliderCaptionDescribedById] - `aria-describedby` target on slide image.
  * @param {import('react').ReactNode} [props.previewAdminToolbar]        - Settings-editor hover actions above overlays.
+ * @param {boolean}                   [props.slideChrome]                - Draw them on a slide whose caption is not outside the image too (a host's `slideChrome`).
  * @param {import('react').ReactNode} [props.itemChrome]                 - A host's chrome above the image (GalleryItemChromeContext).
  * @param {Function|null}             [props.renderItemContent]          - A host's content for a tile whose text sits on the image (GalleryItemContentContext).
  * @param {boolean}                   [props.suppressOverlayText]        - Hide overlay title/caption (story/slider own caption chrome).
@@ -216,6 +217,7 @@ export default function GalleryItemMarkup({
 	sliderCaptionNode = null,
 	sliderCaptionDescribedById = undefined,
 	previewAdminToolbar = null,
+	slideChrome = false,
 	itemChrome = null,
 	renderItemContent = null,
 	slotMeasureRef = undefined,
@@ -499,6 +501,10 @@ export default function GalleryItemMarkup({
 			{videoPreviewNode}
 			{videoPlayOverlay}
 			{insideCaptionBlock}
+			{/* Above the caption on the image, as a tile's chrome sits above its text. */}
+			{!hoistSliderChromeIntoMedia && slideChrome
+				? previewAdminMount
+				: null}
 		</>
 	);
 

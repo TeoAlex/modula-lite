@@ -46,6 +46,23 @@ function removeFromGalleryLabel(itemData) {
 }
 
 /**
+ * @param {{ isContentBlock: boolean, isFreeformShortcode: boolean, isVideoItem: boolean }} kind What the tile holds.
+ * @return {string} The gallery's accessible name of the tile's select hit.
+ */
+function selectTileLabel({ isContentBlock, isFreeformShortcode, isVideoItem }) {
+	if (isContentBlock) {
+		return __('Edit content block', 'modula-best-grid-gallery');
+	}
+	if (isFreeformShortcode) {
+		return __('Select shortcode to edit', 'modula-best-grid-gallery');
+	}
+	if (isVideoItem) {
+		return __('Select video to edit', 'modula-best-grid-gallery');
+	}
+	return __('Select image to edit', 'modula-best-grid-gallery');
+}
+
+/**
  * @param {Object} props
  * @param {Object} props.itemData     Raw item passed to GalleryItem / SliderItem.
  * @param          props.catalogIndex
@@ -127,11 +144,15 @@ export default function GalleryPreviewItemAdminToolbar({
 	const selectedClass = itemSelected ? ' is-item-selected' : '';
 	// The editor's toolbar for the selected tile (Edit, Remove); none in other hosts.
 	const SelectedTileToolbar = itemSelected ? ctx.SelectedTileToolbar : null;
+	// A host's labels on every tile (the Albums editor's member kind).
+	const TileLabels = ctx.TileLabels ?? null;
+	// A host's words for the select hit and the trash; the gallery's otherwise.
+	const hostCopy = ctx.tileCopy ? ctx.tileCopy(itemData) : null;
 
 	// A click selects; the selected tile's toolbar opens the item's panel.
 	const onSelectTile = (e) => {
 		stop(e);
-		ctx.selectItem(storeIndex);
+		ctx.selectItem(storeIndex, { shiftKey: e.shiftKey });
 	};
 
 	return (
@@ -173,28 +194,18 @@ export default function GalleryPreviewItemAdminToolbar({
 					className="modula-gallery-preview-item-admin__select-hit"
 					aria-pressed={itemSelected}
 					aria-label={
-						isContentBlock
-							? __(
-									'Edit content block',
-									'modula-best-grid-gallery'
-								)
-							: isFreeformShortcode
-								? __(
-										'Select shortcode to edit',
-										'modula-best-grid-gallery'
-									)
-								: isVideoItem
-									? __(
-											'Select video to edit',
-											'modula-best-grid-gallery'
-										)
-									: __(
-											'Select image to edit',
-											'modula-best-grid-gallery'
-										)
+						hostCopy?.select ??
+						selectTileLabel({
+							isContentBlock,
+							isFreeformShortcode,
+							isVideoItem,
+						})
 					}
 					onClick={onSelectTile}
 				/>
+			) : null}
+			{TileLabels ? (
+				<TileLabels storeIndex={storeIndex} itemData={itemData} />
 			) : null}
 			{SelectedTileToolbar ? (
 				<SelectedTileToolbar
@@ -239,11 +250,11 @@ export default function GalleryPreviewItemAdminToolbar({
 			{showTrash ? (
 				<TileTrashButton
 					className="modula-gallery-preview-item-admin__trash"
-					title={__(
-						'Remove from gallery',
-						'modula-best-grid-gallery'
-					)}
-					label={removeFromGalleryLabel(itemData)}
+					title={
+						hostCopy?.removeTitle ??
+						__('Remove from gallery', 'modula-best-grid-gallery')
+					}
+					label={hostCopy?.remove ?? removeFromGalleryLabel(itemData)}
 					onRemove={() => ctx.removeItem(storeIndex)}
 				/>
 			) : null}

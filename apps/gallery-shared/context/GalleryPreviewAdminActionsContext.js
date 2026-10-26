@@ -25,9 +25,12 @@ import { createContext } from '@wordpress/element';
  * @property {boolean}                                                      [watermarkSelectionActive]           When true, tiles can be toggled for watermark apply scope.
  * @property {(attachmentId: number) => boolean}                            [isWatermarkSelected]
  * @property {(attachmentId: number) => void}                               [toggleWatermarkSelection]
- * @property {(storeIndex: number) => void}                                 [selectItem]                         Select a tile (outline + toolbar); the toolbar opens its panel.
+ * @property {(storeIndex: number, click: { shiftKey: boolean }) => void}  [selectItem]                         Select a tile (outline + toolbar); the toolbar opens its panel. `click.shiftKey`: Shift was held.
  * @property {(storeIndex: number) => boolean}                              [isItemSelected]
  * @property {import('react').ComponentType<{storeIndex: number, itemData: Object}>} [SelectedTileToolbar] Host toolbar drawn inside the selected tile.
+ * @property {import('react').ComponentType<{storeIndex: number, itemData: Object}>} [TileLabels]          Host labels drawn on every tile (the Albums editor's member kind).
+ * @property {(itemData: Object) => { select: string, removeTitle: string, remove: string }} [tileCopy] Host words for a tile's select hit (its accessible name) and trash (title, accessible name); the gallery's otherwise.
+ * @property {boolean}                                                      [slideChrome]                        The chrome on every slider slide too (the Albums editor); the gallery editor draws it only on a slide whose caption sits outside the image (Lite ticket 92).
  */
 
 /** @type {import('react').Context<GalleryPreviewAdminActionsValue|null>} */
