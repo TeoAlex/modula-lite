@@ -2178,6 +2178,19 @@ $album_visitor_album = static function ( $title, array $members, array $flat, ar
 	return $id;
 };
 $album_visitor_nested_id = $album_visitor_album( 'Album visitor nested', array( array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Nested hills' ) ), array(), array() );
+// Ticket 11: a filtered album's members, as the Albums editor stores their filters (a comma inside a name as `&#44;`).
+$album_visitor_filter_album = static function ( $title, array $flat ) use ( $album_visitor_album, $album_visitor_galleries, $album_visitor_nested_id ) {
+	return $album_visitor_album(
+		$title,
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Filter sea', 'filters' => 'Sea,Family&#44; kids', 'width' => 4, 'height' => 4 ),
+			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Filter hills', 'filters' => 'Hills', 'width' => 4, 'height' => 4 ),
+			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Filter trips', 'filters' => 'Sea', 'width' => 4, 'height' => 4 ),
+		),
+		array_merge( array( 'enable_lightbox' => '1', 'filters' => array( 'Sea', 'Hills', 'Family, kids' ) ), $flat ),
+		array( 'beta', 'gate' )
+	);
+};
 $album_visitor_pair = array(
 	array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Pair sea' ),
 	array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Pair hills' ),
@@ -2362,12 +2375,23 @@ $album_visitor_ids = array(
 	'extras'        => $album_visitor_album( 'Album visitor extras', $album_visitor_extras_member, array( 'enable_lightbox' => '1', 'displayExif' => 'default' ), array( 'beta', 'gate' ) ),
 	'extrasExifOn'  => $album_visitor_album( 'Album visitor extras EXIF on', $album_visitor_extras_member, array( 'enable_lightbox' => '1', 'displayExif' => 'on' ), array( 'beta', 'gate' ) ),
 	'extrasExifOff' => $album_visitor_album( 'Album visitor extras EXIF off', $album_visitor_extras_member, array( 'enable_lightbox' => '1', 'displayExif' => 'off' ), array( 'beta', 'gate' ) ),
+	// Ticket 11: album filters on members (a gallery with two), in the album's classic flat keys.
+	'filters'           => $album_visitor_filter_album( 'Album visitor filters', array( 'defaultActiveFilter' => 'sea', 'allFilterLabel' => 'Everything', 'filterTextAlignment' => 'center', 'filterLinkColor' => '#0a141e', 'filterLinkHoverColor' => '#1e140a' ) ),
+	'filtersSide'       => $album_visitor_filter_album( 'Album visitor filters side', array( 'filterPositioning' => 'left', 'hideAllFilter' => '1', 'showFilterCount' => '0' ) ),
+	'filtersDropdown'   => $album_visitor_filter_album( 'Album visitor filters dropdown', array( 'dropdownFilters' => '1', 'filterPositioning' => 'bottom' ) ),
+	'filtersOff'        => $album_visitor_filter_album( 'Album visitor filters off', array( 'show_filter_bar' => '0', 'defaultActiveFilter' => 'Hills' ) ),
+	'filtersSections'   => $album_visitor_filter_album( 'Album visitor filters sections', array( 'merge_items' => '0', 'album_type' => 'custom-grid' ) ),
+	'filtersSlider'     => $album_visitor_filter_album( 'Album visitor filters slider', array( 'album_type' => 'slider' ) ),
+	'filtersCollapse'   => $album_visitor_filter_album( 'Album visitor filters collapse', array( 'enableCollapsibleFilters' => '1', 'collapsibleActionText' => 'Pick a filter' ) ),
+	'filtersMobileMenu' => $album_visitor_filter_album( 'Album visitor filters phone menu', array( 'enableMobileDropdownFilters' => '1' ) ),
 	'classic'    => $album_visitor_album( 'Album visitor classic', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
 	'gateOff'    => $album_visitor_album( 'Album visitor gate off', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'beta' ) ),
 	'filterOnly' => $album_visitor_album( 'Album visitor filter only', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
 );
 // The links album as the Albums editor saves it, with grouped settings; the grid album keeps classic settings only.
 wp_update_post( array( 'ID' => $album_visitor_ids['links'] ) );
+// Ticket 11: the main filtered album too, so its filters reach the visitor through the grouped settings.
+wp_update_post( array( 'ID' => $album_visitor_ids['filters'] ) );
 // The protected album's WordPress password, as the album password module syncs it, without the save hooks.
 global $wpdb;
 if ( 1 !== $wpdb->update( $wpdb->posts, array( 'post_password' => $album_visitor_login['password'] ), array( 'ID' => $album_visitor_ids['protected'] ) ) ) {
@@ -2515,6 +2539,9 @@ $contents = array(
 	'albumVisitorDownloads' => '<h2>Downloads</h2>' . $album_visitor_shortcode( 'downloads' ) . '<h2>Slider downloads</h2>' . $album_visitor_shortcode( 'downloadsSlider' ),
 	'albumVisitorProtected' => $album_visitor_shortcode( 'protected' ),
 	'albumVisitorGuardian' => '<h2>Guardian on</h2>' . $album_visitor_shortcode( 'guardian' ) . '<h2>Guardian off</h2>' . $album_visitor_shortcode( 'guardianOff' ),
+	'albumVisitorFilters' => $album_visitor_shortcode( 'filters' ),
+	'albumVisitorFilterBar' => '<h2>Left</h2>' . $album_visitor_shortcode( 'filtersSide' ) . '<h2>Dropdown below</h2>' . $album_visitor_shortcode( 'filtersDropdown' ) . '<h2>Bar off</h2>' . $album_visitor_shortcode( 'filtersOff' ) . '<h2>Sections</h2>' . $album_visitor_shortcode( 'filtersSections' ) . '<h2>Slider</h2>' . $album_visitor_shortcode( 'filtersSlider' ),
+	'albumVisitorFilterPhone' => '<h2>Collapse on phones</h2>' . $album_visitor_shortcode( 'filtersCollapse' ) . '<h2>Dropdown on phones</h2>' . $album_visitor_shortcode( 'filtersMobileMenu' ),
 	'albumVisitorExtras' => '<h2>EXIF from the gallery</h2>' . $album_visitor_shortcode( 'extras' ) . '<h2>EXIF on</h2>' . $album_visitor_shortcode( 'extrasExifOn' ) . '<h2>EXIF off</h2>' . $album_visitor_shortcode( 'extrasExifOff' ),
 );
 $pages = array();

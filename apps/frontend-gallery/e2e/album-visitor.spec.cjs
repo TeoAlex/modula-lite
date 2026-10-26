@@ -1,5 +1,5 @@
 /**
- * Album visitor frontend (Pro album-frontend tickets 01–10): which albums
+ * Album visitor frontend (Pro album-frontend tickets 01–11): which albums
  * render with the new frontend, Beta Grid, Custom grid and Slider albums as
  * visitors see them, their layout settings (responsive columns, sections,
  * "Galleries to show", width, lazy load), their member text, image count
@@ -10,12 +10,14 @@
  * sibling navigation, in Beta and mixed trees, downloads: each member's
  * button, Download all and the album's ZIP, protection: the password
  * form and Image Guardian, and what the extensions add to the lightbox:
- * EXIF, the license, video and fullscreen, with the gallery lightbox's events.
+ * EXIF, the license, video and fullscreen, with the gallery lightbox's events,
+ * and the album filter bar: filtering members, its counts, default filter
+ * and settings, per section, on phones, and none on a Slider album.
  *
  * Fixtures (wordpress.php, "Album visitor frontend"): Beta Grid, Custom grid,
  * Slider, responsive, sections, limited, lazy, text, Motion, lightbox,
- * download, password-protected, Image Guardian and extras (EXIF, license,
- * video, fullscreen) albums whose rollout gate the visitor fixture turns on, a classic album, a Beta album
+ * download, password-protected, Image Guardian, extras (EXIF, license,
+ * video, fullscreen) and filtered albums whose rollout gate the visitor fixture turns on, a classic album, a Beta album
  * with the gate off, a filter-only Beta album on a page where the
  * visitor fixture turns `modula_album_takeover_ui` on, and two nested trees
  * (`tree`: a Beta parent with Beta, classic and Beta children; a classic
@@ -1820,6 +1822,218 @@ test("a gallery member's lightbox shows its EXIF as the album asks, its license,
 			caption(exifOff).locator('.modula-image-licensing-caption')
 		).toBeVisible();
 		await expect(caption(exifOff).locator('.modula-exif')).toHaveCount(0);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+/** Every member of a filtered album fixture, in album order (`$album_visitor_filter_album`). */
+const FILTERED_MEMBERS = Object.freeze([
+	'Filter sea',
+	'Filter hills',
+	'Filter trips',
+]);
+
+/**
+ * Expects an album, or one of its sections, to show these members' tiles only.
+ *
+ * @param {import('@playwright/test').Locator} album
+ * @param {string[]}                           titles Member titles, in tile order.
+ */
+async function expectMembers(album, titles) {
+	// One member link per tile, on every layout (a Custom grid tile nests two `.modula-item`).
+	await expect(
+		album.locator('a[data-modula-album-member]:visible')
+	).toHaveCount(titles.length);
+	for (const title of titles) {
+		await expect(album.getByText(title, { exact: true })).toBeVisible();
+	}
+}
+
+/**
+ * @param {import('@playwright/test').Locator} scope A filter bar, or the album around it.
+ * @param {string}                             value A filter name, or `all`.
+ * @return {import('@playwright/test').Locator} Its link.
+ */
+function filterLink(scope, value) {
+	return scope.locator(`a[data-filter="${value}"]`);
+}
+
+test("an album's filter bar opens on its default filter, counts a member under each of its filters, shows only a chosen filter's members, All shows everyone, and the lightbox opens a shown member's own images", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorFilters
+	);
+	try {
+		const album = visitorAlbum(page, albums.filters);
+		const bar = album.locator('.filters');
+		await expect(bar).toHaveCount(1);
+		// A gallery with two filters counts under each; All counts every member.
+		await expect(filterLink(bar, 'all')).toHaveText('Everything (3)');
+		await expect(filterLink(bar, 'Sea')).toHaveText('Sea (2)');
+		await expect(filterLink(bar, 'Hills')).toHaveText('Hills (1)');
+		await expect(filterLink(bar, 'Family, kids')).toHaveText(
+			'Family, kids (1)'
+		);
+		// "Selected by default" names it in lower case, as a gallery matches it.
+		await expect(filterLink(bar, 'Sea')).toHaveAttribute(
+			'aria-current',
+			'true'
+		);
+		await expectMembers(album, ['Filter sea', 'Filter trips']);
+
+		// Above the tiles, centred, its links in the link color and the current one in the hover color.
+		expect(await isAbove(bar, album.locator('.modula-item').first())).toBe(
+			true
+		);
+		await expect(bar.locator('.modula_menu__list')).toHaveCSS(
+			'justify-content',
+			'center'
+		);
+		await expect(filterLink(bar, 'Hills')).toHaveCSS(
+			'color',
+			'rgb(10, 20, 30)'
+		);
+		await expect(filterLink(bar, 'Sea')).toHaveCSS(
+			'color',
+			'rgb(30, 20, 10)'
+		);
+		await evidence.capture(page, 'album-filter-bar-default');
+
+		await filterLink(bar, 'Family, kids').click();
+		await expectMembers(album, ['Filter sea']);
+		await filterLink(bar, 'all').click();
+		await expectMembers(album, FILTERED_MEMBERS);
+		await filterLink(bar, 'Hills').click();
+		await expectMembers(album, ['Filter hills']);
+		await evidence.capture(page, 'album-filter-bar-hills');
+
+		// The one member shown opens its own gallery's images, not the hidden members':
+		// the classic gallery holds the fixture's images from the fourth on.
+		const firstHillsImage = 4;
+		await album.locator('a[data-modula-album-member]').click();
+		const lightbox = page.locator('.modula-fancybox-container');
+		const selected = lightbox.locator(
+			'.fancybox__slide.is-selected img:not(.is-clone)'
+		);
+		await expect(selected).toHaveAttribute(
+			'src',
+			new RegExp(`/image-${firstHillsImage}\\.jpg\\?mip=1$`)
+		);
+		for (
+			let number = firstHillsImage + 1;
+			number <= albums.lightboxCount;
+			number++
+		) {
+			await page.keyboard.press('ArrowRight');
+			await expect(selected).toHaveAttribute(
+				'src',
+				new RegExp(`/image-${number}\\.jpg\\?mip=1$`)
+			);
+		}
+		await page.keyboard.press('Escape');
+		await expect(lightbox).toHaveCount(0);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test("each filter setting changes an album's bar as a gallery's: on the left with no All and no counts, a dropdown below the tiles, one bar per section, and none on a Slider album", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorFilterBar
+	);
+	try {
+		// Left of the tiles ("Left and right" puts both bars on the right of a
+		// Grid's tiles, in galleries too: Lite editor-redesign ticket 97).
+		// Hide All shows every member with no filter current.
+		const side = visitorAlbum(page, albums.filtersSide);
+		const sideBar = side.locator('.filters');
+		await expect(sideBar).toHaveCount(1);
+		await expectMembers(side, FILTERED_MEMBERS);
+		await expect(filterLink(sideBar, 'all')).toHaveCount(0);
+		await expect(sideBar.locator('.modula_menu__count')).toHaveCount(0);
+		await expect(sideBar.locator('a[aria-current]')).toHaveCount(0);
+		const [barBox, itemsBox] = await Promise.all([
+			sideBar.boundingBox(),
+			side.locator('.modula-items').boundingBox(),
+		]);
+		expect(barBox.x + barBox.width).toBeLessThanOrEqual(itemsBox.x + 1);
+		await filterLink(sideBar, 'Hills').click();
+		await expectMembers(side, ['Filter hills']);
+
+		// Dropdown, below the tiles.
+		const dropdown = visitorAlbum(page, albums.filtersDropdown);
+		const select = dropdown.locator('select.filters__select');
+		await expect(select.locator('option')).toHaveText([
+			'All (3)',
+			'Sea (2)',
+			'Hills (1)',
+			'Family, kids (1)',
+		]);
+		expect(
+			await isAbove(dropdown.locator('.modula-item').last(), select)
+		).toBe(true);
+		await select.selectOption({ label: 'Sea (2)' });
+		await expectMembers(dropdown, ['Filter sea', 'Filter trips']);
+
+		// "Show the filter bar" off: no bar, and its default filter doesn't apply.
+		const off = visitorAlbum(page, albums.filtersOff);
+		await expectMembers(off, FILTERED_MEMBERS);
+		await expect(off.locator('.filters')).toHaveCount(0);
+
+		// A Custom grid album with "Merge galleries and albums" off: each section is its own gallery, with its own bar over its own members.
+		const albumsSection = page.locator(
+			`#modula-album-${albums.filtersSections}-albums`
+		);
+		const galleriesSection = visitorAlbum(page, albums.filtersSections);
+		await expect(
+			filterLink(albumsSection.locator('.filters'), 'all')
+		).toHaveText('All (1)');
+		await expect(
+			filterLink(galleriesSection.locator('.filters'), 'all')
+		).toHaveText('All (2)');
+		await filterLink(galleriesSection.locator('.filters'), 'Hills').click();
+		await expectMembers(galleriesSection, ['Filter hills']);
+		await expectMembers(albumsSection, ['Filter trips']);
+		await evidence.capture(page, 'album-filter-bar-settings');
+
+		// A Slider album shows no bar and slides through every member.
+		const slider = visitorAlbum(page, albums.filtersSlider);
+		await expect(slider.locator('.modula-item').first()).toBeVisible();
+		await expect(slider.locator('.filters')).toHaveCount(0);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test("on a phone, an album's bar collapses behind its action text, or turns into a dropdown, as a gallery's", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorFilterPhone,
+		{ width: 375, height: 800 }
+	);
+	try {
+		const collapse = visitorAlbum(page, albums.filtersCollapse);
+		const toggle = collapse.getByRole('button', { name: 'Pick a filter' });
+		await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+		await expect(filterLink(collapse, 'Hills')).toBeHidden();
+		await toggle.click();
+		await filterLink(collapse, 'Hills').click();
+		await expectMembers(collapse, ['Filter hills']);
+
+		const phoneMenu = visitorAlbum(page, albums.filtersMobileMenu);
+		await phoneMenu
+			.locator('select.filters__select')
+			.selectOption({ label: 'Family, kids (1)' });
+		await expectMembers(phoneMenu, ['Filter sea']);
+		await evidence.capture(page, 'album-filter-bar-phone');
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}

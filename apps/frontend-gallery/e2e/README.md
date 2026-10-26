@@ -174,7 +174,9 @@ being followed (the custom URL's request is answered in the browser). Each
 album-frontend ticket extends this spec. Its nested trees (`albums.visitor.tree`)
 are albums created with their `post_parent`, with Back to album on: a Beta parent
 with a Beta, a classic and a Beta child, and a classic parent with a Beta and a
-classic child; the spec walks them through their standalone pages.
+classic child; the spec walks them through their standalone pages. Its
+filtered albums (`$album_visitor_filter_album`) share three members tagged
+with album filters, one with two, and differ only in their filter bar settings.
 Use `--spec gallery-sort-popover.spec.cjs` for the canvas toolbar's Sort
 popover (Compatible Pro): "Sort · <mode>", the Sort by radios and their arrow
 keys, Escape back to the button (also with Select multiple on or an image
