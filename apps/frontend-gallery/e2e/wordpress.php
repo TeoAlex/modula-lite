@@ -2141,7 +2141,8 @@ foreach ( array( 'beta' => $images, 'classic' => array_slice( $images, 3 ) ) as 
 }
 $album_visitor_custom_url = 'https://example.invalid/album-visitor-custom/';
 // $flags: 'beta' stores `_modula_beta`; 'gate' opts the album in to the rollout gate.
-$album_visitor_album = static function ( $title, array $members, array $flat, array $flags ) use ( $run ) {
+// $parent: the album it is nested in (`post_parent`), as the Albums editors set it.
+$album_visitor_album = static function ( $title, array $members, array $flat, array $flags, $parent = 0 ) use ( $run ) {
 	$meta = array( 'modula-album-galleries' => $members );
 	if ( in_array( 'beta', $flags, true ) ) {
 		$meta['_modula_beta'] = 1;
@@ -2149,7 +2150,7 @@ $album_visitor_album = static function ( $title, array $members, array $flat, ar
 	if ( in_array( 'gate', $flags, true ) ) {
 		$meta['_modula_e2e_album_visitor_frontend'] = $run;
 	}
-	$id = modula_e2e_insert( array( 'post_type' => 'modula-album', 'post_status' => 'publish', 'post_title' => $title, 'meta_input' => $meta ) );
+	$id = modula_e2e_insert( array( 'post_type' => 'modula-album', 'post_status' => 'publish', 'post_title' => $title, 'post_parent' => $parent, 'meta_input' => $meta ) );
 	// After the insert, so the save hooks store no grouped settings: an album Convert left classic.
 	update_post_meta( $id, 'modula-album-settings', array_merge( array( 'album_type' => 'grid', 'merge_items' => '1', 'type' => '3', 'gutter' => 24, 'tablet_gutter' => 24, 'mobile_gutter' => 24 ), $flat ) );
 	return $id;
@@ -2307,6 +2308,36 @@ wp_update_post( array( 'ID' => $album_visitor_ids['links'] ) );
 $album_visitor_url = static function ( $id ) {
 	return function_exists( 'modula_album_member_public_url' ) ? modula_album_member_public_url( $id ) : '';
 };
+// Ticket 07: nested trees, with Back to album on and the album navigation. A Beta parent (lightbox
+// off, navigation above and below) lists a gallery, then a Beta child with its own lightbox (no
+// close button, the strip on the left), a classic child and a Beta child; a classic parent (lightbox off, as its template
+// links a nested album only then; navigation below) lists a Beta child and a classic child.
+// Parents first, so the children are inserted with their `post_parent`.
+$album_visitor_tree = array(
+	'parent'        => $album_visitor_album( 'Album visitor tree', array(), array( 'enable_lightbox' => '0', 'back_to_album_button' => '1', 'albums_navigation' => 'above_below' ), array( 'beta', 'gate' ) ),
+	'classicParent' => $album_visitor_album( 'Album visitor classic tree', array(), array( 'enable_lightbox' => '0', 'back_to_album_button' => '1', 'albums_navigation' => 'below' ), array() ),
+);
+$album_visitor_child = static function ( $title, $parent, array $flat, array $flags ) use ( $album_visitor_album, $album_visitor_galleries ) {
+	return $album_visitor_album( $title, array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => $title . ' sea' ) ), $flat, $flags, $parent );
+};
+$album_visitor_tree += array(
+	'first'        => $album_visitor_child( 'Album visitor tree alps', $album_visitor_tree['parent'], array( 'enable_lightbox' => '1', 'lightbox_close' => '0', 'enable_thumbs' => '1', 'autostart_thumbs' => '1', 'lightbox_thumbsPosition' => 'left' ), array( 'beta', 'gate' ) ),
+	'middle'       => $album_visitor_child( 'Album visitor tree hills', $album_visitor_tree['parent'], array( 'enable_lightbox' => '1' ), array() ),
+	'last'         => $album_visitor_child( 'Album visitor tree lakes', $album_visitor_tree['parent'], array( 'enable_lightbox' => '1' ), array( 'beta', 'gate' ) ),
+	'betaChild'    => $album_visitor_child( 'Album visitor classic tree beta', $album_visitor_tree['classicParent'], array( 'enable_lightbox' => '1' ), array( 'beta', 'gate' ) ),
+	'classicChild' => $album_visitor_child( 'Album visitor classic tree classic', $album_visitor_tree['classicParent'], array( 'enable_lightbox' => '1' ), array() ),
+);
+$album_visitor_tree_member = static function ( $name ) use ( $album_visitor_tree ) {
+	return array( 'id' => $album_visitor_tree[ $name ], 'itemType' => 'modula-album', 'title' => get_the_title( $album_visitor_tree[ $name ] ) );
+};
+update_post_meta( $album_visitor_tree['parent'], 'modula-album-galleries', array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Tree sea' ), $album_visitor_tree_member( 'first' ), $album_visitor_tree_member( 'middle' ), $album_visitor_tree_member( 'last' ) ) );
+update_post_meta( $album_visitor_tree['classicParent'], 'modula-album-galleries', array( $album_visitor_tree_member( 'betaChild' ), $album_visitor_tree_member( 'classicChild' ) ) );
+// What a member links (its public page) and what the navigation and Back to album link (its permalink).
+$album_visitor_tree_catalog = array();
+foreach ( $album_visitor_tree as $name => $id ) {
+	$album_visitor_tree_catalog[ $name ] = array( 'id' => $id, 'url' => $album_visitor_url( $id ), 'permalink' => get_permalink( $id ), 'title' => get_the_title( $id ) );
+}
+$album_visitor_tree_catalog['gallery'] = array( 'id' => $album_visitor_galleries['beta'], 'url' => $album_visitor_url( $album_visitor_galleries['beta'] ) );
 $albums['visitor'] = array_merge(
 	$album_visitor_ids,
 	array(
@@ -2317,6 +2348,7 @@ $albums['visitor'] = array_merge(
 		'firstImageUrl' => wp_get_original_image_url( $images[0]['id'] ),
 		'cover'         => basename( get_attached_file( $attachments[1]['id'] ), '.jpg' ),
 		'cursorUrl'     => wp_get_attachment_image_url( $attachments[0]['id'], 'full' ),
+		'tree'          => $album_visitor_tree_catalog,
 	)
 );
 $album_visitor_shortcode = static function ( $name ) use ( $album_visitor_ids ) {

@@ -171,7 +171,10 @@ visitor, which albums render with the new frontend and which keep the classic
 album, the Grid columns, gutter, covers and titles, a gallery member opening its
 own images in the lightbox, and a nested album, custom URL and standalone page
 being followed (the custom URL's request is answered in the browser). Each
-album-frontend ticket extends this spec.
+album-frontend ticket extends this spec. Its nested trees (`albums.visitor.tree`)
+are albums created with their `post_parent`, with Back to album on: a Beta parent
+with a Beta, a classic and a Beta child, and a classic parent with a Beta and a
+classic child; the spec walks them through their standalone pages.
 Use `--spec gallery-sort-popover.spec.cjs` for the canvas toolbar's Sort
 popover (Compatible Pro): "Sort · <mode>", the Sort by radios and their arrow
 keys, Escape back to the button (also with Select multiple on or an image

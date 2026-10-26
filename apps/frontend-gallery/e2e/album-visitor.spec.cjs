@@ -1,18 +1,21 @@
 /**
- * Album visitor frontend (Pro album-frontend tickets 01–06): which albums
+ * Album visitor frontend (Pro album-frontend tickets 01–07): which albums
  * render with the new frontend, Beta Grid, Custom grid and Slider albums as
  * visitors see them, their layout settings (responsive columns, sections,
  * "Galleries to show", width, lazy load), their member text, image count
  * and cursor, what their Motion puts on the tiles (no animation is
- * measured; the maintainer checks the motion itself), and the lightbox a
- * gallery member opens: its toolbar, close button, thumbnail strip and share.
+ * measured; the maintainer checks the motion itself), the lightbox a
+ * gallery member opens: its toolbar, close button, thumbnail strip and
+ * share, and nested albums: their standalone pages, Back to album and the
+ * sibling navigation, in Beta and mixed trees.
  *
  * Fixtures (wordpress.php, "Album visitor frontend"): Beta Grid, Custom grid,
  * Slider, responsive, sections, limited, lazy, text, Motion and lightbox
  * albums whose rollout gate the visitor fixture turns on, a classic album, a Beta album
- * with the gate off, and a filter-only Beta album on a page where the
- * visitor fixture turns `modula_album_takeover_ui` on. Cleanup removes them
- * with the run.
+ * with the gate off, a filter-only Beta album on a page where the
+ * visitor fixture turns `modula_album_takeover_ui` on, and two nested trees
+ * (`tree`: a Beta parent with Beta, classic and Beta children; a classic
+ * parent with a Beta and a classic child). Cleanup removes them with the run.
  */
 const fs = require('fs');
 const path = require('path');
@@ -950,6 +953,261 @@ test('a migrated album whose classic effect matches no preset plays that effect 
 		// The tile's link opens the member's images, as every album tile does.
 		await item.locator('a.gallery-link[data-modula-album-member]').click();
 		await expect(page.locator('.modula-fancybox-container')).toBeVisible();
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+const tree = albums.tree;
+
+/**
+ * @param {string} url A tree album's public page (`url`, what a member links) or permalink (what the navigation links).
+ * @return {string} The link followed from a tree with Back to album on.
+ */
+function withBackToAlbum(url) {
+	return `${url}?back_to_album=1`;
+}
+
+/**
+ * The album navigation blocks on an album page: each links the album's
+ * previous and next siblings, or leaves one out.
+ *
+ * @param {import('@playwright/test').Locator} blocks   `.modula-albums-navigation-buttons` of the album.
+ * @param {number}                             count    Blocks the parent's position prints (above & below: 2).
+ * @param {Object}                             siblings Tree albums the links lead to: `previous` and `next`, each optional.
+ */
+async function expectAlbumNavigation(blocks, count, siblings) {
+	const { previous, next } = siblings;
+	await expect(blocks).toHaveCount(count);
+	for (const block of await blocks.all()) {
+		const previousLink = block.locator('a.modula-prev-album-button');
+		const nextLink = block.locator('a.modula-next-album-button');
+		await expect(previousLink).toHaveCount(previous ? 1 : 0);
+		await expect(nextLink).toHaveCount(next ? 1 : 0);
+		if (previous) {
+			await expect(previousLink).toHaveAttribute(
+				'href',
+				withBackToAlbum(previous.permalink)
+			);
+			await expect(previousLink).toHaveText(previous.title);
+		}
+		if (next) {
+			await expect(nextLink).toHaveAttribute(
+				'href',
+				withBackToAlbum(next.permalink)
+			);
+			await expect(nextLink).toHaveText(next.title);
+		}
+	}
+}
+
+/**
+ * @param {import('@playwright/test').Locator} upper
+ * @param {import('@playwright/test').Locator} lower
+ * @return {Promise<boolean>} Whether `upper` is drawn above `lower`, as the visitor sees them.
+ */
+async function isAbove(upper, lower) {
+	const [upperBox, lowerBox] = await Promise.all([
+		upper.boundingBox(),
+		lower.boundingBox(),
+	]);
+	return upperBox.y + upperBox.height <= lowerBox.y + 1;
+}
+
+test('a Beta album standalone page renders with the new frontend, and a nested album opens its page with its own lightbox, Back to album and its siblings above and below, across a classic sibling and back', async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(evidence, tree.parent.url);
+	try {
+		// The parent's standalone page: the Album visitor frontend, its assets in the head.
+		const parent = visitorAlbum(page, tree.parent.id);
+		await expect(parent.locator('.modula-item')).toHaveCount(4);
+		await expect(classicAlbum(page, tree.parent.id)).toHaveCount(0);
+		await expect(
+			page.locator(
+				'head link[rel="stylesheet"][href*="modula-gallery-bootstrap"]'
+			)
+		).toHaveCount(1);
+		// A top-level album has no navigation, and no Back to album.
+		await expect(
+			page.locator(
+				'.modula-albums-navigation-buttons, .modula-back-to-album-button'
+			)
+		).toHaveCount(0);
+
+		const firstLink = parent.locator(
+			`a[data-modula-album-member="${tree.first.id}"]`
+		);
+		await expect(firstLink).toHaveAttribute(
+			'href',
+			withBackToAlbum(tree.first.url)
+		);
+		await Promise.all([
+			page.waitForURL(withBackToAlbum(tree.first.url)),
+			firstLink.click(),
+		]);
+
+		// A Beta child: the parent's navigation above and below its album, Back to album last.
+		const first = visitorAlbum(page, tree.first.id);
+		await expect(first.locator('.modula-item')).toHaveCount(1);
+		const blocks = first.locator('.modula-albums-navigation-buttons');
+		await expectAlbumNavigation(blocks, 2, { next: tree.middle });
+		const items = first.locator('.modula-items');
+		expect(await isAbove(blocks.first(), items)).toBe(true);
+		expect(await isAbove(items, blocks.last())).toBe(true);
+		const back = first.locator('a.modula-back-to-album-button');
+		await expect(back).toHaveCount(1);
+		await expect(back).toHaveAttribute('href', tree.parent.permalink);
+		await expect(back).toHaveText('Back to Album');
+		expect(await isAbove(blocks.last(), back)).toBe(true);
+		await evidence.capture(page, 'nested-album-navigation');
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await evidence.capture(page, 'nested-album-navigation-dark');
+		await page.emulateMedia({ colorScheme: 'light' });
+
+		// Its gallery opens in the nested album's own lightbox (ticket 06): the
+		// toolbar without its close button, the strip on the left.
+		await first.locator('a[data-modula-album-member]').click();
+		const lightbox = page.locator(
+			`.modula-fancybox-container.modula-lightbox-album-${tree.first.id}`
+		);
+		await expect(lightbox).toBeVisible();
+		await expect(
+			lightbox.locator('.fancybox__slide.is-selected img:not(.is-clone)')
+		).toHaveAttribute('src', albums.firstImageUrl);
+		await expect(lightbox.locator('.f-carousel__toolbar')).toBeVisible();
+		await expect(lightbox.locator('[data-fancybox-close]')).toHaveCount(0);
+		await expect(
+			lightbox.locator('[data-modula-thumbs-sidebar="left"]')
+		).toBeVisible();
+		await evidence.capture(page, 'nested-album-lightbox');
+		await page.keyboard.press('Escape');
+		await expect(lightbox).toHaveCount(0);
+
+		// Next, to the classic sibling: the classic album, with the same navigation.
+		await Promise.all([
+			page.waitForURL(withBackToAlbum(tree.middle.permalink)),
+			blocks.first().locator('a.modula-next-album-button').click(),
+		]);
+		const middle = classicAlbum(page, tree.middle.id);
+		await expect(middle.locator('.modula-item')).toHaveCount(1);
+		await expectAlbumNavigation(
+			middle.locator('.modula-albums-navigation-buttons'),
+			2,
+			{ previous: tree.first, next: tree.last }
+		);
+		await expect(
+			middle.locator('a.modula-back-to-album-button')
+		).toHaveAttribute('href', tree.parent.permalink);
+		// To compare with the Beta child's page above.
+		await evidence.capture(page, 'nested-classic-album-navigation');
+
+		// Next again, to the last Beta child: only a previous sibling.
+		await Promise.all([
+			page.waitForURL(withBackToAlbum(tree.last.permalink)),
+			middle.locator('a.modula-next-album-button').first().click(),
+		]);
+		const last = visitorAlbum(page, tree.last.id);
+		await expect(last.locator('.modula-item')).toHaveCount(1);
+		await expectAlbumNavigation(
+			last.locator('.modula-albums-navigation-buttons'),
+			2,
+			{ previous: tree.middle }
+		);
+
+		// Back to album returns to the parent.
+		await Promise.all([
+			page.waitForURL(tree.parent.permalink),
+			last.locator('a.modula-back-to-album-button').click(),
+		]);
+		await expect(
+			visitorAlbum(page, tree.parent.id).locator('.modula-item')
+		).toHaveCount(4);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test("a Beta album nested in a classic album shows the classic parent's navigation below it and Back to album to the classic parent, and its classic sibling links back", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		tree.classicParent.url
+	);
+	try {
+		const parent = classicAlbum(page, tree.classicParent.id);
+		const childLink = parent.locator(
+			`a[href="${withBackToAlbum(tree.betaChild.url)}"]`
+		);
+		await expect(childLink).toHaveCount(1);
+		await Promise.all([
+			page.waitForURL(withBackToAlbum(tree.betaChild.url)),
+			childLink.click(),
+		]);
+
+		// The parent places its navigation below only.
+		const child = visitorAlbum(page, tree.betaChild.id);
+		await expect(child.locator('.modula-item')).toHaveCount(1);
+		const blocks = child.locator('.modula-albums-navigation-buttons');
+		await expectAlbumNavigation(blocks, 1, { next: tree.classicChild });
+		expect(await isAbove(child.locator('.modula-items'), blocks)).toBe(
+			true
+		);
+		await expect(
+			child.locator('a.modula-back-to-album-button')
+		).toHaveAttribute('href', tree.classicParent.permalink);
+
+		await Promise.all([
+			page.waitForURL(withBackToAlbum(tree.classicChild.permalink)),
+			blocks.locator('a.modula-next-album-button').click(),
+		]);
+		const sibling = classicAlbum(page, tree.classicChild.id);
+		await expectAlbumNavigation(
+			sibling.locator('.modula-albums-navigation-buttons'),
+			1,
+			{ previous: tree.betaChild }
+		);
+		await Promise.all([
+			page.waitForURL(tree.classicParent.permalink),
+			sibling.locator('a.modula-back-to-album-button').click(),
+		]);
+		await expect(classicAlbum(page, tree.classicParent.id)).toBeVisible();
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test("with the album's lightbox off, a gallery member opens its standalone page, which renders with the new gallery frontend", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(evidence, tree.parent.url);
+	try {
+		const galleryLink = visitorAlbum(page, tree.parent.id).locator(
+			`a[data-modula-album-member="${tree.gallery.id}"]`
+		);
+		await expect(galleryLink).toHaveAttribute(
+			'href',
+			withBackToAlbum(tree.gallery.url)
+		);
+		await Promise.all([
+			page.waitForURL(withBackToAlbum(tree.gallery.url)),
+			galleryLink.click(),
+		]);
+		const gallery = page.locator(`#modula-${tree.gallery.id}`);
+		await expect(
+			page.locator(
+				`script[data-modula-gallery][data-modula-gallery-id="modula-${tree.gallery.id}"]`
+			)
+		).toHaveCount(1);
+		await expect(gallery).toHaveClass(/\bmodula-gallery-initialized\b/);
+		await expect(gallery.locator('.modula-item')).toHaveCount(
+			albums.lightboxCount
+		);
+		// The gallery prints "Back to album" through its items hooks, then its
+		// mount replaces the root's content: Lite editor-redesign ticket 94
+		// adds the assertion with its fix.
+		await evidence.capture(page, 'nested-gallery-standalone');
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}
