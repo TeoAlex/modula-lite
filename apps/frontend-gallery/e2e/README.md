@@ -163,19 +163,22 @@ visitor frontend, which is active here while the other album specs stay
 parked. The seed adds two galleries and albums of its own: a stored Beta Grid
 album, one with the lightbox off, a classic album, a Beta album with the
 rollout gate off, and a filter-only Beta album. Pro's
-`modula_album_visitor_frontend` gate defaults to off; the visitor fixture turns
-it on only for the run's albums that carry `_modula_e2e_album_visitor_frontend`,
-and turns `modula_album_takeover_ui` on only while the run's page with
-`_modula_e2e_album_takeover_ui` renders. The spec checks, as an anonymous
+`modula_album_visitor_frontend` gate defaults to on (album-frontend ticket 12),
+so every stored Beta album on the site renders with the new frontend; the
+visitor fixture turns it off only for the run's albums that carry
+`_modula_e2e_album_visitor_gate_off`, and turns `modula_album_takeover_ui` on
+only while the run's page with `_modula_e2e_album_takeover_ui` renders.
+The spec checks, as an anonymous
 visitor, which albums render with the new frontend and which keep the classic
 album, the Grid columns, gutter, covers and titles, a gallery member opening its
 own images in the lightbox, and a nested album, custom URL and standalone page
 being followed (the custom URL's request is answered in the browser). Each
 album-frontend ticket extends this spec. Its nested trees (`albums.visitor.tree`)
 are albums created with their `post_parent`, with Back to album on: a Beta parent
-with a Beta, a classic and a Beta child, and a classic parent with a Beta and a
-classic child; the spec walks them through their standalone pages. Its
-filtered albums (`$album_visitor_filter_album`) share three members tagged
+with a Beta, a classic and a Beta child, a classic parent with a Beta and a
+classic child, and a Beta parent whose Beta and classic children have "Merge
+galleries and albums" off; the spec walks them through their standalone pages.
+Its filtered albums (`$album_visitor_filter_album`) share three members tagged
 with album filters, one with two, and differ only in their filter bar settings.
 Use `--spec gallery-sort-popover.spec.cjs` for the canvas toolbar's Sort
 popover (Compatible Pro): "Sort · <mode>", the Sort by radios and their arrow

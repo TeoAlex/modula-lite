@@ -2126,8 +2126,8 @@ $albums = array(
 );
 
 // Album visitor frontend (Pro album-frontend ticket 01). A stored Beta album renders with the new
-// frontend while its rollout gate is on; the visitor fixture turns the gate on for the run's albums
-// that opt in with `_modula_e2e_album_visitor_frontend`, so every other album keeps its renderer.
+// frontend while its rollout gate is on, its default since ticket 12; the visitor fixture turns the
+// gate off for the run's albums that opt out with `_modula_e2e_album_visitor_gate_off`.
 $album_visitor_galleries = array();
 foreach ( array( 'beta' => $images, 'classic' => array_slice( $images, 3 ) ) as $kind => $rows ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'publish', 'post_title' => 'Album visitor ' . $kind . ' gallery' ) );
@@ -2162,15 +2162,15 @@ $album_visitor_login = array(
 	'username' => 'e2e-album-visitor',
 	'text'     => 'Members only: type the album password.',
 );
-// $flags: 'beta' stores `_modula_beta`; 'gate' opts the album in to the rollout gate.
+// $flags: 'beta' stores `_modula_beta`; 'gate-off' turns the rollout gate off for the album.
 // $parent: the album it is nested in (`post_parent`), as the Albums editors set it.
 $album_visitor_album = static function ( $title, array $members, array $flat, array $flags, $parent = 0 ) use ( $run ) {
 	$meta = array( 'modula-album-galleries' => $members );
 	if ( in_array( 'beta', $flags, true ) ) {
 		$meta['_modula_beta'] = 1;
 	}
-	if ( in_array( 'gate', $flags, true ) ) {
-		$meta['_modula_e2e_album_visitor_frontend'] = $run;
+	if ( in_array( 'gate-off', $flags, true ) ) {
+		$meta['_modula_e2e_album_visitor_gate_off'] = $run;
 	}
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-album', 'post_status' => 'publish', 'post_title' => $title, 'post_parent' => $parent, 'meta_input' => $meta ) );
 	// After the insert, so the save hooks store no grouped settings: an album Convert left classic.
@@ -2188,7 +2188,7 @@ $album_visitor_filter_album = static function ( $title, array $flat ) use ( $alb
 			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Filter trips', 'filters' => 'Sea', 'width' => 4, 'height' => 4 ),
 		),
 		array_merge( array( 'enable_lightbox' => '1', 'filters' => array( 'Sea', 'Hills', 'Family, kids' ) ), $flat ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	);
 };
 $album_visitor_pair = array(
@@ -2204,7 +2204,7 @@ $album_visitor_ids = array(
 			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Visitor trips' ),
 		),
 		array( 'enable_lightbox' => '1' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	'links'      => $album_visitor_album(
 		'Album visitor links',
@@ -2213,7 +2213,7 @@ $album_visitor_ids = array(
 			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Visitor standalone' ),
 		),
 		array( 'enable_lightbox' => '0' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 02: each member keeps its stored cell, in 12 columns.
 	'customGrid' => $album_visitor_album(
@@ -2225,7 +2225,7 @@ $album_visitor_ids = array(
 		),
 		// Responsive off: the gallery's custom grid flows into tablet columns in a column 768px wide or less.
 		array( 'album_type' => 'custom-grid', 'enable_lightbox' => '1', 'enable_responsive' => '0' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	'slider'     => $album_visitor_album(
 		'Album visitor slider',
@@ -2242,7 +2242,7 @@ $album_visitor_ids = array(
 			'slider_centerMode'   => '0',
 			'slider_slidesToShow' => '1',
 		),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 03: tablet and phone columns and gutters at the album's own breakpoints.
 	'responsive' => $album_visitor_album(
@@ -2253,7 +2253,7 @@ $album_visitor_ids = array(
 			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Wide trips' ),
 		),
 		array( 'enable_responsive' => '1', 'tablet_columns' => '2', 'mobile_columns' => '1', 'tablet_gutter' => 12, 'mobile_gutter' => 6, 'treat_as_tablet_under' => 1100, 'treat_as_phone_under' => 700 ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 03: "Merge galleries and albums" off, with the sections' labels.
 	'sections'   => $album_visitor_album(
@@ -2264,7 +2264,7 @@ $album_visitor_ids = array(
 			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Section hills' ),
 		),
 		array( 'merge_items' => '0', 'albums_title_label' => 'Sub-albums', 'galleries_title_label' => 'Collections', 'enable_lightbox' => '1' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 03: "Galleries to show" 1, merged, so the list stops at the second gallery; a custom width.
 	'limit'      => $album_visitor_album(
@@ -2275,10 +2275,10 @@ $album_visitor_ids = array(
 			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Limit hills' ),
 		),
 		array( 'max_galleries_count' => 1, 'album_width' => 'custom', 'width' => '500px' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 03: lazy load, below a tall block, mounts as it nears the viewport.
-	'lazy'       => $album_visitor_album( 'Album visitor lazy', $album_visitor_pair, array( 'lazy_load' => '1' ), array( 'beta', 'gate' ) ),
+	'lazy'       => $album_visitor_album( 'Album visitor lazy', $album_visitor_pair, array( 'lazy_load' => '1' ), array( 'beta' ) ),
 	// Ticket 04: text under the image with rgba colors, per-device sizes, the image count and a cursor.
 	'textUnder'  => $album_visitor_album(
 		'Album visitor text under',
@@ -2287,7 +2287,7 @@ $album_visitor_ids = array(
 			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Count trips' ),
 		),
 		array( 'effect' => 'under', 'contentPlacement' => 'below-image', 'titleColor' => 'rgba(200, 30, 30, 0.8)', 'titleFontSize' => 20, 'mobileTitleFontSize' => 11, 'captionColor' => '#123456', 'captionFontSize' => 15, 'mobileCaptionFontSize' => 9, 'backgroundColor' => 'rgba(10, 20, 30, 0.5)', 'hoverPadding' => 16, 'display_image_count' => '1', 'imageCountColor' => 'rgba(255, 200, 0, 0.9)', 'imageCountFontSize' => 13, 'cursor' => 'crosshair' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 04: text on the image with the default colors, the caption hidden, and an uploaded cursor.
 	'textOver'   => $album_visitor_album(
@@ -2298,7 +2298,7 @@ $album_visitor_ids = array(
 		),
 		// Ticket 05: the gallery's still hover holds the text on the image, so its look stays checkable without a hover.
 		array( 'effect' => 'pufrobo', 'motion_hover' => 'none-with-captions', 'contentPlacement' => 'inside-image', 'hide_description' => '1', 'cursor' => 'custom', 'uploadCursor' => $attachments[0]['id'] ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 05: a new album's Motion (auto: Flip wave and Tilt on a Grid album), Darken on hover, still on phones.
 	'motionPreset' => $album_visitor_album(
@@ -2308,7 +2308,7 @@ $album_visitor_ids = array(
 			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Preset hills' ),
 		),
 		array( 'motion_entrance' => 'auto', 'motion_hover' => 'auto', 'motion_speed' => 'normal', 'motion_phones' => '0', 'dimOverlay' => '1', 'hoverColor' => 'rgba(0, 0, 0, 0.4)', 'contentPlacement' => 'inside-image', 'enable_lightbox' => '1' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 05: a migrated album whose classic effect (Layla) matches no preset, so it plays the effect (custom).
 	'motionCustom' => $album_visitor_album(
@@ -2318,21 +2318,21 @@ $album_visitor_ids = array(
 			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Classic hills' ),
 		),
 		array( 'effect' => 'layla', 'hoverColor' => '#1e3a8a', 'hoverOpacity' => 50, 'hoverPadding' => 20, 'enable_lightbox' => '1' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 06: the lightbox toolbar without its close button, the strip on the right, sharing on two networks.
 	'lightboxShare' => $album_visitor_album(
 		'Album visitor lightbox share',
 		array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Share sea' ) ),
 		array( 'enable_lightbox' => '1', 'lightbox_close' => '0', 'enable_thumbs' => '1', 'autostart_thumbs' => '1', 'lightbox_thumbsPosition' => 'right', 'enable_share' => '1', 'lightbox_facebook' => '1', 'lightbox_email' => '1', 'lightboxEmailSubject' => 'Album visitor share', 'lightboxEmailMessage' => 'See %%image_link%%' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 06: the lightbox with its toolbar off and the strip on the left.
 	'lightboxBare'  => $album_visitor_album(
 		'Album visitor lightbox bare',
 		array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Bare sea' ) ),
 		array( 'enable_lightbox' => '1', 'lightbox_toolbar' => '0', 'enable_share' => '1', 'enable_thumbs' => '1', 'autostart_thumbs' => '1', 'lightbox_thumbsPosition' => 'left' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 08: every download setting, on an album in two sections (a nested album, then a gallery).
 	'downloads'  => $album_visitor_album(
@@ -2342,39 +2342,39 @@ $album_visitor_ids = array(
 			array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => 'Download trips' ),
 		),
 		array( 'merge_items' => '0', 'albums_title_label' => 'Sub-albums', 'galleries_title_label' => 'Collections', 'enable_lightbox' => '1', 'enable_download_albums' => '1', 'download_gallery_button_albums' => '1', 'download_gallery_button_position_albums' => 'top_right', 'download_gallery_button_color_albums' => 'rgba(255, 51, 102, 0.8)', 'download_all_gallery_button_albums' => '1', 'download_all_lightbox_button_albums' => '1', 'download_image_sizes_albums' => 'medium', 'download_all_label_albums' => 'Take the album', 'download_all_position_albums' => 'above_below_gallery', 'download_all_hposition_albums' => 'right', 'download_all_gallery_button_icon_albums' => '1', 'download_all_gallery_icon_color_albums' => '', 'download_all_color_albums' => '#112233', 'download_all_background_color_albums' => '#ffcc00', 'custom_zip_name_albums' => 'e2e-album-downloads-%%album_id%%' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 08: a Slider album's member button, and no Download all with its toggle off.
 	'downloadsSlider' => $album_visitor_album(
 		'Album visitor downloads slider',
 		array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Download slide' ) ),
 		array( 'album_type' => 'slider', 'enable_lightbox' => '1', 'enable_download_albums' => '1', 'download_gallery_button_albums' => '1', 'download_gallery_button_position_albums' => 'bottom_left', 'download_gallery_button_color_albums' => '#00aa55', 'download_all_gallery_button_albums' => '0' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 09: a password that asks for a username too, with its protect text (its post_password is set below).
 	'protected'   => $album_visitor_album(
 		'Album visitor protected',
 		array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Locked sea' ) ),
 		array( 'enable_lightbox' => '1', 'enable_password' => '1', 'password' => $album_visitor_login['password'], 'password_protect_username' => $album_visitor_login['username'], 'password_protect_text' => $album_visitor_login['text'] ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 09: Image Guardian with every switch on, and with every switch off.
 	'guardian'    => $album_visitor_album(
 		'Album visitor guardian',
 		array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Guarded sea' ) ),
 		array( 'enable_lightbox' => '1', 'protection' => '1', 'blur_protection' => '1', 'url_protection' => '1' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	'guardianOff' => $album_visitor_album(
 		'Album visitor guardian off',
 		array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Open sea' ) ),
 		array( 'enable_lightbox' => '1', 'protection' => '0', 'blur_protection' => '0', 'url_protection' => '0' ),
-		array( 'beta', 'gate' )
+		array( 'beta' )
 	),
 	// Ticket 10: the extras gallery behind each "Show EXIF data" choice.
-	'extras'        => $album_visitor_album( 'Album visitor extras', $album_visitor_extras_member, array( 'enable_lightbox' => '1', 'displayExif' => 'default' ), array( 'beta', 'gate' ) ),
-	'extrasExifOn'  => $album_visitor_album( 'Album visitor extras EXIF on', $album_visitor_extras_member, array( 'enable_lightbox' => '1', 'displayExif' => 'on' ), array( 'beta', 'gate' ) ),
-	'extrasExifOff' => $album_visitor_album( 'Album visitor extras EXIF off', $album_visitor_extras_member, array( 'enable_lightbox' => '1', 'displayExif' => 'off' ), array( 'beta', 'gate' ) ),
+	'extras'        => $album_visitor_album( 'Album visitor extras', $album_visitor_extras_member, array( 'enable_lightbox' => '1', 'displayExif' => 'default' ), array( 'beta' ) ),
+	'extrasExifOn'  => $album_visitor_album( 'Album visitor extras EXIF on', $album_visitor_extras_member, array( 'enable_lightbox' => '1', 'displayExif' => 'on' ), array( 'beta' ) ),
+	'extrasExifOff' => $album_visitor_album( 'Album visitor extras EXIF off', $album_visitor_extras_member, array( 'enable_lightbox' => '1', 'displayExif' => 'off' ), array( 'beta' ) ),
 	// Ticket 11: album filters on members (a gallery with two), in the album's classic flat keys.
 	'filters'           => $album_visitor_filter_album( 'Album visitor filters', array( 'defaultActiveFilter' => 'sea', 'allFilterLabel' => 'Everything', 'filterTextAlignment' => 'center', 'filterLinkColor' => '#0a141e', 'filterLinkHoverColor' => '#1e140a' ) ),
 	'filtersSide'       => $album_visitor_filter_album( 'Album visitor filters side', array( 'filterPositioning' => 'left', 'hideAllFilter' => '1', 'showFilterCount' => '0' ) ),
@@ -2384,9 +2384,9 @@ $album_visitor_ids = array(
 	'filtersSlider'     => $album_visitor_filter_album( 'Album visitor filters slider', array( 'album_type' => 'slider' ) ),
 	'filtersCollapse'   => $album_visitor_filter_album( 'Album visitor filters collapse', array( 'enableCollapsibleFilters' => '1', 'collapsibleActionText' => 'Pick a filter' ) ),
 	'filtersMobileMenu' => $album_visitor_filter_album( 'Album visitor filters phone menu', array( 'enableMobileDropdownFilters' => '1' ) ),
-	'classic'    => $album_visitor_album( 'Album visitor classic', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
-	'gateOff'    => $album_visitor_album( 'Album visitor gate off', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'beta' ) ),
-	'filterOnly' => $album_visitor_album( 'Album visitor filter only', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
+	'classic'    => $album_visitor_album( 'Album visitor classic', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array() ),
+	'gateOff'    => $album_visitor_album( 'Album visitor gate off', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'beta', 'gate-off' ) ),
+	'filterOnly' => $album_visitor_album( 'Album visitor filter only', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array() ),
 );
 // The links album as the Albums editor saves it, with grouped settings; the grid album keeps classic settings only.
 wp_update_post( array( 'ID' => $album_visitor_ids['links'] ) );
@@ -2407,24 +2407,38 @@ $album_visitor_url = static function ( $id ) {
 // links a nested album only then; navigation below) lists a Beta child and a classic child.
 // Parents first, so the children are inserted with their `post_parent`.
 $album_visitor_tree = array(
-	'parent'        => $album_visitor_album( 'Album visitor tree', array(), array( 'enable_lightbox' => '0', 'back_to_album_button' => '1', 'albums_navigation' => 'above_below' ), array( 'beta', 'gate' ) ),
+	'parent'        => $album_visitor_album( 'Album visitor tree', array(), array( 'enable_lightbox' => '0', 'back_to_album_button' => '1', 'albums_navigation' => 'above_below' ), array( 'beta' ) ),
 	'classicParent' => $album_visitor_album( 'Album visitor classic tree', array(), array( 'enable_lightbox' => '0', 'back_to_album_button' => '1', 'albums_navigation' => 'below' ), array() ),
 );
 $album_visitor_child = static function ( $title, $parent, array $flat, array $flags ) use ( $album_visitor_album, $album_visitor_galleries ) {
 	return $album_visitor_album( $title, array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => $title . ' sea' ) ), $flat, $flags, $parent );
 };
 $album_visitor_tree += array(
-	'first'        => $album_visitor_child( 'Album visitor tree alps', $album_visitor_tree['parent'], array( 'enable_lightbox' => '1', 'lightbox_close' => '0', 'enable_thumbs' => '1', 'autostart_thumbs' => '1', 'lightbox_thumbsPosition' => 'left' ), array( 'beta', 'gate' ) ),
+	'first'        => $album_visitor_child( 'Album visitor tree alps', $album_visitor_tree['parent'], array( 'enable_lightbox' => '1', 'lightbox_close' => '0', 'enable_thumbs' => '1', 'autostart_thumbs' => '1', 'lightbox_thumbsPosition' => 'left' ), array( 'beta' ) ),
 	'middle'       => $album_visitor_child( 'Album visitor tree hills', $album_visitor_tree['parent'], array( 'enable_lightbox' => '1' ), array() ),
-	'last'         => $album_visitor_child( 'Album visitor tree lakes', $album_visitor_tree['parent'], array( 'enable_lightbox' => '1' ), array( 'beta', 'gate' ) ),
-	'betaChild'    => $album_visitor_child( 'Album visitor classic tree beta', $album_visitor_tree['classicParent'], array( 'enable_lightbox' => '1' ), array( 'beta', 'gate' ) ),
+	'last'         => $album_visitor_child( 'Album visitor tree lakes', $album_visitor_tree['parent'], array( 'enable_lightbox' => '1' ), array( 'beta' ) ),
+	'betaChild'    => $album_visitor_child( 'Album visitor classic tree beta', $album_visitor_tree['classicParent'], array( 'enable_lightbox' => '1' ), array( 'beta' ) ),
 	'classicChild' => $album_visitor_child( 'Album visitor classic tree classic', $album_visitor_tree['classicParent'], array( 'enable_lightbox' => '1' ), array() ),
 );
+// Ticket 12: a Beta parent (navigation above and below) whose children turn "Merge galleries and
+// albums" off, a Beta one then a classic one, each listing a nested album and a gallery: two
+// labelled sections on each child's page.
+$album_visitor_tree['sectionsParent'] = $album_visitor_album( 'Album visitor sections tree', array(), array( 'enable_lightbox' => '0', 'back_to_album_button' => '1', 'albums_navigation' => 'above_below' ), array( 'beta' ) );
+$album_visitor_sections_child         = static function ( $title, array $flags ) use ( $album_visitor_album, $album_visitor_galleries, $album_visitor_nested_id, $album_visitor_tree ) {
+	$members = array(
+		array( 'id' => $album_visitor_nested_id, 'itemType' => 'modula-album', 'title' => $title . ' trips' ),
+		array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => $title . ' sea' ),
+	);
+	return $album_visitor_album( $title, $members, array( 'enable_lightbox' => '1', 'merge_items' => '0', 'albums_title_label' => 'Trips', 'galleries_title_label' => 'Seas' ), $flags, $album_visitor_tree['sectionsParent'] );
+};
+$album_visitor_tree['sectionsBeta']    = $album_visitor_sections_child( 'Album visitor sections beta', array( 'beta' ) );
+$album_visitor_tree['sectionsClassic'] = $album_visitor_sections_child( 'Album visitor sections classic', array() );
 $album_visitor_tree_member = static function ( $name ) use ( $album_visitor_tree ) {
 	return array( 'id' => $album_visitor_tree[ $name ], 'itemType' => 'modula-album', 'title' => get_the_title( $album_visitor_tree[ $name ] ) );
 };
 update_post_meta( $album_visitor_tree['parent'], 'modula-album-galleries', array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Tree sea' ), $album_visitor_tree_member( 'first' ), $album_visitor_tree_member( 'middle' ), $album_visitor_tree_member( 'last' ) ) );
 update_post_meta( $album_visitor_tree['classicParent'], 'modula-album-galleries', array( $album_visitor_tree_member( 'betaChild' ), $album_visitor_tree_member( 'classicChild' ) ) );
+update_post_meta( $album_visitor_tree['sectionsParent'], 'modula-album-galleries', array( $album_visitor_tree_member( 'sectionsBeta' ), $album_visitor_tree_member( 'sectionsClassic' ) ) );
 // What a member links (its public page) and what the navigation and Back to album link (its permalink).
 $album_visitor_tree_catalog = array();
 foreach ( $album_visitor_tree as $name => $id ) {

@@ -166,24 +166,24 @@ add_action( 'init', static function () {
 } );
 
 /**
- * Whether `$post_id` opted in to an album visitor fixture with `$meta_key`, for the locked run.
+ * Whether the seed marked `$post_id` with `$meta_key` for an album visitor fixture, for the locked run.
  *
  * @param int    $post_id  Album or page ID.
- * @param string $meta_key Opt-in meta the seed stores with the run ID.
+ * @param string $meta_key Marker meta the seed stores with the run ID (an opt-in or an opt-out).
  * @return bool
  */
-function modula_e2e_album_visitor_opted_in( $post_id, $meta_key ) {
+function modula_e2e_album_visitor_marked( $post_id, $meta_key ) {
 	$lock = get_option( 'modula_wordpress_e2e_lock' );
 	$run  = is_array( $lock ) ? (string) ( $lock['run'] ?? '' ) : '';
 	return '' !== $run && $post_id > 0 && get_post_meta( $post_id, $meta_key, true ) === $run;
 }
 
-// Pro's Album visitor frontend rollout gate, on only for the locked run's albums that opt in
-// (album visitor spec): the site's other albums, Beta or not, keep their renderer.
+// Pro's Album visitor frontend rollout gate, on by default since album-frontend ticket 12: off only
+// for the locked run's albums that opt out (album visitor spec's Beta album with the gate off).
 add_filter(
 	'modula_album_visitor_frontend',
 	static function ( $enabled, $album_id ) {
-		return $enabled || modula_e2e_album_visitor_opted_in( (int) $album_id, '_modula_e2e_album_visitor_frontend' );
+		return $enabled && ! modula_e2e_album_visitor_marked( (int) $album_id, '_modula_e2e_album_visitor_gate_off' );
 	},
 	10,
 	2
@@ -197,7 +197,7 @@ add_filter(
 		if ( is_admin() || ! did_action( 'wp' ) ) {
 			return $forced;
 		}
-		return $forced || modula_e2e_album_visitor_opted_in( get_queried_object_id(), '_modula_e2e_album_takeover_ui' );
+		return $forced || modula_e2e_album_visitor_marked( get_queried_object_id(), '_modula_e2e_album_takeover_ui' );
 	}
 );
 

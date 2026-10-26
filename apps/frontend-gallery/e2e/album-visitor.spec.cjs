@@ -17,11 +17,14 @@
  * Fixtures (wordpress.php, "Album visitor frontend"): Beta Grid, Custom grid,
  * Slider, responsive, sections, limited, lazy, text, Motion, lightbox,
  * download, password-protected, Image Guardian, extras (EXIF, license,
- * video, fullscreen) and filtered albums whose rollout gate the visitor fixture turns on, a classic album, a Beta album
- * with the gate off, a filter-only Beta album on a page where the
- * visitor fixture turns `modula_album_takeover_ui` on, and two nested trees
+ * video, fullscreen) and filtered Beta albums, a classic album, a Beta album
+ * whose rollout gate the visitor fixture turns off (the gate is on by
+ * default since ticket 12), a filter-only Beta album on a page where the
+ * visitor fixture turns `modula_album_takeover_ui` on, and three nested trees
  * (`tree`: a Beta parent with Beta, classic and Beta children; a classic
- * parent with a Beta and a classic child). Cleanup removes them with the run.
+ * parent with a Beta and a classic child; a Beta parent whose Beta and
+ * classic children have "Merge galleries and albums" off). Cleanup removes
+ * them with the run.
  */
 const fs = require('fs');
 const path = require('path');
@@ -98,7 +101,7 @@ async function openVisitorPage(evidence, url, viewport, options = {}) {
 	return { visitor, page, scripts };
 }
 
-test('only a stored Beta album with the gate on renders with the album visitor frontend', async ({
+test('only a stored Beta album renders with the album visitor frontend, unless its rollout gate is turned off', async ({
 	evidence,
 }) => {
 	const { visitor, page, scripts } = await openVisitorPage(
@@ -1197,6 +1200,83 @@ test("a Beta album nested in a classic album shows the classic parent's navigati
 			sibling.locator('a.modula-back-to-album-button').click(),
 		]);
 		await expect(classicAlbum(page, tree.classicParent.id)).toBeVisible();
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test('a nested album with "Merge galleries and albums" off prints the navigation above after its first section\'s heading, and the navigation below and Back to album after its last section, Beta as the classic album', async ({
+	evidence,
+}) => {
+	const cases = [
+		{
+			album: tree.sectionsBeta,
+			siblings: { next: tree.sectionsClassic },
+			// The Album visitor frontend's shell holds both sections.
+			root: (page) => page.locator('[data-modula-album-visitor]'),
+			visitorShells: 1,
+			capture: 'nested-album-sections-beta',
+		},
+		{
+			album: tree.sectionsClassic,
+			siblings: { previous: tree.sectionsBeta },
+			// The classic album's sections (`Album_Sections::container_ids()`).
+			root: (page) =>
+				page.locator(
+					`#jtg-album-${tree.sectionsClassic.id}-albums, #jtg-album-${tree.sectionsClassic.id}`
+				),
+			visitorShells: 0,
+			capture: 'nested-album-sections-classic',
+		},
+	];
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		withBackToAlbum(cases[0].album.permalink)
+	);
+	try {
+		for (const [index, caseData] of cases.entries()) {
+			const { album, siblings, root, visitorShells, capture } = caseData;
+			if (index > 0) {
+				await page.goto(withBackToAlbum(album.permalink));
+			}
+			// The Beta child renders with the new frontend, the classic child with the classic album.
+			await expect(
+				page.locator('[data-modula-album-visitor]')
+			).toHaveCount(visitorShells);
+			const sections = root(page);
+
+			// Two sections, nested albums first, one tile each.
+			const headings = sections.locator('h3.modula-item-album-title');
+			await expect(headings).toHaveText(['Trips', 'Seas']);
+			const tiles = sections.locator('.modula-item');
+			await expect(tiles.first()).toBeVisible();
+
+			const blocks = sections.locator(
+				'.modula-albums-navigation-buttons'
+			);
+			await expectAlbumNavigation(blocks, 2, siblings);
+			const back = sections.locator('a.modula-back-to-album-button');
+			await expect(back).toHaveCount(1);
+			await expect(back).toHaveAttribute(
+				'href',
+				tree.sectionsParent.permalink
+			);
+
+			// Polled: the classic album's script lays its tiles out after load.
+			const order = [
+				// Above: under the first heading, over the first section's tile and the second heading.
+				[headings.first(), blocks.first()],
+				[blocks.first(), tiles.first()],
+				[blocks.first(), headings.last()],
+				// Below: under the last section's tile, then Back to album.
+				[tiles.last(), blocks.last()],
+				[blocks.last(), back],
+			];
+			for (const [upper, lower] of order) {
+				await expect.poll(() => isAbove(upper, lower)).toBe(true);
+			}
+			await evidence.capture(page, capture);
+		}
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}

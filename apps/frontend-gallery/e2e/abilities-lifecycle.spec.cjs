@@ -102,20 +102,25 @@ test('MCP lifecycle preserves editor composition, hides/restores album members a
 			expect((await members()).members.map((row) => row.id)).toContain(
 				id
 			);
+			// The album stores `_modula_beta`, so visitors get Pro's Album visitor frontend.
+			const albumShell = publicPage.locator(
+				`#jtg-album-${result.album}[data-modula-album-visitor]`
+			);
+			const albumTiles = albumShell.locator(
+				`#modula-album-${result.album} .modula-item`
+			);
 			await publicPage.goto(result.album_page);
-			await expect(
-				publicPage.locator(`#jtg-album-${result.album} .modula-item`)
-			).toHaveCount(1);
+			await expect(albumTiles).toHaveCount(1);
 			await act('trash', 'trash-again');
 			await publicPage.reload();
+			// With its only member trashed, the album prints its empty message instead of its shell.
 			await expect(
-				publicPage.locator(`#jtg-album-${result.album} .modula-item`)
-			).toHaveCount(0);
+				publicPage.getByText('There are no items to display.')
+			).toBeVisible();
+			await expect(albumShell).toHaveCount(0);
 			await act('restore', 'restore-again', { status: 'publish' });
 			await publicPage.reload();
-			await expect(
-				publicPage.locator(`#jtg-album-${result.album} .modula-item`)
-			).toHaveCount(1);
+			await expect(albumTiles).toHaveCount(1);
 		}
 		const source = await call(page, 'modula/read-gallery', { id }, session);
 		const duplicateInput = {
