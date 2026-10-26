@@ -1445,12 +1445,17 @@ class Shortcode {
 				}
 			</style>
 		</noscript>
+		<?php
+		// The visitor bundle mounts React into the gallery root, which replaces the root's children, so
+		// the items hooks print around the root to stay on the page (Back to album, schema.org, other
+		// plugins' output). A callback whose output the React tree draws itself (such as Pro's gallery
+		// title and Download all) skips Beta, by the 'beta' display context these pass or by its own check.
+		do_action( 'modula_shortcode_before_items', $settings['flat'], null, $images, 'beta' );
+		?>
 		<div id="modula-<?php echo esc_attr( $gallery_id ); ?>" class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" style="<?php echo esc_attr( $shell_style ); ?>" data-modula-lazy-load="<?php echo false === ( $settings['grouped']['performance']['lazyLoad'] ?? true ) ? '0' : '1'; ?>">
-			<?php do_action( 'modula_shortcode_before_items', $settings['flat'] ); ?>
 			<div class="modula-items">
 				<?php $this->render_items( $images, $settings['flat'], $gallery_id ); ?>
 			</div>
-			<?php do_action( 'modula_shortcode_after_items', $settings['flat'], null, $images, 'beta' ); ?>
 		</div>
 		<script type="application/json" data-modula-gallery-id="modula-<?php echo esc_attr( $gallery_id ); ?>" data-modula-gallery>
 			<?php
@@ -1460,6 +1465,8 @@ class Shortcode {
 			?>
 		</script>
 		<?php
+		// After the bootstrap JSON, which stays the root's next sibling (the data loader's lookup for a root without an id).
+		do_action( 'modula_shortcode_after_items', $settings['flat'], null, $images, 'beta' );
 		do_action( 'modula_after_gallery', $settings['flat'] );
 
 		return ob_get_clean();

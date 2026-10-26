@@ -175,7 +175,9 @@ own images in the lightbox, and a nested album, custom URL and standalone page
 being followed (the custom URL's request is answered in the browser). Each
 album-frontend ticket extends this spec. Its nested trees (`albums.visitor.tree`)
 are albums created with their `post_parent`, with Back to album on: a Beta parent
-with a Beta, a classic and a Beta child, a classic parent with a Beta and a
+with a Beta gallery (its title and Download all above and below on, so its page
+shows what its items hooks print next to the mount without doubling them) and a
+Beta, a classic and a Beta child, a classic parent with a Beta and a
 classic child, and a Beta parent whose Beta and classic children have "Merge
 galleries and albums" off; the spec walks them through their standalone pages.
 Its filtered albums (`$album_visitor_filter_album`) share three members tagged

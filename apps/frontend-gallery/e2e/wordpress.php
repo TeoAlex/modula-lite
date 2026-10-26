@@ -2436,7 +2436,15 @@ $album_visitor_tree['sectionsClassic'] = $album_visitor_sections_child( 'Album v
 $album_visitor_tree_member = static function ( $name ) use ( $album_visitor_tree ) {
 	return array( 'id' => $album_visitor_tree[ $name ], 'itemType' => 'modula-album', 'title' => get_the_title( $album_visitor_tree[ $name ] ) );
 };
-update_post_meta( $album_visitor_tree['parent'], 'modula-album-galleries', array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Tree sea' ), $album_visitor_tree_member( 'first' ), $album_visitor_tree_member( 'middle' ), $album_visitor_tree_member( 'last' ) ) );
+// Lite editor-redesign ticket 94: the Beta parent's gallery prints its title and Download all above
+// and below, which its React tree draws, and Back to album and schema.org, which only its items hooks
+// print, so its page shows what the hooks print next to the mount without doubling the React parts.
+$album_visitor_tree_gallery = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'publish', 'post_title' => 'Album visitor tree gallery' ) );
+update_post_meta( $album_visitor_tree_gallery, 'modula-settings', array_merge( $settings, array( 'show_gallery_title' => 1, 'enable_download' => 1, 'download_all_gallery_button' => 1, 'download_all_position' => 'above_below_gallery' ) ) );
+update_post_meta( $album_visitor_tree_gallery, 'modula-images', $images );
+wp_update_post( array( 'ID' => $album_visitor_tree_gallery ) );
+update_post_meta( $album_visitor_tree_gallery, '_modula_beta', 1 );
+update_post_meta( $album_visitor_tree['parent'], 'modula-album-galleries', array( array( 'id' => $album_visitor_tree_gallery, 'itemType' => 'modula-gallery', 'title' => 'Tree sea' ), $album_visitor_tree_member( 'first' ), $album_visitor_tree_member( 'middle' ), $album_visitor_tree_member( 'last' ) ) );
 update_post_meta( $album_visitor_tree['classicParent'], 'modula-album-galleries', array( $album_visitor_tree_member( 'betaChild' ), $album_visitor_tree_member( 'classicChild' ) ) );
 update_post_meta( $album_visitor_tree['sectionsParent'], 'modula-album-galleries', array( $album_visitor_tree_member( 'sectionsBeta' ), $album_visitor_tree_member( 'sectionsClassic' ) ) );
 // What a member links (its public page) and what the navigation and Back to album link (its permalink).
@@ -2444,7 +2452,7 @@ $album_visitor_tree_catalog = array();
 foreach ( $album_visitor_tree as $name => $id ) {
 	$album_visitor_tree_catalog[ $name ] = array( 'id' => $id, 'url' => $album_visitor_url( $id ), 'permalink' => get_permalink( $id ), 'title' => get_the_title( $id ) );
 }
-$album_visitor_tree_catalog['gallery'] = array( 'id' => $album_visitor_galleries['beta'], 'url' => $album_visitor_url( $album_visitor_galleries['beta'] ) );
+$album_visitor_tree_catalog['gallery'] = array( 'id' => $album_visitor_tree_gallery, 'url' => $album_visitor_url( $album_visitor_tree_gallery ), 'permalink' => get_permalink( $album_visitor_tree_gallery ), 'title' => get_the_title( $album_visitor_tree_gallery ) );
 $albums['visitor'] = array_merge(
 	$album_visitor_ids,
 	array(

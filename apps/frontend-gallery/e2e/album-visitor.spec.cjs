@@ -21,7 +21,8 @@
  * whose rollout gate the visitor fixture turns off (the gate is on by
  * default since ticket 12), a filter-only Beta album on a page where the
  * visitor fixture turns `modula_album_takeover_ui` on, and three nested trees
- * (`tree`: a Beta parent with Beta, classic and Beta children; a classic
+ * (`tree`: a Beta parent with a Beta gallery that shows its title and
+ * Download all above and below, and Beta, classic and Beta children; a classic
  * parent with a Beta and a classic child; a Beta parent whose Beta and
  * classic children have "Merge galleries and albums" off). Cleanup removes
  * them with the run.
@@ -1308,9 +1309,42 @@ test("with the album's lightbox off, a gallery member opens its standalone page,
 		await expect(gallery.locator('.modula-item')).toHaveCount(
 			albums.lightboxCount
 		);
-		// The gallery prints "Back to album" through its items hooks, then its
-		// mount replaces the root's content: Lite editor-redesign ticket 94
-		// adds the assertion with its fix.
+		// What its items hooks print stays next to the mount (Lite
+		// editor-redesign ticket 94): Back to album after the gallery, linking
+		// the gallery's own page as the classic button does (a gallery has no
+		// parent), and its schema.org. Its title and Download all above and
+		// below are the React tree's, once each.
+		const back = page.locator('a.modula-back-to-album-button');
+		await expect(back).toHaveCount(1);
+		await expect(back).toBeVisible();
+		await expect(back).toHaveText('Back to Album');
+		await expect(back).toHaveAttribute('href', tree.gallery.permalink);
+		expect(await isAbove(gallery.locator('.modula-items'), back)).toBe(
+			true
+		);
+		// Text selectors skip script contents, so read them in the page.
+		expect(
+			await page.evaluate(
+				(schemaId) =>
+					[
+						...document.querySelectorAll(
+							'script[type="application/ld+json"]'
+						),
+					].filter((script) => script.textContent.includes(schemaId))
+						.length,
+				`#modula-gallery-${tree.gallery.id}`
+			)
+		).toBe(1);
+		await expect(page.locator('.modula-gallery-title')).toHaveCount(1);
+		await expect(gallery.locator('.modula-gallery-title')).toHaveText(
+			tree.gallery.title
+		);
+		await expect(page.locator('.modula-download-all-button')).toHaveCount(
+			2
+		);
+		await expect(
+			gallery.locator('.modula-download-all-button')
+		).toHaveCount(2);
 		await evidence.capture(page, 'nested-gallery-standalone');
 	} finally {
 		await evidence.closeVisitor(visitor);
