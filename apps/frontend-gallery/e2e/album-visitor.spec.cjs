@@ -1,14 +1,15 @@
 /**
- * Album visitor frontend (Pro album-frontend tickets 01–05): which albums
+ * Album visitor frontend (Pro album-frontend tickets 01–06): which albums
  * render with the new frontend, Beta Grid, Custom grid and Slider albums as
  * visitors see them, their layout settings (responsive columns, sections,
  * "Galleries to show", width, lazy load), their member text, image count
- * and cursor, and what their Motion puts on the tiles (no animation is
- * measured; the maintainer checks the motion itself).
+ * and cursor, what their Motion puts on the tiles (no animation is
+ * measured; the maintainer checks the motion itself), and the lightbox a
+ * gallery member opens: its toolbar, close button, thumbnail strip and share.
  *
  * Fixtures (wordpress.php, "Album visitor frontend"): Beta Grid, Custom grid,
- * Slider, responsive, sections, limited, lazy, text and Motion albums whose
- * rollout gate the visitor fixture turns on, a classic album, a Beta album
+ * Slider, responsive, sections, limited, lazy, text, Motion and lightbox
+ * albums whose rollout gate the visitor fixture turns on, a classic album, a Beta album
  * with the gate off, and a filter-only Beta album on a page where the
  * visitor fixture turns `modula_album_takeover_ui` on. Cleanup removes them
  * with the run.
@@ -323,6 +324,12 @@ test('a gallery member opens its own images in the lightbox, and a nested album 
 		);
 		await expect(lightbox).toBeVisible();
 		await expect(selected).toHaveAttribute('src', albums.firstImageUrl);
+		// The stored defaults: the toolbar with its close button, the strip at the bottom.
+		await expect(lightbox.locator('[data-fancybox-close]')).toBeVisible();
+		await expect(lightbox.locator('.fancybox__thumbs')).toBeVisible();
+		await expect(
+			lightbox.locator('[data-modula-thumbs-sidebar]')
+		).toHaveCount(0);
 		await evidence.capture(page, 'member-gallery-lightbox');
 		// The gallery's own images, in order, to its last one (not the album's covers).
 		for (let number = 2; number <= albums.lightboxCount; number++) {
@@ -342,6 +349,94 @@ test('a gallery member opens its own images in the lightbox, and a nested album 
 			page.waitForURL(albums.nestedUrl),
 			nestedLink.click(),
 		]);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+/**
+ * Opens the lightbox of an album's first gallery member.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number}                          id   Album post ID.
+ * @return {Promise<import('@playwright/test').Locator>} The album's lightbox, open on the gallery's first image.
+ */
+async function openMemberLightbox(page, id) {
+	await visitorAlbum(page, id)
+		.locator('a[data-modula-album-member]')
+		.first()
+		.click();
+	const lightbox = page.locator(
+		`.modula-fancybox-container.modula-lightbox-album-${id}`
+	);
+	await expect(lightbox).toBeVisible();
+	await expect(
+		lightbox.locator('.fancybox__slide.is-selected img:not(.is-clone)')
+	).toHaveAttribute('src', albums.firstImageUrl);
+	return lightbox;
+}
+
+test("a member's lightbox follows the album's toolbar: no close button with Show close button off, the strip on the right, and sharing on its networks with its email subject", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorLightbox
+	);
+	try {
+		const lightbox = await openMemberLightbox(page, albums.lightboxShare);
+		await expect(lightbox.locator('.f-carousel__toolbar')).toBeVisible();
+		await expect(lightbox.locator('[data-fancybox-close]')).toHaveCount(0);
+		await expect(
+			lightbox.locator('[data-modula-thumbs-sidebar="right"]')
+		).toBeVisible();
+		await lightbox
+			.getByRole('button', { name: 'Slide to #2', exact: true })
+			.click();
+		await expect(
+			lightbox.locator('.fancybox__slide.is-selected img:not(.is-clone)')
+		).toHaveAttribute('src', /\/image-2\.jpg$/);
+		await evidence.capture(page, 'member-lightbox-share-no-close');
+
+		await lightbox.locator('[data-fancybox-share]').click();
+		const share = page.locator(
+			'.modula-fancybox-share-dialog .modula-fancybox-share'
+		);
+		await expect(share).toBeVisible();
+		await expect(share.locator('a')).toHaveCount(2);
+		await expect(
+			share.locator('a[href^="https://www.facebook.com/"]')
+		).toHaveAttribute('href', /image-2\.jpg/);
+		const email = share.locator('a[href^="mailto:"]');
+		await expect(email).toHaveAttribute(
+			'href',
+			/subject=Album%20visitor%20share&body=See%20http[^&]*image-2\.jpg/
+		);
+		await evidence.capture(page, 'member-lightbox-share-dialog');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test("with Show toolbar off, a member's lightbox has no toolbar, close or share button, keeps its strip on the left, and still closes with Escape", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorLightbox
+	);
+	try {
+		const lightbox = await openMemberLightbox(page, albums.lightboxBare);
+		await expect(
+			lightbox.locator('[data-modula-thumbs-sidebar="left"]')
+		).toBeVisible();
+		await expect(lightbox.locator('.f-carousel__toolbar')).toHaveCount(0);
+		await expect(lightbox.locator('[data-fancybox-close]')).toHaveCount(0);
+		await expect(lightbox.locator('[data-fancybox-share]')).toHaveCount(0);
+		await evidence.capture(page, 'member-lightbox-no-toolbar');
+
+		await page.keyboard.press('Escape');
+		await expect(lightbox).toHaveCount(0);
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}

@@ -2284,6 +2284,20 @@ $album_visitor_ids = array(
 		array( 'effect' => 'layla', 'hoverColor' => '#1e3a8a', 'hoverOpacity' => 50, 'hoverPadding' => 20, 'enable_lightbox' => '1' ),
 		array( 'beta', 'gate' )
 	),
+	// Ticket 06: the lightbox toolbar without its close button, the strip on the right, sharing on two networks.
+	'lightboxShare' => $album_visitor_album(
+		'Album visitor lightbox share',
+		array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Share sea' ) ),
+		array( 'enable_lightbox' => '1', 'lightbox_close' => '0', 'enable_thumbs' => '1', 'autostart_thumbs' => '1', 'lightbox_thumbsPosition' => 'right', 'enable_share' => '1', 'lightbox_facebook' => '1', 'lightbox_email' => '1', 'lightboxEmailSubject' => 'Album visitor share', 'lightboxEmailMessage' => 'See %%image_link%%' ),
+		array( 'beta', 'gate' )
+	),
+	// Ticket 06: the lightbox with its toolbar off and the strip on the left.
+	'lightboxBare'  => $album_visitor_album(
+		'Album visitor lightbox bare',
+		array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Bare sea' ) ),
+		array( 'enable_lightbox' => '1', 'lightbox_toolbar' => '0', 'enable_share' => '1', 'enable_thumbs' => '1', 'autostart_thumbs' => '1', 'lightbox_thumbsPosition' => 'left' ),
+		array( 'beta', 'gate' )
+	),
 	'classic'    => $album_visitor_album( 'Album visitor classic', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
 	'gateOff'    => $album_visitor_album( 'Album visitor gate off', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'beta' ) ),
 	'filterOnly' => $album_visitor_album( 'Album visitor filter only', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
@@ -2379,6 +2393,7 @@ $contents = array(
 	'albumVisitorLazy' => '<div style="height:3000px">Above the album</div>' . $album_visitor_shortcode( 'lazy' ),
 	'albumVisitorText' => '<h2>Text under the image</h2>' . $album_visitor_shortcode( 'textUnder' ) . '<h2>Text on the image</h2>' . $album_visitor_shortcode( 'textOver' ),
 	'albumVisitorMotion' => '<h2>Catalog preset</h2>' . $album_visitor_shortcode( 'motionPreset' ) . '<h2>Classic effect</h2>' . $album_visitor_shortcode( 'motionCustom' ),
+	'albumVisitorLightbox' => '<h2>Sharing, no close button</h2>' . $album_visitor_shortcode( 'lightboxShare' ) . '<h2>No toolbar</h2>' . $album_visitor_shortcode( 'lightboxBare' ),
 );
 $pages = array();
 $page_ids = array();

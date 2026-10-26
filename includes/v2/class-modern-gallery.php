@@ -88,6 +88,20 @@ final class Modern_Gallery {
 	}
 
 	/**
+	 * Whether the visible lightbox zoom master is available to a visitor
+	 * lightbox: the gallery's, and the Pro album's gallery members'.
+	 *
+	 * @return bool
+	 */
+	public static function is_zoom_extension_active(): bool {
+		if ( ! modula_is_compatible_pro() || ! class_exists( 'Modula_Extensions_Base' ) ) {
+			return false;
+		}
+		$extensions = \Modula_Extensions_Base::get_instance();
+		return method_exists( $extensions, 'extension_enabled' ) && $extensions->extension_enabled( 'modula-zoom' );
+	}
+
+	/**
 	 * Master Pagination hub toggle only (flat `enable_pagination`).
 	 * Nested infinite scroll / load-more are ignored when this is off — matches settings-editor drill-in.
 	 * Does not treat maxImagesCount alone as enabled — matches React bootstrap / visitor UX.
