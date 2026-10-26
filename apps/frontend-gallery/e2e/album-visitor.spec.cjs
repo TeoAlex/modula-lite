@@ -31,6 +31,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { expectSideFilterBars } = require('./filter-bars.cjs');
+const { SIDE_STRIP_GAP, sideStripGap } = require('./thumb-strip.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -419,9 +420,12 @@ test("a member's lightbox follows the album's toolbar: no close button with Show
 		const lightbox = await openMemberLightbox(page, albums.lightboxShare);
 		await expect(lightbox.locator('.f-carousel__toolbar')).toBeVisible();
 		await expect(lightbox.locator('[data-fancybox-close]')).toHaveCount(0);
-		await expect(
-			lightbox.locator('[data-modula-thumbs-sidebar="right"]')
-		).toBeVisible();
+		const strip = lightbox.locator('[data-modula-thumbs-sidebar="right"]');
+		await expect(strip).toBeVisible();
+		// Albums have no Comments column, so the strip docks at the edge.
+		await expect
+			.poll(() => sideStripGap(strip, 'right'))
+			.toEqual({ gap: SIDE_STRIP_GAP, commentsOpen: false });
 		await lightbox
 			.getByRole('button', { name: 'Slide to #2', exact: true })
 			.click();

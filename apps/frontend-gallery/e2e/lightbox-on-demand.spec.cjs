@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { openSpacingSlider } = require('./settings-panel.cjs');
+const { SIDE_STRIP_GAP, sideStripGap } = require('./thumb-strip.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -66,6 +67,28 @@ async function thumbStripGeometry(page) {
 			: 0;
 		return { visible, rendered: thumbs.length, clipWidth };
 	});
+}
+
+/**
+ * Saves the gallery's lightbox strip as shown at `position` over REST.
+ *
+ * @param {import('@playwright/test').Page} page     A signed-in admin page.
+ * @param {number}                          galleryId
+ * @param {'bottom'|'left'|'right'}         position
+ * @return {Promise<string|undefined>} The saved position.
+ */
+function showThumbStripAt(page, galleryId, position) {
+	return page.evaluate(
+		async ({ id, thumbsPosition }) => {
+			const result = await window.wp.apiFetch({
+				path: `/modula/v2/gallery/${id}/settings`,
+				method: 'PATCH',
+				data: { lightbox: { showThumbnails: true, thumbsPosition } },
+			});
+			return result?.lightbox?.thumbsPosition;
+		},
+		{ id: galleryId, thumbsPosition: position }
+	);
 }
 
 for (const width of [1440, 390]) {
@@ -466,34 +489,25 @@ for (const width of [1440, 390]) {
 	});
 }
 
-test('left thumbnail position stays usable on desktop and keeps mobile lightbox intact', async ({
-	page,
+/**
+ * Desktop visitor: the side strip docks SIDE_STRIP_GAP px from its edge. In
+ * Pro, a right strip first clears the Comments column (open by default),
+ * then returns to the lightbox edge once Comments closes.
+ *
+ * @param {Object}         evidence
+ * @param {Object}         gallery
+ * @param {'left'|'right'} position
+ * @param {boolean}        commentsOnRight Pro's Comments column shares the strip's side.
+ */
+async function expectDesktopSideStrip(
 	evidence,
-}) => {
-	const gallery = catalog.galleries.farOffscreen;
-	await page.goto(gallery.editor);
-	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
-	const patched = await page.evaluate(async (galleryId) => {
-		const result = await window.wp.apiFetch({
-			path: `/modula/v2/gallery/${galleryId}/settings`,
-			method: 'PATCH',
-			data: {
-				lightbox: {
-					showThumbnails: true,
-					thumbsPosition: 'left',
-				},
-			},
-		});
-		return result?.lightbox?.thumbsPosition;
-	}, gallery.id);
-	expect(patched).toBe('left');
-
-	const visitorDesktop = await evidence.anonymous({
-		width: 1440,
-		height: 1000,
-	});
+	gallery,
+	position,
+	commentsOnRight
+) {
+	const visitor = await evidence.anonymous({ width: 1440, height: 1000 });
 	try {
-		const publicPage = await visitorDesktop.newPage();
+		const publicPage = await visitor.newPage();
 		await publicPage.goto(catalog.pages.catalog);
 		const root = publicPage.locator(`#modula-${gallery.id}`);
 		await root.scrollIntoViewIfNeeded();
@@ -501,43 +515,66 @@ test('left thumbnail position stays usable on desktop and keeps mobile lightbox 
 		const lightbox = publicPage.locator('.modula-fancybox-container');
 		await expect(lightbox).toBeVisible();
 		const sidebar = lightbox.locator(
-			'[data-modula-thumbs-sidebar="left"], .fancybox__sidebar.left'
+			`[data-modula-thumbs-sidebar="${position}"]`
 		);
 		await expect(sidebar).toBeVisible();
 		await expect
 			.poll(async () => (await thumbStripGeometry(publicPage)).visible)
 			.toBeGreaterThan(1);
+		await expect
+			.poll(() => sideStripGap(sidebar, position))
+			.toEqual({ gap: SIDE_STRIP_GAP, commentsOpen: commentsOnRight });
 		await lightbox
 			.getByRole('button', { name: 'Slide to #2', exact: true })
 			.click();
 		await expect(
 			lightbox.locator('.fancybox__slide.is-selected img:not(.is-clone)')
 		).toHaveAttribute('src', /image-2\.jpg/);
-		await evidence.capture(publicPage, 'thumb-strip-left-desktop');
+		await evidence.capture(publicPage, `thumb-strip-${position}-desktop`);
+		if (commentsOnRight) {
+			await publicPage.locator('#modula-comments-toggle').click();
+			await expect
+				.poll(() => sideStripGap(sidebar, position))
+				.toEqual({ gap: SIDE_STRIP_GAP, commentsOpen: false });
+			await evidence.capture(
+				publicPage,
+				`thumb-strip-${position}-comments-closed`
+			);
+		}
 		await publicPage.keyboard.press('Escape');
 	} finally {
-		await evidence.closeVisitor(visitorDesktop);
+		await evidence.closeVisitor(visitor);
 	}
+}
 
-	const visitorMobile = await evidence.anonymous(
+/**
+ * Phone visitor: a side strip falls back to the bottom strip, which keeps
+ * clear of the slide and the arrows.
+ *
+ * @param {Object}         evidence
+ * @param {Object}         gallery
+ * @param {'left'|'right'} position
+ */
+async function expectMobileBottomStrip(evidence, gallery, position) {
+	const visitor = await evidence.anonymous(
 		{ width: 390, height: 1000 },
 		{ hasTouch: true }
 	);
 	try {
-		const publicPage = await visitorMobile.newPage();
+		const publicPage = await visitor.newPage();
 		await publicPage.goto(catalog.pages.catalog);
 		const root = publicPage.locator(`#modula-${gallery.id}`);
 		await root.scrollIntoViewIfNeeded();
 		await imageLink(root, 0).tap();
 		const lightbox = publicPage.locator('.modula-fancybox-container');
 		await expect(lightbox).toBeVisible();
-		// Narrow viewport must not keep a left sidebar strip (overlaps media/nav).
+		// Narrow viewport must not keep a side strip (overlaps media/nav).
 		await expect(
-			lightbox.locator('[data-modula-thumbs-sidebar="left"]')
+			lightbox.locator(`[data-modula-thumbs-sidebar="${position}"]`)
 		).toHaveCount(0);
-		await expect(lightbox.locator('.fancybox__sidebar.left')).toHaveCount(
-			0
-		);
+		await expect(
+			lightbox.locator(`.fancybox__sidebar.${position}`)
+		).toHaveCount(0);
 		const geometry = await publicPage.evaluate(() => {
 			const container = document.querySelector(
 				'.modula-fancybox-container'
@@ -591,25 +628,73 @@ test('left thumbnail position stays usable on desktop and keeps mobile lightbox 
 		await expect(
 			lightbox.locator('.fancybox__slide.is-selected img:not(.is-clone)')
 		).toBeVisible();
-		await evidence.capture(publicPage, 'thumb-strip-left-mobile');
+		await evidence.capture(publicPage, `thumb-strip-${position}-mobile`);
 		await publicPage.keyboard.press('Escape');
 	} finally {
-		await evidence.closeVisitor(visitorMobile);
+		await evidence.closeVisitor(visitor);
 	}
+}
 
-	await page.evaluate(async (galleryId) => {
-		await window.wp.apiFetch({
-			path: `/modula/v2/gallery/${galleryId}/settings`,
-			method: 'PATCH',
-			data: {
-				lightbox: {
-					showThumbnails: true,
-					thumbsPosition: 'bottom',
-				},
-			},
-		});
-	}, gallery.id);
-});
+/**
+ * The editor's Lightbox tab previews the side strip docked like the visitor's
+ * (its preview has no Comments column).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {Object}                          evidence
+ * @param {Object}                          gallery
+ * @param {'left'|'right'}                  position
+ */
+async function expectEditorPreviewSideStrip(page, evidence, gallery, position) {
+	await page.goto(gallery.editor);
+	await page
+		.getByRole('button', { name: 'Open Lightbox settings', exact: true })
+		.click();
+	const sidebar = page
+		.locator('.modula-gallery-takeover__lightbox-preview-container')
+		.locator(`[data-modula-thumbs-sidebar="${position}"]`);
+	await expect(sidebar).toBeVisible();
+	await expect
+		.poll(() => sideStripGap(sidebar, position))
+		.toEqual({ gap: SIDE_STRIP_GAP, commentsOpen: false });
+	await evidence.capture(page, `thumb-strip-${position}-editor`);
+}
+
+for (const position of ['left', 'right']) {
+	test(`${position} thumbnail position stays usable on desktop and keeps mobile lightbox intact`, async ({
+		page,
+		evidence,
+	}) => {
+		const gallery = catalog.galleries.farOffscreen;
+		const isPro = process.env.MODULA_E2E_MODE === 'pro';
+		const commentsOnRight = isPro && position === 'right';
+		await page.goto(gallery.editor);
+		await expect(page.locator('main .modula-masonry-react')).toBeVisible();
+		expect(await showThumbStripAt(page, gallery.id, position)).toBe(
+			position
+		);
+		try {
+			await expectDesktopSideStrip(
+				evidence,
+				gallery,
+				position,
+				commentsOnRight
+			);
+			await expectMobileBottomStrip(evidence, gallery, position);
+			// Lite's editor hides the strip (a Pro setting); only Pro previews it.
+			if (isPro) {
+				await expectEditorPreviewSideStrip(
+					page,
+					evidence,
+					gallery,
+					position
+				);
+			}
+		} finally {
+			// The fixture's own position, restored even when a check fails.
+			await showThumbStripAt(page, gallery.id, 'bottom');
+		}
+	});
+}
 
 if (process.env.MODULA_E2E_MODE === 'pro') {
 	test('thumbnail strip setting saves, reopens, and respects off on the public page', async ({

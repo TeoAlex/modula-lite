@@ -171,8 +171,10 @@ only while the run's page with `_modula_e2e_album_takeover_ui` renders.
 The spec checks, as an anonymous
 visitor, which albums render with the new frontend and which keep the classic
 album, the Grid columns, gutter, covers and titles, a gallery member opening its
-own images in the lightbox, and a nested album, custom URL and standalone page
-being followed (the custom URL's request is answered in the browser). Each
+own images in the lightbox (its right thumbnail strip docked 10px from the
+lightbox edge, measured by `thumb-strip.cjs`, which `lightbox-on-demand`
+shares), and a nested album, custom URL and standalone page being followed
+(the custom URL's request is answered in the browser). Each
 album-frontend ticket extends this spec. Its nested trees (`albums.visitor.tree`)
 are albums created with their `post_parent`, with Back to album on: a Beta parent
 with a Beta gallery (its title and Download all above and below on, so its page
@@ -236,10 +238,13 @@ a separately authorized upload.
 Use `--spec lightbox-on-demand.spec.cjs` for cold and warm lightbox actions,
 failed-download retry, pending-action cancellation, keyboard focus, the
 lightbox editor save/reopen/visitor journey, and thumbnail-strip geometry
-(Below cold/warm desktop/mobile; Left desktop sidebar + Left mobile layout
-integrity via REST-saved position). Pro also checks Show thumbnail strip
-save/reopen, comments-open/closed strip geometry, and delayed full-catalog
-deeplinks into a paginated gallery, including destruction before the response.
+(Below cold/warm desktop/mobile; Left and Right desktop sidebars docked 10px
+from their edge + mobile layout integrity via REST-saved position). Pro also
+checks the Right strip clearing the open Comments column and returning to the
+edge when Comments closes, both side strips in the editor's Lightbox preview,
+Show thumbnail strip save/reopen, comments-open/closed strip geometry, and
+delayed full-catalog deeplinks into a paginated gallery, including destruction
+before the response.
 Use `--spec lightbox-zoom.spec.cjs` for the visible Pro zoom master Off/On,
 editor save/reopen, the Zoom options "Trigger on hover" save/reopen (hover alone
 then does not magnify), fitted-image mouse/touch gestures, toolbar overflow,
