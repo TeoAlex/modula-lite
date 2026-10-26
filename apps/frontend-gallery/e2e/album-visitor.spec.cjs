@@ -1,5 +1,5 @@
 /**
- * Album visitor frontend (Pro album-frontend tickets 01–08): which albums
+ * Album visitor frontend (Pro album-frontend tickets 01–09): which albums
  * render with the new frontend, Beta Grid, Custom grid and Slider albums as
  * visitors see them, their layout settings (responsive columns, sections,
  * "Galleries to show", width, lazy load), their member text, image count
@@ -7,12 +7,13 @@
  * measured; the maintainer checks the motion itself), the lightbox a
  * gallery member opens: its toolbar, close button, thumbnail strip and
  * share, nested albums: their standalone pages, Back to album and the
- * sibling navigation, in Beta and mixed trees, and downloads: each member's
- * button, Download all and the album's ZIP.
+ * sibling navigation, in Beta and mixed trees, downloads: each member's
+ * button, Download all and the album's ZIP, and protection: the password
+ * form and Image Guardian.
  *
  * Fixtures (wordpress.php, "Album visitor frontend"): Beta Grid, Custom grid,
- * Slider, responsive, sections, limited, lazy, text, Motion, lightbox and
- * download albums whose rollout gate the visitor fixture turns on, a classic album, a Beta album
+ * Slider, responsive, sections, limited, lazy, text, Motion, lightbox,
+ * download, password-protected and Image Guardian albums whose rollout gate the visitor fixture turns on, a classic album, a Beta album
  * with the gate off, a filter-only Beta album on a page where the
  * visitor fixture turns `modula_album_takeover_ui` on, and two nested trees
  * (`tree`: a Beta parent with Beta, classic and Beta children; a classic
@@ -47,6 +48,18 @@ function visitorAlbum(page, id) {
  */
 function classicAlbum(page, id) {
 	return page.locator(`#jtg-album-${id}.modula-album`);
+}
+
+/**
+ * A file's address as an album with the stored defaults shows it: Image
+ * Guardian's right-click block, on by default, marks it `mip=1`, as on the
+ * classic album.
+ *
+ * @param {string} url The file's address.
+ * @return {string} The address the album shows.
+ */
+function guardedFile(url) {
+	return `${url}?mip=1`;
 }
 
 /**
@@ -295,7 +308,7 @@ test('a Beta Slider album slides through its members with its dots and thumbnail
 		await expect(lightbox).toBeVisible();
 		await expect(
 			lightbox.locator('.fancybox__slide.is-selected img:not(.is-clone)')
-		).toHaveAttribute('src', albums.firstImageUrl);
+		).toHaveAttribute('src', guardedFile(albums.firstImageUrl));
 		await page.keyboard.press('Escape');
 		await expect(lightbox).toHaveCount(0);
 
@@ -327,7 +340,10 @@ test('a gallery member opens its own images in the lightbox, and a nested album 
 			'.fancybox__slide.is-selected img:not(.is-clone)'
 		);
 		await expect(lightbox).toBeVisible();
-		await expect(selected).toHaveAttribute('src', albums.firstImageUrl);
+		await expect(selected).toHaveAttribute(
+			'src',
+			guardedFile(albums.firstImageUrl)
+		);
 		// The stored defaults: the toolbar with its close button, the strip at the bottom.
 		await expect(lightbox.locator('[data-fancybox-close]')).toBeVisible();
 		await expect(lightbox.locator('.fancybox__thumbs')).toBeVisible();
@@ -340,7 +356,7 @@ test('a gallery member opens its own images in the lightbox, and a nested album 
 			await page.keyboard.press('ArrowRight');
 			await expect(selected).toHaveAttribute(
 				'src',
-				new RegExp(`/image-${number}\\.jpg$`)
+				new RegExp(`/image-${number}\\.jpg\\?mip=1$`)
 			);
 		}
 		await page.keyboard.press('Escape');
@@ -376,7 +392,7 @@ async function openMemberLightbox(page, id) {
 	await expect(lightbox).toBeVisible();
 	await expect(
 		lightbox.locator('.fancybox__slide.is-selected img:not(.is-clone)')
-	).toHaveAttribute('src', albums.firstImageUrl);
+	).toHaveAttribute('src', guardedFile(albums.firstImageUrl));
 	return lightbox;
 }
 
@@ -399,7 +415,7 @@ test("a member's lightbox follows the album's toolbar: no close button with Show
 			.click();
 		await expect(
 			lightbox.locator('.fancybox__slide.is-selected img:not(.is-clone)')
-		).toHaveAttribute('src', /\/image-2\.jpg$/);
+		).toHaveAttribute('src', /\/image-2\.jpg\?mip=1$/);
 		await evidence.capture(page, 'member-lightbox-share-no-close');
 
 		await lightbox.locator('[data-fancybox-share]').click();
@@ -1075,7 +1091,7 @@ test('a Beta album standalone page renders with the new frontend, and a nested a
 		await expect(lightbox).toBeVisible();
 		await expect(
 			lightbox.locator('.fancybox__slide.is-selected img:not(.is-clone)')
-		).toHaveAttribute('src', albums.firstImageUrl);
+		).toHaveAttribute('src', guardedFile(albums.firstImageUrl));
 		await expect(lightbox.locator('.f-carousel__toolbar')).toBeVisible();
 		await expect(lightbox.locator('[data-fancybox-close]')).toHaveCount(0);
 		await expect(
@@ -1475,6 +1491,210 @@ test("a Slider album draws each member's download button on its slide, in its co
 			0
 		);
 		await evidence.capture(page, 'album-downloads-slider');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+/**
+ * What a visitor sees of the protected album while it is locked: the
+ * password form, and nothing of the album's own (no shell, no bootstrap
+ * data, no member).
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function expectLockedAlbum(page) {
+	await expect(
+		page.locator('form.post-password-form input[name="post_password"]')
+	).toBeVisible();
+	await expect(page.locator('[data-modula-album-visitor]')).toHaveCount(0);
+	await expect(
+		page.locator(
+			`#modula-album-${albums.protected}, #jtg-album-${albums.protected}`
+		)
+	).toHaveCount(0);
+	const html = await page.content();
+	expect(html).not.toContain('Locked sea');
+	expect(html).not.toContain('"albumId"');
+}
+
+/**
+ * Submit the album's password form, as a visitor types it.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          username Username or email.
+ * @param {string}                          password Password.
+ */
+async function submitAlbumPassword(page, username, password) {
+	const form = page.locator('form.post-password-form');
+	await form
+		.locator('input[name="password_protect_username"]')
+		.fill(username);
+	await form.locator('input[name="post_password"]').fill(password);
+	// WordPress answers on wp-login.php, then sends the visitor back to the page.
+	await Promise.all([
+		page.waitForEvent('load'),
+		form.locator('input[type="submit"]').click(),
+	]);
+}
+
+test('a password-protected Beta album prints none of its data until the visitor gives its password and username, under its protect text; a wrong password, a wrong username or the password alone keep it locked', async ({
+	evidence,
+}) => {
+	const login = albums.protectedLogin;
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorProtected
+	);
+	try {
+		const form = page.locator('form.post-password-form');
+		await expect(form).toContainText(login.text);
+		await expect(
+			form.locator('input[name="password_protect_username"]')
+		).toBeVisible();
+		await expectLockedAlbum(page);
+		await evidence.capture(page, 'album-password-form');
+
+		// First, before the visitor ever gives the right username (its cookie
+		// would then count): WordPress stores the password cookie itself, so
+		// posted without the username, the password alone must not unlock it.
+		const postpass = await visitor.request.post(
+			new URL(
+				'/wp-login.php?action=postpass',
+				catalog.pages.albumVisitorProtected
+			).href,
+			{
+				form: { post_password: login.password },
+				// WordPress sends the visitor back to the page, and sets the cookie only with somewhere to go.
+				headers: { Referer: catalog.pages.albumVisitorProtected },
+				maxRedirects: 0,
+			}
+		);
+		expect(postpass.status()).toBe(302);
+		await page.reload();
+		await expectLockedAlbum(page);
+
+		await submitAlbumPassword(page, 'wrong-album-visitor', login.password);
+		await expectLockedAlbum(page);
+
+		await submitAlbumPassword(page, login.username, 'wrong-album-password');
+		await expectLockedAlbum(page);
+
+		await submitAlbumPassword(page, login.username, login.password);
+		const album = visitorAlbum(page, albums.protected);
+		await expect(album.locator('.modula-item')).toHaveCount(1);
+		await expect(
+			album.getByText('Locked sea', { exact: true })
+		).toBeVisible();
+		await expect(form).toHaveCount(0);
+		// The bootstrap leaves the album's credentials out, as for galleries.
+		const html = await page.content();
+		expect(html).not.toContain(login.password);
+		expect(html).not.toContain(login.username);
+		await evidence.capture(page, 'album-password-unlocked');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+/** Image Guardian's protected endpoint, as its URL rule builds it (`Url_Protection::build_protected_url()`). */
+const PROTECTED_FILE =
+	/\/modula-image\/\d+\?size=[^&]+&t=\d+&key=[0-9a-f]{64}&mip=1$/;
+
+/**
+ * @param {import('@playwright/test').Locator} image
+ * @param {string}                             type  `contextmenu` or `dragstart`.
+ * @return {Promise<boolean>} Whether the page blocked the event on the image.
+ */
+function blocksOn(image, type) {
+	return image.evaluate((node, eventType) => {
+		const event = new node.ownerDocument.defaultView.MouseEvent(eventType, {
+			bubbles: true,
+			cancelable: true,
+		});
+		node.dispatchEvent(event);
+		return event.defaultPrevented;
+	}, type);
+}
+
+/**
+ * @param {import('@playwright/test').Locator} image
+ * @return {Promise<number>} The image's natural width once it loaded; 0 while it has not.
+ */
+function loadedWidth(image) {
+	return image.evaluate((node) => (node.complete ? node.naturalWidth : 0));
+}
+
+test("Image Guardian: a cover's right-click and drag are blocked with the protection message, the album blurs while the tab is away, and its covers and lightbox images load from the protected address; with every switch off, none of it", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorGuardian
+	);
+	try {
+		const guarded = visitorAlbum(page, albums.guardian);
+		const open = visitorAlbum(page, albums.guardianOff);
+		const cover = guarded.locator('img.pic').first();
+		const openCover = open.locator('img.pic').first();
+		await expect(cover).toBeVisible();
+		await expect(openCover).toBeVisible();
+
+		// "Hide the real file address": the cover loads from the protected
+		// endpoint, without a srcset, and no file address is in the bootstrap.
+		await expect(cover).toHaveAttribute('src', PROTECTED_FILE);
+		expect(await cover.evaluate((node) => node.srcset)).toBe('');
+		await expect.poll(() => loadedWidth(cover)).toBeGreaterThan(0);
+		expect(
+			await page
+				.locator(
+					`#jtg-album-${albums.guardian} > script[type="application/json"]`
+				)
+				.textContent()
+		).not.toContain('/wp-content/uploads/');
+		await expect(openCover).toHaveAttribute(
+			'src',
+			/\/wp-content\/uploads\/[^?]+\.jpg$/
+		);
+
+		// "Block right-click on images", which stops dragging too, as on the
+		// classic album. The tile's link lies over its cover, as on a gallery.
+		await guarded
+			.locator('a[data-modula-album-member]')
+			.first()
+			.click({ button: 'right' });
+		await expect(
+			page.locator('.modula-protection-notice.is-visible')
+		).toHaveText('This content is protected.');
+		expect(await blocksOn(cover, 'contextmenu')).toBe(true);
+		expect(await blocksOn(cover, 'dragstart')).toBe(true);
+		expect(await blocksOn(openCover, 'contextmenu')).toBe(false);
+		expect(await blocksOn(openCover, 'dragstart')).toBe(false);
+
+		// "Blur images when leaving the tab".
+		await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+		await expect(guarded).toHaveClass(/\bmodula-tab-blurred\b/);
+		await expect(guarded.locator('.modula-items')).toHaveCSS(
+			'filter',
+			'blur(6px)'
+		);
+		await expect(open).not.toHaveClass(/\bmodula-tab-blurred\b/);
+		await evidence.capture(page, 'album-guardian-blurred');
+		await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+		await expect(guarded).not.toHaveClass(/\bmodula-tab-blurred\b/);
+
+		// The lightbox shows the protected file, and blocks right-click on it.
+		await guarded.locator('a[data-modula-album-member]').first().click();
+		const lightbox = page.locator(
+			`.modula-fancybox-container.modula-lightbox-album-${albums.guardian}`
+		);
+		const slide = lightbox.locator(
+			'.fancybox__slide.is-selected img:not(.is-clone)'
+		);
+		await expect(slide).toHaveAttribute('src', PROTECTED_FILE);
+		await expect.poll(() => loadedWidth(slide)).toBeGreaterThan(0);
+		expect(await blocksOn(slide, 'contextmenu')).toBe(true);
+		await evidence.capture(page, 'album-guardian-lightbox');
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}

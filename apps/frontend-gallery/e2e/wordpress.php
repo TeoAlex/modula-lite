@@ -2140,6 +2140,12 @@ foreach ( array( 'beta' => $images, 'classic' => array_slice( $images, 3 ) ) as 
 	$album_visitor_galleries[ $kind ] = $id;
 }
 $album_visitor_custom_url = 'https://example.invalid/album-visitor-custom/';
+// What unlocks the protected album (ticket 09), and what its form says.
+$album_visitor_login = array(
+	'password' => 'e2e-album-visitor-gate',
+	'username' => 'e2e-album-visitor',
+	'text'     => 'Members only: type the album password.',
+);
 // $flags: 'beta' stores `_modula_beta`; 'gate' opts the album in to the rollout gate.
 // $parent: the album it is nested in (`post_parent`), as the Albums editors set it.
 $album_visitor_album = static function ( $title, array $members, array $flat, array $flags, $parent = 0 ) use ( $run ) {
@@ -2316,12 +2322,38 @@ $album_visitor_ids = array(
 		array( 'album_type' => 'slider', 'enable_lightbox' => '1', 'enable_download_albums' => '1', 'download_gallery_button_albums' => '1', 'download_gallery_button_position_albums' => 'bottom_left', 'download_gallery_button_color_albums' => '#00aa55', 'download_all_gallery_button_albums' => '0' ),
 		array( 'beta', 'gate' )
 	),
+	// Ticket 09: a password that asks for a username too, with its protect text (its post_password is set below).
+	'protected'   => $album_visitor_album(
+		'Album visitor protected',
+		array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Locked sea' ) ),
+		array( 'enable_lightbox' => '1', 'enable_password' => '1', 'password' => $album_visitor_login['password'], 'password_protect_username' => $album_visitor_login['username'], 'password_protect_text' => $album_visitor_login['text'] ),
+		array( 'beta', 'gate' )
+	),
+	// Ticket 09: Image Guardian with every switch on, and with every switch off.
+	'guardian'    => $album_visitor_album(
+		'Album visitor guardian',
+		array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Guarded sea' ) ),
+		array( 'enable_lightbox' => '1', 'protection' => '1', 'blur_protection' => '1', 'url_protection' => '1' ),
+		array( 'beta', 'gate' )
+	),
+	'guardianOff' => $album_visitor_album(
+		'Album visitor guardian off',
+		array( array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Open sea' ) ),
+		array( 'enable_lightbox' => '1', 'protection' => '0', 'blur_protection' => '0', 'url_protection' => '0' ),
+		array( 'beta', 'gate' )
+	),
 	'classic'    => $album_visitor_album( 'Album visitor classic', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
 	'gateOff'    => $album_visitor_album( 'Album visitor gate off', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'beta' ) ),
 	'filterOnly' => $album_visitor_album( 'Album visitor filter only', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'gate' ) ),
 );
 // The links album as the Albums editor saves it, with grouped settings; the grid album keeps classic settings only.
 wp_update_post( array( 'ID' => $album_visitor_ids['links'] ) );
+// The protected album's WordPress password, as the album password module syncs it, without the save hooks.
+global $wpdb;
+if ( 1 !== $wpdb->update( $wpdb->posts, array( 'post_password' => $album_visitor_login['password'] ), array( 'ID' => $album_visitor_ids['protected'] ) ) ) {
+	WP_CLI::error( 'The protected album fixture could not store its password.' );
+}
+clean_post_cache( $album_visitor_ids['protected'] );
 $album_visitor_url = static function ( $id ) {
 	return function_exists( 'modula_album_member_public_url' ) ? modula_album_member_public_url( $id ) : '';
 };
@@ -2366,6 +2398,7 @@ $albums['visitor'] = array_merge(
 		'cover'         => basename( get_attached_file( $attachments[1]['id'] ), '.jpg' ),
 		'cursorUrl'     => wp_get_attachment_image_url( $attachments[0]['id'], 'full' ),
 		'tree'          => $album_visitor_tree_catalog,
+		'protectedLogin' => $album_visitor_login,
 		// What the downloads album's ZIP holds: its gallery's images and its nested album's, at "Download size" Medium.
 		'downloadZipEntries' => array_values(
 			array_unique(
@@ -2459,6 +2492,8 @@ $contents = array(
 	'albumVisitorMotion' => '<h2>Catalog preset</h2>' . $album_visitor_shortcode( 'motionPreset' ) . '<h2>Classic effect</h2>' . $album_visitor_shortcode( 'motionCustom' ),
 	'albumVisitorLightbox' => '<h2>Sharing, no close button</h2>' . $album_visitor_shortcode( 'lightboxShare' ) . '<h2>No toolbar</h2>' . $album_visitor_shortcode( 'lightboxBare' ),
 	'albumVisitorDownloads' => '<h2>Downloads</h2>' . $album_visitor_shortcode( 'downloads' ) . '<h2>Slider downloads</h2>' . $album_visitor_shortcode( 'downloadsSlider' ),
+	'albumVisitorProtected' => $album_visitor_shortcode( 'protected' ),
+	'albumVisitorGuardian' => '<h2>Guardian on</h2>' . $album_visitor_shortcode( 'guardian' ) . '<h2>Guardian off</h2>' . $album_visitor_shortcode( 'guardianOff' ),
 );
 $pages = array();
 $page_ids = array();
