@@ -298,41 +298,6 @@ export function shouldShowFilterSelectPlaceholder({
 }
 
 /**
- * Preview / initial chip key (`all` or `key:value`).
- *
- * @param {{
- *   availableFilters?: Array,
- *   defaultActive?: unknown,
- *   hideAllFilter?: boolean,
- * }} args
- * @return {string}
- */
-export function resolveFilterBarDefaultActiveKey({
-	availableFilters,
-	defaultActive,
-	hideAllFilter,
-}) {
-	const list = Array.isArray(availableFilters) ? availableFilters : [];
-	if (!isFilterBarDefaultAll(defaultActive)) {
-		for (let i = 0; i < list.length; i++) {
-			const entry = normalizeFilterBarEntry(list[i], i);
-			if (filterEntryMatchesDefaultActive(entry, defaultActive)) {
-				return `${entry.key}:${entry.value ?? ''}`;
-			}
-		}
-		const fallbackName = String(defaultActive).trim();
-		if (fallbackName) {
-			return `category:${fallbackName}`;
-		}
-	}
-	if (hideAllFilter && list.length > 0) {
-		const first = normalizeFilterBarEntry(list[0], 0);
-		return `${first.key}:${first.value ?? ''}`;
-	}
-	return 'all';
-}
-
-/**
  * Options for a native filter `<select>` (All + each available filter).
  *
  * @param {Object}                                          args

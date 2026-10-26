@@ -68,7 +68,7 @@ Other Pro UI slots follow the same pattern:
 | `pagination`      | LivePreview slot             | `settings-editor-pagination` |
 | `watermark`       | field action slot            | `settings-editor-watermark`  |
 | `video`           | Add New media library hook   | `settings-editor-video`      |
-| `proCore`         | filters preview + folder/ZIP | `settings-editor-pro-core`   |
+| `proCore`         | folder/ZIP import            | `settings-editor-pro-core`   |
 | `galleryDefaults` | defaults slot                | `settings-editor-defaults`   |
 
 ## Quick verification (support checklist)
