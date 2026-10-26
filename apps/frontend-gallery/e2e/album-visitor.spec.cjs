@@ -1828,14 +1828,15 @@ test("Image Guardian: a cover's right-click and drag are blocked with the protec
 
 /**
  * The gallery lightbox's document events, which replace the classic album's.
- * `modula_fancybox_Carousel_reveal` is left out: Fancybox v6 emits no
- * `reveal`, so a gallery never fires it either (Lite ticket 95).
+ * `modula_fancybox_Carousel_reveal` fires on Fancybox v6's
+ * `Carousel.contentReady` (Lite ticket 95).
  */
 const LIGHTBOX_EVENTS = [
 	'modula_fancybox_before_open',
 	'modula_fancybox_init',
 	'modula_fancybox_ready',
 	'modula_fancybox_Carousel_ready',
+	'modula_fancybox_Carousel_reveal',
 	'modula_fancybox_Carousel_change',
 	'modula_fancybox_custom_Carousel_selectSlide',
 	'modula_fancybox_close',

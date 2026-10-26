@@ -49,6 +49,69 @@ async function pinch(page, image) {
 	}
 }
 
+/**
+ * Holds every request for the gallery's third image until `release()` is
+ * called, so its lightbox slide is selected before its image loads.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<() => void>} Releases the held requests.
+ */
+async function holdThirdImage(page) {
+	let release;
+	const held = new Promise((resolve) => {
+		release = resolve;
+	});
+	await page.route(/\/image-3\.jpg(\?|$)/, async (route) => {
+		await held;
+		await route.continue();
+	});
+	return release;
+}
+
+/**
+ * Records the slide index of each `modula_fancybox_Carousel_reveal`.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function recordRevealedSlides(page) {
+	await page.evaluate(() => {
+		window.modulaE2eRevealedSlides = [];
+		document.addEventListener('modula_fancybox_Carousel_reveal', (event) =>
+			window.modulaE2eRevealedSlides.push(event.detail.payload?.index)
+		);
+	});
+}
+
+/**
+ * From the first slide, selects the third while `holdThirdImage` holds its
+ * image, releases it, and expects the slide revealed and zoomable; then
+ * returns to the first slide.
+ *
+ * @param {import('@playwright/test').Page}    page
+ * @param {import('@playwright/test').Locator} lightbox
+ * @param {import('@playwright/test').Locator} image             The selected slide's image.
+ * @param {() => void}                         releaseThirdImage
+ */
+async function expectZoomOnLateSlide(page, lightbox, image, releaseThirdImage) {
+	await page.keyboard.press('ArrowRight');
+	await page.keyboard.press('ArrowRight');
+	await expect(image).toHaveAttribute('src', /image-3\.jpg/);
+	expect(await image.evaluate((img) => img.naturalWidth)).toBe(0);
+	releaseThirdImage();
+	await expect(image).toHaveClass(/modula-native-zoom-image/);
+	await expect
+		.poll(() => page.evaluate(() => window.modulaE2eRevealedSlides))
+		.toContain(2);
+	const zoomButton = lightbox.locator('.modula-fancybox-elevatezoom-button');
+	await zoomButton.click();
+	await image.hover();
+	await expect(lightbox.locator('.modula-native-zoom-window')).toBeVisible();
+	await zoomButton.click();
+	await page.keyboard.press('ArrowLeft');
+	await page.keyboard.press('ArrowLeft');
+	await expect(image).toHaveAttribute('src', /image-1\.jpg/);
+}
+
 test('saved lightbox zoom master and Trigger on hover control fitted-image gestures without changing hover or navigation', async ({
 	page,
 	evidence,
@@ -182,9 +245,16 @@ test('saved lightbox zoom master and Trigger on hover control fitted-image gestu
 				{ width: touch ? 700 : 1100, height: 500 },
 				{ hasTouch: touch }
 			);
+			// Ticket 95: zoom reaches a slide whose image loads late.
+			const lateSlide = pro && enabled && !touch;
+			let releaseThirdImage = () => {};
 			try {
 				const publicPage = await visitor.newPage();
+				if (lateSlide) {
+					releaseThirdImage = await holdThirdImage(publicPage);
+				}
 				await publicPage.goto(catalog.pages.catalog);
+				await recordRevealedSlides(publicPage);
 				const root = publicPage.locator(`#modula-${gallery.id}`);
 				await root.scrollIntoViewIfNeeded();
 				await expect(
@@ -271,6 +341,22 @@ test('saved lightbox zoom master and Trigger on hover control fitted-image gestu
 				await expect(image).toHaveAttribute('src', /image-2\.jpg/);
 				await publicPage.keyboard.press('ArrowLeft');
 				await expect(image).toHaveAttribute('src', /image-1\.jpg/);
+				// The opening slide's image has loaded, so the lightbox says so.
+				await expect
+					.poll(() =>
+						publicPage.evaluate(
+							() => window.modulaE2eRevealedSlides
+						)
+					)
+					.toContain(0);
+				if (lateSlide) {
+					await expectZoomOnLateSlide(
+						publicPage,
+						lightbox,
+						image,
+						releaseThirdImage
+					);
+				}
 				await evidence.capture(
 					publicPage,
 					`zoom-${enabled}-${touch ? 'touch' : 'mouse'}`
@@ -278,6 +364,7 @@ test('saved lightbox zoom master and Trigger on hover control fitted-image gestu
 				await publicPage.keyboard.press('Escape');
 				await expect(lightbox).toHaveCount(0);
 			} finally {
+				releaseThirdImage();
 				await evidence.closeVisitor(visitor);
 			}
 		}
