@@ -34,7 +34,8 @@
 	/*
 	 * The canvas's stage: dark in both appearances, the gallery renders on it.
 	 * No text colour here, so the frontend render keeps its own; chrome drawn
-	 * on the stage reads the stage inks.
+	 * on the stage, and a gallery's default text outside the image
+	 * (`resolveBelowImagePreviewTextColor`), read the stage inks.
 	 */
 	.modula-takeover__redesign-stage {
 		--modula-takeover-stage-bg: #{$mod-takeover-stage-bg};
