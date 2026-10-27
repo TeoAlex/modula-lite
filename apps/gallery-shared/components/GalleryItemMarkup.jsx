@@ -199,7 +199,7 @@ export function GalleryItemTextContent({
  * @param {import('react').ReactNode} [props.sliderCaptionNode]          - &lt;figcaption&gt; for slider image info.
  * @param {string}                    [props.sliderCaptionDescribedById] - `aria-describedby` target on slide image.
  * @param {import('react').ReactNode} [props.previewAdminToolbar]        - Settings-editor hover actions above overlays.
- * @param {boolean}                   [props.slideChrome]                - Draw the settings-editor actions on a carousel slide with no caption or its caption on the image too (inside its image wrapper, above that caption); a slide with an outside caption always draws them on its media. Slider slides ask for it (Lite ticket 92).
+ * @param {boolean}                   [props.slideChrome]                - Draw the settings-editor actions on a carousel slide whose caption is not a slider outside caption (inside its image wrapper); a slider slide with an outside caption always draws them on its media. Slider and Story image slides ask for it (Lite tickets 92, 102).
  * @param {import('react').ReactNode} [props.itemChrome]                 - A host's chrome above the image (GalleryItemChromeContext).
  * @param {Function|null}             [props.renderItemContent]          - A host's content for a tile whose text sits on the image (GalleryItemContentContext).
  * @param {boolean}                   [props.suppressOverlayText]        - Hide overlay title/caption (story/slider own caption chrome).
