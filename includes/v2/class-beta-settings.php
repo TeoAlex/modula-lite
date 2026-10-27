@@ -172,8 +172,8 @@ final class Beta_Settings {
 
 	/**
 	 * Whether this album stores `_modula_beta` itself (Try the beta, Convert, a new
-	 * Beta album). Only this switches the visitor to the Album visitor frontend;
-	 * the takeover filter does not (ADR 0052).
+	 * Beta album, a save in the Albums editor). Only this switches the visitor to
+	 * the Album visitor frontend; the takeover filter does not (ADRs 0052, 0053).
 	 *
 	 * @param int $post_id Album post ID.
 	 * @return bool

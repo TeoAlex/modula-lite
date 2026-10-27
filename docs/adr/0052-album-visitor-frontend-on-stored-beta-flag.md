@@ -1,5 +1,7 @@
 # Album visitor frontend switches on the stored Beta flag only
 
+Amended by ADR 0053: a save in the Albums editor also stores `_modula_beta`. The stored flag still alone switches the visitor.
+
 Albums get a new visitor frontend built like the visitor gallery: an entry in Pro, on top of Lite's `gallery-shared` layouts, lightbox, filter bar and motion runtime, fed by a PHP bootstrap JSON (see ADR 0012). It replaces the classic PHP/JS album only for an album with a stored `_modula_beta`, which it gets through Try the beta or Convert, as a Beta gallery does. The `modula_album_takeover_ui` filter, which makes every album a Beta album for the editor, does not switch the visitor. The legacy album renderer is not changed. Visitor work planned for it (Motion, lightbox toolbar) moves to the new frontend.
 
 Considered:
