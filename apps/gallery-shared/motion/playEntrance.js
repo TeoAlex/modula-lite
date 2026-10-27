@@ -148,6 +148,35 @@ function trackKeyframes(track, vars) {
 }
 
 /**
+ * A layout that places its items with an inline transform (react-grid-layout
+ * on the Custom grid canvas) would lose that position while a `transform`
+ * keyframe plays, so every item would start at the grid origin. Each
+ * `transform` keyframe starts from the item's own transform instead.
+ *
+ * Prefixing, rather than `composite: 'add'`, because composite applies to
+ * every property of a keyframe and would add up opacity, clip and filter too.
+ *
+ * @param {Object[]} keyframes       The track's keyframes for this item.
+ * @param {string}   layoutTransform The item's inline transform; empty when none.
+ * @return {Object[]} The keyframes, every `transform` placed after the layout's.
+ */
+function keepLayoutTransform(keyframes, layoutTransform) {
+	if (layoutTransform === '' || layoutTransform === 'none') {
+		return keyframes;
+	}
+	return keyframes.map((keyframe) => {
+		if (!('transform' in keyframe)) {
+			return keyframe;
+		}
+		const transform =
+			keyframe.transform === 'none'
+				? layoutTransform
+				: `${layoutTransform} ${keyframe.transform}`;
+		return { ...keyframe, transform };
+	});
+}
+
+/**
  * @param {HTMLElement}   tile
  * @param {EntranceTrack} track
  * @return {Element|null} The element the track animates.
@@ -189,7 +218,13 @@ export function playEntrance(tiles, tracks, speedScale) {
 			if (!target || typeof target.animate !== 'function') {
 				continue;
 			}
-			target.animate(trackKeyframes(track, vars), {
+			const keyframes = trackKeyframes(track, vars);
+			// Only the item itself carries the layout's position.
+			const played =
+				target === tile
+					? keepLayoutTransform(keyframes, tile.style.transform)
+					: keyframes;
+			target.animate(played, {
 				id: ENTRANCE_ANIMATION_ID,
 				duration: timingFor(track.durationMs, vars) * speedScale,
 				delay: timingFor(track.delayMs, vars) * speedScale,
