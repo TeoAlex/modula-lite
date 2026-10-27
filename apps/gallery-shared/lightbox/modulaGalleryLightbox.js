@@ -13,6 +13,7 @@ import {
 import { releaseModulaGalleryItemPointerFocus } from './releaseModulaGalleryItemPointerFocus';
 import { bindModulaLightboxActivation } from './bindModulaLightboxActivation';
 import { buildModulaLightboxSlidesFromItems } from './buildModulaLightboxSlidesFromItems';
+import { withDeeplinkHashes } from './modulaDeeplinkFromHash';
 import {
 	buildLicenseCaptionHtml,
 	getLicenseEntry,
@@ -499,12 +500,17 @@ export async function openModulaGalleryLightboxAtRoot(
 	}
 	return requestModulaLightboxOpen(rootEl, async () => {
 		const items = await resolveLightboxSourceItems(context);
-		const slides = resolveModulaLightboxSlides({
-			items,
-			settings: context.settings,
-			config,
-			rootEl,
-		});
+		const slides = withDeeplinkHashes(
+			resolveModulaLightboxSlides({
+				items,
+				settings: context.settings,
+				config,
+				rootEl,
+			}),
+			context.catalogItems,
+			context.settings,
+			config
+		);
 		if (slides.length === 0) {
 			return null;
 		}
@@ -538,6 +544,7 @@ export async function openModulaGalleryLightboxAtRoot(
  *   items?: unknown[],
  *   settings?: object,
  *   resolveItems?: () => Promise<unknown[]>|unknown[],
+ *   catalogItems?: unknown[],
  *   openedViaKeyboard?: boolean,
  * }} args
  * @return {Promise<boolean>}
@@ -549,6 +556,7 @@ export async function openModulaGalleryLightboxFromClick({
 	items,
 	settings,
 	resolveItems,
+	catalogItems,
 	openedViaKeyboard = false,
 }) {
 	if (
@@ -567,12 +575,17 @@ export async function openModulaGalleryLightboxFromClick({
 			items,
 			resolveItems,
 		});
-		const slides = resolveModulaLightboxSlides({
-			items: sourceItems,
+		const slides = withDeeplinkHashes(
+			resolveModulaLightboxSlides({
+				items: sourceItems,
+				settings,
+				config,
+				rootEl,
+			}),
+			catalogItems,
 			settings,
-			config,
-			rootEl,
-		});
+			config
+		);
 		if (slides.length === 0) {
 			return null;
 		}
@@ -621,6 +634,7 @@ export function bindModulaGalleryLightbox(hostEl, contextOrGetter) {
 				items: value.items,
 				settings: value.settings,
 				resolveItems: value.resolveItems,
+				catalogItems: value.catalogItems,
 			};
 		}
 		return {
@@ -628,6 +642,7 @@ export function bindModulaGalleryLightbox(hostEl, contextOrGetter) {
 			items: undefined,
 			settings: undefined,
 			resolveItems: undefined,
+			catalogItems: undefined,
 		};
 	};
 	const initialContext = resolveContext();
@@ -650,6 +665,7 @@ export function bindModulaGalleryLightbox(hostEl, contextOrGetter) {
 				items: context.items,
 				settings: context.settings,
 				resolveItems: context.resolveItems,
+				catalogItems: context.catalogItems,
 				openedViaKeyboard,
 			});
 		},

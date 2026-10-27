@@ -11,6 +11,10 @@ import DOMPurify from 'dompurify';
 import { Fancybox } from '@fancyapps/ui/dist/fancybox/fancybox.js';
 import { Hash } from '@fancyapps/ui/dist/fancybox/fancybox.hash.js';
 import {
+	clearDeeplinkHashAfterClose,
+	syncDeeplinkHashToSlide,
+} from './modulaDeeplinkHashSync';
+import {
 	dispatchModulaCarouselSelectSlide,
 	dispatchModulaFancyboxBeforeOpen,
 	dispatchModulaFancyboxEvent,
@@ -469,6 +473,7 @@ function buildEventHandlers(v6Opts, context, userOn = {}, modulaSlides = []) {
 			if (context.editorPreview) {
 				attachModulaLightboxPreviewDecorativeToolbar(container);
 			}
+			syncDeeplinkHashToSlide(fancybox);
 			dispatchModulaFancyboxEvent('ready', fancybox);
 			if (typeof userOn.ready === 'function') {
 				userOn.ready(fancybox);
@@ -496,6 +501,7 @@ function buildEventHandlers(v6Opts, context, userOn = {}, modulaSlides = []) {
 			}
 			activeGalleryHostEl = null;
 			releaseModulaGalleryItemPointerFocusFromContext(context);
+			clearDeeplinkHashAfterClose(fancybox);
 			dispatchModulaFancyboxEvent('close', fancybox);
 			dispatchModulaFancyboxEvent('destroy', fancybox);
 			if (typeof userOn.destroy === 'function') {
@@ -544,6 +550,7 @@ function buildEventHandlers(v6Opts, context, userOn = {}, modulaSlides = []) {
 		'Carousel.change': (fancybox) => {
 			attachPauseOnHover(fancybox);
 			refreshModulaCurrentSlide(fancybox, context);
+			syncDeeplinkHashToSlide(fancybox);
 			const index = fancybox.getCarousel()?.getPageIndex?.() ?? 0;
 			dispatchModulaFancyboxEvent('Carousel_change', fancybox);
 			dispatchModulaCarouselSelectSlide(fancybox, index, v6Opts);

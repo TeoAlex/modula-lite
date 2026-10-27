@@ -138,17 +138,20 @@ export default function Gallery() {
 		};
 	}, [galleryId]);
 
+	const catalogItems = originalItems?.length ? originalItems : items;
 	const lightboxHostRef = useModulaGalleryLightbox(config, {
 		enabled: !hideVisitorChrome,
 		items: displayItems,
 		settings,
 		resolveItems: resolveLightboxItems,
+		catalogItems,
 	});
 	useModulaGalleryDeeplink(lightboxHostRef, config, {
 		enabled: !hideVisitorChrome,
 		items: displayItems,
 		settings,
 		resolveItems: resolveLightboxItems,
+		catalogItems,
 	});
 	useGalleryInView(lightboxHostRef, !!config?.inView && !hideVisitorChrome);
 	useGalleryImageLoaded(lightboxHostRef, !hideVisitorChrome);
