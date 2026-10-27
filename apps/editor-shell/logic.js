@@ -51,6 +51,7 @@ export {
 	EDITOR_HISTORY_MAX_PAST,
 } from './history/editorHistoryStack';
 export * from './top-bar/editorPostDocument';
+export { buildEmbedRows, isPhpEmbedRow } from './top-bar/embedRows';
 export * from './save-status/saveStatusModel';
 export * from './save-status/restPostStatus';
 export * from './appearance/settingsEditorAppearance';

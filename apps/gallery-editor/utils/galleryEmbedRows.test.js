@@ -93,4 +93,22 @@ describe('buildGalleryEmbedRows', () => {
 			copyLabel: 'Copy Download button',
 		});
 	});
+
+	it('copies the standalone permalink with Copy URL', () => {
+		const rows = buildGalleryEmbedRows(89, [
+			PHP_ROWS[0],
+			{
+				id: 'standalone_permalink',
+				label: 'Permalink',
+				code: 'https://example.test/gallery/summer/',
+			},
+		]);
+
+		expect(rows[2]).toEqual({
+			id: 'standalone_permalink',
+			label: 'Permalink',
+			code: 'https://example.test/gallery/summer/',
+			copyLabel: 'Copy URL',
+		});
+	});
 });
