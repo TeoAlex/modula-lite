@@ -66,7 +66,8 @@
 	/*
 	 * Artboard: desktop = flush to stage (no raised paper / inset).
 	 * Tablet/mobile keep device frames unless the editor clears them for its
-	 * canvas content; each editor styles its own canvas body.
+	 * canvas content (`device-canvas-on-stage`, _device-frame.scss); each
+	 * editor styles its own canvas body.
 	 */
 	.modula-takeover__preview-card {
 		width: 100%;
