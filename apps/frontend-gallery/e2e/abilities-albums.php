@@ -177,8 +177,7 @@ add_filter( 'map_meta_cap', $denied, 10, 4 );
 $recovered = $abilities['modula/recover-request']->execute( array( 'request_id' => $protected_patch['request_id'] ) );
 modula_album_assert( 'forbidden' === $recovered['status'] && ! isset( $recovered['album'] ), 'Revoked album access redacts recovery.' );
 remove_filter( 'map_meta_cap', $denied );
-// A local QA filter can treat every album as Beta. Classic checks need the stored opt-in.
-add_filter( 'modula_album_takeover_ui', '__return_false', 100 );
+// Without a stored `_modula_beta` the album is classic (ADR 0054).
 $classic = modula_e2e_insert(
 	array(
 		'post_type'   => 'modula-album',
@@ -419,7 +418,6 @@ try {
 	require __DIR__ . '/abilities-album-lifecycle.php';
 	modula_album_assert( isset( $abilities['modula/apply-album-preset'] ), 'Native album preset application must be registered.' );
 	require __DIR__ . '/abilities-album-application.php';
-	remove_filter( 'modula_album_takeover_ui', '__return_false', 100 );
 	$runs_before_absence = \Modula_Pro\Extensions\Albums\Abilities\Provider::$executions;
 	unregister_post_type( 'modula-album' );
 	$without_type = $abilities['modula/recover-request']->execute( array( 'request_id' => $patch['request_id'] ) );

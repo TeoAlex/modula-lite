@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const { openNewBetaAlbum, expectSaved } = require('./album-editor.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -59,22 +60,18 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		page,
 		evidence,
 	}) => {
-		await page.goto('/wp-admin/post-new.php?post_type=modula-album');
-		await expect(
-			page.locator('.modula-album-takeover__shell').first()
-		).toBeVisible({ timeout: 60000 });
-		const albumId = Number(await page.locator('#post_ID').inputValue());
-		expect(albumId).toBeGreaterThan(0);
+		const albumId = await openNewBetaAlbum(page);
 		const postUrl = `**/wp/v2/modula-album/${albumId}*`;
 
 		try {
-			await expect(page.locator(saveStatus)).toContainText('Saved', {
-				timeout: 30000,
-			});
+			await expectSaved(page);
+			// The title field opens from Rename (header ticket 04).
+			const rename = page.getByRole('button', { name: 'Rename album' });
 			const title = page.getByRole('textbox', { name: 'Album title' });
 
 			// A failed title write shows the shared error state.
 			await failWrites(page, postUrl, 'title', TITLE_FAILURE);
+			await rename.click();
 			await title.fill('E2E save status album');
 			await title.press('Enter');
 			await expect(page.locator(saveStatus)).toHaveText(TITLE_FAILURE, {
@@ -98,11 +95,10 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 
 			// A later successful title write recovers it.
 			await page.unroute(postUrl);
+			await rename.click();
 			await title.fill('E2E save status album (retry)');
 			await title.press('Enter');
-			await expect(page.locator(saveStatus)).toContainText('Saved', {
-				timeout: 15000,
-			});
+			await expectSaved(page, 15000);
 		} finally {
 			await page.unroute(postUrl);
 			const removal = await page.evaluate(async (id) => {

@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const { customGridTile, dragCustomGridTile } = require('./album-editor.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -35,16 +36,15 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await expect(
 			page.locator('.modula-album-takeover__shell').first()
 		).toBeVisible({ timeout: 60000 });
-		await expect(
-			page.locator(
-				'[data-modula-album-canvas-layout="custom-grid"]'
-			).first()
-		).toBeVisible({ timeout: 60000 });
+		await expect(page.locator(customGridTile).first()).toBeVisible({
+			timeout: 60000,
+		});
 
-		// Status-bar undo/redo of the shared shell (the popover repeats them).
-		const historyButtons = page.locator(
-			'.modula-takeover__status-bar-history > .modula-takeover__status-bar-hbtn'
-		);
+		// The shared top bar's Undo and Redo (Lite editor-redesign tickets 04
+		// and 16 moved them from the status bar).
+		const historyButtons = page
+			.getByRole('group', { name: 'Undo and redo' })
+			.getByRole('button');
 		const undoBtn = historyButtons.first();
 		const redoBtn = historyButtons.last();
 		await expect(undoBtn).toBeDisabled();
@@ -83,10 +83,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await page
 			.getByRole('button', { name: 'Open Layout settings' })
 			.click();
-		const responsiveToggle = page
-			.locator('.modula-album-takeover__shell')
-			.getByRole('switch')
-			.first();
+		const responsiveToggle = page.getByRole('switch', {
+			name: /^Responsive$/,
+		});
 		await expect(responsiveToggle).toBeVisible({ timeout: 15000 });
 		const responsiveBefore = await responsiveToggle.getAttribute(
 			'aria-checked'
@@ -112,48 +111,41 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 
 		// Layout step: drag a custom-grid tile.
 		const tileA = page
-			.locator('.modula-album-takeover__member-rgl-item')
+			.locator(customGridTile)
 			.filter({
-				has: page.locator(
-					`[data-modula-album-member-id="${album.galleryA}"]`
-				),
+				has: page.locator(`[data-modula-image-id="${album.galleryA}"]`),
 			})
 			.first();
-		const tileFallback = page
-			.locator('.modula-album-takeover__member-rgl-item')
-			.nth(1);
+		const tileFallback = page.locator(customGridTile).nth(1);
 		const dragTarget = (await tileA.count()) > 0 ? tileA : tileFallback;
-		await expect(dragTarget).toBeVisible();
-
-		const box = await dragTarget.boundingBox();
-		expect(box).toBeTruthy();
-		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-		await page.mouse.down();
-		await page.mouse.move(
-			box.x + box.width / 2 + 120,
-			box.y + box.height / 2 + 40,
-			{ steps: 12 }
-		);
-		await page.mouse.up();
+		await dragCustomGridTile(page, dragTarget, 120, 40);
 
 		await expect(undoBtn).toBeEnabled({ timeout: 5000 });
-		const stepLabel = page.locator('.modula-takeover__status-bar-step');
-		await expect(stepLabel).toBeVisible({ timeout: 5000 });
-		await expect(stepLabel).toContainText(/Move tile|Resize tile/i);
+		await expect(undoBtn).toHaveAccessibleName(/^Undo: .*(Move|Resize)/i);
+		// A drag keeps the settings open; a press on the tile would open its
+		// member panel instead (album-frontend ticket 13).
+		await expect(responsiveToggle).toBeVisible();
 
-		// Jump popover: open, jump to earlier settings step, truncate later.
-		await stepLabel.click();
-		const popover = page.locator(
-			'.modula-takeover__status-bar-history-popover'
+		// History popover: open, jump to an earlier step, truncate later.
+		const historyTrigger = page.locator(
+			'.modula-takeover__topbar-history-trigger'
 		);
+		await historyTrigger.click();
+		const popover = page.locator('.modula-takeover__history-popover');
 		await expect(popover).toBeVisible();
+		// The list starts with "Original settings"; jump to the Responsive step.
 		const pastEntry = popover
-			.locator('.modula-takeover__status-bar-history-entry.is-past')
-			.first();
+			.locator('.modula-takeover__history-entry.is-past')
+			.filter({ hasText: 'Responsive' });
 		await expect(pastEntry).toBeVisible();
 		await pastEntry.click();
-		await expect(popover).toHaveCount(0);
+		await expect(popover).toBeHidden();
 		await expect(redoBtn).toBeDisabled();
+		await expect(undoBtn).toHaveAccessibleName(/^Undo: Responsive/);
+		await expect(responsiveToggle).not.toHaveAttribute(
+			'aria-checked',
+			responsiveBefore
+		);
 
 		// Make another settings change, wait briefly for autosave echo, history stays.
 		await responsiveToggle.click();
@@ -162,12 +154,10 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await expect(undoBtn).toBeEnabled();
 
 		// Clear history.
-		await stepLabel.click();
+		await historyTrigger.click();
 		await expect(popover).toBeVisible();
 		await popover.getByRole('button', { name: 'Clear history' }).click();
-		const confirm = page.getByRole('dialog').filter({
-			hasText: /Clear editor history/i,
-		});
+		const confirm = page.getByRole('dialog', { name: 'Clear history?' });
 		await expect(confirm).toBeVisible();
 		await confirm.getByRole('button', { name: 'Clear history' }).click();
 		await expect(undoBtn).toBeDisabled({ timeout: 5000 });
@@ -212,11 +202,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		);
 
 		await page.goto(album.editor);
-		await expect(
-			page.locator(
-				'[data-modula-album-canvas-layout="custom-grid"]'
-			).first()
-		).toBeVisible({ timeout: 60000 });
+		await expect(page.locator(customGridTile).first()).toBeVisible({
+			timeout: 60000,
+		});
 
 		const membersAfter = await page.evaluate(async (albumId) => {
 			return window.wp.apiFetch({

@@ -138,15 +138,22 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await expect(
 			page.locator('.modula-album-takeover__shell').first()
 		).toBeVisible({ timeout: 60000 });
-		await expect(
-			page.locator('[data-modula-album-canvas-layout="slider"]')
-		).toBeVisible({ timeout: 60000 });
-		await expect(
-			page.locator('[data-modula-album-canvas-layout="columns"]')
-		).toHaveCount(0);
-		await expect(
-			page.locator('.modula-album-takeover__member-tile')
-		).toHaveCount(3);
+		// The canvas renders the visitor's Slider (album-frontend ticket 13);
+		// each tile names its member, and the carousel may clone slides.
+		const canvas = page.locator('.modula-album-takeover__members-frame');
+		await expect(canvas.locator('.modula-slider').first()).toBeVisible({
+			timeout: 60000,
+		});
+		const memberTiles = canvas.locator('[data-modula-image-id]');
+		await expect
+			.poll(() =>
+				memberTiles.evaluateAll(
+					(tiles) =>
+						new Set(tiles.map((tile) => tile.dataset.modulaImageId))
+							.size
+				)
+			)
+			.toBe(3);
 
 		await evidence.capture(page, 'album-slider-editor');
 

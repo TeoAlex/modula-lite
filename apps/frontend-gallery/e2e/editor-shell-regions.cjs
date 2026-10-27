@@ -65,73 +65,6 @@ const SHELL_REGIONS = {
 	deviceButton: takeover('canvas-device-pill-btn'),
 };
 
-/**
- * @param {string} suffix       Element or modifier after `.modula-album-reorder-sidebar`.
- * @param {string} [descendant] Descendant selector appended to it.
- * @return {string} Selector for the album's Sort & order panel.
- */
-const reorderSidebar = (suffix, descendant = '') =>
-	`.modula-album-reorder-sidebar${suffix}${descendant}`;
-
-/** The shared InsertPositionSegment row (both documents). */
-const insertPosition = (descendant = '') =>
-	`.modula-takeover__insert-position${descendant}`;
-
-// The regions below are the album's only. The gallery's Sort is a toolbar
-// popover (ticket 67) and its Reorder a modal grid (ticket 71,
-// `gallery-reorder.cjs`), so the parked album parity spec has to drop the
-// Sort & order comparison when Albums is restored. The album's Sort is the
-// same popover since album 1:1 ticket 07, so its setup step is gone too, and
-// its Reorder the same modal grid since album 1:1 ticket 08, so its list is
-// gone as well.
-
-/**
- * Sort & order setup step (opened from the toolbar Sort action; removed from
- * both editors).
- *
- * @type {Record<string, string>}
- */
-const SORT_PANEL_REGIONS = {
-	sortPanel: reorderSidebar(''),
-	sortHeader: reorderSidebar('', ' > .modula-settings-panel__header'),
-	sortScroll: reorderSidebar('__scroll'),
-	sortSetupBlock: takeover('reorder-setup-block'),
-	sortSetupTitle: takeover('reorder-setup-title'),
-	insertControl: insertPosition(),
-	insertLabel: insertPosition(' .modula-admin-row__label'),
-	insertSegment: insertPosition(' .modula-admin-segmented'),
-	insertSegmentButton: insertPosition(' .modula-admin-segmented__option'),
-	insertSegmentActive: insertPosition(
-		' .modula-admin-segmented__option.is-active'
-	),
-	sortList: takeover('reorder-setup-sort-list'),
-	sortButton: takeover('reorder-setup-sort-btn'),
-	sortButtonSelected: takeover('reorder-setup-sort-btn', '.is-selected'),
-	sortLabel: takeover('reorder-setup-sort-label'),
-	sortManualCta: takeover('reorder-setup-manual-cta'),
-	sortFooter: reorderSidebar('__foot'),
-};
-
-/**
- * Sort & order manual reorder step (drag-and-drop list).
- *
- * @type {Record<string, string>}
- */
-const REORDER_LIST_REGIONS = {
-	reorderPanel: reorderSidebar(''),
-	reorderHeader: reorderSidebar('', ' > .modula-settings-panel__header'),
-	reorderBody: takeover('reorder-body'),
-	reorderList: takeover('reorder-list'),
-	reorderRow: takeover('reorder-row'),
-	reorderHandle: takeover('reorder-handle'),
-	reorderThumbWrap: takeover('reorder-thumb-wrap'),
-	reorderThumb: takeover('reorder-thumb'),
-	reorderMeta: takeover('reorder-meta'),
-	reorderLabel: takeover('reorder-label'),
-	reorderRowActions: takeover('reorder-row-actions'),
-	reorderFooter: reorderSidebar('__foot--split'),
-};
-
 const STYLE_PROPERTIES = [
 	'display',
 	'position',
@@ -289,8 +222,6 @@ function compareShellRegions(expected, actual, keys, options = {}) {
 
 module.exports = {
 	SHELL_REGIONS,
-	SORT_PANEL_REGIONS,
-	REORDER_LIST_REGIONS,
 	captureShellRegions,
 	compareShellRegions,
 	takeoverSelector: takeover,

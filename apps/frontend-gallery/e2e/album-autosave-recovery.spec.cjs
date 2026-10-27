@@ -1,6 +1,13 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	expectSaved,
+	customGridTile,
+	dragCustomGridTile,
+} = require('./album-editor.cjs');
+const { settingsPanel } = require('./settings-panel.cjs');
+const { menuSelect, chooseMenuSelectOption } = require('./menu-select.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -95,19 +102,12 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await page.unroute(settingsUrl);
 
 		// Retry via a distinct field while retaining the failed gutter value.
-		const columnsControl = page
-			.locator('.modula-album-takeover__shell')
-			.getByRole('button', { name: /columns/i })
-			.first();
-		await expect(columnsControl).toBeVisible({ timeout: 15000 });
+		// Columns is the shared menu select, as the gallery's.
+		await expect(menuSelect(page, 'Columns')).toBeVisible({
+			timeout: 15000,
+		});
 		const retried = settingsResponse(page, album.id, 200);
-		await columnsControl.click();
-		await page
-			.getByRole('option', {
-				name: '6 columns',
-				exact: true,
-			})
-			.click();
+		await chooseMenuSelectOption(page, 'Columns', '6 columns');
 		const response = await retried;
 		const persisted = await response.json();
 		expect(Number(persisted.layout.gutter)).toBe(rejectedGutter);
@@ -116,9 +116,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			body: JSON.stringify(persisted, null, 2),
 			contentType: 'application/json',
 		});
-		await expect(page.locator(saveStatus)).toHaveText('Saved', {
-			timeout: 15000,
-		});
+		await expectSaved(page, 15000);
 
 		await page.goto(album.editor);
 		await expect(
@@ -157,11 +155,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await expect(
 			page.locator('.modula-album-takeover__shell').first()
 		).toBeVisible({ timeout: 60000 });
-		await expect(
-			page
-				.locator('[data-modula-album-canvas-layout="custom-grid"]')
-				.first()
-		).toBeVisible({ timeout: 60000 });
+		await expect(page.locator(customGridTile).first()).toBeVisible({
+			timeout: 60000,
+		});
 
 		const membersBefore = await page.evaluate(async (albumId) => {
 			return window.wp.apiFetch({
@@ -186,30 +182,18 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await membersGutter.press('Tab');
 
 		const tile = page
-			.locator('.modula-album-takeover__member-rgl-item')
+			.locator(customGridTile)
 			.filter({
 				has: page.locator(
-					`[data-modula-album-member-id="${membersAlbum.galleryA}"]`
+					`[data-modula-image-id="${membersAlbum.galleryA}"]`
 				),
 			})
 			.first();
 		const dragTarget =
 			(await tile.count()) > 0
 				? tile
-				: page
-						.locator('.modula-album-takeover__member-rgl-item')
-						.nth(1);
-		await expect(dragTarget).toBeVisible();
-		const box = await dragTarget.boundingBox();
-		expect(box).toBeTruthy();
-		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-		await page.mouse.down();
-		await page.mouse.move(
-			box.x + box.width / 2 + 140,
-			box.y + box.height / 2 + 50,
-			{ steps: 12 }
-		);
-		await page.mouse.up();
+				: page.locator(customGridTile).nth(1);
+		await dragCustomGridTile(page, dragTarget, 140, 50);
 
 		const [settingsBody, membersBody] = await Promise.all([
 			settingsOk.then((r) => r.json()),
@@ -223,9 +207,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				cellAfter.gridY !== cellBefore.gridY
 		).toBe(true);
 
-		await expect(page.locator(saveStatus)).toHaveText('Saved', {
-			timeout: 15000,
-		});
+		await expectSaved(page, 15000);
 
 		const settingsReopen = await page.evaluate(async (albumId) => {
 			return window.wp.apiFetch({
@@ -287,13 +269,18 @@ function membersResponse(page, albumId, status = 200) {
 	);
 }
 
+/**
+ * The desktop Spacing slider: a device-tabs row with a slider, as the
+ * gallery's (album 1:1 ticket 02), under the album panel's own row class.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {import('@playwright/test').Locator} The slider.
+ */
 function gutterControl(page) {
-	const shell = page.locator('.modula-album-takeover__shell');
-	return shell
-		.getByText('Spacing', { exact: true })
-		.locator(
-			'xpath=ancestor::*[.//input[@type="number"]][1]//input[@type="number"]'
-		)
+	return settingsPanel(page)
+		.locator('.modula-albums-editor__field-row--device-tabs')
+		.filter({ hasText: 'Spacing' })
+		.getByRole('slider')
 		.first();
 }
 

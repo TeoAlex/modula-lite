@@ -1,27 +1,29 @@
-// The Albums editor half of editor-shell-parity, parked with the albums takeover
-// (see README.md). It needs the `modula_album_takeover_ui` filter on the site.
-// openEditor, expectStatusMenuKeyboard and writeCapture mirror the ones in
-// editor-shell-parity.spec.cjs; share them through a helper when restoring.
+// The Albums editor half of editor-shell-parity. Its albums store `_modula_beta`,
+// so they open in the Albums editor (ADR 0054).
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const {
 	SHELL_REGIONS,
-	SORT_PANEL_REGIONS,
-	REORDER_LIST_REGIONS,
 	captureShellRegions,
 	compareShellRegions,
 	takeoverSelector,
 } = require('./editor-shell-regions.cjs');
+const {
+	APPEARANCE_KEY,
+	APPEARANCES,
+	openEditor,
+	expectStatusMenuKeyboard,
+	writeCapture,
+} = require('./editor-shell-parity.cjs');
+const { openNewBetaAlbum, expectSaved } = require('./album-editor.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
 const mode = process.env.MODULA_E2E_MODE;
 const gallery = catalog.galleries.visible;
-const APPEARANCE_KEY = 'modula-settings-editor-appearance';
 const LEGACY_ALBUMS_APPEARANCE_KEY = 'modula-albums-editor-appearance';
-const APPEARANCES = ['light', 'dark'];
 const GALLERY_BUNDLE = '**/assets/js/admin/gallery-editor/index.js*';
 const ALBUM_BUNDLE = '**/public/albums-editor/index.js*';
 
@@ -77,8 +79,9 @@ const COPY_DEPENDENT_GEOMETRY = {
 	back: ['x', 'y', 'height'],
 	backLabel: ['x', 'y', 'height'],
 	title: ['y', 'height'],
-	titleHeading: ['y', 'width', 'height'],
-	rename: ['x', 'y', 'height'],
+	// The heading hugs its title and Rename follows it (header ticket 04).
+	titleHeading: ['y', 'height'],
+	rename: ['y', 'height'],
 	saveStatus: ['y', 'height'],
 	embedTrigger: ['x', 'y', 'height'],
 	statusMenu: ['y', 'height'],
@@ -89,116 +92,6 @@ const COPY_DEPENDENT_GEOMETRY = {
 	addSplit: ['y', 'height'],
 };
 
-/**
- * Sort & order rect fields compared where document content differs; styles are
- * always compared. Setup step: the "New images"/"New items" caption. Manual
- * list step: its description copy (header height and everything below it),
- * the member count (list height), titles, and album rows carrying an Edit
- * member action next to the drag handle.
- *
- * @type {Record<string, string[]>}
- */
-const SORT_PANEL_COPY_GEOMETRY = {
-	insertLabel: ['x', 'y', 'height'],
-	reorderHeader: ['x', 'y', 'width'],
-	reorderBody: ['x', 'width'],
-	reorderList: ['x', 'width'],
-	reorderRow: ['x', 'width', 'height'],
-	reorderHandle: ['width', 'height'],
-	reorderThumbWrap: ['x', 'width', 'height'],
-	reorderThumb: ['x', 'width', 'height'],
-	reorderMeta: ['x', 'height'],
-	reorderLabel: ['x', 'height'],
-	reorderRowActions: ['height'],
-};
-
-/**
- * Open Sort & order from the canvas toolbar and capture the setup step, then
- * the manual reorder step it opens.
- *
- * @param {import('@playwright/test').Page} page
- * @return {Promise<Record<string, any>>} Region captures of both steps.
- */
-async function captureSortPanel(page) {
-	await page
-		.locator(takeoverSelector('canvas-toolbar'))
-		.getByRole('button', { name: 'Sort', exact: true })
-		.click();
-	await expect(
-		page.locator(SORT_PANEL_REGIONS.sortPanel).first()
-	).toBeVisible({ timeout: 15000 });
-	// The sort mode loads after the panel opens; capture once it is selected.
-	await expect(
-		page.locator(SORT_PANEL_REGIONS.sortButtonSelected).first()
-	).toBeVisible({ timeout: 30000 });
-	const setup = await captureShellRegions(page, SORT_PANEL_REGIONS);
-	await page
-		.locator(SORT_PANEL_REGIONS.sortManualCta)
-		.getByRole('button')
-		.click();
-	await expect(
-		page.locator(REORDER_LIST_REGIONS.reorderRow).first()
-	).toBeVisible({ timeout: 15000 });
-	const list = await captureShellRegions(page, REORDER_LIST_REGIONS);
-	return { ...setup, ...list };
-}
-
-async function openEditor(page, url, appearance) {
-	// localStorage is per test context; the user's stored preference is untouched.
-	await page.addInitScript(
-		([key, value]) => window.localStorage.setItem(key, value),
-		[APPEARANCE_KEY, appearance]
-	);
-	await page.goto(url);
-	await expect(page.locator(takeoverSelector('shell')).first()).toBeVisible({
-		timeout: 60000,
-	});
-	await expect(
-		page.locator(takeoverSelector('canvas-device-pill')).first()
-	).toBeVisible({ timeout: 60000 });
-	await expect(
-		page.locator(takeoverSelector('topbar-save-status')).first()
-	).toContainText('Saved', { timeout: 30000 });
-	// Lazy editor chunks must finish before navigating on, so served assets verify.
-	await page.waitForLoadState('networkidle');
-}
-
-/**
- * Status menu keyboard model and semantics, without changing the status.
- *
- * @param {import('@playwright/test').Page}   page
- * @param {{ status: string, label: string }} expected Current status and its label.
- */
-async function expectStatusMenuKeyboard(page, expected) {
-	const status = page.getByTestId('editor-document-status');
-	await expect(status).toHaveAttribute('data-status', expected.status);
-	const trigger = status.getByRole('button', { name: 'Status' });
-	await expect(trigger).toContainText(expected.label);
-	await trigger.focus();
-	await page.keyboard.press('ArrowDown');
-	const menu = page.getByRole('menu', { name: 'Status' });
-	await expect(menu).toBeVisible();
-	const items = menu.getByRole('menuitemradio');
-	await expect(items.first()).toBeVisible();
-	const checked = menu.getByRole('menuitemradio', { checked: true });
-	await expect(checked).toHaveCount(1);
-	await expect(checked).toBeFocused();
-	await page.keyboard.press('End');
-	await expect(items.last()).toBeFocused();
-	await page.keyboard.press('Home');
-	await expect(items.first()).toBeFocused();
-	await page.keyboard.press('ArrowUp');
-	await expect(items.last()).toBeFocused();
-	await page.keyboard.press('Escape');
-	await expect(menu).toBeHidden();
-	await expect(trigger).toBeFocused();
-	await trigger.click();
-	await expect(menu).toBeVisible();
-	await page.mouse.click(720, 600);
-	await expect(menu).toBeHidden();
-	await expect(status).toHaveAttribute('data-status', expected.status);
-}
-
 async function chooseStatus(page, label) {
 	const status = page.getByTestId('editor-document-status');
 	await status.getByRole('button', { name: 'Status' }).click();
@@ -208,26 +101,15 @@ async function chooseStatus(page, label) {
 		.click();
 }
 
-async function expectSaved(page) {
-	await expect(
-		page.locator(takeoverSelector('topbar-save-status')).first()
-	).toContainText('Saved', { timeout: 30000 });
-}
-
 /**
- * Run `callback` against a test-owned Add New album (an auto-draft with no
+ * Run `callback` against a test-owned new Beta album (an auto-draft with no
  * members), then delete it.
  *
  * @param {import('@playwright/test').Page} page
  * @param {(albumId: number) => Promise<void>} callback
  */
 async function withNewAlbum(page, callback) {
-	await page.goto('/wp-admin/post-new.php?post_type=modula-album');
-	await expect(page.locator(takeoverSelector('shell')).first()).toBeVisible({
-		timeout: 60000,
-	});
-	const albumId = Number(await page.locator('#post_ID').inputValue());
-	expect(albumId).toBeGreaterThan(0);
+	const albumId = await openNewBetaAlbum(page);
 	try {
 		await callback(albumId);
 	} finally {
@@ -303,12 +185,6 @@ async function openBootShell(page, url, bundle, appearance) {
 	}
 }
 
-function writeCapture(testInfo, name, capture) {
-	const file = testInfo.outputPath(`${name}.json`);
-	fs.writeFileSync(file, JSON.stringify(capture, null, 2));
-	return file;
-}
-
 for (const appearance of APPEARANCES) {
 	test(`Editor shell parity: album shell matches gallery shell (${appearance})`, async ({
 		page,
@@ -357,8 +233,9 @@ test('Editor shell parity: album top bar behavior, copy and reopen', async ({
 	await openEditor(page, album.editor, 'light');
 
 	// Albums live in the unified listing; the configured list URL leads there.
+	// The link reads "Back", as the gallery's (ticket 64); its name keeps the target.
 	const back = page.getByRole('link', { name: 'Back to Albums' });
-	await expect(back).toContainText('Albums');
+	await expect(back).toHaveText('Back');
 	const listUrl = await page.evaluate(
 		() => window.modulaAlbumsEditor?.listUrl
 	);
@@ -497,10 +374,10 @@ test('Editor shell parity: album canvas uses the shared frame, toolbar and empty
 		await emptyState.click();
 		await expect(menu).toBeHidden();
 
-		// Each row opens its picker and closes the menu.
+		// Each row opens its picker, titled as the row (ticket 09), and closes the menu.
 		for (const [row, pickerTitle] of [
 			['Add galleries', 'Add galleries'],
-			['Add albums', 'Add nested albums'],
+			['Add albums', 'Add albums'],
 		]) {
 			await addTrigger.click();
 			await menu.getByRole('menuitem', { name: row }).click();
@@ -580,14 +457,21 @@ test('Album member picker: server search and paging, picks across searches, add-
 			await expect(dialog).toBeVisible();
 			return dialog;
 		};
+		// The shared Add media picker (album 1:1 ticket 09): each item is a
+		// checkbox named by its title.
 		const cardFor = (dialog, title) =>
-			dialog.locator('.dataviews-view-grid__card', {
-				hasText: title,
-			});
+			dialog.getByRole('checkbox', { name: new RegExp(`\\b${title}$`) });
 
-		// Dark editor, dark picker; picks survive a new server search.
+		// Dark editor, dark picker: an admin-ui dialog inside the editor's dark
+		// admin-ui root (ticket 09). Picks survive a new server search.
 		const picker = await openPicker();
-		await expect(picker).toHaveAttribute('data-appearance', 'dark');
+		await expect(
+			picker
+				.locator(
+					'xpath=ancestor::*[contains(@class, "modula-admin-ui")]'
+				)
+				.last()
+		).toHaveClass(/\bis-dark\b/);
 		const search = picker.getByRole('searchbox', {
 			name: 'Search galleries',
 		});
@@ -595,14 +479,14 @@ test('Album member picker: server search and paging, picks across searches, add-
 		await expect(cardFor(picker, 'classicSlider')).toHaveCount(1, {
 			timeout: 30000,
 		});
-		await cardFor(picker, 'classicSlider').getByRole('checkbox').check();
+		await cardFor(picker, 'classicSlider').check();
 		await search.fill('customSlider');
 		await expect(cardFor(picker, 'classicSlider')).toHaveCount(0, {
 			timeout: 30000,
 		});
-		await cardFor(picker, 'customSlider').getByRole('checkbox').check();
+		await cardFor(picker, 'customSlider').check();
 		await expect(picker.getByText('2 selected')).toBeVisible();
-		await picker.getByRole('button', { name: 'Insert galleries' }).click();
+		await picker.getByRole('button', { name: 'Add 2 galleries' }).click();
 		await expect(picker).toBeHidden();
 
 		// Insert keeps pick order and saves through the members autosave.
@@ -629,11 +513,12 @@ test('Album member picker: server search and paging, picks across searches, add-
 			.getByRole('searchbox', { name: 'Search galleries' })
 			.fill('classicSlider');
 		const memberCard = cardFor(reopened, 'classicSlider');
-		await expect(memberCard).toContainText('Already in this album', {
+		await expect(memberCard).toContainText('In album', {
 			timeout: 30000,
 		});
-		await expect(memberCard.getByRole('checkbox')).toBeDisabled();
-		await reopened.getByRole('button', { name: 'Cancel' }).click();
+		await expect(memberCard).toHaveAttribute('aria-disabled', 'true');
+		// Escape in the search field clears the search, so close with Close.
+		await reopened.getByRole('button', { name: 'Close' }).click();
 		await expect(reopened).toBeHidden();
 	});
 });
@@ -759,55 +644,18 @@ test('Editor shell parity: the Albums editor translates shared shell strings', a
 	await context.setExtraHTTPHeaders({
 		'X-Modula-E2E-Shell-Translations': process.env.MODULA_E2E_RUN,
 	});
+	// The trigger's name is its own string since ticket 04; the menu keeps "Status".
 	const statusTrigger = page
 		.getByTestId('editor-document-status')
-		.getByRole('button', { name: 'Status (E2E)' });
+		.getByRole('button', { name: /Change status$/ });
 
 	// The gallery editor proves the fixture; the album must read the same strings.
 	for (const url of [gallery.editor, album.editor]) {
 		await openEditor(page, url, 'light');
-		await expect(statusTrigger).toBeVisible();
+		await statusTrigger.click();
+		await expect(
+			page.getByRole('menu', { name: 'Status (E2E)' })
+		).toBeVisible();
+		await page.keyboard.press('Escape');
 	}
 });
-
-for (const appearance of APPEARANCES) {
-	test(`Editor shell parity: album Sort & order panel matches gallery (${appearance})`, async ({
-		page,
-	}, testInfo) => {
-		const album = catalog.albums?.betaMerge;
-		await openEditor(page, gallery.editor, appearance);
-		const galleryPanel = await captureSortPanel(page);
-		await openEditor(page, album.editor, appearance);
-		const albumPanel = await captureSortPanel(page);
-		writeCapture(
-			testInfo,
-			`${mode}-gallery-sort-${appearance}`,
-			galleryPanel
-		);
-		writeCapture(testInfo, `${mode}-album-sort-${appearance}`, albumPanel);
-		await page.screenshot({
-			path: testInfo.outputPath(`album-sort-${appearance}.png`),
-		});
-
-		const keys = [
-			...Object.keys(SORT_PANEL_REGIONS),
-			...Object.keys(REORDER_LIST_REGIONS),
-		];
-		// Both panels must render every region, or a missing pair would compare as equal.
-		for (const key of keys) {
-			expect(galleryPanel[key], `gallery ${key}`).toBeTruthy();
-			expect(albumPanel[key], `album ${key}`).toBeTruthy();
-		}
-		const differences = compareShellRegions(
-			galleryPanel,
-			albumPanel,
-			keys,
-			{ geometry: SORT_PANEL_COPY_GEOMETRY }
-		);
-		await testInfo.attach('album-vs-gallery-sort-panel', {
-			body: JSON.stringify(differences, null, 2),
-			contentType: 'application/json',
-		});
-		expect(differences).toEqual([]);
-	});
-}

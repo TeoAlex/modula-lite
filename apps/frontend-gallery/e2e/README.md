@@ -159,9 +159,8 @@ after the migration. A `modula_roles` save through the Settings REST route
 that turns off "Edit Others Albums" then takes away only that access: the
 editor's own album and gallery access stay unchanged.
 Use `--spec album-visitor.spec.cjs` (Compatible Pro only) for Pro's Album
-visitor frontend, which is active here while the other album specs stay
-parked. The seed adds two galleries and albums of its own: a stored Beta Grid
-album, one with the lightbox off, a classic album, a Beta album with the
+visitor frontend. The seed adds two galleries and albums of its own: a stored
+Beta Grid album, one with the lightbox off, a classic album, a Beta album with the
 rollout gate off, and an album with no stored flag shown while the takeover
 filter is on (the filter makes no album Beta). Pro's
 `modula_album_visitor_frontend` gate defaults to on (album-frontend ticket 12),
@@ -169,6 +168,9 @@ so every stored Beta album on the site renders with the new frontend; the
 visitor fixture turns it off only for the run's albums that carry
 `_modula_e2e_album_visitor_gate_off`, and holds `modula_album_takeover_ui` on
 (its default) while the run's page with `_modula_e2e_album_takeover_ui` renders.
+The catalog's Beta albums of the album settings specs (captions, download,
+zoom, EXIF, Guardian, layout, lightbox, slider, presets, …) carry the same
+opt-out: those specs check the classic album visitor.
 The spec checks, as an anonymous
 visitor, which albums render with the new frontend and which keep the classic
 album, the Grid columns, gutter, covers and titles, a gallery member opening its
@@ -432,10 +434,11 @@ regions (`editor-shell-regions.cjs` pairs them by class suffix across the
 prefixes) for the owned visible Beta gallery in light and dark, set through
 test-context localStorage only. It also checks the top bar's back link, title
 copy, shortcode copy and status-menu keyboard model without changing status.
-The Albums editor half (album shell, top bar, canvas, member picker, boot shell,
-Sort & order and translated strings against the gallery's) is parked in
-`parked/album-editor-shell-parity.spec.cjs` with the albums takeover; see
-`parked/README.md`. Close any editor tab of your own on the shared site
+The Albums editor half (album shell, top bar, canvas, member picker, boot shell
+and translated strings against the gallery's) is
+`album-editor-shell-parity.spec.cjs` (Compatible Pro only); both halves share
+`openEditor`, `expectStatusMenuKeyboard` and `writeCapture` from
+`editor-shell-parity.cjs`. Close any editor tab of your own on the shared site
 during runs: its heartbeat in Lite mode logs a `map_meta_cap` notice for the
 unregistered album post type. Set
 `MODULA_E2E_SHELL_BASELINE=<dir>` to a directory of earlier

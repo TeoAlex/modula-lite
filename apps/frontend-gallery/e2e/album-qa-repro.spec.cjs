@@ -2,6 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { takeoverSelector } = require('./editor-shell-regions.cjs');
+const { openNewBetaAlbum, expectSaved } = require('./album-editor.cjs');
+const { settingSwitch } = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -11,7 +13,7 @@ const catalog = JSON.parse(
  * Reproductions for WPChill/modula-pro#922 (Albums V3 initial testing),
  * items 9, 11 and 17. Each case asserts the behavior the reporter expected,
  * so a failure reproduces the report. Observations are attached as JSON.
- * Requires the Local site's album takeover QA filter.
+ * The catalog albums store `_modula_beta` (ADR 0054).
  */
 
 /**
@@ -48,21 +50,6 @@ function switchNamed(page, name) {
 	return page
 		.getByRole('checkbox', { name })
 		.or(page.getByRole('switch', { name }))
-		.first();
-}
-
-/**
- * Toggle inside a drill field row, whose label is row text rather than the
- * control's accessible name.
- *
- * @param {import('@playwright/test').Page} page
- * @param {string}                          label Row label.
- * @return {import('@playwright/test').Locator} The row's toggle input.
- */
-function drillRowToggle(page, label) {
-	return page
-		.locator('.modula-albums-editor__field-row', { hasText: label })
-		.locator('input[type="checkbox"], [role="switch"]')
 		.first();
 }
 
@@ -114,18 +101,16 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			.getByRole('button', { name: 'Open Lightbox settings' })
 			.click();
 		const toggle = switchNamed(page, /Enable lightbox/i);
-		const optionsEntry = page.getByRole('button', {
-			name: /^Lightbox options/,
-		});
+		// The options show under the toggle, as the gallery's (album 1:1
+		// ticket 02 replaced the "Lightbox options" drill).
+		const arrows = settingSwitch(page, 'Prev and next arrows');
 		await expect(toggle).toBeVisible();
-		await expect(optionsEntry).toHaveCount(0);
+		await expect(arrows).toHaveCount(0);
 		const before = await sidebarControlLabels(page);
 		await evidence.capture(page, 'item9-lightbox-off');
 
 		await toggle.click();
-		await expect(
-			page.locator(takeoverSelector('topbar-save-status')).first()
-		).toContainText('Saved', { timeout: 30000 });
+		await expectSaved(page);
 		const after = await sidebarControlLabels(page);
 		await evidence.capture(page, 'item9-lightbox-on');
 		const saved = await page.evaluate(
@@ -152,24 +137,17 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			'Lightbox options appear after enabling Lightbox'
 		).toBeGreaterThan(before?.length ?? 0);
 
-		// The entry opens the nested options; a change saves and survives reopening.
-		await optionsEntry.click();
-		const arrows = drillRowToggle(page, 'Show arrows navigation');
+		// An option change saves and survives reopening.
 		await expect(arrows).toBeChecked();
 		await evidence.capture(page, 'item9-lightbox-options');
 		await arrows.click();
-		await expect(
-			page.locator(takeoverSelector('topbar-save-status')).first()
-		).toContainText('Saved', { timeout: 30000 });
+		await expectSaved(page);
 
 		await openAlbumEditor(page, album.editor);
 		await page
 			.getByRole('button', { name: 'Open Lightbox settings' })
 			.click();
-		await optionsEntry.click();
-		await expect(
-			drillRowToggle(page, 'Show arrows navigation')
-		).not.toBeChecked();
+		await expect(arrows).not.toBeChecked();
 		const reopened = await page.evaluate(
 			(id) =>
 				window.wp.apiFetch({ path: `/modula/v2/album/${id}/settings` }),
@@ -251,48 +229,13 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			}
 		}
 
-		// The editor canvas preview, with the default `under` effect.
-		await patchAlbumSettings(page, album.id, {
-			hover: { effect: 'under', displayImageCount: true, ...colors },
-		});
-		await openAlbumEditor(page, album.editor);
-		await expect(
-			page.locator('.modula-album-takeover__members-loading')
-		).toHaveCount(0, { timeout: 30000 });
-		const canvasTile = page
-			.locator(`${takeoverSelector('workspace')} img`)
-			.first();
-		await expect(canvasTile).toBeVisible({ timeout: 30000 });
-		await canvasTile.hover();
-		await page.waitForTimeout(800);
-		const canvas = await canvasTile.evaluate((img) => {
-			let tile = img;
-			for (let i = 0; i < 6 && tile.parentElement; i++) {
-				tile = tile.parentElement;
-			}
-			return {
-				tileClass: String(tile.className),
-				painted: Array.from(tile.querySelectorAll('*'))
-					.concat(tile)
-					.map((el) => {
-						const cs = window.getComputedStyle(el);
-						return `${el.className}|${cs.backgroundColor}|${cs.color}`;
-					}),
-			};
-		});
-		await evidence.capture(page, 'item11-editor-canvas-hover');
-
+		// The editor canvas half is gone: the canvas renders the visitor's
+		// album components (album-frontend ticket 13), and Pro's
+		// AlbumCanvas.parity.test.js checks the canvas against the visitor.
 		await testInfo.attach('item11-observations.json', {
-			body: JSON.stringify({ colors, observations, canvas }, null, 2),
+			body: JSON.stringify({ colors, observations }, null, 2),
 			contentType: 'application/json',
 		});
-		const canvasPaint = canvas.painted.join('\n');
-		expect
-			.soft(canvasPaint, 'editor canvas: hover color painted')
-			.toContain(expectedRgb.hoverColor);
-		expect
-			.soft(canvasPaint, 'editor canvas: background color painted')
-			.toContain(expectedRgb.backgroundColor);
 
 		for (const effect of Object.keys(observations)) {
 			const found = JSON.stringify(observations[effect]);
@@ -321,53 +264,28 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		const title = `E2E QA listing album ${Date.now()}`;
 		let albumId = 0;
 		try {
-			await page.goto('/wp-admin/edit.php?post_type=modula-gallery');
-			await page
-				.getByRole('button', { name: '+ New album' })
-				.first()
-				.click();
-			// The editor-choice modal appears only when the site still offers
-			// the classic album editor; otherwise New album opens the takeover.
-			const tryNewEditor = page
-				.getByRole('button', { name: /Try the new editor/ })
-				.first();
-			const shell = page.locator(takeoverSelector('shell')).first();
-			await expect(tryNewEditor.or(shell)).toBeVisible({
-				timeout: 60000,
-			});
-			if (await tryNewEditor.isVisible()) {
-				await tryNewEditor.click();
-			}
-			await expect(
-				page.locator(takeoverSelector('shell')).first()
-			).toBeVisible({ timeout: 60000 });
-			albumId = Number(await page.locator('#post_ID').inputValue());
-			expect(albumId).toBeGreaterThan(0);
+			albumId = await openNewBetaAlbum(page);
 
-			await page
-				.getByRole('button', { name: 'Edit album title' })
-				.click();
-			const titleInput = page
-				.locator(takeoverSelector('topbar-title-input'))
-				.first();
+			// The shared header's Rename (ticket 04) and the member picker
+			// dialog (album 1:1 ticket 09).
+			await page.getByRole('button', { name: 'Rename album' }).click();
+			const titleInput = page.getByRole('textbox', {
+				name: 'Album title',
+			});
 			await titleInput.fill(title);
 			await titleInput.press('Enter');
 
+			// The empty album's own button (ticket 09), not the toolbar's
+			// "Add galleries or albums".
 			await page
-				.getByRole('button', { name: 'Add galleries' })
+				.getByRole('button', { name: 'Add galleries', exact: true })
 				.first()
 				.click();
-			const picker = page.locator(
-				'.modula-album-takeover__member-picker'
-			);
+			const picker = page.getByRole('dialog', { name: 'Add galleries' });
 			await expect(picker).toBeVisible();
-			await picker.locator('input[type="checkbox"]').first().check();
-			await picker
-				.getByRole('button', { name: 'Insert galleries' })
-				.click();
-			await expect(
-				page.locator(takeoverSelector('topbar-save-status')).first()
-			).toContainText('Saved', { timeout: 30000 });
+			await picker.getByRole('checkbox').first().check();
+			await picker.getByRole('button', { name: 'Add 1 gallery' }).click();
+			await expectSaved(page);
 			await page.waitForLoadState('networkidle');
 			await evidence.capture(page, 'item17-saved');
 

@@ -2140,6 +2140,35 @@ $albums = array(
 	),
 );
 
+// These albums' specs check how their settings reach the classic album visitor (its stylesheet,
+// markup and scripts); the Album visitor frontend has its own spec and albums (album-visitor).
+// They keep the classic visitor through the rollout gate's opt-out, as a site with the gate off
+// would (album 1:1 ticket 35). The password and preserve specs pass on either visitor.
+foreach (
+	array(
+		$beta_typed_album_id,
+		$layout_parent_id,
+		$layout_child_a_id,
+		$layout_child_b_id,
+		$beta_image_size_album_id,
+		$image_size_nested_id,
+		$beta_lightbox_album_id,
+		$beta_captions_album_id,
+		$beta_hover_album_id,
+		$beta_download_album_id,
+		$beta_zoom_album_id,
+		$beta_exif_album_id,
+		$beta_guardian_album_id,
+		$beta_custom_grid_members_album_id,
+		$beta_slider_album_id,
+		$beta_apply_preset_album_id,
+		$beta_apply_preset_protected_album_id,
+		$autosave_albums['autosaveLayout']['id'],
+	) as $classic_visitor_album_id
+) {
+	update_post_meta( $classic_visitor_album_id, '_modula_e2e_album_visitor_gate_off', $run );
+}
+
 // Album visitor frontend (Pro album-frontend ticket 01). A stored Beta album renders with the new
 // frontend while its rollout gate is on, its default since ticket 12; the visitor fixture turns the
 // gate off for the run's albums that opt out with `_modula_e2e_album_visitor_gate_off`.

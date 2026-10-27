@@ -38,7 +38,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		expect(before?.hover?.effect).toBe('under');
 		expect(before?.hover?.cursor).toBe('pointer');
 		expect(before?.hover?.displayImageCount).toBe(false);
-		expect(before?.hover?.hoverColor).toBe('#112233');
+		// The stored #112233 at opacity 40 reads as the Dim color with alpha
+		// 1 − 0.4 (album 1:1 ticket 25).
+		expect(before?.hover?.hoverColor).toBe('rgba(17,34,51,.6)');
 		expect(before?.hover?.hoverPadding).toBe(8);
 		expect(before?.captions?.titleColor).toBe('#aabbcc');
 		expect(before?.layout?.gutter).toBe(14);

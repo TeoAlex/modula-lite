@@ -44,7 +44,8 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		expect(opened?.layout?.gutter).toBe(20);
 		expect(opened?.hover?.cursor).toBe('pointer');
 		expect(opened?.hover?.hoverPadding).toBe(0);
-		expect(opened?.hover?.hoverColor).toBe('#000000');
+		// The v2 Dim color carries the classic opacity as its alpha (album 1:1 ticket 25).
+		expect(opened?.hover?.hoverColor).toBe('rgba(0,0,0,.5)');
 		expect(opened?.captions?.titleFontSize).toBe(0);
 
 		const sourceBeforeTry = await page.evaluate(async (albumId) => {
