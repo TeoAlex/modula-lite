@@ -887,6 +887,84 @@ test('an album migrated with the classic "Under Image" as its hover puts the tex
 	}
 });
 
+test("an album's text on the image sits at the bottom left, title above caption, clear of the image count at the top left", async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorText
+	);
+	try {
+		// Ticket 17: whatever slots the hover preset has (None - with
+		// captions puts the title near the top centre on a gallery).
+		const album = visitorAlbum(page, albums.underOnImage);
+		const tiles = album.locator('[data-modula-image-id]');
+		await expect(tiles).toHaveCount(2);
+		const withCaption = await textPlaces(tiles.nth(0));
+		const titleAlone = await textPlaces(tiles.nth(1));
+
+		for (const places of [withCaption, titleAlone]) {
+			expect(places.title.align).toBe('left');
+			expect(places.title.left - places.tile.left).toBeLessThan(
+				places.tile.width * 0.1
+			);
+			expect(places.count.bottom).toBeLessThan(places.title.top);
+		}
+		expect(withCaption.caption.align).toBe('left');
+		expect(withCaption.title.bottom).toBeLessThanOrEqual(
+			withCaption.caption.top
+		);
+		expect(
+			withCaption.tile.bottom - withCaption.caption.bottom
+		).toBeLessThan(withCaption.tile.height * 0.15);
+		// Inside the cover: the grid takes the room from its gaps, not the tile.
+		expect(withCaption.caption.bottom).toBeLessThanOrEqual(
+			withCaption.tile.bottom
+		);
+		// A title without a caption takes the caption's line at the bottom.
+		expect(titleAlone.caption).toBeNull();
+		expect(titleAlone.tile.bottom - titleAlone.title.bottom).toBeLessThan(
+			titleAlone.tile.height * 0.15
+		);
+		expect(titleAlone.title.bottom).toBeLessThanOrEqual(
+			titleAlone.tile.bottom
+		);
+		await evidence.capture(page, 'album-text-bottom-left');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+/**
+ * @param {import('@playwright/test').Locator} tile An album tile.
+ * @return {Promise<Object>} The tile's, title's, caption's and image count's boxes, with the text alignment; null for what the tile does not print.
+ */
+function textPlaces(tile) {
+	return tile.evaluate((element) => {
+		const box = (node) => {
+			const rect = node.getBoundingClientRect();
+			return {
+				left: rect.left,
+				top: rect.top,
+				bottom: rect.bottom,
+				width: rect.width,
+				height: rect.height,
+				align: window.getComputedStyle(node).textAlign,
+			};
+		};
+		const place = (selector) => {
+			const node = element.querySelector(selector);
+			return node ? box(node) : null;
+		};
+		return {
+			tile: box(element),
+			title: place('.figc .modula-title'),
+			caption: place('.figc .jtg-description'),
+			count: place('.modula-album-image-count'),
+		};
+	});
+}
+
 /**
  * @param {import('@playwright/test').Locator} locator
  * @param {string}                             name    Custom property.

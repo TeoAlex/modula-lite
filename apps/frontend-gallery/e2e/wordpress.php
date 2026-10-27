@@ -2316,13 +2316,14 @@ $album_visitor_ids = array(
 		array( 'beta' )
 	),
 	// Ticket 16: migrated with the classic Under Image as its hover (Custom, as album 2095), then put on the image.
+	// Ticket 17: with the image count, as 2095, so the text keeps clear of it at the bottom left.
 	'underOnImage' => $album_visitor_album(
 		'Album visitor under on image',
 		array(
 			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Placed sea', 'caption' => 'Placed caption' ),
 			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Placed hills' ),
 		),
-		array( 'effect' => 'under', 'motion_hover' => 'custom', 'contentPlacement' => 'inside-image', 'hoverColor' => '#ffffff', 'hoverOpacity' => 50, 'dimOverlay' => '1' ),
+		array( 'effect' => 'under', 'motion_hover' => 'custom', 'contentPlacement' => 'inside-image', 'hoverColor' => '#ffffff', 'hoverOpacity' => 50, 'dimOverlay' => '1', 'display_image_count' => '1' ),
 		array( 'beta' )
 	),
 	// Ticket 05: a new album's Motion (auto: Flip wave and Tilt on a Grid album), Darken on hover, still on phones.
