@@ -1,5 +1,7 @@
 /* Composable hover (v2): classes from PHP Modula_Item_Data_Processor::process_hover_effects */
 
+@use "text-scrim" as *;
+
 .modula .modula-items .modula-item.modula-hover-v2 .figc-inner {
 	display: flex;
 	flex-direction: column;
@@ -645,9 +647,6 @@ $hover-share-clearance: 58px;
 	initial-value: 0;
 }
 
-$hover-scrim-strength: 0.5;
-$hover-scrim-fade: 1.5em;
-
 .modula .modula-items .modula-item.modula-hover-v2--free-slots:where(:not(.modula-caption-below-image)):where(:has(.figc .modula-title):not(.modula-hover-visibility--title--hidden)) .figc-inner::before,
 .modula .modula-items .modula-item.modula-hover-v2--free-slots:where(:not(.modula-caption-below-image)):where(:has(.figc .jtg-description):not(.modula-hover-visibility--caption--hidden)) .figc-inner::after {
 	--modula-hover-scrim-alpha: max(0, calc((#{$hover-scrim-strength} - var(--modula-hover-scrim-under, 0)) / max(0.01, 1 - var(--modula-hover-scrim-under, 0))));
@@ -658,7 +657,7 @@ $hover-scrim-fade: 1.5em;
 	/* Past the outer half line of its first and last text line, then the fade. */
 	margin-block: calc(-0.5lh - #{$hover-scrim-fade});
 	pointer-events: none;
-	background: linear-gradient(to bottom, rgb(0 0 0 / 0) 0, rgb(0 0 0 / calc(var(--modula-hover-scrim-alpha) * 0.35)) calc(#{$hover-scrim-fade} * 0.5), rgb(0 0 0 / var(--modula-hover-scrim-alpha)) $hover-scrim-fade, rgb(0 0 0 / var(--modula-hover-scrim-alpha)) calc(100% - #{$hover-scrim-fade}), rgb(0 0 0 / calc(var(--modula-hover-scrim-alpha) * 0.35)) calc(100% - #{$hover-scrim-fade} * 0.5), rgb(0 0 0 / 0) 100%);
+	background: linear-gradient(to bottom, $hover-scrim-fade-in, $hover-scrim-fade-out);
 	opacity: 0;
 
 	/* Names the registered property; `var()` would read its value instead. */

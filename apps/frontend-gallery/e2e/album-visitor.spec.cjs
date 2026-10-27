@@ -887,7 +887,7 @@ test('an album migrated with the classic "Under Image" as its hover puts the tex
 	}
 });
 
-test("an album's text on the image sits at the bottom left, title above caption, clear of the image count at the top left", async ({
+test("an album's text on the image sits at the bottom left, title above caption, clear of the image count at the top left, on a scrim that runs to the tile's bottom edge", async ({
 	evidence,
 }) => {
 	const { visitor, page } = await openVisitorPage(
@@ -929,6 +929,24 @@ test("an album's text on the image sits at the bottom left, title above caption,
 		expect(titleAlone.title.bottom).toBeLessThanOrEqual(
 			titleAlone.tile.bottom
 		);
+		// Ticket 18: the scrim runs to the tile's bottom edge, with no fade
+		// at the bottom, as the gallery's band would leave a lighter strip.
+		for (const tile of [tiles.nth(0), tiles.nth(1)]) {
+			const look = await pseudoLook(
+				tile.locator('.figc-inner'),
+				'::before'
+			);
+			expect(look.opacity).toBe('1');
+			// Full strength (no Darken on hover) at the bottom edge.
+			expect(look.backgroundImage).toMatch(
+				/rgba\(0, 0, 0, 0\.5\) 100%\)$/
+			);
+			expect(await bandEnd(tile)).toEqual({
+				gridRowEnd: '-1',
+				marginBottom: '0px',
+				gridToTileBottom: 0,
+			});
+		}
 		await evidence.capture(page, 'album-text-bottom-left');
 	} finally {
 		await evidence.closeVisitor(visitor);
@@ -961,6 +979,25 @@ function textPlaces(tile) {
 			title: place('.figc .modula-title'),
 			caption: place('.figc .jtg-description'),
 			count: place('.modula-album-image-count'),
+		};
+	});
+}
+
+/**
+ * @param {import('@playwright/test').Locator} tile An album tile with its text on the image.
+ * @return {Promise<{gridRowEnd: string, marginBottom: string, gridToTileBottom: number}>} Where the title's scrim band ends: its grid line, its bottom margin, and the text grid's distance to the tile's bottom edge, rounded to px.
+ */
+function bandEnd(tile) {
+	return tile.evaluate((element) => {
+		const inner = element.querySelector('.figc-inner');
+		const band = window.getComputedStyle(inner, '::before');
+		return {
+			gridRowEnd: band.gridRowEnd,
+			marginBottom: band.marginBottom,
+			gridToTileBottom: Math.round(
+				element.getBoundingClientRect().bottom -
+					inner.getBoundingClientRect().bottom
+			),
 		};
 	});
 }
