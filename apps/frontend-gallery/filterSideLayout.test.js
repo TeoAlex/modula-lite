@@ -66,13 +66,15 @@ afterEach(() => {
 
 /**
  * Renders the shell as `Gallery` does: bars before and/or after the layout.
+ * On the settings editor's canvas the shell carries the device it previews
+ * (Lite ticket 101).
  *
- * @param {string}      positioning A side filter positioning.
- * @param {string}      layoutClass The layout root's class.
- * @param {HTMLElement} parent      Where the shell goes.
+ * @param {string}                      positioning       A side filter positioning.
+ * @param {string}                      layoutClass       The layout root's class.
+ * @param {'desktop'|'tablet'|'mobile'} [previewViewport] The canvas's device; none at the visitor.
  * @return {HTMLElement} The shell.
  */
-function renderShell(positioning, layoutClass, parent = document.body) {
+function renderShell(positioning, layoutClass, previewViewport) {
 	const placements = resolveFilterBarPlacements(positioning);
 	const parts = [
 		placements.before && 'bar',
@@ -81,28 +83,17 @@ function renderShell(positioning, layoutClass, parent = document.body) {
 	].filter(Boolean);
 	const shell = document.createElement('div');
 	shell.className = resolveFilterLayoutShellClass(positioning, true);
+	if (previewViewport) {
+		shell.dataset.previewViewport = previewViewport;
+	}
 	for (const part of parts) {
 		const child = document.createElement('div');
 		child.className = part === 'bar' ? 'filters' : layoutClass;
 		child.dataset.part = part;
 		shell.appendChild(child);
 	}
-	parent.appendChild(shell);
+	document.body.appendChild(shell);
 	return shell;
-}
-
-/**
- * The settings editor's phone canvas: the same stacking as the visitor's
- * phone media query, which jsdom doesn't evaluate.
- *
- * @return {HTMLElement} A gallery root on the phone canvas.
- */
-function renderPhoneCanvas() {
-	const root = document.createElement('div');
-	root.className = 'modula';
-	root.dataset.previewViewport = 'mobile';
-	document.body.appendChild(root);
-	return root;
 }
 
 /**
@@ -123,35 +114,74 @@ function visualOrder(shell) {
 describe.each(Object.entries(LAYOUT_ROOTS))(
 	'side filter bars around a %s layout',
 	(_name, layoutClass) => {
-		it.each(Object.entries(SIDE_ROWS))(
-			'%s keeps the bars beside the layout, which fills the row',
-			(positioning, expectedOrder) => {
-				const shell = renderShell(positioning, layoutClass);
-				const layout = shell.querySelector('[data-part="layout"]');
+		describe.each([['the visitor'], ['the desktop canvas', 'desktop']])(
+			'on %s',
+			(_where, previewViewport) => {
+				it.each(Object.entries(SIDE_ROWS))(
+					'%s keeps the bars beside the layout, which fills the row',
+					(positioning, expectedOrder) => {
+						const shell = renderShell(
+							positioning,
+							layoutClass,
+							previewViewport
+						);
+						const layout = shell.querySelector(
+							'[data-part="layout"]'
+						);
 
-				expect(visualOrder(shell)).toEqual(expectedOrder);
-				expect(window.getComputedStyle(layout).flexGrow).toBe('1');
-				expect(window.getComputedStyle(layout).minWidth).toBe('0');
-				for (const bar of shell.querySelectorAll('.filters')) {
-					expect(window.getComputedStyle(bar).flexGrow).toBe('0');
-				}
+						expect(
+							window.getComputedStyle(shell).flexDirection
+						).toBe('row');
+						expect(visualOrder(shell)).toEqual(expectedOrder);
+						expect(window.getComputedStyle(layout).flexGrow).toBe(
+							'1'
+						);
+						expect(window.getComputedStyle(layout).minWidth).toBe(
+							'0'
+						);
+						for (const bar of shell.querySelectorAll('.filters')) {
+							expect(window.getComputedStyle(bar).flexGrow).toBe(
+								'0'
+							);
+						}
+					}
+				);
 			}
 		);
 
-		it.each(Object.keys(SIDE_ROWS))(
-			'%s stacks every bar above the layout on a phone',
-			(positioning) => {
-				const shell = renderShell(
-					positioning,
-					layoutClass,
-					renderPhoneCanvas()
-				);
-				const bars = shell.querySelectorAll('.filters').length;
+		/*
+		 * The canvas is narrower than the admin window, so the visitor's
+		 * stacking query (782px and below) never matches there: its tablet
+		 * (768px) and phone (390px) stack the bars as a visitor at that width
+		 * sees them.
+		 */
+		describe.each(['tablet', 'mobile'])(
+			'on the %s canvas',
+			(previewViewport) => {
+				it.each(Object.keys(SIDE_ROWS))(
+					'%s stacks every bar above the layout',
+					(positioning) => {
+						const shell = renderShell(
+							positioning,
+							layoutClass,
+							previewViewport
+						);
+						const bars = shell.querySelectorAll('.filters');
 
-				expect(visualOrder(shell)).toEqual([
-					...Array(bars).fill('bar'),
-					'layout',
-				]);
+						expect(
+							window.getComputedStyle(shell).flexDirection
+						).toBe('column');
+						expect(visualOrder(shell)).toEqual([
+							...Array(bars.length).fill('bar'),
+							'layout',
+						]);
+						for (const bar of bars) {
+							expect(window.getComputedStyle(bar).width).toBe(
+								'100%'
+							);
+						}
+					}
+				);
 			}
 		);
 	}

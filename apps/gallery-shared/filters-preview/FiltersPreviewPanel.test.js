@@ -132,6 +132,25 @@ describe('FiltersPreviewPanel', () => {
 		expect(chipStyle('City').color).toBe('');
 	});
 
+	// The tablet and phone stack side bars by it, as the canvas (Lite ticket 101).
+	it.each([
+		['desktop', undefined],
+		['tablet', 'tablet'],
+		['mobile', 'mobile'],
+	])(
+		'on the %s device, marks the filter layout %p',
+		(previewViewport, mark) => {
+			renderPanel(settings({ filterPositioning: 'left_right' }), {
+				previewViewport,
+			});
+			const layout = mount.querySelector('.modula-gallery-filter-layout');
+			expect(layout.className).toContain(
+				'modula-gallery-filter-layout--left-right'
+			);
+			expect(layout.dataset.previewViewport).toBe(mark);
+		}
+	);
+
 	it('names the bar for the editor', () => {
 		renderPanel(settings(), { barAriaLabel: 'Album filters' });
 		expect(

@@ -8,6 +8,7 @@
 import {
 	isFilterBarFilterApplied,
 	resolveFilterBarInitialActiveFilters,
+	resolveFilterLayoutPreviewViewport,
 	shouldShowFilterSelectPlaceholder,
 } from './filterBarModel';
 
@@ -100,4 +101,24 @@ describe('shouldShowFilterSelectPlaceholder', () => {
 			})
 		).toBe(false);
 	});
+});
+
+describe('resolveFilterLayoutPreviewViewport', () => {
+	it.each(['tablet', 'mobile'])(
+		'marks the %s canvas, which stacks side bars',
+		(previewViewport) => {
+			expect(resolveFilterLayoutPreviewViewport(previewViewport)).toBe(
+				previewViewport
+			);
+		}
+	);
+
+	it.each([['desktop'], [undefined], [null], ['phone']])(
+		'marks nothing for %p: the desktop canvas keeps the visitor’s markup',
+		(previewViewport) => {
+			expect(
+				resolveFilterLayoutPreviewViewport(previewViewport)
+			).toBeUndefined();
+		}
+	);
 });

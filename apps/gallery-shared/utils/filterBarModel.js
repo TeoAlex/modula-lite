@@ -65,6 +65,22 @@ export function isFilterBarPhoneViewport(config, previewViewport) {
 }
 
 /**
+ * The device a settings-editor preview marks its filter layout with
+ * (`data-preview-viewport`). The admin window stays wider than the visitor's
+ * stacking query (782px and below), so the tablet and phone canvas stack side
+ * bars by this mark (Lite ticket 101). None on desktop, where the canvas keeps
+ * the visitor's markup.
+ *
+ * @param {'desktop'|'tablet'|'mobile'|null|undefined} previewViewport The previewed device.
+ * @return {'tablet'|'mobile'|undefined} The mark, or none.
+ */
+export function resolveFilterLayoutPreviewViewport(previewViewport) {
+	return previewViewport === 'tablet' || previewViewport === 'mobile'
+		? previewViewport
+		: undefined;
+}
+
+/**
  * Always-on dropdown, or dropdown only on phones.
  *
  * @param {{ dropdownFilters?: unknown, enableMobileDropdownFilters?: unknown, isPhone?: boolean }} args

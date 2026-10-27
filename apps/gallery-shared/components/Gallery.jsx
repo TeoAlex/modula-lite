@@ -48,6 +48,7 @@ import {
 } from '../utils/displayContext';
 import {
 	resolveFilterBarPlacements,
+	resolveFilterLayoutPreviewViewport,
 	resolveFilterLayoutShellClass,
 	resolveFilterPositioning,
 } from '../utils/filterBarModel';
@@ -174,6 +175,10 @@ export default function Gallery() {
 		filterPositioning,
 		showFilters
 	);
+	// Only the settings editor forces a device; none at the visitor.
+	const filterLayoutViewport = resolveFilterLayoutPreviewViewport(
+		config?.previewViewport
+	);
 
 	return (
 		<div
@@ -187,7 +192,10 @@ export default function Gallery() {
 			<Suspense fallback={null}>
 				<LazyGalleryDownloadAllButton placement="above" />
 			</Suspense>
-			<div className={filterLayoutShellClass}>
+			<div
+				className={filterLayoutShellClass}
+				data-preview-viewport={filterLayoutViewport}
+			>
 				{showFilters && filterPlacements.before ? (
 					<PlacedFilterBar />
 				) : null}

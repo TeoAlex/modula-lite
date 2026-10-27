@@ -224,6 +224,43 @@ describe('Gallery in the settings-editor canvas: the static filter bar', () => {
 		);
 	});
 
+	// The tablet and phone canvas stack side bars by it (Lite ticket 101).
+	test.each([
+		['desktop', undefined],
+		['tablet', 'tablet'],
+		['mobile', 'mobile'],
+	])(
+		'the filter layout on the %s canvas is marked %p',
+		(previewViewport, mark) => {
+			renderGallery({
+				groupedSettings: settings({ filterPositioning: 'left_right' }),
+				previewViewport,
+			});
+
+			expect(
+				mount.querySelector('.modula-gallery-filter-layout').dataset
+					.previewViewport
+			).toBe(mark);
+		}
+	);
+
+	test('the filter layout follows the device the canvas switches to', () => {
+		renderGallery({
+			groupedSettings: settings({ filterPositioning: 'left' }),
+		});
+
+		act(() => {
+			updatePreviewStore(store, {
+				groupedSettings: settings({ filterPositioning: 'left' }),
+				previewViewport: 'mobile',
+			});
+		});
+		expect(
+			mount.querySelector('.modula-gallery-filter-layout').dataset
+				.previewViewport
+		).toBe('mobile');
+	});
+
 	test('Collapse on phones: closed on the phone preview', () => {
 		renderGallery({
 			groupedSettings: settings({ enableCollapsibleFilters: true }),

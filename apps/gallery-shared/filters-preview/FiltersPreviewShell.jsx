@@ -10,6 +10,7 @@ import { buildFilterBarDynamicCss } from '../utils/buildFilterBarDynamicCss';
 import {
 	buildFilteringFromSettings,
 	resolveFilterBarPlacements,
+	resolveFilterLayoutPreviewViewport,
 	resolveFilterLayoutShellClass,
 	resolveFilterPositioning,
 } from '../utils/filterBarModel';
@@ -47,6 +48,9 @@ export default function FiltersPreviewShell({
 		filterPositioning,
 		true
 	);
+	// The tablet and phone stack side bars by it, as the canvas (Lite ticket 101).
+	const filterLayoutViewport =
+		resolveFilterLayoutPreviewViewport(previewViewport);
 	const { enabled: showFilterBar } = useMemo(
 		() => buildFilteringFromSettings(groupedSettings),
 		[groupedSettings]
@@ -71,15 +75,14 @@ export default function FiltersPreviewShell({
 	);
 
 	return (
-		<div
-			id={`modula-${rootId}`}
-			className={shellClass}
-			data-preview-viewport={previewViewport}
-		>
+		<div id={`modula-${rootId}`} className={shellClass}>
 			{showFilterBar && filterDynamicCss ? (
 				<style>{filterDynamicCss}</style>
 			) : null}
-			<div className={filterLayoutShellClass}>
+			<div
+				className={filterLayoutShellClass}
+				data-preview-viewport={filterLayoutViewport}
+			>
 				{showFilterBar && filterPlacements.before ? bar : null}
 				{children}
 				{showFilterBar && filterPlacements.after ? bar : null}
