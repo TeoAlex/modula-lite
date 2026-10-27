@@ -189,8 +189,9 @@ add_filter(
 	2
 );
 
-// The Albums editor takeover filter, on only while the locked run's page that opts in renders,
-// so an album that is Beta through the filter alone is shown to visitors there.
+// The Albums editor takeover filter, held on while the locked run's page that opts in renders
+// (it defaults to on since album-editor-1to1 ticket 34), so that page shows the filter makes
+// no album Beta: its album without a stored `_modula_beta` stays classic for visitors.
 add_filter(
 	'modula_album_takeover_ui',
 	static function ( $forced ) {

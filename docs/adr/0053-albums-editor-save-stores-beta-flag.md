@@ -1,5 +1,7 @@
 # An album saved in the Albums editor becomes a Beta album
 
+Amended by ADR 0054: only a Beta album opens the Albums editor now. An editor save keeps the flag the album already has. The "while `modula_album_takeover_ui` is on, every album opens in the Albums editor" case below no longer exists.
+
 The new Albums editor and the Album visitor frontend go together. While `modula_album_takeover_ui` is on, every album opens in the Albums editor, whose canvas renders the new frontend, but its visitor page kept the classic album until something stored `_modula_beta`. So an album edited in the editor looked one way on the canvas and another for visitors. Now the editor's own writes (settings, members and sorting, by save or autosave) store `_modula_beta` on the album. A stored `_modula_beta` still alone decides the visitor (ADR 0052); the editor is one more way to store it, next to Try the beta, Convert, the editor choice and a new Beta album.
 
 - Opening the editor writes nothing. An album never saved in the editor stays classic.

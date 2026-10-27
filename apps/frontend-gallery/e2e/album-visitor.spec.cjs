@@ -19,8 +19,9 @@
  * download, password-protected, Image Guardian, extras (EXIF, license,
  * video, fullscreen) and filtered Beta albums, a classic album, a Beta album
  * whose rollout gate the visitor fixture turns off (the gate is on by
- * default since ticket 12), a filter-only Beta album on a page where the
- * visitor fixture turns `modula_album_takeover_ui` on, and three nested trees
+ * default since ticket 12), an album with no stored flag on a page where the
+ * visitor fixture holds `modula_album_takeover_ui` on (the filter makes no
+ * album Beta since album-editor-1to1 ticket 34), and three nested trees
  * (`tree`: a Beta parent with a Beta gallery that shows its title and
  * Download all above and below, and Beta, classic and Beta children; a classic
  * parent with a Beta and a classic child; a Beta parent whose Beta and

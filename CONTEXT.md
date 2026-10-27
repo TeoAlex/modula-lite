@@ -133,7 +133,7 @@ A gallery opted into the modern stack for itself only: gallery editor in wp-admi
 _Avoid_: v2 gallery (that is grouped settings), modern beta option (removed site-wide toggle), touched gallery (one-time migration probe, not the runtime gate), Beta album (album uses the same meta key with different meaning)
 
 **Beta album**:
-An album opted into the Albums editor takeover for itself only (`_modula_beta` on `modula-album`). Only a stored `_modula_beta` also switches the visitor to the **Album visitor frontend**, as a Beta gallery does. Try the beta, Convert, the editor choice and a new Beta album store it, and so does a save in the Albums editor (save or autosave; ADR 0053). Opening the editor stores nothing, so an album that is Beta only through the takeover filter, and never saved in the editor, keeps the classic PHP/JS album for visitors. Not a site-wide setting. Until albums beta launch, takeover also requires the existing Pro filters (`modula_enable_modern_settings_editor` and `modula_album_takeover_ui`) so the React UI can be force-OFF site-wide without clearing `_modula_beta`. While `modula_album_takeover_ui` is true, every album is a Beta album: the edit screen opens the takeover with no editor-choice prompt and no manual `_modula_beta`.
+An album opted into the Albums editor takeover for itself only (`_modula_beta` on `modula-album`). Only a stored `_modula_beta` also switches the visitor to the **Album visitor frontend**, as a Beta gallery does. Try the beta, Convert, the editor choice and a new Beta album store it, and so does a save in the Albums editor (save or autosave; ADR 0053). Opening the editor stores nothing. Only a stored `_modula_beta` makes an album Beta, in the editor as for visitors; no filter does (ADR 0054). A classic album opens the Open gallery editor choice, as a classic gallery does. Not a site-wide setting. Albums editor takeover is available by default wherever Pro albums run: the New album editor choice, the Open album editor choice, Try the beta and Convert are offered. `modula_album_takeover_ui` or `modula_enable_modern_settings_editor` false is the site-wide force-OFF. It hides those entry points and keeps Beta albums on the classic edit screen without clearing `_modula_beta`.
 _Avoid_: Beta gallery (that also flips the visitor stack), v3 album, modern album
 
 **Album filter**:
@@ -145,7 +145,7 @@ The new visitor rendering of an album, built like the visitor gallery on the sha
 _Avoid_: React album (implementation detail), album v3, unfurl album (a separate future album type that expands a member's images in place)
 
 **Try the beta**:
-A listing action that duplicates a classic gallery or classic album as a **draft**, marks the copy with `_modula_beta`, and opens the gallery editor or Albums editor on the copy. The original stays classic with its status unchanged. For albums, offered only when Albums editor takeover is available. Distinct from Duplicate, which keeps the source status.
+A listing action that duplicates a classic gallery or classic album as a **draft**, marks the copy with `_modula_beta`, and opens the gallery editor or Albums editor on the copy. The original stays classic with its status unchanged. For albums, offered only when Albums editor takeover is available (the default unless forced off). Distinct from Duplicate, which keeps the source status.
 _Avoid_: Convert to beta (that is in-place), migrate, touch
 
 **Convert to beta**:
@@ -309,7 +309,7 @@ The modal on the gallery listing when you click New gallery. It introduces the B
 _Avoid_: Beta editor announcement (that is marketing copy inside the modal, not the feature name), Choose an editor (legacy modal title on edit.php), Convert to beta, Try the beta, New album editor choice
 
 **New album editor choice**:
-The modal on the gallery listing when you click New album, only when Albums editor takeover is available site-wide. Same shape as New gallery editor choice: create a Beta album (Albums editor) or a classic album (Not now). Dismiss without choosing does not create an album. When takeover is force-OFF, New album creates a classic album with no modal and must not enter awaiting-editor-choice on album `post-new` (a blank Add New Album screen is a bug). No remembered preference.
+The modal on the gallery listing when you click New album, only when Albums editor takeover is available site-wide (the default; see **Beta album**). Same shape as New gallery editor choice: create a Beta album (Albums editor) or a classic album (Not now). Dismiss without choosing does not create an album. When takeover is force-OFF, New album creates a classic album with no modal and must not enter awaiting-editor-choice on album `post-new` (a blank Add New Album screen is a bug). No remembered preference.
 _Avoid_: New gallery editor choice, Open gallery editor choice, Choose an editor (legacy gallery-only create modal)
 
 **Open gallery editor choice**:

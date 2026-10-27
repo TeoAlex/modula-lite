@@ -577,17 +577,15 @@ class Beta_Gallery_Admin {
 	/**
 	 * Whether Albums editor takeover may be offered site-wide.
 	 *
-	 * Same filters as Pro Album_Takeover_Admin::is_takeover_ui_available()
-	 * (`modula_enable_modern_settings_editor` + `modula_album_takeover_ui`).
-	 * Default force-OFF until albums beta launch.
+	 * Pro owns albums and the rule (Album_Takeover_Admin::is_takeover_ui_available():
+	 * on by default, off when `modula_album_takeover_ui` or
+	 * `modula_enable_modern_settings_editor` is false). Without Pro there are no albums.
 	 *
 	 * @return bool
 	 */
 	public static function is_album_takeover_available() {
-		if ( ! apply_filters( 'modula_enable_modern_settings_editor', false, 0 ) ) {
-			return false;
-		}
-		return (bool) apply_filters( 'modula_album_takeover_ui', false );
+		return class_exists( '\Modula_Pro\Extensions\Albums\V2\Admin\Album_Takeover_Admin' )
+			&& \Modula_Pro\Extensions\Albums\V2\Admin\Album_Takeover_Admin::is_takeover_ui_available();
 	}
 
 	/**

@@ -162,12 +162,13 @@ Use `--spec album-visitor.spec.cjs` (Compatible Pro only) for Pro's Album
 visitor frontend, which is active here while the other album specs stay
 parked. The seed adds two galleries and albums of its own: a stored Beta Grid
 album, one with the lightbox off, a classic album, a Beta album with the
-rollout gate off, and a filter-only Beta album. Pro's
+rollout gate off, and an album with no stored flag shown while the takeover
+filter is on (the filter makes no album Beta). Pro's
 `modula_album_visitor_frontend` gate defaults to on (album-frontend ticket 12),
 so every stored Beta album on the site renders with the new frontend; the
 visitor fixture turns it off only for the run's albums that carry
-`_modula_e2e_album_visitor_gate_off`, and turns `modula_album_takeover_ui` on
-only while the run's page with `_modula_e2e_album_takeover_ui` renders.
+`_modula_e2e_album_visitor_gate_off`, and holds `modula_album_takeover_ui` on
+(its default) while the run's page with `_modula_e2e_album_takeover_ui` renders.
 The spec checks, as an anonymous
 visitor, which albums render with the new frontend and which keep the classic
 album, the Grid columns, gutter, covers and titles, a gallery member opening its
