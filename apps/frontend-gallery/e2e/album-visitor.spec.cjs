@@ -705,7 +705,7 @@ function pseudoLook(locator, pseudo) {
 	}, pseudo);
 }
 
-test("under the image, each member shows its title, caption and image count in the album's colors and sizes, rgba included, on its background, with its cursor", async ({
+test("under the image, each member shows its title, caption and image count in the album's colors and sizes, rgba included, as a gallery's text under the image, with its cursor", async ({
 	evidence,
 }) => {
 	const { visitor, page } = await openVisitorPage(
@@ -724,13 +724,11 @@ test("under the image, each member shows its title, caption and image count in t
 		await expect(description).toHaveText('Sea caption');
 		await expect(description).toHaveCSS('color', 'rgb(18, 52, 86)');
 		await expect(description).toHaveCSS('font-size', '15px');
-		// The text sits right under the cover, on the album's background, with its padding.
-		await expect(caption).toHaveCSS(
-			'background-color',
-			'rgba(10, 20, 30, 0.5)'
-		);
-		await expect(caption).toHaveCSS('padding-top', '16px');
-		await expect(caption).toHaveCSS('margin-top', '0px');
+		// Album-frontend ticket 15: the text sits as a gallery's, 8px under the
+		// cover, with neither the stored Hover Padding (16) nor the background.
+		await expect(caption).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+		await expect(caption).toHaveCSS('padding-top', '0px');
+		await expect(caption).toHaveCSS('margin-top', '8px');
 
 		// "N images" for a gallery, "N galleries" for a nested album, on each cover.
 		const counts = album.locator('.modula-album-image-count');
