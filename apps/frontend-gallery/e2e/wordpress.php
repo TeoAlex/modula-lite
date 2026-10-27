@@ -2315,6 +2315,16 @@ $album_visitor_ids = array(
 		array( 'effect' => 'pufrobo', 'motion_hover' => 'none-with-captions', 'contentPlacement' => 'inside-image', 'hide_description' => '1', 'cursor' => 'custom', 'uploadCursor' => $attachments[0]['id'] ),
 		array( 'beta' )
 	),
+	// Ticket 16: migrated with the classic Under Image as its hover (Custom, as album 2095), then put on the image.
+	'underOnImage' => $album_visitor_album(
+		'Album visitor under on image',
+		array(
+			array( 'id' => $album_visitor_galleries['beta'], 'itemType' => 'modula-gallery', 'title' => 'Placed sea', 'caption' => 'Placed caption' ),
+			array( 'id' => $album_visitor_galleries['classic'], 'itemType' => 'modula-gallery', 'title' => 'Placed hills' ),
+		),
+		array( 'effect' => 'under', 'motion_hover' => 'custom', 'contentPlacement' => 'inside-image', 'hoverColor' => '#ffffff', 'hoverOpacity' => 50, 'dimOverlay' => '1' ),
+		array( 'beta' )
+	),
 	// Ticket 05: a new album's Motion (auto: Flip wave and Tilt on a Grid album), Darken on hover, still on phones.
 	'motionPreset' => $album_visitor_album(
 		'Album visitor motion preset',
@@ -2572,7 +2582,7 @@ $contents = array(
 	'albumVisitorTakeover' => $album_visitor_shortcode( 'filterOnly' ),
 	'albumVisitorLayout' => '<h2>Responsive album</h2>' . $album_visitor_shortcode( 'responsive' ) . '<h2>Sections album</h2>' . $album_visitor_shortcode( 'sections' ) . '<h2>Limited album</h2>' . $album_visitor_shortcode( 'limit' ),
 	'albumVisitorLazy' => '<div style="height:3000px">Above the album</div>' . $album_visitor_shortcode( 'lazy' ),
-	'albumVisitorText' => '<h2>Text under the image</h2>' . $album_visitor_shortcode( 'textUnder' ) . '<h2>Text on the image</h2>' . $album_visitor_shortcode( 'textOver' ),
+	'albumVisitorText' => '<h2>Text under the image</h2>' . $album_visitor_shortcode( 'textUnder' ) . '<h2>Text on the image</h2>' . $album_visitor_shortcode( 'textOver' ) . '<h2>Under Image put on the image</h2>' . $album_visitor_shortcode( 'underOnImage' ),
 	'albumVisitorMotion' => '<h2>Catalog preset</h2>' . $album_visitor_shortcode( 'motionPreset' ) . '<h2>Classic effect</h2>' . $album_visitor_shortcode( 'motionCustom' ),
 	'albumVisitorLightbox' => '<h2>Sharing, no close button</h2>' . $album_visitor_shortcode( 'lightboxShare' ) . '<h2>No toolbar</h2>' . $album_visitor_shortcode( 'lightboxBare' ),
 	'albumVisitorDownloads' => '<h2>Downloads</h2>' . $album_visitor_shortcode( 'downloads' ) . '<h2>Slider downloads</h2>' . $album_visitor_shortcode( 'downloadsSlider' ),

@@ -768,13 +768,16 @@ test("under the image, each member shows its title, caption and image count in t
 		await page.emulateMedia({ colorScheme: 'dark' });
 		await evidence.capture(page, 'album-text-under-dark');
 
-		// Ticket 05: it plays its classic "Under Image", whose cover dims to the classic opacity on hover.
+		// Ticket 16: its classic "Under Image" is "Under the image", with the
+		// gallery's still hover (None - with captions) instead of the classic
+		// effect; Darken on hover dims by half, as its classic opacity 50 did.
 		const tile = album.locator('[data-modula-image-id]').first();
-		await expect(tile).toHaveClass(/\bmodula-album-classic-under\b/);
-		await tile.hover();
-		await expect(
-			tile.locator('.modula-item-hover-media .modula-item-picture-stack')
-		).toHaveCSS('opacity', '0.5');
+		await expect(tile).not.toHaveClass(/\bmodula-album-classic-under\b/);
+		await expect(tile).toHaveClass(/\bmodula-hover-v2--free-slots\b/);
+		await expect(tile).toHaveClass(/\bmodula-hover-card--dim-addon\b/);
+		expect(await cssVar(tile, '--modula-hover-dim-active-opacity')).toBe(
+			'0.5'
+		);
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}
@@ -849,6 +852,37 @@ test("on the image, the title sits on the gallery's scrim in the gallery's white
 		await evidence.capture(page, 'album-text-over');
 		await page.emulateMedia({ colorScheme: 'dark' });
 		await evidence.capture(page, 'album-text-over-dark');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+});
+
+test('an album migrated with the classic "Under Image" as its hover puts the text where "Where it sits" says: on the image', async ({
+	evidence,
+}) => {
+	const { visitor, page } = await openVisitorPage(
+		evidence,
+		catalog.pages.albumVisitorText
+	);
+	try {
+		// Ticket 16: Custom with Under Image (album 2095) plays None - with captions.
+		const album = visitorAlbum(page, albums.underOnImage);
+		const tile = album.locator('[data-modula-image-id]').first();
+		await expect(album.locator('[data-modula-image-id]')).toHaveCount(2);
+		await expect(album).not.toHaveClass(/\bmodula-album-classic-hover\b/);
+		await expect(tile).not.toHaveClass(/\bmodula-album-classic-under\b/);
+		await expect(tile).toHaveClass(
+			/\bmodula-hover-visibility--title--always\b/
+		);
+		const title = tile.locator('.figc .modula-title');
+		await expect(title).toHaveText('Placed sea');
+		await expect(title).toBeVisible();
+		await expect(album.locator('.modula-item-below-caption')).toHaveCount(
+			0
+		);
+		await evidence.capture(page, 'album-under-on-image');
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await evidence.capture(page, 'album-under-on-image-dark');
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}
