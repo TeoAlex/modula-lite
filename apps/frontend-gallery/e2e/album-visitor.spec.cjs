@@ -770,14 +770,11 @@ test("under the image, each member shows its title, caption and image count in t
 
 		// Ticket 16: its classic "Under Image" is "Under the image", with the
 		// gallery's still hover (None - with captions) instead of the classic
-		// effect; Darken on hover dims by half, as its classic opacity 50 did.
+		// effect, and no Darken on hover, as a gallery's Under Image.
 		const tile = album.locator('[data-modula-image-id]').first();
 		await expect(tile).not.toHaveClass(/\bmodula-album-classic-under\b/);
 		await expect(tile).toHaveClass(/\bmodula-hover-v2--free-slots\b/);
-		await expect(tile).toHaveClass(/\bmodula-hover-card--dim-addon\b/);
-		expect(await cssVar(tile, '--modula-hover-dim-active-opacity')).toBe(
-			'0.5'
-		);
+		await expect(tile).not.toHaveClass(/\bmodula-hover-card--dim-addon\b/);
 	} finally {
 		await evidence.closeVisitor(visitor);
 	}
@@ -865,12 +862,14 @@ test('an album migrated with the classic "Under Image" as its hover puts the tex
 		catalog.pages.albumVisitorText
 	);
 	try {
-		// Ticket 16: Custom with Under Image (album 2095) plays None - with captions.
+		// Ticket 16: Custom with Under Image (album 2095) plays None - with
+		// captions, without the Darken on hover its migration had turned on.
 		const album = visitorAlbum(page, albums.underOnImage);
 		const tile = album.locator('[data-modula-image-id]').first();
 		await expect(album.locator('[data-modula-image-id]')).toHaveCount(2);
 		await expect(album).not.toHaveClass(/\bmodula-album-classic-hover\b/);
 		await expect(tile).not.toHaveClass(/\bmodula-album-classic-under\b/);
+		await expect(tile).not.toHaveClass(/\bmodula-hover-card--dim-addon\b/);
 		await expect(tile).toHaveClass(
 			/\bmodula-hover-visibility--title--always\b/
 		);
