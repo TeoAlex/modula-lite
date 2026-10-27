@@ -51,6 +51,18 @@ class Writer {
 		return true;
 	}
 
+	/**
+	 * Merged settings, sanitized. A save can't make Under Image a hover again
+	 * (Motion_Settings::without_imported_under_hover), so a strict write that
+	 * names `custom` there is refused before it writes.
+	 *
+	 * @param array<string, mixed> $merged Stored settings with the patch merged in.
+	 * @return array<string, array<string, mixed>>
+	 */
+	private static function sanitized_settings( array $merged ): array {
+		return Motion_Settings::without_imported_under_hover( Sanitizer::sanitize_grouped( $merged ) );
+	}
+
 	/** Validate that requested values already use canonical sanitizer forms before any effects. */
 	public static function validate_strict_patch( int $id, array $incoming ) {
 		// Preset validation has no target catalog; only gallery patches replace occurrences.
@@ -66,7 +78,7 @@ class Writer {
 			}
 		}
 		$existing = json_decode( (string) get_post_meta( $id, Meta_Sync::SETTINGS_V2_META_KEY, true ), true ) ?: array();
-		$sanitized = Sanitizer::sanitize_grouped( self::merge_grouped_settings( $existing, $incoming ) );
+		$sanitized = self::sanitized_settings( self::merge_grouped_settings( $existing, $incoming ) );
 		foreach ( $incoming as $group => $keys ) {
 			foreach ( $keys as $key => $value ) {
 				if ( 'filters' === $group && 'filters' === $key && array() === $value ) {
@@ -109,7 +121,7 @@ class Writer {
 		$incoming  = Motion_Settings::with_hover_choice_from_builder_write( $existing, $incoming );
 		$incoming  = Motion_Settings::with_entrance_choice_from_loading_write( $existing, $incoming );
 		$merged    = self::merge_grouped_settings( $existing, $incoming );
-		$sanitized = Sanitizer::sanitize_grouped( $merged );
+		$sanitized = self::sanitized_settings( $merged );
 		if ( $preserve_unrequested ) {
 			// Normalize requested fields only; unknown, dormant and sparse stored settings survive.
 			$selected = $existing;

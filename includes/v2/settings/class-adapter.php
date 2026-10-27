@@ -305,6 +305,10 @@ class Adapter {
 	/**
 	 * Legacy flat `effect` = under (title & caption below image) → v2 captions.contentPlacement.
 	 *
+	 * Flat settings that already carry a placement keep it: a v2 save writes
+	 * `effect = under` back from the imported builder's stamp, so Where it
+	 * sits decides once the gallery has one (ticket 105).
+	 *
 	 * @param array<string, array<string, mixed>> $grouped Grouped settings (by ref).
 	 * @param array<string, mixed>                $flat    Flat settings.
 	 */
@@ -312,10 +316,7 @@ class Adapter {
 		if ( ! isset( $grouped['captions'] ) || ! is_array( $grouped['captions'] ) ) {
 			$grouped['captions'] = array();
 		}
-		if (
-			isset( $grouped['captions']['contentPlacement'] )
-			&& 'below-image' === $grouped['captions']['contentPlacement']
-		) {
+		if ( isset( $grouped['captions']['contentPlacement'] ) ) {
 			return;
 		}
 		$effect = isset( $flat['effect'] ) ? sanitize_key( (string) $flat['effect'] ) : '';

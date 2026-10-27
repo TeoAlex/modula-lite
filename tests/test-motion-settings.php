@@ -391,6 +391,82 @@ modula_motion_assert_same(
 );
 modula_motion_assert_same( false, Sanitizer::sanitize_grouped( $modula_motion_flat )['motion']['widen'], 'the migrated values survive the save that follows the import' );
 
+// --- Under Image is "Under the image" in Where it sits, not a hover (ticket 105). ---
+
+$modula_motion_under_import = Modula\V2\Settings\Adapter::to_grouped(
+	array(
+		'type'   => 'grid',
+		'effect' => 'under',
+	),
+	array( 'legacy_import' => true )
+);
+modula_motion_assert_same(
+	array( 'none-with-captions', 'below-image', false ),
+	array( $modula_motion_under_import['motion']['hover'], $modula_motion_under_import['captions']['contentPlacement'], $modula_motion_under_import['hover']['dimOverlay'] ),
+	'a classic Under Image gallery imports as None - with captions, its text under the image, with no darkening'
+);
+$modula_motion_under_builder = Modula\V2\Settings\Adapter::hover_builder_from_legacy_effect_slug( 'under' );
+modula_motion_assert_same( $modula_motion_under_builder, $modula_motion_under_import['hover']['builder'], 'the import keeps the builder it made from Under Image, so the step can be recomputed' );
+$modula_motion_under_played = Motion_Settings::played_hover_builder( $modula_motion_under_import['motion']['hover'], 'normal', 'grid', $modula_motion_under_import['hover']['builder'] );
+modula_motion_assert_same(
+	array( 'always', 'always', false ),
+	array( $modula_motion_under_played['titleVisibility'], $modula_motion_under_played['captionVisibility'], $modula_motion_under_played['dimOverlay'] ),
+	'its hover keeps the title and caption visible when Where it sits puts them on the image, without darkening'
+);
+
+$modula_motion_under_stored = array(
+	'motion'   => array( 'hover' => 'custom' ),
+	'captions' => array( 'contentPlacement' => 'inside-image' ),
+	'hover'    => array(
+		'dimOverlay' => false,
+		'builder'    => $modula_motion_under_builder,
+	),
+);
+$modula_motion_under_read   = Motion_Settings::with_existing_gallery_values( $modula_motion_under_stored );
+modula_motion_assert_same(
+	array( 'none-with-captions', 'inside-image', $modula_motion_under_builder ),
+	array( $modula_motion_under_read['motion']['hover'], $modula_motion_under_read['captions']['contentPlacement'], $modula_motion_under_read['hover']['builder'] ),
+	'a gallery imported earlier as custom with the untouched Under Image builder reads None - with captions; Where it sits and the stored builder stay'
+);
+$modula_motion_under_dimmed = Motion_Settings::with_existing_gallery_values(
+	array(
+		'motion' => array( 'hover' => 'custom' ),
+		'hover'  => array(
+			'dimOverlay' => true,
+			'builder'    => array_merge( $modula_motion_under_builder, array( 'dimOverlay' => true ) ),
+		),
+	)
+);
+modula_motion_assert_same( array( 'none-with-captions', true ), array( $modula_motion_under_dimmed['motion']['hover'], $modula_motion_under_dimmed['hover']['dimOverlay'] ), 'Darken on hover turned on since the import stays on: the import never darkened' );
+
+$modula_motion_under_edited = Motion_Settings::with_existing_gallery_values(
+	array(
+		'motion' => array( 'hover' => 'custom' ),
+		'hover'  => array( 'builder' => array_merge( $modula_motion_under_builder, array( 'titleVisibility' => 'on-hover' ) ) ),
+	)
+);
+modula_motion_assert_same( 'custom', $modula_motion_under_edited['motion']['hover'], 'a builder the user edited after the import stays custom' );
+$modula_motion_under_restamped = Motion_Settings::with_existing_gallery_values(
+	array(
+		'motion' => array( 'hover' => 'custom' ),
+		'hover'  => array( 'builder' => array_merge( $modula_motion_under_builder, array( 'sourcePresetId' => 'legacy-none' ) ) ),
+	)
+);
+modula_motion_assert_same( 'custom', $modula_motion_under_restamped['motion']['hover'], 'only the builder imported from Under Image maps, not another classic effect\'s look-alike' );
+$modula_motion_under_chosen = Motion_Settings::with_existing_gallery_values(
+	array(
+		'motion' => array( 'hover' => 'zoom' ),
+		'hover'  => array( 'builder' => $modula_motion_under_builder ),
+	)
+);
+modula_motion_assert_same( 'zoom', $modula_motion_under_chosen['motion']['hover'], 'a hover chosen since the import stays' );
+
+$modula_motion_under_saved = Motion_Settings::without_imported_under_hover( Sanitizer::sanitize_grouped( $modula_motion_under_stored ) );
+modula_motion_assert_same( 'none-with-captions', $modula_motion_under_saved['motion']['hover'], 'the settings writer applies the same rule, so the next save stores None - with captions' );
+// The builder's legacy-under stamp writes `effect = under` back to the flat copy, which the save syncs from.
+$modula_motion_under_on_image = Modula\V2\Settings\Adapter::to_grouped( Modula\V2\Settings\Adapter::to_flat( $modula_motion_under_saved ) );
+modula_motion_assert_same( 'inside-image', $modula_motion_under_on_image['captions']['contentPlacement'], 'On the image survives the flat copy\'s round trip: Where it sits decides, not the classic effect' );
+
 $modula_motion_flat_round_trip = Modula\V2\Settings\Adapter::to_grouped( Modula\V2\Settings\Adapter::to_flat( Sanitizer::sanitize_grouped( array( 'motion' => array( 'entrance' => 'auto' ) ) ) ) );
 modula_motion_assert_same( 'auto', $modula_motion_flat_round_trip['motion']['entrance'], 'motion values round-trip through the flat compatibility copy, so a classic save keeps auto' );
 

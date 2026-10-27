@@ -10,6 +10,7 @@
 namespace Modula\V2\Motion;
 
 use Modula\V2\Abilities\Hover_Builder_Policy;
+use Modula\V2\Settings\Adapter;
 use Modula\V2\Settings\Sanitizer;
 
 defined( 'ABSPATH' ) || exit;
@@ -42,6 +43,21 @@ final class Motion_Settings {
 	 * stamps the preset the builder was seeded from.
 	 */
 	public const STORED_BUILDER_KEYS = array( 'dimOverlay', 'sourcePresetId' );
+
+	/**
+	 * The hover a gallery imported from the classic Under Image plays (ticket
+	 * 105): the effect is "Under the image" in Where it sits, not a hover. Its
+	 * imported builder is None's look with every layer hidden, which shows no
+	 * text once Where it sits moves to On the image; None - with captions
+	 * draws the same tile under the image and keeps the text on it, as an
+	 * album's Under Image does (Pro album-frontend ticket 16).
+	 */
+	private const UNDER_IMAGE_HOVER = 'none-with-captions';
+
+	/**
+	 * The classic effect that prints the captions under the image.
+	 */
+	private const UNDER_IMAGE_EFFECT = 'under';
 
 	/**
 	 * Allowed values of `motion.{kind}`: `auto`, the catalog's presets of that
@@ -136,8 +152,9 @@ final class Motion_Settings {
 	 * Fill the `motion` keys a gallery saved before the Motion settings lacks,
 	 * with explicit values that play what it played: its loading effects and
 	 * hover builder, motion on phones, no widening and fixed prints. Stored
-	 * motion values are kept. New galleries get the schema defaults (`auto`)
-	 * from their create path instead.
+	 * motion values are kept, except a gallery that plays the builder imported
+	 * from Under Image as its own (without_imported_under_hover()). New
+	 * galleries get the schema defaults (`auto`) from their create path instead.
 	 *
 	 * @param array<string,mixed> $grouped Grouped settings.
 	 * @return array<string,mixed> The same settings with every `motion` key set.
@@ -152,6 +169,28 @@ final class Motion_Settings {
 			$motion['hover'] = is_array( $builder ) ? self::hover_choice_for_builder( $builder ) : self::CUSTOM;
 		}
 		$grouped['motion'] = $motion + self::EXISTING_GALLERY_VALUES;
+		return self::without_imported_under_hover( $grouped );
+	}
+
+	/**
+	 * Under Image is no hover (UNDER_IMAGE_HOVER): a gallery whose hover is
+	 * `custom` with the builder imported from it, untouched, plays None - with
+	 * captions instead. That covers the first import and galleries imported
+	 * before ticket 105, which store `custom`. The builder, Where it sits and
+	 * Darken on hover stay as stored (the import never darkened, so a Darken
+	 * on hover that is on was turned on since). A builder edited after the
+	 * import, and any other hover choice, are left alone. The read
+	 * (with_existing_gallery_values) and the settings writer both apply it,
+	 * so the next save stores the choice.
+	 *
+	 * @param array<string,mixed> $grouped Grouped settings.
+	 * @return array<string,mixed>
+	 */
+	public static function without_imported_under_hover( array $grouped ): array {
+		if ( ! self::plays_imported_under_as_hover( $grouped ) ) {
+			return $grouped;
+		}
+		$grouped['motion']['hover'] = self::UNDER_IMAGE_HOVER;
 		return $grouped;
 	}
 
@@ -220,6 +259,20 @@ final class Motion_Settings {
 	public static function hover_choice_for_builder( array $builder ): string {
 		$preset = Hover_Builder_Policy::matching_motion_preset_id( $builder );
 		return '' !== $preset ? $preset : self::CUSTOM;
+	}
+
+	/**
+	 * @param array<string,mixed> $grouped Grouped settings.
+	 * @return bool The hover is `custom` with the builder imported from Under Image, as the import made it (Darken on hover aside).
+	 */
+	private static function plays_imported_under_as_hover( array $grouped ): bool {
+		$builder = $grouped['hover']['builder'] ?? null;
+		if ( self::CUSTOM !== ( $grouped['motion']['hover'] ?? null ) || ! is_array( $builder ) ) {
+			return false;
+		}
+		$imported = Adapter::hover_builder_from_legacy_effect_slug( self::UNDER_IMAGE_EFFECT );
+		return $imported['sourcePresetId'] === ( $builder['sourcePresetId'] ?? null )
+			&& Hover_Builder_Policy::same_motion( $builder, $imported );
 	}
 
 	/**
