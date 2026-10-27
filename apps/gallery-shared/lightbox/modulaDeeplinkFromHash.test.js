@@ -6,7 +6,7 @@ import {
 	listDeeplinkItems,
 	resolveDeeplinkStartIndex,
 	resolveDeeplinkTargetItemId,
-	withDeeplinkSlugs,
+	withDeeplinkHashes,
 } from './modulaDeeplinkFromHash';
 import { buildModulaLightboxSlidesFromItems } from './buildModulaLightboxSlidesFromItems';
 
@@ -74,7 +74,7 @@ describe('resolveDeeplinkStartIndex', () => {
 	});
 });
 
-describe('withDeeplinkSlugs', () => {
+describe('withDeeplinkHashes', () => {
 	const deeplinkConfig = { ...config, galleryId: 25, modula_deeplink: 1 };
 	const filteredSlides = buildModulaLightboxSlidesFromItems(
 		filteredNor,
@@ -82,16 +82,16 @@ describe('withDeeplinkSlugs', () => {
 		deeplinkConfig
 	);
 
-	it('slugs filtered slides with their full-gallery position', () => {
+	it('gives filtered slides the hash of their full-gallery position', () => {
 		expect(
-			withDeeplinkSlugs(filteredSlides, catalog, {}, deeplinkConfig).map(
-				(slide) => slide.slug
+			withDeeplinkHashes(filteredSlides, catalog, {}, deeplinkConfig).map(
+				(slide) => slide.modulaDeeplinkHash
 			)
-		).toEqual(['modulagallery-25-2', 'modulagallery-25-4']);
+		).toEqual(['#modulagallery-25-2', '#modulagallery-25-4']);
 	});
 
 	it('leaves slides alone when deeplinks are off', () => {
-		expect(withDeeplinkSlugs(filteredSlides, catalog, {}, config)).toBe(
+		expect(withDeeplinkHashes(filteredSlides, catalog, {}, config)).toBe(
 			filteredSlides
 		);
 	});

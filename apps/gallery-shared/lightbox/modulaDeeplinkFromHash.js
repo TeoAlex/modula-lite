@@ -153,16 +153,18 @@ export function resolveDeeplinkTargetItemId(imageRef, catalogItems, config) {
 }
 
 /**
- * Give each slide the hash slug of its full-gallery position, so the Fancybox
- * Hash plugin writes a URL that still names that image when a filter is active.
+ * Give each slide the deeplink hash of its full-gallery position, so the URL
+ * written while the lightbox is open still names that image when a filter is
+ * active. Kept off Fancybox's own `slug` key: a per-slide slug makes the Hash
+ * plugin push a history entry on open and step back to the link's hash on close.
  *
  * @param {Object[]}  slides
  * @param {unknown[]} catalogItems All gallery rows, unfiltered.
  * @param {Object}    [settings]   Grouped gallery settings.
  * @param {Object}    [config]     Flat gallery config.
- * @return {Object[]} Slides, with `slug` set on those found in the catalog.
+ * @return {Object[]} Slides, with `modulaDeeplinkHash` set on those found in the catalog.
  */
-export function withDeeplinkSlugs(slides, catalogItems, settings, config) {
+export function withDeeplinkHashes(slides, catalogItems, settings, config) {
 	const { enabled, prefix } = resolveDeeplinkSettings(settings, config);
 	const galleryId = String(config?.galleryId ?? '').replace(/^jtg-?/, '');
 	const ordered = listDeeplinkItems(catalogItems, config);
@@ -180,7 +182,10 @@ export function withDeeplinkSlugs(slides, catalogItems, settings, config) {
 	return slides.map((slide) => {
 		const position = positions.get(slide.item_id);
 		return position
-			? { ...slide, slug: `${prefix}-${galleryId}-${position}` }
+			? {
+					...slide,
+					modulaDeeplinkHash: `#${prefix}-${galleryId}-${position}`,
+				}
 			: slide;
 	});
 }

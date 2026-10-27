@@ -12,7 +12,7 @@ import {
 } from './lightboxSessionLifecycle';
 import { releaseModulaGalleryItemPointerFocus } from './releaseModulaGalleryItemPointerFocus';
 import { buildModulaLightboxSlidesFromItems } from './buildModulaLightboxSlidesFromItems';
-import { withDeeplinkSlugs } from './modulaDeeplinkFromHash';
+import { withDeeplinkHashes } from './modulaDeeplinkFromHash';
 import {
 	buildLicenseCaptionHtml,
 	getLicenseEntry,
@@ -499,7 +499,7 @@ export async function openModulaGalleryLightboxAtRoot(
 	}
 	return requestModulaLightboxOpen(rootEl, async () => {
 		const items = await resolveLightboxSourceItems(context);
-		const slides = withDeeplinkSlugs(
+		const slides = withDeeplinkHashes(
 			resolveModulaLightboxSlides({
 				items,
 				settings: context.settings,
@@ -574,7 +574,7 @@ export async function openModulaGalleryLightboxFromClick({
 			items,
 			resolveItems,
 		});
-		const slides = withDeeplinkSlugs(
+		const slides = withDeeplinkHashes(
 			resolveModulaLightboxSlides({
 				items: sourceItems,
 				settings,

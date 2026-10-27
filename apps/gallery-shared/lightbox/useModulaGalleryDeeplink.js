@@ -197,13 +197,23 @@ export function useModulaGalleryDeeplink(hostRef, config, options = {}) {
 			void tryOpen();
 		});
 
+		/*
+		 * Open after the other hashchange listeners. Fancybox's Hash plugin also
+		 * listens, and when it finds a lightbox already open it moves to the hash
+		 * number as a position in the opened (possibly filtered) slides.
+		 */
+		let hashChangeTimer = 0;
 		const onHashChange = () => {
-			void tryOpen();
+			clearTimeout(hashChangeTimer);
+			hashChangeTimer = setTimeout(() => {
+				void tryOpen();
+			}, 0);
 		};
 		window.addEventListener('hashchange', onHashChange);
 
 		return () => {
 			cancelAnimationFrame(frame);
+			clearTimeout(hashChangeTimer);
 			window.removeEventListener('hashchange', onHashChange);
 			cancelModulaGalleryLightboxOpen(rootEl);
 		};
