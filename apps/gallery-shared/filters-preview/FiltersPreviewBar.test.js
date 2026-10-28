@@ -179,4 +179,44 @@ describe('FiltersPreviewBar', () => {
 		expect(mount.querySelector('.filters__collapse-toggle')).not.toBeNull();
 		expect(mount.querySelectorAll(INTERACTIVE)).toHaveLength(0);
 	});
+
+	// A visitor at 768px gets the "on phones" modes (782px and below), so
+	// the tablet canvas shows them too (Lite ticket 106).
+	it.each(['tablet', 'mobile'])(
+		'shows Dropdown on phones on the %s canvas',
+		(previewViewport) => {
+			renderBar(
+				settings({ enableMobileDropdownFilters: true }),
+				previewViewport
+			);
+			expect(
+				mount.querySelector('select.filters__select')
+			).not.toBeNull();
+		}
+	);
+
+	it.each(['tablet', 'mobile'])(
+		'shows Collapse on phones on the %s canvas',
+		(previewViewport) => {
+			renderBar(
+				settings({ enableCollapsibleFilters: true }),
+				previewViewport
+			);
+			expect(
+				mount.querySelector('.filters__collapse-toggle')
+			).not.toBeNull();
+		}
+	);
+
+	it('keeps the chips on the desktop canvas with the "on phones" modes on', () => {
+		renderBar(
+			settings({
+				enableMobileDropdownFilters: true,
+				enableCollapsibleFilters: true,
+			})
+		);
+		expect(mount.querySelector('select')).toBeNull();
+		expect(mount.querySelector('.filters__collapse-toggle')).toBeNull();
+		expect(chipLabels('.modula_menu__link')).toHaveLength(4);
+	});
 });

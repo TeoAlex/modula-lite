@@ -6,7 +6,9 @@
  */
 
 import {
+	FILTER_BAR_PHONE_MQ,
 	isFilterBarFilterApplied,
+	isFilterBarPhoneViewport,
 	resolveFilterBarInitialActiveFilters,
 	resolveFilterLayoutPreviewViewport,
 	shouldShowFilterSelectPlaceholder,
@@ -121,4 +123,41 @@ describe('resolveFilterLayoutPreviewViewport', () => {
 			).toBeUndefined();
 		}
 	);
+});
+
+describe('isFilterBarPhoneViewport', () => {
+	it.each(['tablet', 'mobile'])(
+		'counts the %s canvas as a phone, as the visitor at 782px and below',
+		(previewViewport) => {
+			expect(isFilterBarPhoneViewport({}, previewViewport)).toBe(true);
+			expect(isFilterBarPhoneViewport({ previewViewport })).toBe(true);
+		}
+	);
+
+	it('keeps the desktop canvas off the phone modes', () => {
+		expect(isFilterBarPhoneViewport({}, 'desktop')).toBe(false);
+		expect(isFilterBarPhoneViewport({ previewViewport: 'desktop' })).toBe(
+			false
+		);
+	});
+
+	describe('the visitor, with no forced device', () => {
+		afterEach(() => {
+			delete global.window;
+		});
+
+		it.each([
+			[true, true],
+			[false, false],
+		])(
+			'follows the phone media query (matches: %p → %p)',
+			(matches, expected) => {
+				global.window = { matchMedia: jest.fn(() => ({ matches })) };
+				expect(isFilterBarPhoneViewport({})).toBe(expected);
+				expect(global.window.matchMedia).toHaveBeenCalledWith(
+					FILTER_BAR_PHONE_MQ
+				);
+			}
+		);
+	});
 });

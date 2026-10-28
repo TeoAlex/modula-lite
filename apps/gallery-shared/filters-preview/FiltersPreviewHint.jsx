@@ -1,6 +1,6 @@
 /**
  * The line above the Filters tab preview: the bar is hidden, or Collapse on
- * phones needs the phone-sized canvas. Shared by the gallery editor and the
+ * phones needs the phone or tablet canvas. Shared by the gallery editor and the
  * Albums editor.
  *
  * @package
@@ -8,6 +8,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	buildFilteringFromSettings,
+	isFilterBarPhoneDevice,
 	resolveFilterBarCollapsibleActionText,
 	shouldUseCollapsibleFilterBar,
 } from '../utils/filterBarModel';
@@ -37,7 +38,7 @@ export default function FiltersPreviewHint({
 	}
 
 	const showCollapseOnPhonesHint =
-		previewViewport !== 'mobile' &&
+		!isFilterBarPhoneDevice(previewViewport) &&
 		shouldUseCollapsibleFilterBar({
 			enableCollapsibleFilters: filtersSettings.enableCollapsibleFilters,
 			dropdownFilters: filtersSettings.dropdownFilters,
@@ -54,7 +55,7 @@ export default function FiltersPreviewHint({
 			{sprintf(
 				/* translators: %s: collapse button label, e.g. Filter by */
 				__(
-					'Collapse on phones only applies on a phone-sized canvas. Switch to Phone above to preview the “%s” button.',
+					'Collapse on phones only applies on a phone or tablet canvas. Switch the canvas to Phone or Tablet to preview the “%s” button.',
 					'modula-best-grid-gallery'
 				),
 				resolveFilterBarCollapsibleActionText(filtersSettings)

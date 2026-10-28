@@ -44,6 +44,19 @@ function matchesFilterBarPhoneMedia() {
 }
 
 /**
+ * Whether a previewed device gets the filter bar's "on phones" modes. The
+ * tablet canvas (768px) counts, as a visitor at 782px and below does (Lite
+ * ticket 106). Kept apart from `resolveFilterLayoutPreviewViewport`: the bar's
+ * mode and the side bars' stacking follow different visitor rules.
+ *
+ * @param {'desktop'|'tablet'|'mobile'} previewViewport The previewed device.
+ * @return {boolean} Whether the bar is phone-sized there.
+ */
+export function isFilterBarPhoneDevice(previewViewport) {
+	return previewViewport === 'tablet' || previewViewport === 'mobile';
+}
+
+/**
  * Phone vs not, for filter-bar mobile modes. Editor preview uses the forced
  * viewport (canvas device), not the admin window width.
  *
@@ -59,7 +72,7 @@ export function isFilterBarPhoneViewport(config, previewViewport) {
 			? previewViewport
 			: getForcedPreviewViewport(config);
 	if (forced) {
-		return forced === 'mobile';
+		return isFilterBarPhoneDevice(forced);
 	}
 	return matchesFilterBarPhoneMedia();
 }

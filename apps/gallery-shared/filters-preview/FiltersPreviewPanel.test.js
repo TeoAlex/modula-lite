@@ -168,4 +168,31 @@ describe('FiltersPreviewPanel', () => {
 		expect(mount.querySelector('.filters')).toBeNull();
 		expect(block().textContent).toBe('Album');
 	});
+
+	// Collapse on phones shows on the tablet and phone canvas (Lite ticket 106).
+	it('with Collapse on phones on the desktop device, hints to switch to Phone or Tablet', () => {
+		renderPanel(settings({ enableCollapsibleFilters: true }));
+		expect(
+			mount.querySelector(
+				'.modula-gallery-takeover__filters-preview-hint'
+			).textContent
+		).toContain('Switch the canvas to Phone or Tablet');
+	});
+
+	it.each(['tablet', 'mobile'])(
+		'with Collapse on phones on the %s device, shows the toggle and no hint',
+		(previewViewport) => {
+			renderPanel(settings({ enableCollapsibleFilters: true }), {
+				previewViewport,
+			});
+			expect(
+				mount.querySelector(
+					'.modula-gallery-takeover__filters-preview-hint'
+				)
+			).toBeNull();
+			expect(
+				mount.querySelector('.filters__collapse-toggle')
+			).not.toBeNull();
+		}
+	);
 });

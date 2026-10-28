@@ -273,6 +273,36 @@ describe('Gallery in the settings-editor canvas: the static filter bar', () => {
 		expect(toggle.disabled).toBe(true);
 	});
 
+	// The tablet canvas is a phone for the bar, as a visitor at 768px is; its
+	// side bars still stack by the layout mark (Lite tickets 101, 106).
+	test.each([
+		['Dropdown on phones', { enableMobileDropdownFilters: true }, 'select'],
+		[
+			'Collapse on phones',
+			{ enableCollapsibleFilters: true },
+			'.filters__collapse-toggle',
+		],
+	])(
+		'%s: shown on the tablet canvas, with side bars stacked',
+		(mode, filters, selector) => {
+			renderGallery({
+				groupedSettings: settings({
+					...filters,
+					filterPositioning: 'left_right',
+				}),
+				previewViewport: 'tablet',
+			});
+
+			const layout = mount.querySelector('.modula-gallery-filter-layout');
+			expect(layout.dataset.previewViewport).toBe('tablet');
+			const bars = layout.querySelectorAll(':scope > .filters');
+			expect(bars).toHaveLength(2);
+			bars.forEach((bar) => {
+				expect(bar.querySelector(selector)).not.toBeNull();
+			});
+		}
+	);
+
 	test('filters off: no bar', () => {
 		renderGallery({
 			groupedSettings: settings({ showFilterBar: false }),
