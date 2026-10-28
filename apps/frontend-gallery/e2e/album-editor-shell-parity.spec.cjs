@@ -105,7 +105,7 @@ async function chooseStatus(page, label) {
  * Run `callback` against a test-owned new Beta album (an auto-draft with no
  * members), then delete it.
  *
- * @param {import('@playwright/test').Page} page
+ * @param {import('@playwright/test').Page}    page
  * @param {(albumId: number) => Promise<void>} callback
  */
 async function withNewAlbum(page, callback) {
@@ -113,19 +113,29 @@ async function withNewAlbum(page, callback) {
 	try {
 		await callback(albumId);
 	} finally {
-		const removal = await page.evaluate(async (id) => {
-			try {
-				await window.wp.apiFetch({
-					path: `/wp/v2/modula-album/${id}?force=true`,
-					method: 'DELETE',
-				});
-				return 'deleted';
-			} catch (error) {
-				return JSON.stringify(error);
-			}
-		}, albumId);
-		expect(removal, 'test-owned album removal').toBe('deleted');
+		await deleteTestAlbum(page, albumId);
 	}
+}
+
+/**
+ * Delete a test-owned album from a page that loads `wp.apiFetch`.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number}                          albumId
+ */
+async function deleteTestAlbum(page, albumId) {
+	const removal = await page.evaluate(async (id) => {
+		try {
+			await window.wp.apiFetch({
+				path: `/wp/v2/modula-album/${id}?force=true`,
+				method: 'DELETE',
+			});
+			return 'deleted';
+		} catch (error) {
+			return JSON.stringify(error);
+		}
+	}, albumId);
+	expect(removal, 'test-owned album removal').toBe('deleted');
 }
 
 /**
@@ -320,6 +330,43 @@ test('Editor shell parity: a new album shows Draft, not auto-draft', async ({
 		await expect(page.getByText('auto-draft')).toHaveCount(0);
 	});
 });
+
+// A bare Add New Album (admin bar New › Album, a bookmark) shows the editor
+// choice, as a bare Add New Gallery does (album-editor-1to1 ticket 36).
+// The album is an auto-draft owned by the run's administrator, so runner
+// cleanup removes it if the test fails before its own delete.
+const BARE_ADD_NEW_ALBUM_CHOICES = [
+	{ label: 'Use the new editor', opensAlbumsEditor: true },
+	{ label: 'Use the classic editor', opensAlbumsEditor: false },
+];
+for (const { label, opensAlbumsEditor } of BARE_ADD_NEW_ALBUM_CHOICES) {
+	test(`Editor shell parity: a bare Add New Album offers the editor choice (${label})`, async ({
+		page,
+	}) => {
+		await page.goto('/wp-admin/post-new.php?post_type=modula-album');
+		const dialog = page.getByRole('dialog', { name: 'Choose an editor' });
+		await expect(dialog).toBeVisible();
+		await expect(dialog).toContainText('modern album experience');
+
+		await dialog.getByRole('button', { name: label }).click();
+		await page.waitForURL(/\/post\.php\?.*action=edit/);
+		const albumId = Number(await page.locator('#post_ID').inputValue());
+		expect(albumId).toBeGreaterThan(0);
+		try {
+			const shell = page.locator(takeoverSelector('shell')).first();
+			if (opensAlbumsEditor) {
+				await expect(shell).toBeVisible({ timeout: 60000 });
+				return;
+			}
+			await expect(page.locator('#poststuff')).toBeVisible();
+			await expect(shell).toHaveCount(0);
+		} finally {
+			// The classic album screen may not load wp.apiFetch; the listing does.
+			await page.goto('/wp-admin/edit.php?post_type=modula-gallery');
+			await deleteTestAlbum(page, albumId);
+		}
+	});
+}
 
 test('Editor shell parity: album canvas uses the shared frame, toolbar and empty state', async ({
 	page,

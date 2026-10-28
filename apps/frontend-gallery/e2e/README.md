@@ -434,8 +434,9 @@ regions (`editor-shell-regions.cjs` pairs them by class suffix across the
 prefixes) for the owned visible Beta gallery in light and dark, set through
 test-context localStorage only. It also checks the top bar's back link, title
 copy, shortcode copy and status-menu keyboard model without changing status.
-The Albums editor half (album shell, top bar, canvas, member picker, boot shell
-and translated strings against the gallery's) is
+The Albums editor half (album shell, top bar, canvas, member picker, boot shell,
+translated strings against the gallery's, and the editor choice on a bare Add
+New Album) is
 `album-editor-shell-parity.spec.cjs` (Compatible Pro only); both halves share
 `openEditor`, `expectStatusMenuKeyboard` and `writeCapture` from
 `editor-shell-parity.cjs`. Close any editor tab of your own on the shared site

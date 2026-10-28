@@ -104,6 +104,7 @@
 		"test:item-fields": "php tests/test-item-fields.php && wp-scripts test-unit-js apps/gallery-editor/utils/galleryItemFields.test.js apps/gallery-editor/components/bulk-edit --watchAll=false",
 		"test:third-party-lazyload": "php tests/test-third-party-lazyload.php",
 		"test:new-gallery-preset-choice": "php tests/test-new-gallery-preset-choice.php",
+		"test:create-choice-modal-gate": "php tests/test-create-choice-modal-gate.php",
 		"test:mcp-tools-route-gate": "php tests/test-mcp-tools-route-gate.php",
 		"test:outcome-schemas": "php tests/test-outcome-schemas.php",
 		"test:admin-ui": "wp-scripts test-unit-js apps/admin-ui --watchAll=false",

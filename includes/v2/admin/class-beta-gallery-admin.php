@@ -698,16 +698,35 @@ class Beta_Gallery_Admin {
 	}
 
 	/**
+	 * Whether this screen needs the editor choice dialog.
+	 *
+	 * Galleries: the listing's create links and post-new. Albums: only a post-new
+	 * that awaits the choice, which otherwise stays a blank Add New Album screen.
+	 *
+	 * @return bool
+	 */
+	private static function is_create_modal_screen() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen ) {
+			return false;
+		}
+		if ( 'modula-album' === $screen->post_type ) {
+			return self::is_awaiting_editor_choice();
+		}
+		return 'modula-gallery' === $screen->post_type
+			&& ( 'edit' === $screen->base || 'post' === $screen->base );
+	}
+
+	/**
 	 * @return void
 	 */
 	public static function render_create_modal() {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || 'modula-gallery' !== $screen->post_type ) {
+		if ( ! self::is_create_modal_screen() ) {
 			return;
 		}
-		if ( 'edit' !== $screen->base && 'post' !== $screen->base ) {
-			return;
-		}
+		$intro = ( 'modula-album' === get_current_screen()->post_type )
+			? __( 'Use the new editor for the modern album experience, or the classic editor.', 'modula-best-grid-gallery' )
+			: __( 'Use the new editor for the modern gallery experience, or the classic editor.', 'modula-best-grid-gallery' );
 		?>
 		<div id="modula-beta-create-modal" class="modula-beta-create-modal" hidden>
 			<div class="modula-beta-create-modal__backdrop" data-modula-beta-dismiss></div>
@@ -716,7 +735,7 @@ class Beta_Gallery_Admin {
 					<span aria-hidden="true">&times;</span>
 				</button>
 				<h2 id="modula-beta-create-modal-title"><?php esc_html_e( 'Choose an editor', 'modula-best-grid-gallery' ); ?></h2>
-				<p><?php esc_html_e( 'Use the new editor for the modern gallery experience, or the classic editor.', 'modula-best-grid-gallery' ); ?></p>
+				<p><?php echo esc_html( $intro ); ?></p>
 				<p class="modula-beta-create-modal__actions">
 					<button type="button" class="button button-primary" data-modula-beta-choice="beta"><?php esc_html_e( 'Use the new editor', 'modula-best-grid-gallery' ); ?></button>
 					<button type="button" class="button" data-modula-beta-choice="classic"><?php esc_html_e( 'Use the classic editor', 'modula-best-grid-gallery' ); ?></button>
