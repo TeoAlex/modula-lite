@@ -578,8 +578,8 @@ class Beta_Gallery_Admin {
 	 * Whether Albums editor takeover may be offered site-wide.
 	 *
 	 * Pro owns albums and the rule (Album_Takeover_Admin::is_takeover_ui_available():
-	 * on by default, off when `modula_album_takeover_ui` or
-	 * `modula_enable_modern_settings_editor` is false). Without Pro there are no albums.
+	 * on by default, off when `modula_enable_modern_settings_editor` is false, as for
+	 * galleries). Without Pro there are no albums.
 	 *
 	 * @return bool
 	 */

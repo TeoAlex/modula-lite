@@ -19,9 +19,8 @@
  * download, password-protected, Image Guardian, extras (EXIF, license,
  * video, fullscreen) and filtered Beta albums, a classic album, a Beta album
  * whose rollout gate the visitor fixture turns off (the gate is on by
- * default since ticket 12), an album with no stored flag on a page where the
- * visitor fixture holds `modula_album_takeover_ui` on (the filter makes no
- * album Beta since album-editor-1to1 ticket 34), and three nested trees
+ * default since ticket 12), an album with no stored flag on a page of its
+ * own, and three nested trees
  * (`tree`: a Beta parent with a Beta gallery that shows its title and
  * Download all above and below, and Beta, classic and Beta children; a classic
  * parent with a Beta and a classic child; a Beta parent whose Beta and
@@ -148,27 +147,27 @@ test('only a stored Beta album renders with the album visitor frontend, unless i
 		await evidence.closeVisitor(visitor);
 	}
 
-	// An album that is Beta only through the takeover filter keeps the classic album.
-	const takeover = await openVisitorPage(
+	// A page whose only album has no stored flag keeps the classic album and loads no visitor frontend.
+	const classicOnly = await openVisitorPage(
 		evidence,
-		catalog.pages.albumVisitorTakeover
+		catalog.pages.albumVisitorClassicOnly
 	);
 	try {
 		await expect(
-			classicAlbum(takeover.page, albums.filterOnly).locator(
+			classicAlbum(classicOnly.page, albums.noFlag).locator(
 				'.modula-item'
 			)
 		).toHaveCount(2);
 		await expect(
-			takeover.page.locator('[data-modula-album-visitor]')
+			classicOnly.page.locator('[data-modula-album-visitor]')
 		).toHaveCount(0);
 		expect(
-			takeover.scripts.some((url) =>
+			classicOnly.scripts.some((url) =>
 				url.includes('/public/album-visitor/')
 			)
 		).toBe(false);
 	} finally {
-		await evidence.closeVisitor(takeover.visitor);
+		await evidence.closeVisitor(classicOnly.visitor);
 	}
 });
 

@@ -2,6 +2,8 @@
 
 Amends ADRs 0052 and 0053.
 
+Amended 2026-10-28 (Pro album-editor-1to1 ticket 39): the `modula_album_takeover_ui` filter is removed. The only site-wide force-OFF is `modula_enable_modern_settings_editor` false, as for galleries. The filter's role in the first bullet below is history.
+
 The Albums editor was internal: `modula_album_takeover_ui` defaulted to false, and while a site turned it on, every album was a Beta album and opened the editor with no editor choice. Now it works as the gallery editor does. The editor is offered on every site with Pro albums: the New album editor choice, the Open album editor choice for a classic album, and Try the new editor / Convert to new editor in the row ⋮ menu. Only a stored `_modula_beta` makes an album a Beta album, in the editor as for visitors. A classic album stays classic until someone opts it in.
 
 - `modula_album_takeover_ui` defaults to true and is the site-wide force-OFF. False hides every album entry point and keeps Beta albums on the classic edit screen. `modula_enable_modern_settings_editor` false does the same. Neither one clears `_modula_beta`.

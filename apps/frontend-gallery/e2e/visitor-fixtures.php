@@ -168,8 +168,8 @@ add_action( 'init', static function () {
 /**
  * Whether the seed marked `$post_id` with `$meta_key` for an album visitor fixture, for the locked run.
  *
- * @param int    $post_id  Album or page ID.
- * @param string $meta_key Marker meta the seed stores with the run ID (an opt-in or an opt-out).
+ * @param int    $post_id  Album ID.
+ * @param string $meta_key Marker meta the seed stores with the run ID.
  * @return bool
  */
 function modula_e2e_album_visitor_marked( $post_id, $meta_key ) {
@@ -187,19 +187,6 @@ add_filter(
 	},
 	10,
 	2
-);
-
-// The Albums editor takeover filter, held on while the locked run's page that opts in renders
-// (it defaults to on since album-editor-1to1 ticket 34), so that page shows the filter makes
-// no album Beta: its album without a stored `_modula_beta` stays classic for visitors.
-add_filter(
-	'modula_album_takeover_ui',
-	static function ( $forced ) {
-		if ( is_admin() || ! did_action( 'wp' ) ) {
-			return $forced;
-		}
-		return $forced || modula_e2e_album_visitor_marked( get_queried_object_id(), '_modula_e2e_album_takeover_ui' );
-	}
 );
 
 add_action( 'plugins_loaded', static function () {

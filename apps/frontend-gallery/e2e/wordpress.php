@@ -2442,7 +2442,7 @@ $album_visitor_ids = array(
 	'filtersMobileMenu' => $album_visitor_filter_album( 'Album visitor filters phone menu', array( 'enableMobileDropdownFilters' => '1' ) ),
 	'classic'    => $album_visitor_album( 'Album visitor classic', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array() ),
 	'gateOff'    => $album_visitor_album( 'Album visitor gate off', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array( 'beta', 'gate-off' ) ),
-	'filterOnly' => $album_visitor_album( 'Album visitor filter only', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array() ),
+	'noFlag'     => $album_visitor_album( 'Album visitor no flag', $album_visitor_pair, array( 'enable_lightbox' => '1' ), array() ),
 );
 // The links album as the Albums editor saves it, with grouped settings; the grid album keeps classic settings only.
 wp_update_post( array( 'ID' => $album_visitor_ids['links'] ) );
@@ -2609,7 +2609,7 @@ $contents = array(
 	'albumVisitorMixed' => '<h2>Beta album</h2>' . $album_visitor_shortcode( 'grid' ) . '<h2>Classic album</h2>' . $album_visitor_shortcode( 'classic' ) . '<h2>Beta album, gate off</h2>' . $album_visitor_shortcode( 'gateOff' ),
 	'albumVisitorLinks' => $album_visitor_shortcode( 'links' ),
 	'albumVisitorTypes' => '<h2>Custom grid album</h2>' . $album_visitor_shortcode( 'customGrid' ) . '<h2>Slider album</h2>' . $album_visitor_shortcode( 'slider' ),
-	'albumVisitorTakeover' => $album_visitor_shortcode( 'filterOnly' ),
+	'albumVisitorClassicOnly' => $album_visitor_shortcode( 'noFlag' ),
 	'albumVisitorLayout' => '<h2>Responsive album</h2>' . $album_visitor_shortcode( 'responsive' ) . '<h2>Sections album</h2>' . $album_visitor_shortcode( 'sections' ) . '<h2>Limited album</h2>' . $album_visitor_shortcode( 'limit' ),
 	'albumVisitorLazy' => '<div style="height:3000px">Above the album</div>' . $album_visitor_shortcode( 'lazy' ),
 	'albumVisitorText' => '<h2>Text under the image</h2>' . $album_visitor_shortcode( 'textUnder' ) . '<h2>Text on the image</h2>' . $album_visitor_shortcode( 'textOver' ) . '<h2>Under Image put on the image</h2>' . $album_visitor_shortcode( 'underOnImage' ),
@@ -2630,6 +2630,4 @@ foreach ( $contents as $name => $content ) {
 	$pages[ $name ] = get_permalink( $id );
 	$page_ids[ $name ] = $id;
 }
-// The Albums editor takeover filter, on only while this page renders (visitor fixture).
-update_post_meta( $page_ids['albumVisitorTakeover'], '_modula_e2e_album_takeover_ui', $run );
 modula_e2e_output( array( 'run' => $run, 'galleries' => $galleries, 'album_id' => $album_id, 'albums' => $albums, 'pages' => $pages, 'page_ids' => $page_ids, 'attachments' => $attachments ) );
