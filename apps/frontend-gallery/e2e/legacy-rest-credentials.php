@@ -23,6 +23,18 @@ $author = wp_insert_user(
 if ( is_wp_error( $author ) ) {
 	WP_CLI::error( $author );
 }
+// The author must edit its own published gallery. With Pro Roles, galleries
+// have their own capabilities, which a Roles save applies to the author role
+// from its stored choices (an earlier spec may save Access off). Grant them to
+// this owned user instead of relying on the site's role table; cleanup deletes it.
+$gallery_type = get_post_type_object( 'modula-gallery' );
+if ( ! $gallery_type ) {
+	WP_CLI::error( 'The modula-gallery post type is not registered.' );
+}
+$author_user = new WP_User( $author );
+foreach ( array( 'edit_posts', 'edit_published_posts' ) as $cap ) {
+	$author_user->add_cap( $gallery_type->cap->$cap );
+}
 $catalog   = json_decode( file_get_contents( getenv( 'MODULA_E2E_RUN_DIR' ) . '/catalog.json' ), true );
 $images    = get_post_meta( $catalog['galleries']['classic']['id'], 'modula-images', true );
 $galleries = array();
