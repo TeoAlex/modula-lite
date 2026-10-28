@@ -1154,6 +1154,8 @@ async function rolesSaveCase({ page, evidence }) {
 	}
 	await roleCell(page, 'Contributor', 'Edit others').click();
 	await roleCell(page, 'Contributor', 'Delete others').click();
+	// An unchecked Upload is saved as false, and Pro removes the capability.
+	await roleCell(page, 'Contributor', 'Upload').click();
 	await saveState(page, 'Unsaved changes');
 	await saveAndConfirm(page);
 	await evidence.capture(page, 'settings-roles-saved-1440');
@@ -1166,7 +1168,7 @@ async function rolesSaveCase({ page, evidence }) {
 		'Delete own': true,
 		'Delete others': false,
 		Private: true,
-		Upload: true,
+		Upload: false,
 	};
 	for (const [column, checked] of Object.entries(expected)) {
 		await expect(roleCell(page, 'Contributor', column)).toBeChecked({
@@ -1183,7 +1185,7 @@ async function rolesSaveCase({ page, evidence }) {
 		delete_galleries: true,
 		delete_others_galleries: false,
 		read_private_galleries: true,
-		upload_files: true,
+		upload_files: false,
 	});
 
 	await expectShowMoreRoles(page, false);

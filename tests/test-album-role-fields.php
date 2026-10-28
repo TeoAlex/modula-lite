@@ -121,6 +121,7 @@ $GLOBALS['wp_roles'] = (object) array(
 		'administrator' => array( 'name' => 'Administrator' ),
 		'editor'        => array( 'name' => 'Editor' ),
 		'contributor'   => array( 'name' => 'Contributor' ),
+		'shop_manager'  => array( 'name' => 'Shop manager' ),
 	),
 );
 
@@ -192,6 +193,10 @@ modula_album_roles_test_assert(
 	! in_array( 'contributor.upload_files', $album_contrib_names, true )
 		&& in_array( 'contributor.upload_files', array_column( modula_album_roles_test_role_field( $fields, 'gallery', 'contributor' )['fields'], 'name' ), true ),
 	'Upload Files (one WordPress capability) is offered once, on the gallery card'
+);
+modula_album_roles_test_assert(
+	! in_array( 'shop_manager.upload_files', array_column( modula_album_roles_test_role_field( $fields, 'gallery', 'shop_manager' )['fields'], 'name' ), true ),
+	'Upload Files is not offered to roles Pro does not apply it to'
 );
 
 // Stored values still load: album defaults come from the role's capabilities.

@@ -1767,7 +1767,10 @@ class Modula_Settings {
 				);
 			}
 
-			if ( ! in_array( $key, array( 'editor', 'author' ), true ) ) {
+			// Pro's Roles save applies Upload Files to these roles only. Other
+			// roles keep the capability WordPress or their plugin gave them, so
+			// their Upload cell shows as not applicable.
+			if ( in_array( $key, array( 'subscriber', 'contributor' ), true ) ) {
 				$role_array['fields'][] = $this->build_toggle_field(
 					$key . '.upload_files',
 					__( 'Upload Files', 'modula-best-grid-gallery' ),
