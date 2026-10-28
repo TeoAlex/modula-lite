@@ -21,6 +21,29 @@ async function call(page, name, input, session) {
 		)
 	).data;
 }
+
+/**
+ * A Beta album's public rendering, the Album visitor frontend (Lite ADR 0053):
+ * the bootstrap payload its shell prints and the member IDs of its rendered tiles.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number}                          id   Album post ID.
+ */
+async function visitorAlbum(page, id) {
+	const shell = page.locator(`#jtg-album-${id}[data-modula-album-visitor]`);
+	const tiles = shell.locator(
+		`#modula-album-${id} a[data-modula-album-member]`
+	);
+	await expect(tiles.first()).toBeVisible();
+	return {
+		payload: JSON.parse(
+			await shell.locator('script[type="application/json"]').textContent()
+		),
+		memberIds: await tiles.evaluateAll((nodes) =>
+			nodes.map((node) => Number(node.dataset.modulaAlbumMember))
+		),
+	};
+}
 test('Album MCP mutations preserve editor settings, members and anonymous protection', async ({
 	page,
 	evidence,
@@ -421,25 +444,14 @@ test('Album MCP mutations preserve editor settings, members and anonymous protec
 		).toEqual(sharedSettings);
 		const publicPage = await visitor.newPage();
 		await publicPage.goto(catalog.pages.abilityAlbum);
-		await expect(publicPage.locator(`#jtg-album-${id}`)).toBeVisible();
-		expect(
-			JSON.parse(
-				await publicPage
-					.locator(`#jtg-album-${id}`)
-					.getAttribute('data-config')
-			).gutter
-		).toBe(39);
-		const publicMembers = publicPage.locator(
-			`#jtg-album-${id} .modula-item a[data-gallery-id]`
+		const publicAlbum = await visitorAlbum(publicPage, id);
+		expect(publicAlbum.payload.settings.layout.gutter).toBe(39);
+		expect(publicAlbum.memberIds).toEqual(
+			savedMemberRows.map((row) => row.id)
 		);
-		expect(
-			await publicMembers.evaluateAll((nodes) =>
-				nodes.map((node) => Number(node.dataset.galleryId))
-			)
-		).toEqual(savedMemberRows.map((row) => row.id));
-		await expect(
-			publicPage.locator(`#jtg-album-${id} .modula-item`).first()
-		).toHaveAttribute('data-width', String(savedMemberRows[0].width));
+		expect(publicAlbum.payload.members[0].cell.width).toBe(
+			savedMemberRows[0].width
+		);
 		await evidence.capture(publicPage, 'abilities-album-public');
 		await publicPage.goto(catalog.pages.albumBetaProtected);
 		await expect(
@@ -619,17 +631,11 @@ test('Album lifecycle and preset application through MCP preserve public composi
 				await expect(root).toHaveCount(0);
 				return;
 			}
-			await expect(root).toBeVisible();
-			expect(
-				JSON.parse(await root.getAttribute('data-config')).gutter
-			).toBe(43);
-			expect(
-				await root
-					.locator('.modula-item a[data-gallery-id]')
-					.evaluateAll((nodes) =>
-						nodes.map((node) => Number(node.dataset.galleryId))
-					)
-			).toEqual(originalMembers.map((row) => row.id));
+			const publicAlbum = await visitorAlbum(publicPage, id);
+			expect(publicAlbum.payload.settings.layout.gutter).toBe(43);
+			expect(publicAlbum.memberIds).toEqual(
+				originalMembers.map((row) => row.id)
+			);
 		};
 		await publicCheck(true);
 		const mutate = async (verb, status) => {
