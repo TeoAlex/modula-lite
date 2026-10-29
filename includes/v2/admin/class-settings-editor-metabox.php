@@ -487,6 +487,8 @@ class Settings_Editor_Metabox {
 			// The license card's state (renewal grace included): the canvas shows a banner once it expired.
 			'licenseState'                 => class_exists( 'Modula_License_Card' ) ? \Modula_License_Card::current_state() : 'none',
 			'litePaywall'                  => self::lite_paywall_for_editor(),
+			// Speed Up fields are disabled where the Settings page disables compression.
+			'compressionAvailable'         => \Modula_Settings::compression_available(),
 			'extensionsAdminUrl'           => admin_url( 'edit.php?post_type=modula-gallery&page=modula-addons' ),
 			'gridImageSizes'               => $grid_image_labels,
 			'sliderImageSizes'             => $slider_image_size_labels,

@@ -2286,6 +2286,7 @@ return array(
 				'editorLabel'                    => 'Use smaller modern image files',
 				'editorShowInLite'               => false,
 				'editorRequiresExtensionEnabled' => 'modula-speedup',
+				'editorRequiresCompression'      => true,
 			),
 			'thumbnailOptimization' =>
 			array(
@@ -2310,6 +2311,7 @@ return array(
 				'editorLabel'                    => 'Thumbnail compression',
 				'editorShowInLite'               => false,
 				'editorRequiresExtensionEnabled' => 'modula-speedup',
+				'editorRequiresCompression'      => true,
 			),
 			'lightboxOptimization'  =>
 			array(
@@ -2334,6 +2336,7 @@ return array(
 				'editorLabel'                    => 'Lightbox compression',
 				'editorShowInLite'               => false,
 				'editorRequiresExtensionEnabled' => 'modula-speedup',
+				'editorRequiresCompression'      => true,
 			),
 			'modulaSpeedHelp'       =>
 			array(

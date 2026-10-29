@@ -220,6 +220,7 @@ class Settings_Schema_Document {
 					$clean['editorOmitControlInLite'],
 					$clean['editorOmitFromSettingsSidebar'],
 					$clean['editorRequiresExtensionEnabled'],
+					$clean['editorRequiresCompression'],
 					$clean['editorPresentationOnly'],
 					$clean['editorAdvancedOnly'],
 					$clean['editorSidebarNestedPanel'],

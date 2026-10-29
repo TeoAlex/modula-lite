@@ -35,6 +35,7 @@ import {
 	resetSettingsFieldValue,
 } from '../../logic/settingsFieldDefault';
 import { isEditorDisabledWhen } from '../../logic/fieldVisibility';
+import { isCompressionFieldUnavailable } from '../../logic/compressionAvailability';
 
 /**
  * @param {Object}                                     props
@@ -127,7 +128,10 @@ function SchemaFieldRowContent({
 	/** Whole-group Lite read-only — dims the row (`--locked`). Not used for per-field `editorDisabledInLite`. */
 	const rowLocked = disabled;
 	const controlDisabled =
-		disabled || disabledByLiteSchema || omitControlInLite;
+		disabled ||
+		disabledByLiteSchema ||
+		omitControlInLite ||
+		isCompressionFieldUnavailable(schemaObj, editor);
 
 	const RowKind = getSchemaRowRenderer(field.control?.kind);
 	if (RowKind) {

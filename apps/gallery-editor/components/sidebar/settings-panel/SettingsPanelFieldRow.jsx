@@ -15,6 +15,7 @@ import { validateFieldValue } from '../../../logic/validateFieldValue';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
 import { resolveHubV2FieldLabel } from '../../../constants/sidebarV2Meta';
 import { resolveOmitControlInLite } from '../../../logic/proGateLock';
+import { isCompressionFieldUnavailable } from '../../../logic/compressionAvailability';
 import {
 	isSettingsValueAtDefault,
 	resetSettingsFieldValue,
@@ -64,6 +65,12 @@ export default function SettingsPanelFieldRow({
 	const omitControlInLite = resolveOmitControlInLite(schemaObj, editor);
 	const disabledByLiteSchema =
 		!editor.isPro && schemaObj?.editorDisabledInLite === true;
+	// Read-only: neither the control nor the reset dot may change the stored value.
+	const compressionUnavailable = isCompressionFieldUnavailable(
+		schemaObj,
+		editor
+	);
+	const controlDisabled = disabledByLiteSchema || compressionUnavailable;
 
 	if (omitControlInLite) {
 		return (
@@ -90,7 +97,9 @@ export default function SettingsPanelFieldRow({
 	const rowResetFor = (value) =>
 		hostRowReset(
 			{
-				isDirty: !isSettingsValueAtDefault(value, field.schema),
+				isDirty:
+					!compressionUnavailable &&
+					!isSettingsValueAtDefault(value, field.schema),
 				reset: () => {
 					resetSettingsFieldValue(
 						form,
@@ -156,7 +165,7 @@ export default function SettingsPanelFieldRow({
 											field,
 										})
 									}
-									disabled={disabledByLiteSchema}
+									disabled={controlDisabled}
 								/>
 							</div>
 						</div>
