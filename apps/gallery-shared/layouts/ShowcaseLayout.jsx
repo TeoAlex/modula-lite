@@ -18,6 +18,7 @@ import {
 	resolveShowcaseActiveMarginX,
 	resolveShowcaseTrackBoxes,
 	resolveShowcaseTrackHeight,
+	resolveShowcaseVisibleCount,
 } from './showcase/showcaseModel';
 import { useShowcaseCarousel } from './showcase/useShowcaseCarousel';
 import ShowcaseSlide from './showcase/ShowcaseSlide';
@@ -91,7 +92,6 @@ export default function ShowcaseLayout() {
 
 	const mobileSimplify = showcase.mobileSimplify !== false;
 	const simplify = isMobile && mobileSimplify;
-	const visibleCount = simplify ? 1 : showcase.visibleCount || 3;
 	const gap = Number.isFinite(showcase.gap) ? showcase.gap : DEFAULT_GAP;
 	const rawCenterScale = Number(showcase.centerScale);
 	const centerScale = simplify
@@ -128,13 +128,11 @@ export default function ShowcaseLayout() {
 		[list, slideKeys, measuredAr, config]
 	);
 
-	const loopWindowSize = useMemo(() => {
-		if (simplify || list.length <= 1) {
-			return 1;
-		}
-		const requested = Math.max(3, Math.round(Number(visibleCount) || 3));
-		return requested % 2 === 0 ? requested + 1 : requested;
-	}, [simplify, list.length, visibleCount]);
+	const visibleCount = resolveShowcaseVisibleCount({
+		visibleCount: showcase.visibleCount,
+		itemCount: list.length,
+		simplify,
+	});
 
 	/*
 	 * Height is stable for the gallery (worst-case window with scaled center),
@@ -146,7 +144,7 @@ export default function ShowcaseLayout() {
 		centerScale,
 		mobile: simplify,
 		aspectRatios,
-		windowSize: loopWindowSize,
+		visibleCount,
 	});
 
 	const copies = infinite ? 3 : 1;

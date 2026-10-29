@@ -2920,7 +2920,7 @@ return array(
 				'maximum'           => 5,
 				'default'           => 3,
 				'editorLabel'       => 'How many photos show at once',
-				'editorDescription' => 'Approximate number of photos visible in the viewport on desktop. Neighbors always peek past the edges.',
+				'editorDescription' => 'Photos across the gallery width, centre photo included. Odd numbers show whole photos; even numbers add half a photo at each edge. Phones with Simplify on phones show one.',
 			),
 			'gap'              =>
 			array(
