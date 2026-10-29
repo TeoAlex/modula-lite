@@ -342,6 +342,8 @@ describe('Settings structure homes after the canvas regrouping', () => {
 			'download.customZipName',
 			'interaction › hub › download › gallery-button',
 		],
+		// Enable sharing hosts the networks and style (editor-qa ticket 13).
+		['social.enableSocial', 'interaction › share'],
 		['social.socialIconSize', 'interaction › share › social'],
 		// Watermark is a toggle row with its box under it, as in the canvas (ticket 26).
 		['watermark.enableWatermark', 'protection › hub'],

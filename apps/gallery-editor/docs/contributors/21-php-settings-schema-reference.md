@@ -27,7 +27,7 @@ php scripts/generate-modula-settings-schemas.php
 | `layout`          | gridType, gutter\*, imgSize, imgCrop                                             |
 | `lightbox`        | lightbox mode, toolbar, thumbs, download (no `lightbox_` prefix in grouped keys) |
 | `captions`        | hideTitle, title/caption colors and font sizes                                   |
-| `social`          | Per-network toggles + style; `enableSocial` synced from ≥1 network               |
+| `social`          | `enableSocial` (stored master) + per-network toggles + style                     |
 | `loadingEffects`  | loadedScale, inView, slide/rotate effects                                        |
 | `hover`           | effect, cursor, hoverColor, hoverOpacity, `hover_builder` object                 |
 | `style`           | border, shadow, customCss                                                        |

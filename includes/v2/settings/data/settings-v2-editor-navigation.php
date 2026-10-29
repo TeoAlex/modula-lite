@@ -112,6 +112,7 @@ $modula_nav_headless_hosts = array(
 	'loadingEffects.enableSlide',
 	'download.enableDownload',
 	'comments.commentStatus',
+	'social.enableSocial',
 	'passwordProtect.enablePassword',
 	'watermark.enableWatermark',
 	'proofing.imageProofing',
@@ -1037,33 +1038,43 @@ return array(
 					'label' => 'Share',
 					'items' =>
 					array(
-						// No host toggle (there is no sharing on/off key): the
-						// networks sit right under the Share heading, always open.
-						array(
-							'type'         => 'drill',
-							'id'           => 'social',
-							'label'        => 'Sharing',
-							'headless'     => true,
-							'icon'         => 'share',
-							'summaryKind'  => 'socialNetworks',
-							'groupedPaths' =>
+						$modula_nav_field(
+							'social.enableSocial',
 							array(
-								'social.enableTwitter',
-								'social.enableFacebook',
-								'social.enableWhatsapp',
-								'social.enableLinkedin',
-								'social.enablePinterest',
-								'social.enableEmail',
-								'social.noNetworkStyleHint',
-								'social.socialIconColor',
-								'social.socialIconSize',
-								'social.socialIconPadding',
-								'social.socialDesktopCollapsed',
+								'icon'        => 'share',
+								'visibleWhen' => array(
+									'path' => 'general.type',
+									'neq'  => 'video',
+								),
+							)
+						),
+						$modula_nav_kids(
+							'social',
+							'Sharing',
+							'social.enableSocial',
+							$modula_nav_fields(
+								array(
+									'social.enableTwitter',
+									'social.enableFacebook',
+									'social.enableWhatsapp',
+									'social.enableLinkedin',
+									'social.enablePinterest',
+									'social.enableEmail',
+									'social.noNetworkStyleHint',
+									'social.socialIconColor',
+									'social.socialIconSize',
+									'social.socialIconPadding',
+									'social.socialDesktopCollapsed',
+								)
 							),
-							'visibleWhen'  => array(
-								'path' => 'general.type',
-								'neq'  => 'video',
-							),
+							array(
+								'icon'        => 'share',
+								'summaryKind' => 'socialNetworks',
+								'visibleWhen' => array(
+									'path' => 'general.type',
+									'neq'  => 'video',
+								),
+							)
 						),
 					),
 				),
@@ -1085,6 +1096,10 @@ return array(
 									array(
 										'path' => 'general.type',
 										'neq'  => 'video',
+									),
+									array(
+										'path'   => 'social.enableSocial',
+										'truthy' => true,
 									),
 									array(
 										'path'   => 'social.enableEmail',

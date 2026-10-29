@@ -71,7 +71,6 @@ class Sanitizer {
 			$out[ $group ] = self::sanitize_group( $keys, array(), $group );
 		}
 
-		self::sync_social_enable_from_networks( $out );
 		self::hydrate_loading_effects_enables_in_grouped( $out );
 
 		return $out;
@@ -143,30 +142,25 @@ class Sanitizer {
 	}
 
 	/**
-	 * Keep social.enableSocial in sync with any enabled network (editor no longer exposes a master toggle).
+	 * First flat → v2 import: Enable sharing is on exactly when a network is on.
 	 *
-	 * @param array<string, array<string, mixed>> $grouped Sanitized grouped settings (mutated).
+	 * Until editor-qa ticket 13 every v2 write stored enableSocial as the OR of the
+	 * networks, so a classic gallery imported now keeps the sharing it would have
+	 * had. Later saves keep the stored toggle (turning it off keeps the networks).
+	 * Public for Meta_Sync and CLI seam tests. Mutates $social in place.
+	 *
+	 * @param array<string, mixed> $social Sanitized social group.
 	 */
-	private static function sync_social_enable_from_networks( array &$grouped ) {
-		if ( ! isset( $grouped['social'] ) || ! is_array( $grouped['social'] ) ) {
-			$grouped['social'] = array();
-		}
-		$networks = array(
-			'enableTwitter',
-			'enableFacebook',
-			'enableWhatsapp',
-			'enableLinkedin',
-			'enablePinterest',
-			'enableEmail',
-		);
+	public static function hydrate_legacy_social_enable( array &$social ) {
+		$networks = array( 'enableTwitter', 'enableFacebook', 'enableWhatsapp', 'enableLinkedin', 'enablePinterest', 'enableEmail' );
 		$any      = false;
 		foreach ( $networks as $key ) {
-			if ( ! empty( $grouped['social'][ $key ] ) ) {
+			if ( ! empty( $social[ $key ] ) ) {
 				$any = true;
 				break;
 			}
 		}
-		$grouped['social']['enableSocial'] = $any;
+		$social['enableSocial'] = $any;
 	}
 
 	/**

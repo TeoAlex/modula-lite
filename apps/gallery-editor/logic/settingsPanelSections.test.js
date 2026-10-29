@@ -300,12 +300,13 @@ describe('headless dependents boxes', () => {
 		expect(byHost.get('download.enableDownload').id).toBe('download');
 	});
 
-	it('leave out a box with no host field (Sharing)', () => {
+	it('hang the Sharing box under Enable sharing (editor-qa ticket 13)', () => {
 		const byHost = findHeadlessDependents(
 			findSection('interaction/share').items
 		);
 
-		expect(byHost.size).toBe(0);
+		expect([...byHost.keys()]).toEqual(['social.enableSocial']);
+		expect(byHost.get('social.enableSocial').id).toBe('social');
 	});
 });
 

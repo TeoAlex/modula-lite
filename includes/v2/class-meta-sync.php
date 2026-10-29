@@ -371,6 +371,9 @@ class Meta_Sync {
 
 		$grouped   = Settings\Adapter::to_grouped( $flat, $options );
 		$sanitized = Settings\Sanitizer::sanitize_grouped( $grouped );
+		if ( ! empty( $options['legacy_import'] ) ) {
+			Settings\Sanitizer::hydrate_legacy_social_enable( $sanitized['social'] );
+		}
 
 		/*
 		 * Schema sanitize maps empty filter arrays to default `['']`. Preserve an

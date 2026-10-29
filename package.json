@@ -116,6 +116,7 @@
 		"test:email-placeholder": "php tests/test-email-placeholder.php",
 		"test:email-html-sanitizer": "php tests/test-email-html-sanitizer.php",
 		"test:custom-css": "php tests/test-custom-css-sanitizer.php && wp-scripts test-unit-js apps/gallery-editor/components/field/kinds/useCssCodeEditor.test.js --watchAll=false",
+		"test:social-enable": "php tests/test-social-enable-sanitizer.php && wp-scripts test-unit-js apps/gallery-editor/logic/groupedFieldWrite.test.js apps/gallery-editor/logic/settingsPanelSections.test.js apps/gallery-editor/logic/settingsStructureHomes.test.js --watchAll=false",
 		"test:preview-items-persist": "wp-scripts test-unit-js apps/gallery-editor/hooks/takeover-live-preview/usePreviewPersistCoordinator.test.js --watchAll=false",
 		"test:general-settings": "wp-scripts test-unit-js apps/general-settings --watchAll=false",
 		"test:extension-catalog": "php tests/test-extension-catalog.php",

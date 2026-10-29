@@ -367,7 +367,6 @@ export const SETTING_KEYS_WITHOUT_HOME = [
 	'loadingEffects.loadedRotate',
 	'loadingEffects.loadedScale',
 	'loadingEffects.loadedVSlide',
-	'social.enableSocial',
 	'video.useCustomIcon',
 	'watermark.watermarkImageDimensionHeight',
 ];

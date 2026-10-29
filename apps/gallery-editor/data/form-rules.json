@@ -574,6 +574,10 @@
 						"neq": "video"
 					},
 					{
+						"path": "social.enableSocial",
+						"truthy": true
+					},
+					{
 						"path": "social.enableEmail",
 						"truthy": true
 					}
@@ -587,6 +591,10 @@
 					{
 						"path": "general.type",
 						"neq": "video"
+					},
+					{
+						"path": "social.enableSocial",
+						"truthy": true
 					},
 					{
 						"path": "social.enableTwitter",
@@ -616,10 +624,25 @@
 			}
 		},
 		{
-			"pathPattern": "^social\\.(?!enableSocial$).+",
+			"pathPattern": "^social\\.enableSocial$",
 			"when": {
 				"path": "general.type",
 				"neq": "video"
+			}
+		},
+		{
+			"pathPattern": "^social\\.(?!enableSocial$).+",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"path": "social.enableSocial",
+						"truthy": true
+					}
+				]
 			}
 		},
 		{

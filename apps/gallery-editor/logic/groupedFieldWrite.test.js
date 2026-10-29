@@ -171,7 +171,7 @@ describe('applyGroupedFieldWrite', () => {
 		expect(form.state.values.loadingEffects.loadedScale).toBe(100);
 	});
 
-	it('syncs enableSocial when a network toggle is written', () => {
+	it('leaves Enable sharing alone when a network toggle is written', () => {
 		const form = createForm({
 			social: {
 				enableSocial: false,
@@ -187,7 +187,69 @@ describe('applyGroupedFieldWrite', () => {
 		});
 
 		expect(form.state.values.social.enableTwitter).toBe(true);
-		expect(form.state.values.social.enableSocial).toBe(true);
+		expect(form.state.values.social.enableSocial).toBe(false);
+	});
+
+	it('selects the default networks when sharing turns on with none chosen', () => {
+		const form = createForm({
+			social: {
+				enableSocial: false,
+				enableTwitter: false,
+				enableFacebook: false,
+				enableWhatsapp: false,
+				enableLinkedin: false,
+				enablePinterest: false,
+				enableEmail: false,
+			},
+		});
+
+		applyGroupedFieldWrite(form, {
+			fieldName: 'social.enableSocial',
+			groupedPath: 'social.enableSocial',
+			value: true,
+		});
+
+		expect(form.state.values.social).toEqual({
+			enableSocial: true,
+			enableTwitter: true,
+			enableFacebook: true,
+			enableWhatsapp: true,
+			enableLinkedin: false,
+			enablePinterest: true,
+			enableEmail: true,
+		});
+	});
+
+	it('keeps the chosen networks when sharing turns on or off', () => {
+		const form = createForm({
+			social: {
+				enableSocial: true,
+				enableTwitter: false,
+				enableLinkedin: true,
+			},
+		});
+
+		applyGroupedFieldWrite(form, {
+			fieldName: 'social.enableSocial',
+			groupedPath: 'social.enableSocial',
+			value: false,
+		});
+		expect(form.state.values.social).toEqual({
+			enableSocial: false,
+			enableTwitter: false,
+			enableLinkedin: true,
+		});
+
+		applyGroupedFieldWrite(form, {
+			fieldName: 'social.enableSocial',
+			groupedPath: 'social.enableSocial',
+			value: true,
+		});
+		expect(form.state.values.social).toEqual({
+			enableSocial: true,
+			enableTwitter: false,
+			enableLinkedin: true,
+		});
 	});
 
 	it('clamps width percent before set for any gallery type; leaves px alone', () => {

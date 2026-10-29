@@ -260,7 +260,8 @@ export const EDITOR_UI_BY_PATH = {
 	'slideshow.pauseOnHover': { sortIndex: 50 },
 	'slideshow.slideshowSpeed': { sortIndex: 60 },
 
-	/* Social: networks then style (enableSocial is synced, not shown). */
+	/* Social: Enable sharing, then networks and style while it is on. */
+	'social.enableSocial': { sortIndex: 5 },
 	'social.sectionWhereTheyCanShare': { sortIndex: 10, compactHeading: true },
 	'social.enableTwitter': { sortIndex: 20, compactStack: true },
 	'social.enableFacebook': { sortIndex: 30, compactStack: true },
