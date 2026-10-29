@@ -2964,7 +2964,7 @@ return array(
 				),
 				'default'           => 'center',
 				'editorLabel'       => 'Active photo position',
-				'editorDescription' => 'Infinite showcase always keeps the focus centered. This applies only when a single photo is shown.',
+				'editorDescription' => 'Where the photo sits when the gallery has only one. With two or more, the active photo stays centered.',
 				'enumOptionLabels'  =>
 				array(
 					'center' => 'Dead center',

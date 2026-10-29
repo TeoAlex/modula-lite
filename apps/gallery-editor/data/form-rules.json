@@ -192,6 +192,21 @@
 			}
 		},
 		{
+			"pathPattern": "^showcase\\.centerBias$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"eq": "showcase"
+					},
+					{
+						"fact": "galleryPhotoCount",
+						"eq": 1
+					}
+				]
+			}
+		},
+		{
 			"pathPattern": "^showcase\\.",
 			"when": {
 				"path": "general.type",

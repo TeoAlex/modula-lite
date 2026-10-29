@@ -7,6 +7,7 @@ import { useStore } from '@tanstack/react-form';
 import { SettingSearch as ShellSettingSearch } from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../../constants/editorStructure';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
+import { useLiveGalleryPhotoCount } from '../../../hooks/useLiveGalleryPhotoCount';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
 import {
 	buildSettingSearchIndex,
@@ -29,6 +30,8 @@ export default function SettingSearch({
 	const { form } = useGallerySettingsFormBundle();
 	const editor = useModulaSettingsEditorConfig();
 	const values = useStore(form.store, (state) => state.values);
+	// Rows gated on the photo count leave or join the results as photos change.
+	const photoCount = useLiveGalleryPhotoCount();
 
 	const groupLabels = editor.formUi?.groupLabels;
 	const index = useMemo(
@@ -37,7 +40,9 @@ export default function SettingSearch({
 	);
 	const listShown = useCallback(
 		() => listShownSettings(index, values, editor),
-		[index, values, editor]
+		// photoCount is read through the form rules, not passed in.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[index, values, editor, photoCount]
 	);
 
 	return (

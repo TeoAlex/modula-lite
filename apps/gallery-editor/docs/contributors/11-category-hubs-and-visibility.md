@@ -63,6 +63,8 @@ Old two-column `GallerySidebar` + `CategoryHub*V2` / `CategoryPanelContentV2` fi
 
 Hub **`visibleWhen`** uses the same shape as form-rules (`path`, `eq`, `in`, `truthy`, `all`, …).
 
+A condition can test editor state outside the settings with **`fact`** in place of `path`; the facts are listed in `EDITOR_FACTS` (`logic/fieldVisibility.js`) and an unknown one hides the field. `galleryPhotoCount` is the number of photos on the live canvas (content blocks and shortcodes excluded): Showcase's Active photo position shows only at `{ "fact": "galleryPhotoCount", "eq": 1 }`. A view that shows fact-gated rows calls the fact's hook (`useLiveGalleryPhotoCount`) so it re-renders when the fact changes; the settings panel and Setting search do.
+
 ### Canvas grouping
 
 Categories follow the editor redesign canvas: Layout, Lightbox, Filters, Motion, Interact (`interaction`), Protect (`protection`), Instagram, Proofing, Video and CSS. Custom CSS is the CSS category; Speed Up and Presets sit under Layout → More settings. A category with `requiresExtension` (Video: `modula-video`) shows only when that extension is available and enabled (`logic/categoryVisibility.js`).

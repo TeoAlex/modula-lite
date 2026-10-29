@@ -7,6 +7,7 @@
 import { __ } from '@wordpress/i18n';
 import { Accordion } from 'admin-ui';
 import { useGallerySettingsFormBundle } from '../../../form/GallerySettingsFormContext';
+import { useLiveGalleryPhotoCount } from '../../../hooks/useLiveGalleryPhotoCount';
 import { useModulaSettingsEditorConfig } from '../../../hooks/useModulaSettingsEditorConfig';
 import { shouldRenderHubSection } from '../../../logic/hubSectionVisibility';
 import { resolveCategoryLiteLock } from '../../../logic/liteUpsell';
@@ -120,6 +121,8 @@ function SettingsPanelMoreSettings({ submenus, categoryName, values }) {
 export default function SettingsPanelBody({ category }) {
 	const { form } = useGallerySettingsFormBundle();
 	const editor = useModulaSettingsEditorConfig();
+	// Re-renders when photos are added or removed, so rows gated on the photo count follow.
+	useLiveGalleryPhotoCount();
 	const submenus = category.hubSections.filter(
 		(entry) => entry?.type === 'submenu' && Array.isArray(entry.items)
 	);

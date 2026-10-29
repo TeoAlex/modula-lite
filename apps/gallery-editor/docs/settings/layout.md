@@ -580,7 +580,7 @@ Scale of the active (center) photo compared with its neighbors.
 
 ## Active photo position
 
-Infinite showcase always keeps the focus centered. This applies only when a single photo is shown.
+Where the photo sits when the gallery has only one. With two or more, the active photo stays centered.
 
 **Options:**
 
