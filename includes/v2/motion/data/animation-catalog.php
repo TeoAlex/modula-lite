@@ -944,7 +944,8 @@ return array(
 			'recommended'    => array(
 				'grid'                         => 'zoom',
 				'justified-grid'               => 'zoom',
-				'fit-grid'                     => 'spot',
+				// Spotlight dims every other tile, which reads as the whole grid darkening.
+				'fit-grid'                     => 'zoom',
 				'uniform-grid'                 => 'tilt',
 				'polaroid'                     => 'none',
 				'story'                        => 'none',

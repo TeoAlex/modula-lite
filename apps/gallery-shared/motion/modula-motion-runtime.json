@@ -41,7 +41,7 @@
         "hover": {
             "grid": "zoom",
             "justified-grid": "zoom",
-            "fit-grid": "spot",
+            "fit-grid": "zoom",
             "uniform-grid": "tilt",
             "polaroid": "none",
             "story": "none",

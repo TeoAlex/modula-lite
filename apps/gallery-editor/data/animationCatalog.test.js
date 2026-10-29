@@ -12,7 +12,7 @@ import {
 describe('Motion recommendation', () => {
 	it('reads the design table, with the others row for unlisted types', () => {
 		expect(getMotionRecommendation('entrance', 'grid')).toBe('develop');
-		expect(getMotionRecommendation('hover', 'fit-grid')).toBe('spot');
+		expect(getMotionRecommendation('hover', 'fit-grid')).toBe('zoom');
 		expect(getMotionRecommendation('entrance', 'freeform')).toBe('rise');
 		expect(getMotionRecommendation('hover', 'template')).toBe('zoom');
 		expect(getMotionRecommendation('unknown', 'grid')).toBe('');
