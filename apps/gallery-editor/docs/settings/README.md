@@ -12,7 +12,7 @@ Open a gallery → pick a sidebar tab (Layout, Interaction, …) → open a sect
 - [Protect](./protection.md) — 33 options
 - [Instagram](./instagram.md) — 4 options
 - [Proofing](./proofing.md) — 10 options
-- [Video](./video.md) — 13 options
+- [Video](./video.md) — 12 options
 - [CSS](./css.md) — 1 options
 
 ---

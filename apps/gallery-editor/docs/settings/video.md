@@ -100,6 +100,14 @@ Turns this on or off for your gallery.
 
 ## Preview
 
+### Start playing by itself
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
 ### Preview length
 
 Seconds. The tile goes back to its poster image afterwards.
@@ -109,18 +117,6 @@ Seconds. The tile goes back to its poster image afterwards.
 ---
 
 ## Start playing by itself
-
-Turns this on or off for your gallery.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
----
-
-## Hover preview off hint
-
-Preview on hover is off, so nothing here runs.
 
 ---
 

@@ -40,29 +40,6 @@ When enabled, darkens the image on hover using the dim color below.
 
 ---
 
-## Cursor
-
-Cursor style when the pointer is over a gallery image.
-
-**Options:**
-
-- **Pointer** — Use **Pointer**.
-- **Magnifying glass** — Use **Magnifying glass**.
-- **Loading** — Use **Loading**.
-- **Cell** — Use **Cell**.
-- **Crosshair** — Use **Crosshair**.
-- **Diagonal resize (NESW)** — Use **Diagonal resize (NESW)**.
-- **Diagonal resize (NWSE)** — Use **Diagonal resize (NWSE)**.
-- **Custom** — Use **Custom**.
-
----
-
-## Upload cursor
-
-Custom cursor image when Cursor icon is set to Custom.
-
----
-
 ## Animate on phones
 
 When off, phones show the gallery without entrance or hover motion.
@@ -110,5 +87,24 @@ Turns this on or off for your gallery.
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
+
+### Cursor
+
+Cursor style when the pointer is over a gallery image.
+
+**Options:**
+
+- **Pointer** — Use **Pointer**.
+- **Magnifying glass** — Use **Magnifying glass**.
+- **Loading** — Use **Loading**.
+- **Cell** — Use **Cell**.
+- **Crosshair** — Use **Crosshair**.
+- **Diagonal resize (NESW)** — Use **Diagonal resize (NESW)**.
+- **Diagonal resize (NWSE)** — Use **Diagonal resize (NWSE)**.
+- **Custom** — Use **Custom**.
+
+### Upload cursor
+
+Custom cursor image when Cursor icon is set to Custom.
 
 ---

@@ -702,25 +702,6 @@ Inside the image, the caption sits on top of the photo. Below, it sits under it.
 - **On the image** — Use **On the image**.
 - **Under the image** — Use **Under the image**.
 
-### Show title and caption
-
-Shows title or caption on the active slide when available.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Caption placement
-
-Where the title and caption sit on each slide.
-
-**Options:**
-
-- **Above the slide** — Use **Above the slide**.
-- **Top of the slide** — Use **Top of the slide**.
-- **Below the slide** — Use **Below the slide**.
-- **Bottom of the slide** — Use **Bottom of the slide**.
-
 ### Show gallery title
 
 Shows the gallery’s own title above or within the gallery block.
@@ -740,6 +721,14 @@ Shows the gallery’s own title above or within the gallery block.
 - **Heading 4** — Use **Heading 4**.
 - **Heading 5** — Use **Heading 5**.
 - **Heading 6** — Use **Heading 6**.
+
+### Show title and caption
+
+Shows title or caption on the active slide when available.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
 
 ### Show image title
 
@@ -798,6 +787,17 @@ Color for caption text over the image or overlay region.
 - **Light (300)** — Use **Light (300)**.
 - **Regular (400)** — Use **Regular (400)**.
 - **Bold (700)** — Use **Bold (700)**.
+
+### Caption placement
+
+Where the title and caption sit on each slide.
+
+**Options:**
+
+- **Above the slide** — Use **Above the slide**.
+- **Top of the slide** — Use **Top of the slide**.
+- **Below the slide** — Use **Below the slide**.
+- **Bottom of the slide** — Use **Bottom of the slide**.
 
 ### Bubble on small images
 

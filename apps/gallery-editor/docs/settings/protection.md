@@ -167,7 +167,9 @@ Part of a premium plan or add-on.
 
 UI-only placeholder; Pro applies watermark via AJAX (save gallery first).
 
-### Remove watermark
+---
+
+## Remove watermark
 
 Part of a premium plan or add-on.
 
