@@ -25,7 +25,7 @@ import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormCont
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
 import { canArrangeFreeform } from '../../utils/canArrangeFreeform';
 import {
-	FREEFORM_TOOLBAR_STACKING_STEPS,
+	FREEFORM_STACKING_STEPS,
 	commitFreeformStacking,
 } from '../../utils/freeformStacking';
 import { freeformToolbarPosition } from '../../utils/freeformToolbarPosition';
@@ -300,7 +300,7 @@ function FreeformTileToolbar({ storeIndex, item, composition, metrics }) {
 		'freeform',
 		adminActions
 	);
-	const stacking = FREEFORM_TOOLBAR_STACKING_STEPS.map((step) => {
+	const stacking = FREEFORM_STACKING_STEPS.map((step) => {
 		const next = changeFreeformStacking(
 			composition,
 			placement.id,

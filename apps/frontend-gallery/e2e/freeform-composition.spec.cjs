@@ -1611,15 +1611,24 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 		page,
 		tiles.nth(4).getByRole('button', { name: 'Select shortcode to edit' })
 	);
-	const moveBackward = stackingCard(page).getByRole('button', {
-		name: 'Move backward',
+	// The shortcode tile only shares edges with its neighbours, so a step has no overlapping image to pass.
+	await expect(
+		stackingCard(page).getByRole('button', {
+			name: 'Move backward',
+			exact: true,
+		})
+	).toBeDisabled();
+	const sendToBack = stackingCard(page).getByRole('button', {
+		name: 'Send to back',
 		exact: true,
 	});
-	await expect(moveBackward).toBeEnabled();
-	await moveBackward.click();
+	await expect(sendToBack).toBeEnabled();
+	await selectedItemToolbar(page)
+		.getByRole('button', { name: 'Send to back', exact: true })
+		.click();
 	await expect
 		.poll(() => tiles.nth(4).evaluate((n) => Number(n.style.zIndex)))
-		.toBe(3);
+		.toBe(1);
 	await page.getByRole('button', { name: /^Undo: Change stacking/ }).click();
 	await expect
 		.poll(async () => (await readSettings(page)).freeform)
@@ -1654,7 +1663,7 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 		);
 		await expect(undo).toHaveAttribute('aria-label', undoLabel);
 		if (device !== 'desktop') {
-			await expect(moveBackward).toBeDisabled();
+			await expect(sendToBack).toBeDisabled();
 		}
 		await evidence.capture(page, `freeform-${device}-preview`);
 	}

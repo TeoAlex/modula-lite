@@ -3,10 +3,10 @@ import { __ } from '@wordpress/i18n';
 
 /**
  * Stacking steps with the canvas wording, in the canvas order. `action` is a
- * `changeFreeformStacking` step; `icon` is the canvas toolbar glyph (SVG path),
- * present only for the steps the selected tile's toolbar shows.
+ * `changeFreeformStacking` step; `icon` is the canvas toolbar glyph (SVG path).
+ * Forward/backward step past the nearest overlapping image only.
  *
- * @type {Array<{action: string, label: string, icon?: string}>}
+ * @type {Array<{action: string, label: string, icon: string}>}
  */
 export const FREEFORM_STACKING_STEPS = [
 	{
@@ -27,13 +27,10 @@ export const FREEFORM_STACKING_STEPS = [
 	{
 		action: 'back',
 		label: __('Send to back', 'modula-best-grid-gallery'),
+		// Arrow down to the bottom layer: two squares like the others would read as Bring to front.
+		icon: 'M12 4v11M7 10l5 5 5-5M4 20h16',
 	},
 ];
-
-/** The steps the selected tile's canvas toolbar shows. */
-export const FREEFORM_TOOLBAR_STACKING_STEPS = FREEFORM_STACKING_STEPS.filter(
-	(step) => step.icon
-);
 
 /**
  * @param {Object}   form       Gallery settings form.

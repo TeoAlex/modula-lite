@@ -125,3 +125,58 @@ test('stacking moves one occurrence through a deterministic order without moving
 	).toEqual([0, 2, 1]);
 	expect(composition.map((p) => p.z)).toEqual([4, 0, 4]);
 });
+
+// Paint order (z) a..d = 0..3: only `a` and `d` overlap; `c` shares an edge with both.
+const SPREAD = [
+	{ id: 'a', x: 0, y: 0, w: 8, h: 6, z: 0 },
+	{ id: 'b', x: 16, y: 0, w: 8, h: 6, z: 1 },
+	{ id: 'c', x: 8, y: 0, w: 8, h: 6, z: 2 },
+	{ id: 'd', x: 2, y: 3, w: 6, h: 6, z: 3 },
+];
+
+test('one step moves past the next overlapping image, skipping images that do not overlap', () => {
+	const forward = changeFreeformStacking(SPREAD, 'a', 'forward');
+	expect(forward.map((p) => p.z)).toEqual([3, 0, 1, 2]);
+	// Back under `d` only; `b` and `c` stay below because they never covered it.
+	expect(
+		changeFreeformStacking(forward, 'a', 'backward').map((p) => p.z)
+	).toEqual([2, 0, 1, 3]);
+	expect(
+		changeFreeformStacking(SPREAD, 'd', 'backward').map((p) => p.z)
+	).toEqual([1, 2, 3, 0]);
+});
+
+test('a step stops at the nearest overlapping image in that direction', () => {
+	const layers = [
+		{ id: 'a', x: 0, y: 0, w: 8, h: 6, z: 0 },
+		{ id: 'apart', x: 16, y: 0, w: 8, h: 6, z: 1 },
+		{ id: 'near', x: 2, y: 2, w: 8, h: 6, z: 2 },
+		{ id: 'far', x: 4, y: 4, w: 8, h: 6, z: 3 },
+	];
+	expect(
+		changeFreeformStacking(layers, 'a', 'forward').map((p) => p.z)
+	).toEqual([2, 0, 1, 3]);
+	expect(
+		changeFreeformStacking(layers, 'far', 'backward').map((p) => p.z)
+	).toEqual([0, 1, 3, 2]);
+});
+
+test('with no overlapping image in that direction a step returns the same composition', () => {
+	expect(changeFreeformStacking(SPREAD, 'b', 'forward')).toBe(SPREAD);
+	expect(changeFreeformStacking(SPREAD, 'b', 'backward')).toBe(SPREAD);
+	expect(changeFreeformStacking(SPREAD, 'a', 'backward')).toBe(SPREAD);
+	expect(changeFreeformStacking(SPREAD, 'd', 'forward')).toBe(SPREAD);
+	// Tiles that share an edge do not overlap.
+	expect(changeFreeformStacking(SPREAD, 'c', 'forward')).toBe(SPREAD);
+});
+
+test('Bring to front and Send to back ignore overlap', () => {
+	expect(
+		changeFreeformStacking(SPREAD, 'b', 'front').map((p) => p.z)
+	).toEqual([0, 3, 1, 2]);
+	expect(changeFreeformStacking(SPREAD, 'c', 'back').map((p) => p.z)).toEqual(
+		[1, 2, 0, 3]
+	);
+	expect(changeFreeformStacking(SPREAD, 'a', 'back')).toBe(SPREAD);
+	expect(changeFreeformStacking(SPREAD, 'b', 'toString')).toBe(SPREAD);
+});
