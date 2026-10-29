@@ -7,7 +7,6 @@
  *
  * @package
  */
-import DOMPurify from 'dompurify';
 import { Fancybox } from '@fancyapps/ui/dist/fancybox/fancybox.js';
 import { Hash } from '@fancyapps/ui/dist/fancybox/fancybox.hash.js';
 import {
@@ -32,6 +31,7 @@ import {
 	wireModulaLightboxShareToolbarClick,
 } from './prepareModulaLightboxV6';
 import { normalizeLightboxCaptionHtml } from '../utils/lightboxCaptionExtra';
+import { sanitizeCaptionHtml } from '../utils/sanitizeCaptionHtml';
 import {
 	attachModulaLightboxCompactToolbar,
 	detachModulaLightboxCompactToolbar,
@@ -397,18 +397,7 @@ function sanitizeSlides(links) {
 		}
 		if (typeof link.opts?.caption !== 'undefined') {
 			link.caption = normalizeLightboxCaptionHtml(
-				DOMPurify.sanitize(String(link.opts.caption), {
-					ADD_TAGS: ['svg', 'path'],
-					ADD_ATTR: [
-						'target',
-						'viewBox',
-						'xmlns',
-						'width',
-						'height',
-						'fill',
-						'd',
-					],
-				})
+				sanitizeCaptionHtml(link.opts.caption)
 			);
 			link.opts = {
 				...(link.opts || {}),

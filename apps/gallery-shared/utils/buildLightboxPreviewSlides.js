@@ -5,6 +5,7 @@
  */
 
 import { isLightboxToggleOn } from './lightboxSettingsToFancyboxOpts';
+import { sanitizeCaptionHtml } from './sanitizeCaptionHtml';
 
 /**
  * @param {string} text
@@ -20,6 +21,9 @@ function escapeHtml(text) {
 }
 
 /**
+ * The title is plain text; the description is caption HTML, as on grid tiles
+ * and the classic lightbox's `data-caption`.
+ *
  * @param {{ title?: string, description?: string }} row
  * @param {Object}                                   lightboxSettings
  * @return {string}
@@ -39,7 +43,7 @@ export function buildLightboxPreviewCaption(row, lightboxSettings) {
 	}
 	if (showCaption && description) {
 		parts.push(
-			`<span class="modula-caption-description">${escapeHtml(description)}</span>`
+			`<span class="modula-caption-description">${sanitizeCaptionHtml(description)}</span>`
 		);
 	}
 	return parts.join('<br>');

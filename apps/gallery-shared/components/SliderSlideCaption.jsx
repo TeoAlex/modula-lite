@@ -12,6 +12,7 @@ import {
 	ITEM_DESCRIPTION_CLASS_NAME,
 	ITEM_TITLE_CLASS_NAME,
 } from '../utils/itemChromeLegacyCssAliases';
+import { sanitizeCaptionHtml } from '../utils/sanitizeCaptionHtml';
 
 /**
  * The gradient behind a caption inside the slide (`_slider-slide-caption.scss`),
@@ -27,7 +28,7 @@ export function SliderSlideCaptionScrim() {
  * @param {Object}        props
  * @param {string}        [props.position]         Raw or normalized placement slug.
  * @param {string}        [props.title]
- * @param {string}        [props.description]
+ * @param {string}        [props.description]      Caption HTML; sanitized here, since the canvas passes unsaved text.
  * @param {boolean}       [props.hideTitle]
  * @param {boolean}       [props.hideDescription]
  * @param {string|number} [props.imageId]          Attachment id for `id` / aria wiring.
@@ -44,7 +45,6 @@ export default function SliderSlideCaption({
 	titleStyle,
 	descriptionStyle,
 }) {
-	const pos = normalizeSliderCaptionPosition(position);
 	const hasTitle = !hideTitle && String(title || '').trim() !== '';
 	const hasDescription =
 		!hideDescription && String(description || '').trim() !== '';
@@ -53,6 +53,7 @@ export default function SliderSlideCaption({
 		return null;
 	}
 
+	const pos = normalizeSliderCaptionPosition(position);
 	const captionId = sliderCaptionElementId(imageId);
 
 	return (
@@ -69,9 +70,10 @@ export default function SliderSlideCaption({
 				<p
 					className={`${ITEM_DESCRIPTION_CLASS_NAME} description`}
 					style={descriptionStyle}
-				>
-					{description}
-				</p>
+					dangerouslySetInnerHTML={{
+						__html: sanitizeCaptionHtml(description),
+					}}
+				/>
 			) : null}
 		</figcaption>
 	);
