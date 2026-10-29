@@ -77,6 +77,7 @@ class Adapter {
 		'blockBodyHtmlRendered',
 		'shortcodeHtml',
 		'watermarkApplied',
+		'watermarkSourceSize',
 	);
 
 	/**

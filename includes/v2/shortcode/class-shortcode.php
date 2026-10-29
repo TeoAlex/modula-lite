@@ -865,12 +865,52 @@ class Shortcode {
 
 			if ( $attachment_id > 0 ) {
 				$item['watermarkApplied'] = (bool) get_post_meta( $attachment_id, 'modula_watermark_applied', true );
+				$source_size              = $this->get_watermark_source_size( $attachment_id );
+				if ( null !== $source_size ) {
+					$item['watermarkSourceSize'] = $source_size;
+				}
 			}
 
 			$items[ $index ] = $item;
 		}
 
 		return $items;
+	}
+
+	/**
+	 * Size of the file Pro burns a watermark into (`wp_get_original_image_path()`).
+	 *
+	 * The canvas preview places the mark in this frame, then maps it onto the
+	 * served size, as WordPress derives every size from the burned original.
+	 * The metadata holds the original's size unless WordPress scaled a big
+	 * upload (`original_image`); only then is the original's header read.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return array{width: int, height: int}|null Null when the size is unknown.
+	 */
+	private function get_watermark_source_size( $attachment_id ) {
+		$meta = wp_get_attachment_metadata( $attachment_id );
+		if ( ! is_array( $meta ) ) {
+			return null;
+		}
+
+		$width  = isset( $meta['width'] ) ? absint( $meta['width'] ) : 0;
+		$height = isset( $meta['height'] ) ? absint( $meta['height'] ) : 0;
+		if ( ! empty( $meta['original_image'] ) ) {
+			$original = wp_get_original_image_path( $attachment_id );
+			$size     = is_string( $original ) && '' !== $original ? wp_getimagesize( $original ) : false;
+			$width    = is_array( $size ) ? absint( $size[0] ) : 0;
+			$height   = is_array( $size ) ? absint( $size[1] ) : 0;
+		}
+
+		if ( $width <= 0 || $height <= 0 ) {
+			return null;
+		}
+
+		return array(
+			'width'  => $width,
+			'height' => $height,
+		);
 	}
 
 	/**

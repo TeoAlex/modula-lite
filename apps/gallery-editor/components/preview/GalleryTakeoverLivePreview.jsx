@@ -15,6 +15,7 @@ import {
 	resolveGalleryHoverBuilder,
 } from 'gallery-shared/preview';
 import FreeformEditorLayout from './FreeformEditorLayout';
+import { WatermarkPreviewProvider } from './WatermarkPreviewProvider';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import '../../styles/takeover/preview/_hover-effect-builder.scss';
 import { __, sprintf } from '@wordpress/i18n';
@@ -446,7 +447,13 @@ function GalleryTakeoverLivePreviewMounted({
 															CanvasFiltersPreviewBar
 														}
 													>
-														<Gallery />
+														<WatermarkPreviewProvider
+															watermarkSettings={
+																groupedSettings?.watermark
+															}
+														>
+															<Gallery />
+														</WatermarkPreviewProvider>
 													</GalleryPreviewFilterBarContext.Provider>
 												</GalleryPreviewHoverTileContext.Provider>
 											</div>
