@@ -628,11 +628,14 @@ $hover-share-clearance: 58px;
  * and not hidden, and fades in and out with that layer's own visibility and
  * timing. The social row is icons and gets none.
  *
- * Title and caption close together share the title's band, which then spans
- * both rows, so the gap between them never darkens twice (PHP
- * `hover_scrim_style`: `--modula-hover-scrim-title-rows` and
- * `--modula-hover-scrim-caption-display`). Far apart (the simple moves'
- * 18 / 50), each keeps its own band and the photo between stays bright.
+ * With both layers shown, the title's band covers both and the caption's is
+ * off, so nothing darkens twice. The rows come from PHP `hover_scrim_style`
+ * (`--modula-hover-scrim-title-rows`, and `-{title,caption}-only-rows` for a
+ * layer shown alone). Close title and caption get a band around their rows.
+ * Far apart (the simple moves' 18 / 50, editor-qa 2026-10-29 ticket 15), one
+ * scrim runs from the tile edge nearer the text to past the farther text
+ * row: its edge-side fade lies outside the tile, clipped by `.figc`, so it
+ * reads as one gradient from the edge, not a band per line.
  *
  * Darken on hover: while the dim shows, a band only tops it up to the scrim's
  * own strength (`(strength - dim) / (1 - dim)`), so behind the text the tile
@@ -671,22 +674,22 @@ $hover-share-clearance: 58px;
 .modula .modula-items .modula-item.modula-hover-v2--free-slots .figc-inner::before {
 	--modula-hover-scrim-duration: var(--modula-hover-enter-duration-title, 280ms);
 	--modula-hover-scrim-delay: var(--modula-hover-enter-delay-title, 0ms);
-	grid-row: var(--modula-hover-slot-row-title, 2);
+	grid-row: var(--modula-hover-scrim-title-only-rows, var(--modula-hover-slot-row-title, 2));
 }
 
 .modula .modula-items .modula-item.modula-hover-v2--free-slots .figc-inner::after {
 	--modula-hover-scrim-duration: var(--modula-hover-enter-duration-caption, 280ms);
 	--modula-hover-scrim-delay: var(--modula-hover-enter-delay-caption, 0ms);
-	grid-row: var(--modula-hover-slot-row-caption, 4);
+	grid-row: var(--modula-hover-scrim-caption-only-rows, var(--modula-hover-slot-row-caption, 4));
 }
 
-/* Both layers shown: close neighbours share the title's band. */
+/* Both layers shown: the title's band covers both, the caption's is off. */
 .modula .modula-items .modula-item.modula-hover-v2--free-slots:where(:has(.figc .modula-title):not(.modula-hover-visibility--title--hidden)):where(:has(.figc .jtg-description):not(.modula-hover-visibility--caption--hidden)) .figc-inner::before {
 	grid-row: var(--modula-hover-scrim-title-rows, var(--modula-hover-slot-row-title, 2));
 }
 
 .modula .modula-items .modula-item.modula-hover-v2--free-slots:where(:has(.figc .modula-title):not(.modula-hover-visibility--title--hidden)):where(:has(.figc .jtg-description):not(.modula-hover-visibility--caption--hidden)) .figc-inner::after {
-	display: var(--modula-hover-scrim-caption-display, block);
+	display: none;
 }
 
 .modula .modula-items .modula-item.modula-hover-v2--free-slots:where(.modula-hover-card--dim, .modula-hover-card--dim-addon):where(:hover, :focus-within:has(:focus-visible)) .figc-inner::before,

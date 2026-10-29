@@ -26,10 +26,17 @@ class Modula_Item_Data_Processor {
 	/**
 	 * Title and caption on neighbouring rows of the hover v2 text grid, at most
 	 * this far apart (% of the tile height), share one text scrim band; farther
-	 * apart, each gets its own. Mirrors `HOVER_SCRIM_JOIN_MAX_DY` in the
-	 * editor's `hoverSlotRails.js`.
+	 * apart, one scrim runs from the nearer tile edge. Mirrors
+	 * `HOVER_SCRIM_JOIN_MAX_DY` in the editor's `hoverSlotRails.js`.
 	 */
 	const HOVER_SCRIM_JOIN_MAX_DY = 20;
+
+	/**
+	 * Title and caption farther apart scrim from the top edge while the text
+	 * block's middle is at or above this Y (% of the tile), else from the
+	 * bottom. Mirrors `HOVER_SCRIM_TOP_EDGE_MAX_MID_Y` in `hoverSlotRails.js`.
+	 */
+	const HOVER_SCRIM_TOP_EDGE_MAX_MID_Y = 50;
 
 	/**
 	 * Process item data through all transformation steps
@@ -743,13 +750,16 @@ class Modula_Item_Data_Processor {
 	}
 
 	/**
-	 * Text scrim bands for the hover v2 text grid (`_hover-v2.scss`), used
-	 * while both title and caption show. Title and caption on neighbouring
-	 * rows, close together (`HOVER_SCRIM_JOIN_MAX_DY`), share one band, so the
-	 * scrim never darkens twice between them: the title band spans both rows
-	 * (`--modula-hover-scrim-title-rows`) and the caption band is off
-	 * (`--modula-hover-scrim-caption-display`). Otherwise each covers its own
-	 * row. Mirrored by `buildHoverScrimStyleVars()` in `hoverSlotRails.js`.
+	 * Grid rows of the hover v2 text scrim (`_hover-v2.scss`). While both title
+	 * and caption show, the title's band covers both and the caption's is off,
+	 * so the scrim never darkens twice: `--modula-hover-scrim-title-rows`. A
+	 * layer shown alone covers `--modula-hover-scrim-{title,caption}-only-rows`.
+	 *
+	 * Title and caption on neighbouring rows, close together
+	 * (`HOVER_SCRIM_JOIN_MAX_DY`), get a band around their rows. Text farther
+	 * apart (the simple moves' 18 / 50) gets one scrim from the tile edge
+	 * nearer the text block's middle (`1 / …` or `… / -1`), past the farther
+	 * text row. Mirrored by `buildHoverScrimStyleVars()` in `hoverSlotRails.js`.
 	 *
 	 * @param array<string, array{x: int, y: int}> $pos        Clamped slot positions.
 	 * @param string[]                             $slot_order Slot keys, top to bottom.
@@ -758,15 +768,34 @@ class Modula_Item_Data_Processor {
 	private function hover_scrim_style( $pos, $slot_order ) {
 		$title_row   = 2 + ( 2 * (int) array_search( 'title', $slot_order, true ) );
 		$caption_row = 2 + ( 2 * (int) array_search( 'caption', $slot_order, true ) );
+		$title_y     = (int) $pos['title']['y'];
+		$caption_y   = (int) $pos['caption']['y'];
 		$joined      = 2 === abs( $title_row - $caption_row )
-			&& abs( $pos['title']['y'] - $pos['caption']['y'] ) <= self::HOVER_SCRIM_JOIN_MAX_DY;
-		if ( ! $joined ) {
-			return sprintf( '--modula-hover-scrim-title-rows:%d;--modula-hover-scrim-caption-display:block;', $title_row );
+			&& abs( $title_y - $caption_y ) <= self::HOVER_SCRIM_JOIN_MAX_DY;
+		$top_row     = min( $title_row, $caption_row );
+		$bottom_row  = max( $title_row, $caption_row );
+
+		$text_in_top_half = ( $title_y + $caption_y ) / 2 <= self::HOVER_SCRIM_TOP_EDGE_MAX_MID_Y;
+
+		if ( $joined ) {
+			$both_rows    = $top_row . ' / ' . ( $bottom_row + 1 );
+			$title_rows   = (string) $title_row;
+			$caption_rows = (string) $caption_row;
+		} elseif ( $text_in_top_half ) {
+			$both_rows    = '1 / ' . ( $bottom_row + 1 );
+			$title_rows   = '1 / ' . ( $title_row + 1 );
+			$caption_rows = '1 / ' . ( $caption_row + 1 );
+		} else {
+			$both_rows    = $top_row . ' / -1';
+			$title_rows   = $title_row . ' / -1';
+			$caption_rows = $caption_row . ' / -1';
 		}
+
 		return sprintf(
-			'--modula-hover-scrim-title-rows:%d / %d;--modula-hover-scrim-caption-display:none;',
-			min( $title_row, $caption_row ),
-			max( $title_row, $caption_row ) + 1
+			'--modula-hover-scrim-title-rows:%s;--modula-hover-scrim-title-only-rows:%s;--modula-hover-scrim-caption-only-rows:%s;',
+			$both_rows,
+			$title_rows,
+			$caption_rows
 		);
 	}
 

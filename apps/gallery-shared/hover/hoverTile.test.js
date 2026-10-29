@@ -128,14 +128,16 @@ describe('buildPreviewHoverTile', () => {
 				'--modula-hover-slot-share-inset-title': '0',
 				'--modula-hover-slot-share-inset-social': '0',
 				'--modula-hover-slot-share-inset-caption': '2',
-				// Social sits between title and caption: one scrim band each.
-				'--modula-hover-scrim-title-rows': '2',
-				'--modula-hover-scrim-caption-display': 'block',
+				// Social sits between title and caption: one scrim from the top
+				// edge (the text block's middle, 45, is in the top half).
+				'--modula-hover-scrim-title-rows': '1 / 7',
+				'--modula-hover-scrim-title-only-rows': '1 / 3',
+				'--modula-hover-scrim-caption-only-rows': '1 / 7',
 			})
 		);
 	});
 
-	it('gives close title and caption one scrim band, and far ones a band each', () => {
+	it('gives close title and caption one scrim band, and far ones one scrim from the nearer edge', () => {
 		const scrimVars = (title, caption) =>
 			buildPreviewHoverTile({
 				builder: {
@@ -149,26 +151,41 @@ describe('buildPreviewHoverTile', () => {
 				captionBelowImage: false,
 			}).style;
 
-		// Balanced reveal (24 / 36).
+		// Balanced reveal (24 / 36): a band over both rows, or its own row alone.
 		expect(scrimVars(24, 36)).toEqual(
 			expect.objectContaining({
 				'--modula-hover-scrim-title-rows': '2 / 5',
-				'--modula-hover-scrim-caption-display': 'none',
+				'--modula-hover-scrim-title-only-rows': '2',
+				'--modula-hover-scrim-caption-only-rows': '4',
 			})
 		);
 		// Caption above the title still joins, spanning both rows.
 		expect(scrimVars(36, 24)).toEqual(
 			expect.objectContaining({
 				'--modula-hover-scrim-title-rows': '2 / 5',
-				'--modula-hover-scrim-caption-display': 'none',
+				'--modula-hover-scrim-title-only-rows': '4',
+				'--modula-hover-scrim-caption-only-rows': '2',
 			})
 		);
-		// The simple moves (18 / 50).
+		// The simple moves (18 / 50): text in the top half, so one scrim from
+		// the top edge down past the lower text row, not a band per line.
 		expect(scrimVars(18, 50)).toEqual(
 			expect.objectContaining({
-				'--modula-hover-scrim-title-rows': '2',
-				'--modula-hover-scrim-caption-display': 'block',
+				'--modula-hover-scrim-title-rows': '1 / 5',
+				'--modula-hover-scrim-title-only-rows': '1 / 3',
+				'--modula-hover-scrim-caption-only-rows': '1 / 5',
 			})
+		);
+		// Far apart in the bottom half: from the upper text row to the bottom edge.
+		expect(scrimVars(52, 80)).toEqual(
+			expect.objectContaining({
+				'--modula-hover-scrim-title-rows': '2 / -1',
+				'--modula-hover-scrim-title-only-rows': '2 / -1',
+				'--modula-hover-scrim-caption-only-rows': '4 / -1',
+			})
+		);
+		expect(scrimVars(18, 50)).not.toHaveProperty(
+			'--modula-hover-scrim-caption-display'
 		);
 	});
 });

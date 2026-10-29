@@ -158,33 +158,66 @@ export function buildHoverSlotStackStyleVars(positions, slotOrder) {
 export const HOVER_SCRIM_JOIN_MAX_DY = 20;
 
 /**
- * Text scrim bands while both title and caption show (PHP
- * `hover_scrim_style`): close neighbours share the title band, so the scrim
- * never darkens twice between them, and the caption band is off; otherwise
- * each band covers its own row.
+ * Grid rows of the text scrim (PHP `hover_scrim_style`). While both title and
+ * caption show, the title's band covers both and the caption's is off, so the
+ * scrim never darkens twice: `--modula-hover-scrim-title-rows`. A layer shown
+ * alone covers `--modula-hover-scrim-{title,caption}-only-rows`.
+ *
+ * Close neighbours get a band around their rows. Text farther apart (the
+ * simple moves' 18 / 50) gets one scrim from the tile edge nearer the text
+ * block's middle (`1 / …` or `… / -1`), past the farther text row.
  *
  * @param {Record<string, { x: number, y: number }>} positions
  * @param {Array<'title'|'caption'|'social'>}        slotOrder Top to bottom.
  * @return {Record<string, string>} Inline style custom properties.
  */
 function buildHoverScrimStyleVars(positions, slotOrder) {
+	const rows = getHoverScrimRows(positions, slotOrder);
+	return {
+		'--modula-hover-scrim-title-rows': rows.both,
+		'--modula-hover-scrim-title-only-rows': rows.title,
+		'--modula-hover-scrim-caption-only-rows': rows.caption,
+	};
+}
+
+/** The text block's middle at or above this Y (% of tile) scrims from the top edge. */
+const HOVER_SCRIM_TOP_EDGE_MAX_MID_Y = 50;
+
+/**
+ * @param {Record<string, { x: number, y: number }>} positions
+ * @param {Array<'title'|'caption'|'social'>}        slotOrder Top to bottom.
+ * @return {{ both: string, title: string, caption: string }} Grid rows of the
+ * title's band while both show, and of each layer's band alone.
+ */
+function getHoverScrimRows(positions, slotOrder) {
 	const titleRow = 2 + 2 * slotOrder.indexOf('title');
 	const captionRow = 2 + 2 * slotOrder.indexOf('caption');
-	const dy = Math.abs(
-		Number(positions?.title?.y ?? 50) - Number(positions?.caption?.y ?? 50)
-	);
+	const titleY = Number(positions?.title?.y ?? 50);
+	const captionY = Number(positions?.caption?.y ?? 50);
 	const joined =
-		Math.abs(titleRow - captionRow) === 2 && dy <= HOVER_SCRIM_JOIN_MAX_DY;
-	if (!joined) {
+		Math.abs(titleRow - captionRow) === 2 &&
+		Math.abs(titleY - captionY) <= HOVER_SCRIM_JOIN_MAX_DY;
+	const topRow = Math.min(titleRow, captionRow);
+	const bottomRow = Math.max(titleRow, captionRow);
+	if (joined) {
 		return {
-			'--modula-hover-scrim-title-rows': String(titleRow),
-			'--modula-hover-scrim-caption-display': 'block',
+			both: `${topRow} / ${bottomRow + 1}`,
+			title: String(titleRow),
+			caption: String(captionRow),
+		};
+	}
+	const textInTopHalf =
+		(titleY + captionY) / 2 <= HOVER_SCRIM_TOP_EDGE_MAX_MID_Y;
+	if (textInTopHalf) {
+		return {
+			both: `1 / ${bottomRow + 1}`,
+			title: `1 / ${titleRow + 1}`,
+			caption: `1 / ${captionRow + 1}`,
 		};
 	}
 	return {
-		'--modula-hover-scrim-title-rows': `${Math.min(titleRow, captionRow)} / ${
-			Math.max(titleRow, captionRow) + 1
-		}`,
-		'--modula-hover-scrim-caption-display': 'none',
+		both: `${topRow} / -1`,
+		title: `${titleRow} / -1`,
+		caption: `${captionRow} / -1`,
 	};
 }
