@@ -1337,7 +1337,7 @@ return array(
 				'type'                    => 'string',
 				'default'                 => '',
 				'editorLabel'             => 'Sharing style',
-				'editorDescription'       => 'No network is on, so there is no bar to style.',
+				'editorDescription'       => 'Choose at least one network above. Until then the gallery shows no share buttons.',
 				'editorControl'           =>
 				array(
 					'kind' => 'infoCallout',

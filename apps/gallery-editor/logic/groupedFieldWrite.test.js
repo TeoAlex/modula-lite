@@ -190,16 +190,12 @@ describe('applyGroupedFieldWrite', () => {
 		expect(form.state.values.social.enableSocial).toBe(false);
 	});
 
-	it('selects the default networks when sharing turns on with none chosen', () => {
+	it('selects no network when sharing turns on with none chosen', () => {
 		const form = createForm({
 			social: {
 				enableSocial: false,
 				enableTwitter: false,
 				enableFacebook: false,
-				enableWhatsapp: false,
-				enableLinkedin: false,
-				enablePinterest: false,
-				enableEmail: false,
 			},
 		});
 
@@ -211,12 +207,8 @@ describe('applyGroupedFieldWrite', () => {
 
 		expect(form.state.values.social).toEqual({
 			enableSocial: true,
-			enableTwitter: true,
-			enableFacebook: true,
-			enableWhatsapp: true,
-			enableLinkedin: false,
-			enablePinterest: true,
-			enableEmail: true,
+			enableTwitter: false,
+			enableFacebook: false,
 		});
 	});
 

@@ -124,7 +124,7 @@ return array(
 		'pagination.enableLoadMore'           => 'Shows a Load more button to reveal the next set of images.',
 		'pagination.paginationNumber'         => 'How wide the numbered page window is (more links → more page numbers around the current page, with ellipsis for the rest).',
 		'download.enableDownload'             => 'Allows visitors to download images you permit. Configure sizes and buttons below.',
-		'social.enableSocial'                 => 'Shows share buttons on the gallery. Turning it off keeps the chosen networks; turning it on with none chosen selects X, Facebook, WhatsApp, Pinterest and Email.',
+		'social.enableSocial'                 => 'Shows share buttons for the chosen networks on the gallery. Turning it off keeps the network choices; with no network chosen it shows nothing.',
 		'watermark.enableWatermark'           => 'Turns watermarking on for this gallery. Images can be watermarked only while it is on.',
 		'watermark.watermarkType'             => 'None, text, or image mark to burn into files.',
 		'watermark.watermarkApplyScope'       => 'Apply to all gallery images or only those selected on the preview canvas (Select multiple).',

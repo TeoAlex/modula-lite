@@ -128,6 +128,16 @@ Begins with the comments panel minimized.
 
 ---
 
+## Enable sharing
+
+Shows share buttons for the chosen networks on the gallery. Turning it off keeps the network choices; with no network chosen it shows nothing.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
 ## Sharing
 
 ### X
@@ -180,7 +190,7 @@ Turns this on or off for your gallery.
 
 ### Sharing style
 
-No network is on, so there is no bar to style.
+Choose at least one network above. Until then the gallery shows no share buttons.
 
 ### Icon color
 

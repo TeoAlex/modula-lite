@@ -13,7 +13,6 @@ import {
 } from './motionChoice';
 import { applyProofingSelectionSideEffects } from './proofingSelectionCoupling';
 import { applySliderImageInfoSideEffects } from './sliderImageInfoSideEffects';
-import { applySocialEnableSideEffects } from './socialEnableSideEffects';
 
 /**
  * Local copy so ticket-02 can make settingsFieldDefault call this module
@@ -43,7 +42,6 @@ function applyFieldCouplings(form, groupedPath, value) {
 	applyLoadingEffectsEnableSideEffects(form, groupedPath, value);
 	applyMotionHoverSideEffects(form, groupedPath, value);
 	applyMotionEntranceSideEffects(form, groupedPath);
-	applySocialEnableSideEffects(form, groupedPath, value);
 	applySliderImageInfoSideEffects(form, groupedPath, value);
 }
 
