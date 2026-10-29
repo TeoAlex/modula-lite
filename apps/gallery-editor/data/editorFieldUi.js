@@ -546,7 +546,7 @@ export const EDITOR_UI_BY_PATH = {
 		omitFromSchemaGroupDrill: true,
 	},
 	'slider.imageInfo': {
-		sortIndex: 142,
+		sortIndex: 115,
 		omitFromSchemaGroupDrill: true,
 	},
 };

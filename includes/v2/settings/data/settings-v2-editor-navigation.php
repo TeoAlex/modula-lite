@@ -388,8 +388,6 @@ return array(
 								'items'        =>
 								array(
 									$modula_nav_field( 'captions.contentPlacement' ),
-									$modula_nav_field( 'slider.imageInfo' ),
-									$modula_nav_field( 'slider.imageInfoPosition' ),
 									$modula_nav_field( 'captions.hideGalleryTitle' ),
 									$modula_nav_kids(
 										'gallery-title',
@@ -402,6 +400,11 @@ return array(
 											'eq'   => false,
 										)
 									),
+									// Slider: Show image title and Show image caption sit under Show
+									// title and caption and show only while it is on (form-rules.json),
+									// then Caption placement. Other types never show the slider rows,
+									// so their order is unchanged.
+									$modula_nav_field( 'slider.imageInfo' ),
 									$modula_nav_field( 'captions.hideTitle' ),
 									$modula_nav_kids(
 										'title-style',
@@ -440,6 +443,7 @@ return array(
 											'eq'   => false,
 										)
 									),
+									$modula_nav_field( 'slider.imageInfoPosition' ),
 									$modula_nav_field( 'captions.compactCaptionPopover' ),
 									$modula_nav_kids( 'bubble', 'Bubble', 'captions.compactCaptionPopover', $modula_nav_fields( array( 'captions.compactCaptionMinSize' ) ) ),
 									$modula_nav_field( 'captions.belowImageAlignment' ),

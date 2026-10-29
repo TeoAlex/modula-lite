@@ -12,6 +12,7 @@ import {
 	applyMotionHoverSideEffects,
 } from './motionChoice';
 import { applyProofingSelectionSideEffects } from './proofingSelectionCoupling';
+import { applySliderImageInfoSideEffects } from './sliderImageInfoSideEffects';
 import { applySocialEnableSideEffects } from './socialEnableSideEffects';
 
 /**
@@ -43,6 +44,7 @@ function applyFieldCouplings(form, groupedPath, value) {
 	applyMotionHoverSideEffects(form, groupedPath, value);
 	applyMotionEntranceSideEffects(form, groupedPath);
 	applySocialEnableSideEffects(form, groupedPath, value);
+	applySliderImageInfoSideEffects(form, groupedPath, value);
 }
 
 /**

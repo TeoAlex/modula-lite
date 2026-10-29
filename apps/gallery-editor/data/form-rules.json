@@ -907,12 +907,47 @@
 			}
 		},
 		{
+			"pathPattern": "^captions\\.(hideTitle|hideDescription)$",
+			"when": {
+				"all": [
+					{
+						"path": "general.type",
+						"neq": "video"
+					},
+					{
+						"any": [
+							{
+								"path": "general.type",
+								"neq": "slider"
+							},
+							{
+								"path": "slider.imageInfo",
+								"truthy": true
+							}
+						]
+					}
+				]
+			}
+		},
+		{
 			"pathPattern": "^captions\\.(titleColor|titleFontSize|mobileTitleFontSize|titleFontWeight|sectionTitleStyle)$",
 			"when": {
 				"all": [
 					{
 						"path": "general.type",
 						"neq": "video"
+					},
+					{
+						"any": [
+							{
+								"path": "general.type",
+								"neq": "slider"
+							},
+							{
+								"path": "slider.imageInfo",
+								"truthy": true
+							}
+						]
 					},
 					{
 						"path": "captions.hideTitle",
@@ -928,6 +963,18 @@
 					{
 						"path": "general.type",
 						"neq": "video"
+					},
+					{
+						"any": [
+							{
+								"path": "general.type",
+								"neq": "slider"
+							},
+							{
+								"path": "slider.imageInfo",
+								"truthy": true
+							}
+						]
 					},
 					{
 						"path": "captions.hideDescription",

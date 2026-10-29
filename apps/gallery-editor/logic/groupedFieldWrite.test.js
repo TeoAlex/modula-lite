@@ -226,6 +226,67 @@ describe('applyGroupedFieldWrite', () => {
 	});
 });
 
+describe('Slider Show title and caption writes', () => {
+	/**
+	 * @param {Record<string, unknown>} captions
+	 */
+	function turnImageInfoOn(captions) {
+		const form = createForm({
+			general: { type: 'slider' },
+			slider: { imageInfo: false },
+			captions,
+		});
+		applyGroupedFieldWrite(form, {
+			fieldName: 'slider.imageInfo',
+			groupedPath: 'slider.imageInfo',
+			value: true,
+		});
+		return form.state.values;
+	}
+
+	it('turns Show image title on when title and caption are both hidden', () => {
+		const values = turnImageInfoOn({
+			hideTitle: true,
+			hideDescription: true,
+		});
+		expect(values.slider.imageInfo).toBe(true);
+		expect(values.captions.hideTitle).toBe(false);
+		expect(values.captions.hideDescription).toBe(true);
+	});
+
+	it('reads missing toggles as their defaults (title hidden, caption shown)', () => {
+		expect(turnImageInfoOn({}).captions.hideTitle).toBeUndefined();
+		expect(
+			turnImageInfoOn({ hideDescription: '1' }).captions.hideTitle
+		).toBe(false);
+	});
+
+	it('leaves the toggles alone when one of them is already on', () => {
+		expect(
+			turnImageInfoOn({ hideTitle: true, hideDescription: false })
+				.captions
+		).toEqual({ hideTitle: true, hideDescription: false });
+		expect(
+			turnImageInfoOn({ hideTitle: false, hideDescription: true })
+				.captions
+		).toEqual({ hideTitle: false, hideDescription: true });
+	});
+
+	it('leaves the toggles alone when Show title and caption turns off', () => {
+		const form = createForm({
+			general: { type: 'slider' },
+			slider: { imageInfo: true },
+			captions: { hideTitle: true, hideDescription: true },
+		});
+		applyGroupedFieldWrite(form, {
+			fieldName: 'slider.imageInfo',
+			groupedPath: 'slider.imageInfo',
+			value: false,
+		});
+		expect(form.state.values.captions.hideTitle).toBe(true);
+	});
+});
+
 describe('applyGalleryTypeSideEffects', () => {
 	it('turns pagination off when switching to a type without pagination', () => {
 		const form = createForm({
