@@ -1134,10 +1134,25 @@
 			}
 		},
 		{
+			"pathPattern": "^hover\\.cursor$",
+			"when": {
+				"path": "hover.changeCursor",
+				"truthy": true
+			}
+		},
+		{
 			"pathPattern": "^hover\\.uploadCursor$",
 			"when": {
-				"path": "hover.cursor",
-				"eq": "custom"
+				"all": [
+					{
+						"path": "hover.changeCursor",
+						"truthy": true
+					},
+					{
+						"path": "hover.cursor",
+						"eq": "custom"
+					}
+				]
 			}
 		},
 		{

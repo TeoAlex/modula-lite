@@ -272,6 +272,28 @@ describe('index', () => {
 		);
 	});
 
+	it('finds Cursor under Change the cursor only while it is on (editor-qa 2026-10-29, ticket 14)', () => {
+		const cursorRows = (hover) =>
+			find('cursor', { general: { type: 'grid' }, hover }).filter(
+				({ anchor }) =>
+					anchor === 'hover.cursor' || anchor === 'hover.uploadCursor'
+			);
+
+		expect(cursorRows({ changeCursor: true, cursor: 'custom' })).toEqual([
+			expect.objectContaining({
+				anchor: 'hover.cursor',
+				where: 'Motion › More settings › Cursor options',
+			}),
+			expect.objectContaining({
+				anchor: 'hover.uploadCursor',
+				where: 'Motion › More settings › Cursor options',
+			}),
+		]);
+		expect(cursorRows({ changeCursor: false, cursor: 'custom' })).toEqual(
+			[]
+		);
+	});
+
 	it('does not find Widen on hover while captions sit below the image', () => {
 		expect(
 			find('widen on hover', {

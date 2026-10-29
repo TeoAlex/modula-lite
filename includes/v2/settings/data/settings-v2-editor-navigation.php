@@ -842,10 +842,10 @@ return array(
 			/*
 			 * The slim picker (Motion spec, ticket 03): Entrance, Speed, Hover
 			 * (its Customize opens the hover builder) and Animate on phones,
-			 * beside Darken on hover and Cursor. The older controls sit in More
-			 * settings; the Hover menu replaces the Hover effects section.
-			 * Video galleries have an entrance too, so the tab shows for them,
-			 * without the hover and cursor rows, which never applied to Video.
+			 * beside Darken on hover. The older controls, and Cursor under Change
+			 * the cursor, sit in More settings; the Hover menu replaces the Hover
+			 * effects section. Video galleries have an entrance too, so the tab
+			 * shows for them, without the hover rows, which never applied to Video.
 			 */
 			'hubSections' =>
 			array(
@@ -864,8 +864,6 @@ return array(
 							)
 						),
 						$modula_nav_field( 'hover.dimOverlay', array( 'visibleWhen' => $modula_nav_not_types( array( 'video' ) ) ) ),
-						$modula_nav_field( 'hover.cursor', array( 'visibleWhen' => $modula_nav_not_types( array( 'video' ) ) ) ),
-						$modula_nav_field( 'hover.uploadCursor', array( 'visibleWhen' => $modula_nav_not_types( array( 'video' ) ) ) ),
 						$modula_nav_field( 'motion.phones' ),
 					),
 				),
@@ -914,6 +912,9 @@ return array(
 						 * Owners only select Motion presets (maintainer, Motion
 						 * ticket 05): Zoom on hover, which edits the hover builder
 						 * and could make the choice Custom, is not placed.
+						 * Cursor and its upload follow Change the cursor: with it
+						 * off the tiles keep the pointer, so form-rules.json shows
+						 * them only while it is on (editor-qa 2026-10-29, ticket 14).
 						 */
 						array(
 							'type'        => 'drill',
@@ -929,6 +930,8 @@ return array(
 										'visibleWhen' => $modula_nav_not_types( array( 'video', 'story', 'template', 'slider' ) ),
 									)
 								),
+								$modula_nav_field( 'hover.cursor' ),
+								$modula_nav_field( 'hover.uploadCursor' ),
 							),
 						),
 						/*

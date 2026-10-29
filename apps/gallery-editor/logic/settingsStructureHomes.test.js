@@ -336,8 +336,10 @@ describe('Settings structure homes after the canvas regrouping', () => {
 		['motion.movePrints', 'motion › more › layout'],
 		['hover.dimOverlay', 'motion › hub'],
 		['hover.hoverColor', 'motion › more › overlay'],
-		['hover.cursor', 'motion › hub'],
+		// Cursor follows Change the cursor (editor-qa 2026-10-29, ticket 14).
 		['hover.changeCursor', 'motion › more › cursor-zoom'],
+		['hover.cursor', 'motion › more › cursor-zoom'],
+		['hover.uploadCursor', 'motion › more › cursor-zoom'],
 		[
 			'download.customZipName',
 			'interaction › hub › download › gallery-button',
