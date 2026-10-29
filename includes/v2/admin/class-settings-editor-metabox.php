@@ -494,7 +494,7 @@ class Settings_Editor_Metabox {
 			'imageSizeDimensions'          => \Modula_Helper::get_image_sizes( false ),
 			// Always true: the takeover is the only React editor. The add-new menu model still reads it.
 			'takeover'                     => true,
-			'listUrl'                      => \Modula\V2\Rest\Listing_Controller::admin_url(),
+			'listUrl'                      => \Modula\V2\Rest\Content_Page_Controller::admin_url(),
 			// Empty without the create capability: the header hides its "+".
 			'newGalleryUrl'                => Beta_Gallery_Admin::new_editor_create_url( 'modula-gallery' ),
 			'adminUrl'                     => admin_url( 'index.php' ),

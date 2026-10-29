@@ -681,7 +681,7 @@ class Beta_Gallery_Admin {
 			'modulaBetaGalleryCreate',
 			array(
 				'awaitingChoice' => self::is_awaiting_editor_choice(),
-				'listUrl'        => \Modula\V2\Rest\Listing_Controller::admin_url(),
+				'listUrl'        => \Modula\V2\Rest\Content_Page_Controller::admin_url(),
 				'postNewBase'    => admin_url(
 					$is_album
 						? 'post-new.php?post_type=modula-album'
