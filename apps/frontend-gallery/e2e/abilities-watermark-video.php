@@ -106,7 +106,7 @@ try {
 				'watermarkType'           => 'text',
 				'watermarkImage'          => 999999999,
 				'watermarkText'           => 'OWNED TEST',
-				'watermarkTextSize'       => 80,
+				'watermarkTextSizeShare'  => 8,
 				'watermarkOpacity'        => 100,
 				'watermarkEnableBackup'   => true,
 				'watermarkPosition'       => 'center',

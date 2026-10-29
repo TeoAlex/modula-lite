@@ -4556,19 +4556,21 @@ return array(
 					'neq'  => 'text',
 				),
 			),
-			'watermarkTextSize'              =>
+			'watermarkTextSizeShare'         =>
 			array(
-				'type'                    => 'integer',
-				'default'                 => 18,
-				'minimum'                 => 8,
-				'maximum'                 => 120,
+				'type'                    => 'number',
+				'default'                 => 1.8,
+				'minimum'                 => 0.5,
+				'maximum'                 => 12,
 				'editorLabel'             => 'Size',
+				'editorDescription'       => 'Text size as a share of the image width, so the words keep their proportion on every photo and thumbnail.',
 				'editorControl'           =>
 				array(
 					'kind' => 'range',
-					'min'  => 8,
-					'max'  => 120,
-					'step' => 1,
+					'min'  => 0.5,
+					'max'  => 12,
+					'step' => 0.1,
+					'unit' => '%',
 				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,
@@ -4741,20 +4743,21 @@ return array(
 					'eq'   => 'none',
 				),
 			),
-			'watermarkMargin'                =>
+			'watermarkMarginShare'           =>
 			array(
-				'type'                    => 'integer',
-				'default'                 => 10,
+				'type'                    => 'number',
+				'default'                 => 1,
 				'minimum'                 => 0,
-				'maximum'                 => 100,
+				'maximum'                 => 10,
 				'editorLabel'             => 'Distance from the edge',
-				'description'             => 'Space from the edge of the image (px).',
+				'description'             => 'Space from the edge as a share of the image width, the same on every photo size.',
 				'editorControl'           =>
 				array(
 					'kind' => 'range',
 					'min'  => 0,
-					'max'  => 100,
-					'step' => 1,
+					'max'  => 10,
+					'step' => 0.1,
+					'unit' => '%',
 				),
 				'editorShowInLite'        => false,
 				'editorSidebarNestedOnly' => true,

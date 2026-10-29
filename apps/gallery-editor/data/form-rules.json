@@ -1412,7 +1412,7 @@
 			}
 		},
 		{
-			"pathPattern": "^watermark\\.(sectionText|watermarkText|watermarkTextSize|watermarkTextColor|sectionImage|watermarkImage|watermarkImageDimensionWidth|sectionPlacement|watermarkPosition|watermarkMargin|watermarkOpacity)$",
+			"pathPattern": "^watermark\\.(sectionText|watermarkText|watermarkTextSizeShare|watermarkTextColor|sectionImage|watermarkImage|watermarkImageDimensionWidth|sectionPlacement|watermarkPosition|watermarkMarginShare|watermarkOpacity)$",
 			"when": {
 				"all": [
 					{

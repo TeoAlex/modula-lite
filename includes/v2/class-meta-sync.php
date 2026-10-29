@@ -1139,6 +1139,10 @@ class Meta_Sync {
 		if ( isset( $v2['showcase'] ) && is_array( $v2['showcase'] ) ) {
 			$v2['showcase'] = Settings\Sanitizer::without_legacy_showcase_center_scale( $v2['showcase'] );
 		}
+		// Watermark px saved before editor-qa ticket 18 read as shares (same as Sanitizer); the next save stores them.
+		if ( isset( $v2['watermark'] ) && is_array( $v2['watermark'] ) ) {
+			$v2['watermark'] = Settings\Watermark_Scale::migrate_grouped( $v2['watermark'] );
+		}
 		// Galleries saved before the Motion settings keep what they play; the next save stores it.
 		return Motion\Motion_Settings::with_existing_gallery_values( $v2 );
 	}

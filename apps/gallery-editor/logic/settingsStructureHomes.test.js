@@ -305,7 +305,10 @@ describe('Settings structure homes after the canvas regrouping', () => {
 			'passwordProtect.passwordProtectUsername',
 			'protection › more › password-more',
 		],
-		['watermark.watermarkMargin', 'protection › more › watermark-more'],
+		[
+			'watermark.watermarkMarginShare',
+			'protection › more › watermark-more',
+		],
 		['video.showPlaylistScrollbar', 'video › more › playlist'],
 		['video.playlistPosition', 'video › hub'],
 		['video.showVideoIcon', 'video › hub'],

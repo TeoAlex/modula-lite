@@ -197,6 +197,8 @@ class Adapter {
 		$legacy_import = ! empty( $options['legacy_import'] );
 		$grouped       = array();
 		$flat_map      = Field_Registry::get_flat_to_grouped_mapping();
+		// Watermark text size and margin saved in px import as shares of the image width.
+		$flat = Watermark_Scale::migrate_flat( $flat );
 		foreach ( $flat as $flat_key => $value ) {
 			if ( ! isset( $flat_map[ $flat_key ] ) ) {
 				continue;

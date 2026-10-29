@@ -69,6 +69,7 @@ require dirname( __DIR__ ) . '/includes/v2/motion/class-animation-catalog.php';
 require dirname( __DIR__ ) . '/includes/v2/motion/class-motion-settings.php';
 require dirname( __DIR__ ) . '/includes/v2/settings/class-settings-schema-document.php';
 require dirname( __DIR__ ) . '/includes/v2/settings/class-registry.php';
+require dirname( __DIR__ ) . '/includes/v2/settings/class-watermark-scale.php';
 require dirname( __DIR__ ) . '/includes/v2/settings/class-adapter.php';
 require dirname( __DIR__ ) . '/includes/v2/settings/class-sanitizer.php';
 

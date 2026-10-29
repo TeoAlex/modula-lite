@@ -240,6 +240,10 @@ class Sanitizer {
 		if ( 'showcase' === $group ) {
 			$keys = self::without_legacy_showcase_center_scale( $keys );
 		}
+		if ( 'watermark' === $group ) {
+			// v2 blobs saved before editor-qa ticket 18 hold px; read them as shares once.
+			$keys = Watermark_Scale::migrate_grouped( $keys );
+		}
 		if ( 'layout' === $group && array_key_exists( 'gridImageDimensions', $keys ) ) {
 			$keys['gridImageDimensions'] = Adapter::normalize_width_height_object( $keys['gridImageDimensions'] );
 		}

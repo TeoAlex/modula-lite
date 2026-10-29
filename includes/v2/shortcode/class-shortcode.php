@@ -882,7 +882,8 @@ class Shortcode {
 	private function build_settings_editor_watermark_cache_token( array $flat ) {
 		$payload = array(
 			isset( $flat['watermark_position'] ) ? (string) $flat['watermark_position'] : '',
-			isset( $flat['watermark_margin'] ) ? (string) $flat['watermark_margin'] : '',
+			isset( $flat['watermark_margin_share'] ) ? (string) $flat['watermark_margin_share'] : '',
+			isset( $flat['watermark_text_size_share'] ) ? (string) $flat['watermark_text_size_share'] : '',
 			isset( $flat['watermark_image_dimension_width'] ) ? (string) $flat['watermark_image_dimension_width'] : '',
 			isset( $flat['watermark_image_dimension_height'] ) ? (string) $flat['watermark_image_dimension_height'] : '',
 			isset( $flat['watermark_image'] ) ? (string) $flat['watermark_image'] : '',

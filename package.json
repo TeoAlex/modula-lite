@@ -103,6 +103,7 @@
 		"test:number-settings": "php tests/test-number-settings.php && wp-scripts test-unit-js apps/gallery-shared/utils/settingsToConfig.showcaseCenterScale.test.js --watchAll=false",
 		"test:speedup-compression-gate": "php tests/test-speedup-compression-gate.php && wp-scripts test-unit-js apps/gallery-editor/components/sidebar/settings-panel/SettingsPanelFieldRow.compression.test.js --watchAll=false",
 		"test:settings-flat-import": "php tests/test-settings-flat-import.php",
+		"test:watermark-scale": "php tests/test-watermark-scale.php",
 		"test:catalog-filter-tokens": "php tests/test-catalog-filter-tokens.php && wp-scripts test-unit-js apps/gallery-shared/store/clientLogic.test.js apps/editor-shell/fields/filterTags.test.js --watchAll=false",
 		"test:item-fields": "php tests/test-item-fields.php && wp-scripts test-unit-js apps/gallery-editor/utils/galleryItemFields.test.js apps/gallery-editor/components/bulk-edit --watchAll=false",
 		"test:third-party-lazyload": "php tests/test-third-party-lazyload.php",

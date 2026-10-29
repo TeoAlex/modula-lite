@@ -80,6 +80,7 @@ require dirname( __DIR__ ) . '/includes/v2/abilities/class-hover-builder-policy.
 require dirname( __DIR__ ) . '/includes/v2/settings/class-settings-schema-document.php';
 require dirname( __DIR__ ) . '/includes/v2/settings/class-registry.php';
 require dirname( __DIR__ ) . '/includes/v2/settings/class-field-registry.php';
+require dirname( __DIR__ ) . '/includes/v2/settings/class-watermark-scale.php';
 require dirname( __DIR__ ) . '/includes/v2/settings/class-adapter.php';
 require dirname( __DIR__ ) . '/includes/v2/settings/class-sanitizer.php';
 
@@ -114,9 +115,9 @@ foreach ( Registry::get_schema() as $modula_group => $modula_group_def ) {
 }
 
 modula_number_assert_same(
-	array( 'showcase.centerScale' ),
+	array( 'showcase.centerScale', 'watermark.watermarkTextSizeShare', 'watermark.watermarkMarginShare' ),
 	$modula_number_fields,
-	'the settings document has one `number` field: showcase.centerScale (update this list when one is added)'
+	'the settings document\'s `number` fields are showcase.centerScale and the watermark shares (update this list when one is added)'
 );
 
 foreach ( $modula_number_fields as $modula_path ) {

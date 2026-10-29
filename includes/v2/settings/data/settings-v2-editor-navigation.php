@@ -1179,7 +1179,7 @@ return array(
 									'watermark.watermarkType',
 									'watermark.customSettingsWatermark',
 									'watermark.watermarkText',
-									'watermark.watermarkTextSize',
+									'watermark.watermarkTextSizeShare',
 									'watermark.watermarkTextColor',
 									'watermark.watermarkTextTypeHint',
 									'watermark.watermarkImage',
@@ -1301,7 +1301,7 @@ return array(
 							),
 							'groupedPaths'            =>
 							array(
-								'watermark.watermarkMargin',
+								'watermark.watermarkMarginShare',
 							),
 						),
 					),

@@ -84,7 +84,9 @@ Part of a premium plan or add-on.
 
 Part of a premium plan or add-on.
 
-**Range:** from 8 to 120.
+Text size as a share of the image width, so the words keep their proportion on every photo and thumbnail.
+
+**Range:** from 0.5 to 12.
 
 ### Colour
 
@@ -300,8 +302,8 @@ Part of a premium plan or add-on.
 
 Part of a premium plan or add-on.
 
-Space from the edge of the image (px).
+Space from the edge as a share of the image width, the same on every photo size.
 
-**Range:** from 0 to 100.
+**Range:** from 0 to 10.
 
 ---
