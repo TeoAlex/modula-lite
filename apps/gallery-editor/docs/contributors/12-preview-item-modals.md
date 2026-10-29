@@ -19,7 +19,8 @@ Gallery items have data beyond grouped settings (title, caption, alt, video URL,
 | `components/gallery-item-edit-panel/useItemEditPager.js`        | "Image X of N" and previous/next (`getGalleryItemEditPager`)             |
 | `hooks/useGalleryItemMetadataAutosave.js`                       | Debounced `galleryPatchImageByIndex` via preview store ref               |
 | `form/useImageMetadataForm.js`                                  | TanStack Form + WP media hydration                                       |
-| `hooks/takeover-live-preview/usePreviewItemAdminActions.js`     | `selectItem` (tile click), `openEditMetadata` (toolbar Edit) → sidebar   |
+| `hooks/takeover-live-preview/usePreviewItemAdminActions.js`     | `selectItem` (tile click), `openEditMetadata` (toolbar Edit), `openItem` (double-click: the toolbar's Edit) → sidebar |
+| `gallery-shared/utils/tilePresses.js`                           | Double-click opens only when neither press dragged or resized the tile   |
 | `context/itemSelectionState.js`                                 | Selection and panel rules (select, open, back, Escape), unit-tested      |
 
 The panels are on admin-ui (`ItemEditCard`, `ItemEditField`, admin-ui `SettingsRow`, `Toggle`, `Segmented`, `Accordion`). The header is editor-shell's `ItemEditPanelHeader`: "Back to settings", the item's place and previous/next arrows.

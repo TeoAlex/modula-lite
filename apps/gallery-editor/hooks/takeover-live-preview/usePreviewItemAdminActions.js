@@ -33,6 +33,7 @@ import {
 } from '../../utils/embeddedGalleryItems';
 import { useGalleryItemEditSidebar } from '../../context/GalleryItemEditSidebarContext';
 import SelectedTileToolbar from '../../components/preview/SelectedTileToolbar';
+import { selectedTileActions } from '../../utils/selectedTileActions';
 import { getNextImageStoreIndexAfterRemove } from '../../utils/galleryItemEditNavigation';
 import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
 import {
@@ -625,8 +626,8 @@ export function usePreviewItemAdminActions({
 		[schedulePersistPreviewItems, storeRef]
 	);
 
-	const previewAdminValue = useMemo(
-		() => ({
+	const previewAdminValue = useMemo(() => {
+		const adminActions = {
 			openEditMetadata: (idx) => {
 				saveMetaModalReturnFocus();
 				if (itemEditSidebar?.open) {
@@ -663,27 +664,41 @@ export function usePreviewItemAdminActions({
 					? onCustomGridLayoutInteractionEnd
 					: undefined,
 			selectItem: (idx) => itemEditSidebar?.select(idx),
+			// Double-click runs the tile toolbar's Edit (same panel, same `open`).
+			openItem: (idx) => {
+				const row = storeRef.current?.getState().items.items[idx];
+				if (!row) {
+					return;
+				}
+				selectedTileActions(
+					row,
+					idx,
+					galleryType,
+					adminActions
+				).edit?.onClick();
+			},
 			isItemSelected: (idx) =>
 				itemEditSidebar?.selectedIndex !== null &&
 				itemEditSidebar?.selectedIndex === idx,
 			SelectedTileToolbar,
-		}),
-		[
-			galleryType,
-			openReplaceMedia,
-			requestRemoveItem,
-			toggleGridItemLock,
-			openEditContentBlock,
-			moveItemToPreviousPage,
-			moveItemToNextPage,
-			schedulePersistPreviewItems,
-			onCustomGridLayoutInteractionStart,
-			onCustomGridLayoutCommit,
-			onCustomGridLayoutInteractionEnd,
-			saveMetaModalReturnFocus,
-			itemEditSidebar,
-		]
-	);
+		};
+		return adminActions;
+	}, [
+		galleryType,
+		openReplaceMedia,
+		requestRemoveItem,
+		toggleGridItemLock,
+		openEditContentBlock,
+		moveItemToPreviousPage,
+		moveItemToNextPage,
+		schedulePersistPreviewItems,
+		onCustomGridLayoutInteractionStart,
+		onCustomGridLayoutCommit,
+		onCustomGridLayoutInteractionEnd,
+		saveMetaModalReturnFocus,
+		itemEditSidebar,
+		storeRef,
+	]);
 
 	return {
 		handleSaveContentBlock,

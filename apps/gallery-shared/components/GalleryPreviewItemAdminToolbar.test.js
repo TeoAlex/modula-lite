@@ -101,6 +101,38 @@ describe('GalleryPreviewItemAdminToolbar', () => {
 		});
 	}
 
+	/**
+	 * Two presses and the browser's dblclick on a tile's select hit.
+	 *
+	 * @param {number} index              Tile.
+	 * @param {Object} [opts]
+	 * @param {number} [opts.firstTravel] How far (px) the first press moved before release.
+	 * @param {Object} [opts.modifiers]   Keys held on the dblclick.
+	 */
+	function doubleClickTile(index, { firstTravel = 0, modifiers = {} } = {}) {
+		const hit = mount.querySelectorAll(
+			'.modula-gallery-preview-item-admin__select-hit'
+		)[index];
+		const fire = (type, clientX, extra = {}) =>
+			hit.dispatchEvent(
+				new window.MouseEvent(type, {
+					bubbles: true,
+					clientX,
+					clientY: 20,
+					...extra,
+				})
+			);
+		act(() => {
+			fire('pointerdown', 20);
+			fire('pointerup', 20 + firstTravel);
+			fire('click', 20 + firstTravel, { detail: 1 });
+			fire('pointerdown', 20 + firstTravel);
+			fire('pointerup', 20 + firstTravel);
+			fire('click', 20 + firstTravel, { detail: 2 });
+			fire('dblclick', 20 + firstTravel, { detail: 2, ...modifiers });
+		});
+	}
+
 	beforeEach(() => {
 		mount = document.createElement('div');
 		document.body.appendChild(mount);
@@ -123,6 +155,51 @@ describe('GalleryPreviewItemAdminToolbar', () => {
 			[1, { shiftKey: false }],
 			[0, { shiftKey: true }],
 		]);
+	});
+
+	it("a double-click selects, then opens the tile's panel", () => {
+		const selectItem = jest.fn();
+		const openItem = jest.fn();
+		renderTiles({ selectItem, openItem, isItemSelected: () => false });
+
+		doubleClickTile(1);
+
+		expect(selectItem).toHaveBeenCalledWith(1, { shiftKey: false });
+		expect(openItem.mock.calls).toEqual([[1]]);
+	});
+
+	it('a double-click whose press dragged the tile does not open it', () => {
+		const openItem = jest.fn();
+		renderTiles({
+			selectItem: jest.fn(),
+			openItem,
+			isItemSelected: () => false,
+		});
+
+		doubleClickTile(0, { firstTravel: 40 });
+
+		expect(openItem).not.toHaveBeenCalled();
+	});
+
+	it('a Shift double-click is left to multi-select', () => {
+		const openItem = jest.fn();
+		renderTiles({
+			selectItem: jest.fn(),
+			openItem,
+			isItemSelected: () => false,
+		});
+
+		doubleClickTile(0, { modifiers: { shiftKey: true } });
+
+		expect(openItem).not.toHaveBeenCalled();
+	});
+
+	it('a host without openItem (the Albums editor) ignores double-clicks', () => {
+		const selectItem = jest.fn();
+		renderTiles({ selectItem, isItemSelected: () => false });
+
+		expect(() => doubleClickTile(0)).not.toThrow();
+		expect(selectItem).toHaveBeenCalledTimes(2);
 	});
 
 	it("draws a host's labels on every tile, selected or not", () => {

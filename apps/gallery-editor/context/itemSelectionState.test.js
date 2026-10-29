@@ -24,6 +24,26 @@ describe('itemSelectionReducer', () => {
 		).toEqual({ selectedIndex: 2, editIndex: 2, view: 'edit' });
 	});
 
+	it('a double-click (two clicks, then the dblclick) opens the panel like Edit', () => {
+		expect(
+			run([
+				{ type: 'select', index: 3 },
+				{ type: 'select', index: 3 },
+				{ type: 'open', index: 3 },
+			])
+		).toEqual({ selectedIndex: 3, editIndex: 3, view: 'edit' });
+		expect(
+			run(
+				[
+					{ type: 'select', index: 3 },
+					{ type: 'select', index: 3 },
+					{ type: 'open', index: 3 },
+				],
+				{ selectedIndex: 1, editIndex: 1, view: 'focus' }
+			)
+		).toEqual({ selectedIndex: 3, editIndex: 3, view: 'edit' });
+	});
+
 	it('with the panel open, selecting another tile moves the panel too', () => {
 		expect(
 			run([

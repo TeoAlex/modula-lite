@@ -1,5 +1,6 @@
 /**
- * Settings-editor live preview tile chrome: click-to-select, the selected
+ * Settings-editor live preview tile chrome: click-to-select (double-click
+ * opens the item's panel when the host offers `openItem`), the selected
  * tile's toolbar (the host's `SelectedTileToolbar` slot), watermark pick,
  * lock badge and the "Remove from gallery" trash button.
  * Per-item actions live in the Image sidebar (no ⋮ overflow menu).
@@ -8,7 +9,7 @@
  * @package
  */
 
-import { useContext } from '@wordpress/element';
+import { useContext, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Icon, lock } from '@wordpress/icons';
 import { useSelector } from 'react-redux';
@@ -24,6 +25,12 @@ import {
 	isEmbeddedGalleryItemRow,
 } from '../utils/embeddedGalleryItemKinds';
 import { isGalleryPreviewVideoItem } from '../video/videoGalleryModel';
+import {
+	INITIAL_TILE_PRESSES,
+	isStillDoubleClick,
+	tilePressDown,
+	tilePressUp,
+} from '../utils/tilePresses';
 import TileTrashButton from './TileTrashButton';
 
 /**
@@ -75,6 +82,7 @@ export default function GalleryPreviewItemAdminToolbar({
 	const config = useSelector((s) => s.gallery.config);
 	const items = useSelector((s) => s.items.items);
 	const ctx = useContext(GalleryPreviewAdminActionsContext);
+	const pressesRef = useRef(INITIAL_TILE_PRESSES);
 
 	const isEditorPreviewChrome =
 		metadata?.displayContext === 'settings-editor-preview' ||
@@ -154,6 +162,28 @@ export default function GalleryPreviewItemAdminToolbar({
 		stop(e);
 		ctx.selectItem(storeIndex, { shiftKey: e.shiftKey });
 	};
+	// A double-click opens it directly, unless one of its presses dragged or
+	// resized the tile. The presses are only watched; the layout's drag owns them.
+	const pressHandlers = {
+		onPointerDown: (e) => {
+			pressesRef.current = tilePressDown(pressesRef.current, e);
+		},
+		onPointerUp: (e) => {
+			pressesRef.current = tilePressUp(pressesRef.current, e);
+		},
+		onPointerCancel: () => {
+			pressesRef.current = INITIAL_TILE_PRESSES;
+		},
+	};
+	const onOpenTile = (e) => {
+		stop(e);
+		if (
+			typeof ctx.openItem === 'function' &&
+			isStillDoubleClick(pressesRef.current, e)
+		) {
+			ctx.openItem(storeIndex);
+		}
+	};
 
 	return (
 		<div
@@ -201,7 +231,9 @@ export default function GalleryPreviewItemAdminToolbar({
 							isVideoItem,
 						})
 					}
+					{...pressHandlers}
 					onClick={onSelectTile}
+					onDoubleClick={onOpenTile}
 				/>
 			) : null}
 			{TileLabels ? (

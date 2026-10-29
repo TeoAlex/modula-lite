@@ -26,6 +26,7 @@ import { createContext } from '@wordpress/element';
  * @property {(attachmentId: number) => boolean}                            [isWatermarkSelected]
  * @property {(attachmentId: number) => void}                               [toggleWatermarkSelection]
  * @property {(storeIndex: number, click: { shiftKey: boolean }) => void}  [selectItem]                         Select a tile (outline + toolbar); the toolbar opens its panel. `click.shiftKey`: Shift was held.
+ * @property {(storeIndex: number) => void}                                 [openItem]                           Double-click on a tile: open its panel, as its toolbar's Edit does. Hosts without it ignore double-clicks.
  * @property {(storeIndex: number) => boolean}                              [isItemSelected]
  * @property {import('react').ComponentType<{storeIndex: number, itemData: Object}>} [SelectedTileToolbar] Host toolbar drawn inside the selected tile.
  * @property {import('react').ComponentType<{storeIndex: number, itemData: Object}>} [TileLabels]          Host labels drawn on every tile (the Albums editor's member kind).
