@@ -16,6 +16,39 @@ export const HOVER_BUILDER_PRESETS = getAnimationPresets('hover').map(
 	})
 );
 
+/**
+ * The hover presets a builder also plays at older slot positions
+ * (`composition.legacySlotPositions`: the simple moves, at the default
+ * builder's slots before they moved to the bottom), as
+ * `Animation_Catalog::legacy_hover_builders()` in PHP.
+ */
+const LEGACY_HOVER_BUILDER_PRESETS = getAnimationPresets('hover')
+	.filter((preset) => preset.composition.legacySlotPositions)
+	.map((preset) => ({
+		id: preset.id,
+		builder: {
+			...preset.composition.builder,
+			slotPositions: preset.composition.legacySlotPositions,
+		},
+	}));
+
+/**
+ * @param {unknown}                                   builder `hover.builder`.
+ * @param {(current: Object, preset: Object) => boolean} matches Compares the normalized builder with a normalized preset builder.
+ * @return {string} The first preset the builder plays, then the first it
+ * plays at older slot positions (as PHP `Hover_Builder_Policy`); empty for none.
+ */
+function findPresetIdPlayedBy(builder, matches) {
+	const current = normalizeBuilderForPresetCompare(builder);
+	const matched = [
+		...HOVER_BUILDER_PRESETS,
+		...LEGACY_HOVER_BUILDER_PRESETS,
+	].find((preset) =>
+		matches(current, normalizeBuilderForPresetCompare(preset.builder))
+	);
+	return matched ? matched.id : '';
+}
+
 function normalizeBuilderForPresetCompare(builder) {
 	const slotPositions =
 		builder?.slotPositions && typeof builder.slotPositions === 'object'
@@ -152,15 +185,12 @@ function normalizeBuilderForPresetCompare(builder) {
 }
 
 export function getMatchingPresetId(builder) {
-	const current = normalizeBuilderForPresetCompare(builder);
-	const matched = HOVER_BUILDER_PRESETS.find((preset) => {
-		const candidate = normalizeBuilderForPresetCompare(preset.builder);
-		return (
+	return findPresetIdPlayedBy(
+		builder,
+		(current, candidate) =>
 			sameNormalizedMotion(current, candidate) &&
 			current.dimOverlay === candidate.dimOverlay
-		);
-	});
-	return matched ? matched.id : '';
+	);
 }
 
 /**
@@ -171,14 +201,7 @@ export function getMatchingPresetId(builder) {
  * @return {string} Preset id; empty when the builder plays none of them.
  */
 export function getMatchingMotionPresetId(builder) {
-	const current = normalizeBuilderForPresetCompare(builder);
-	const matched = HOVER_BUILDER_PRESETS.find((preset) =>
-		sameNormalizedMotion(
-			current,
-			normalizeBuilderForPresetCompare(preset.builder)
-		)
-	);
-	return matched ? matched.id : '';
+	return findPresetIdPlayedBy(builder, sameNormalizedMotion);
 }
 
 /**

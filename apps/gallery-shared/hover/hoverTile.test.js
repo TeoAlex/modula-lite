@@ -137,7 +137,7 @@ describe('buildPreviewHoverTile', () => {
 		);
 	});
 
-	it('gives close title and caption one scrim band, and far ones one scrim from the nearer edge', () => {
+	it('gives close title and caption one scrim band, and far or bottom-edge text one scrim from the edge', () => {
 		const scrimVars = (title, caption) =>
 			buildPreviewHoverTile({
 				builder: {
@@ -167,8 +167,25 @@ describe('buildPreviewHoverTile', () => {
 				'--modula-hover-scrim-caption-only-rows': '2',
 			})
 		);
-		// The simple moves (18 / 50): text in the top half, so one scrim from
-		// the top edge down past the lower text row, not a band per line.
+		// The simple moves (70 / 84): text at the bottom edge, so one scrim
+		// from the bottom edge up past the title, not a band per line.
+		expect(scrimVars(70, 84)).toEqual(
+			expect.objectContaining({
+				'--modula-hover-scrim-title-rows': '2 / -1',
+				'--modula-hover-scrim-title-only-rows': '2 / -1',
+				'--modula-hover-scrim-caption-only-rows': '4 / -1',
+			})
+		);
+		// Product card (70 / 82) stops short of the edge: still a band.
+		expect(scrimVars(70, 82)).toEqual(
+			expect.objectContaining({
+				'--modula-hover-scrim-title-rows': '2 / 5',
+				'--modula-hover-scrim-title-only-rows': '2',
+				'--modula-hover-scrim-caption-only-rows': '4',
+			})
+		);
+		// Far apart in the top half (the simple moves' old 18 / 50): one scrim
+		// from the top edge down past the lower text row.
 		expect(scrimVars(18, 50)).toEqual(
 			expect.objectContaining({
 				'--modula-hover-scrim-title-rows': '1 / 5',

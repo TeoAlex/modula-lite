@@ -102,7 +102,9 @@ function modula_scrim_expect( $title_rows, $title_only, $caption_only ) {
 
 modula_scrim_assert_same( modula_scrim_expect( '2 / 5', '2', '4' ), modula_scrim_vars( 24, 36 ), 'close title and caption (Balanced reveal 24 / 36) share a band around their rows' );
 modula_scrim_assert_same( modula_scrim_expect( '2 / 5', '4', '2' ), modula_scrim_vars( 36, 24 ), 'a caption above the title still joins' );
-modula_scrim_assert_same( modula_scrim_expect( '1 / 5', '1 / 3', '1 / 5' ), modula_scrim_vars( 18, 50 ), 'the simple moves (18 / 50) get one scrim from the top edge' );
+modula_scrim_assert_same( modula_scrim_expect( '2 / -1', '2 / -1', '4 / -1' ), modula_scrim_vars( 70, 84 ), 'the simple moves (70 / 84) sit at the bottom edge: one scrim from that edge' );
+modula_scrim_assert_same( modula_scrim_expect( '2 / 5', '2', '4' ), modula_scrim_vars( 70, 82 ), 'Product card (70 / 82) stops short of the edge: still a band' );
+modula_scrim_assert_same( modula_scrim_expect( '1 / 5', '1 / 3', '1 / 5' ), modula_scrim_vars( 18, 50 ), 'far text in the top half (18 / 50) gets one scrim from the top edge' );
 modula_scrim_assert_same( modula_scrim_expect( '2 / -1', '2 / -1', '4 / -1' ), modula_scrim_vars( 52, 80 ), 'far text in the bottom half gets one scrim from the bottom edge' );
 modula_scrim_assert_same( modula_scrim_expect( '1 / 7', '1 / 3', '1 / 7' ), modula_scrim_vars( 16, 74, 30 ), 'social between title and caption: one scrim from the top edge' );
 

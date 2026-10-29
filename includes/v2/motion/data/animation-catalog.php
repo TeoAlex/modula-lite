@@ -194,10 +194,12 @@ $modula_hover_preset = static function ( string $id, string $label, string $desc
 /*
  * A simple hover move: Modula's default hover (title, caption and social fade
  * in on hover; Adapter::default_hover_builder()) with one card treatment.
- * So Zoom is what the Zoom on hover switch has always played.
+ * So Zoom is what the Zoom on hover switch has always played. The text sits at
+ * the bottom of the photo (editor-qa 2026-10-29 ticket 15), under one scrim
+ * from the bottom edge, rather than the default builder's 18 / 50 / 82.
  */
 $modula_simple_hover_preset = static function ( string $id, string $label, string $description, string $card_treatment ) use ( $modula_hover_preset, $modula_preset_timing, $modula_preset_slots ): array {
-	return $modula_hover_preset(
+	$preset = $modula_hover_preset(
 		$id,
 		$label,
 		$description,
@@ -211,10 +213,15 @@ $modula_simple_hover_preset = static function ( string $id, string $label, strin
 			'visibility'    => 'on-hover',
 		),
 		$modula_preset_timing( 280, 0, 45 ),
-		$modula_preset_slots( 50, 18, 50, 50, 50, 82 ),
+		$modula_preset_slots( 50, 70, 50, 84, 50, 94 ),
 		'rgba(0,0,0,.5)',
 		50
 	);
+	// A builder saved with the default builder's slots plays this move too, so
+	// galleries saved before the move went to the bottom keep their choice
+	// (Hover_Builder_Policy::matching_motion_preset_id()).
+	$preset['composition']['legacySlotPositions'] = $modula_preset_slots( 50, 18, 50, 50, 50, 82 );
+	return $preset;
 };
 
 return array(

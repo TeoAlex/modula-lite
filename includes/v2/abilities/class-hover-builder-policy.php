@@ -184,13 +184,16 @@ final class Hover_Builder_Policy {
 	/**
 	 * @param array<string,mixed> $builder     `hover.builder`.
 	 * @param callable            $fingerprint Builder → comparable array.
-	 * @return string The first catalog preset with the builder's fingerprint, or ''.
+	 * @return string The first catalog preset with the builder's fingerprint,
+	 *                then the first played at its older slot positions, or ''.
 	 */
 	private static function preset_id_with_fingerprint( array $builder, callable $fingerprint ): string {
 		$current = $fingerprint( $builder );
-		foreach ( Animation_Catalog::hover_builders() as $id => $preset ) {
-			if ( $fingerprint( $preset ) === $current ) {
-				return $id;
+		foreach ( array( Animation_Catalog::hover_builders(), Animation_Catalog::legacy_hover_builders() ) as $presets ) {
+			foreach ( $presets as $id => $preset ) {
+				if ( $fingerprint( $preset ) === $current ) {
+					return $id;
+				}
 			}
 		}
 		return '';

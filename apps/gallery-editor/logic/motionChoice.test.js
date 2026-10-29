@@ -429,4 +429,31 @@ describe('hoverChoiceAfterBuilderEdit', () => {
 			)
 		).toBe('center-hero');
 	});
+
+	it('names a simple move for its builder at the old slots, before the text moved to the bottom (editor-qa ticket 15)', () => {
+		const oldSlots = {
+			title: { x: 50, y: 18 },
+			caption: { x: 50, y: 50 },
+			social: { x: 50, y: 82 },
+		};
+
+		expect(builderOf('zoom').slotPositions.caption.y).toBe(84);
+		expect(
+			hoverChoiceAfterBuilderEdit(
+				'custom',
+				{ ...builderOf('zoom'), slotPositions: oldSlots },
+				'grid'
+			)
+		).toBe('zoom');
+		expect(
+			hoverChoiceAfterBuilderEdit(
+				'custom',
+				{
+					...builderOf('zoom'),
+					slotPositions: { ...oldSlots, title: { x: 50, y: 30 } },
+				},
+				'grid'
+			)
+		).toBe('custom');
+	});
 });

@@ -25,8 +25,9 @@ class Modula_Item_Data_Processor {
 
 	/**
 	 * Title and caption on neighbouring rows of the hover v2 text grid, at most
-	 * this far apart (% of the tile height), share one text scrim band; farther
-	 * apart, one scrim runs from the nearer tile edge. Mirrors
+	 * this far apart (% of the tile height), share one text scrim band (unless
+	 * the text sits at the bottom edge); farther apart, one scrim runs from the
+	 * nearer tile edge. Mirrors
 	 * `HOVER_SCRIM_JOIN_MAX_DY` in the editor's `hoverSlotRails.js`.
 	 */
 	const HOVER_SCRIM_JOIN_MAX_DY = 20;
@@ -37,6 +38,14 @@ class Modula_Item_Data_Processor {
 	 * bottom. Mirrors `HOVER_SCRIM_TOP_EDGE_MAX_MID_Y` in `hoverSlotRails.js`.
 	 */
 	const HOVER_SCRIM_TOP_EDGE_MAX_MID_Y = 50;
+
+	/**
+	 * Title or caption at or below this Y (% of the tile) puts the text at the
+	 * bottom edge: one scrim from that edge, however close the two are (the
+	 * simple moves' 70 / 84). Mirrors `HOVER_SCRIM_BOTTOM_EDGE_MIN_Y` in
+	 * `hoverSlotRails.js`.
+	 */
+	const HOVER_SCRIM_BOTTOM_EDGE_MIN_Y = 84;
 
 	/**
 	 * Process item data through all transformation steps
@@ -756,10 +765,11 @@ class Modula_Item_Data_Processor {
 	 * layer shown alone covers `--modula-hover-scrim-{title,caption}-only-rows`.
 	 *
 	 * Title and caption on neighbouring rows, close together
-	 * (`HOVER_SCRIM_JOIN_MAX_DY`), get a band around their rows. Text farther
-	 * apart (the simple moves' 18 / 50) gets one scrim from the tile edge
-	 * nearer the text block's middle (`1 / …` or `… / -1`), past the farther
-	 * text row. Mirrored by `buildHoverScrimStyleVars()` in `hoverSlotRails.js`.
+	 * (`HOVER_SCRIM_JOIN_MAX_DY`), get a band around their rows. Text at the
+	 * bottom edge (the simple moves' 70 / 84, `HOVER_SCRIM_BOTTOM_EDGE_MIN_Y`)
+	 * or farther apart gets one scrim from the tile edge nearer the text
+	 * block's middle (`1 / …` or `… / -1`), past the farther text row.
+	 * Mirrored by `buildHoverScrimStyleVars()` in `hoverSlotRails.js`.
 	 *
 	 * @param array<string, array{x: int, y: int}> $pos        Clamped slot positions.
 	 * @param string[]                             $slot_order Slot keys, top to bottom.
@@ -776,8 +786,9 @@ class Modula_Item_Data_Processor {
 		$bottom_row  = max( $title_row, $caption_row );
 
 		$text_in_top_half = ( $title_y + $caption_y ) / 2 <= self::HOVER_SCRIM_TOP_EDGE_MAX_MID_Y;
+		$at_bottom_edge   = max( $title_y, $caption_y ) >= self::HOVER_SCRIM_BOTTOM_EDGE_MIN_Y;
 
-		if ( $joined ) {
+		if ( $joined && ! $at_bottom_edge ) {
 			$both_rows    = $top_row . ' / ' . ( $bottom_row + 1 );
 			$title_rows   = (string) $title_row;
 			$caption_rows = (string) $caption_row;

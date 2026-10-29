@@ -40,6 +40,11 @@ final class Animation_Catalog {
 	private static $hover_builders = null;
 
 	/**
+	 * @var array<string,array<string,mixed>>|null
+	 */
+	private static $legacy_hover_builders = null;
+
+	/**
 	 * The whole catalog, as data/animation-catalog.php declares it.
 	 *
 	 * @return array{primitives:array<string,array{builderFields:array<int,string>,items:array<int,array<string,mixed>>}>,speeds:array<string,float>,presets:array<int,array<string,mixed>>,menus:array<string,array<string,mixed>>}
@@ -120,6 +125,26 @@ final class Animation_Catalog {
 			);
 		}
 		return self::$hover_builders;
+	}
+
+	/**
+	 * The builder each hover preset with older slot positions also plays at
+	 * those positions (`composition.legacySlotPositions`: the simple moves, at
+	 * the default builder's slots before they moved to the bottom).
+	 *
+	 * @return array<string,array<string,mixed>> Keyed by preset id, in catalog order.
+	 */
+	public static function legacy_hover_builders(): array {
+		if ( null !== self::$legacy_hover_builders ) {
+			return self::$legacy_hover_builders;
+		}
+		self::$legacy_hover_builders = array();
+		foreach ( self::presets( 'hover' ) as $id => $preset ) {
+			if ( isset( $preset['composition']['legacySlotPositions'] ) ) {
+				self::$legacy_hover_builders[ $id ] = array_merge( $preset['composition']['builder'], array( 'slotPositions' => $preset['composition']['legacySlotPositions'] ) );
+			}
+		}
+		return self::$legacy_hover_builders;
 	}
 
 	/**

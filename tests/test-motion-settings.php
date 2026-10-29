@@ -347,18 +347,63 @@ $modula_motion_default_builder = Modula\V2\Settings\Adapter::default_hover_build
 $modula_motion_zoom_on_hover   = Motion_Settings::with_existing_gallery_values(
 	array( 'hover' => array( 'builder' => array_merge( $modula_motion_default_builder, array( 'cardTreatment' => 'zoom' ) ) ) )
 );
-modula_motion_assert_same( 'zoom', $modula_motion_zoom_on_hover['motion']['hover'], 'Zoom on hover (the zoom card treatment on the default builder) migrates to the Zoom move, which plays the same builder' );
+modula_motion_assert_same( 'zoom', $modula_motion_zoom_on_hover['motion']['hover'], 'Zoom on hover (the zoom card treatment on the default builder) migrates to the Zoom move, which plays it with the text at the bottom' );
 $modula_motion_default_hover = Motion_Settings::with_existing_gallery_values( array( 'hover' => array( 'builder' => $modula_motion_default_builder ) ) );
 modula_motion_assert_same( 'captions', $modula_motion_default_hover['motion']['hover'], 'the default hover (copy fades in, the image stays still) migrates to Captions only' );
 $modula_motion_unstamped_default = array_diff_key( $modula_motion_default_builder, array( 'sourcePresetId' => true ) );
+$modula_motion_bottom_slots      = array(
+	'title'   => array(
+		'x' => 50,
+		'y' => 70,
+	),
+	'caption' => array(
+		'x' => 50,
+		'y' => 84,
+	),
+	'social'  => array(
+		'x' => 50,
+		'y' => 94,
+	),
+);
 foreach ( array( 'captions', 'zoom', 'lift', 'tilt', 'spot', 'pan' ) as $modula_motion_move ) {
 	$modula_motion_move_builder = Animation_Catalog::hover_builders()[ $modula_motion_move ];
 	modula_motion_assert_same(
-		array_merge( $modula_motion_unstamped_default, array( 'cardTreatment' => $modula_motion_move_builder['cardTreatment'] ) ),
+		array_merge(
+			$modula_motion_unstamped_default,
+			array(
+				'cardTreatment' => $modula_motion_move_builder['cardTreatment'],
+				'slotPositions' => $modula_motion_bottom_slots,
+			)
+		),
 		$modula_motion_move_builder,
-		"the {$modula_motion_move} preset is the default hover with its card treatment"
+		"the {$modula_motion_move} preset is the default hover with its card treatment and the text at the bottom (editor-qa 2026-10-29 ticket 15)"
+	);
+	modula_motion_assert_same(
+		$modula_motion_move,
+		Motion_Settings::hover_choice_for_builder( array_merge( $modula_motion_default_builder, array( 'cardTreatment' => $modula_motion_move_builder['cardTreatment'] ) ) ),
+		"the {$modula_motion_move} move still stands for its card treatment on the default builder's slots"
 	);
 }
+modula_motion_assert_same(
+	Motion_Settings::CUSTOM,
+	Motion_Settings::hover_choice_for_builder(
+		array_merge(
+			$modula_motion_default_builder,
+			array(
+				'slotPositions' => array_merge(
+					$modula_motion_bottom_slots,
+					array(
+						'title' => array(
+							'x' => 50,
+							'y' => 60,
+						),
+					)
+				),
+			)
+		)
+	),
+	'other positions are still the gallery own hover'
+);
 
 $modula_motion_partial = Motion_Settings::with_existing_gallery_values(
 	array(

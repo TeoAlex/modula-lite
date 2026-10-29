@@ -632,10 +632,11 @@ $hover-share-clearance: 58px;
  * off, so nothing darkens twice. The rows come from PHP `hover_scrim_style`
  * (`--modula-hover-scrim-title-rows`, and `-{title,caption}-only-rows` for a
  * layer shown alone). Close title and caption get a band around their rows.
- * Far apart (the simple moves' 18 / 50, editor-qa 2026-10-29 ticket 15), one
- * scrim runs from the tile edge nearer the text to past the farther text
- * row: its edge-side fade lies outside the tile, clipped by `.figc`, so it
- * reads as one gradient from the edge, not a band per line.
+ * Text at the bottom edge (the simple moves' 70 / 84, editor-qa 2026-10-29
+ * ticket 15) or far apart gets one scrim from the tile edge nearer the text
+ * to past the farther text row: its edge-side fade lies outside the tile,
+ * clipped by `.figc`, so it reads as one gradient from the edge, not a band
+ * per line.
  *
  * Darken on hover: while the dim shows, a band only tops it up to the scrim's
  * own strength (`(strength - dim) / (1 - dim)`), so behind the text the tile

@@ -163,9 +163,10 @@ export const HOVER_SCRIM_JOIN_MAX_DY = 20;
  * scrim never darkens twice: `--modula-hover-scrim-title-rows`. A layer shown
  * alone covers `--modula-hover-scrim-{title,caption}-only-rows`.
  *
- * Close neighbours get a band around their rows. Text farther apart (the
- * simple moves' 18 / 50) gets one scrim from the tile edge nearer the text
- * block's middle (`1 / …` or `… / -1`), past the farther text row.
+ * Close neighbours get a band around their rows. Text at the bottom edge (the
+ * simple moves' 70 / 84, `HOVER_SCRIM_BOTTOM_EDGE_MIN_Y`) or farther apart
+ * gets one scrim from the tile edge nearer the text block's middle (`1 / …`
+ * or `… / -1`), past the farther text row.
  *
  * @param {Record<string, { x: number, y: number }>} positions
  * @param {Array<'title'|'caption'|'social'>}        slotOrder Top to bottom.
@@ -183,6 +184,9 @@ function buildHoverScrimStyleVars(positions, slotOrder) {
 /** The text block's middle at or above this Y (% of tile) scrims from the top edge. */
 const HOVER_SCRIM_TOP_EDGE_MAX_MID_Y = 50;
 
+/** Text whose lower line sits at or below this Y (% of tile) scrims from the bottom edge. */
+export const HOVER_SCRIM_BOTTOM_EDGE_MIN_Y = 84;
+
 /**
  * @param {Record<string, { x: number, y: number }>} positions
  * @param {Array<'title'|'caption'|'social'>}        slotOrder Top to bottom.
@@ -197,9 +201,11 @@ function getHoverScrimRows(positions, slotOrder) {
 	const joined =
 		Math.abs(titleRow - captionRow) === 2 &&
 		Math.abs(titleY - captionY) <= HOVER_SCRIM_JOIN_MAX_DY;
+	const atBottomEdge =
+		Math.max(titleY, captionY) >= HOVER_SCRIM_BOTTOM_EDGE_MIN_Y;
 	const topRow = Math.min(titleRow, captionRow);
 	const bottomRow = Math.max(titleRow, captionRow);
-	if (joined) {
+	if (joined && !atBottomEdge) {
 		return {
 			both: `${topRow} / ${bottomRow + 1}`,
 			title: String(titleRow),
