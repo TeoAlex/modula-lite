@@ -92,7 +92,7 @@ Part of a premium plan or add-on.
 
 ### Text type hint
 
-Switch the type to Text to use these.
+Words, Size and Colour work only with the Text type.
 
 ### File
 

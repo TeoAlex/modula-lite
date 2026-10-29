@@ -4600,7 +4600,7 @@ return array(
 				'type'                    => 'string',
 				'default'                 => '',
 				'editorLabel'             => 'Text type hint',
-				'editorDescription'       => 'Switch the type to Text to use these.',
+				'editorDescription'       => 'Words, Size and Colour work only with the Text type.',
 				'editorControl'           =>
 				array(
 					'kind' => 'infoCallout',
