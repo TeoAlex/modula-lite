@@ -68,6 +68,8 @@ export { ChoiceList } from './choice-list/ChoiceList';
 export { Popover, usePopoverClose } from './popover/Popover';
 export { Menu, MenuGroup, MenuItem } from './menu/Menu';
 export { PositionPad } from './position-pad/PositionPad';
+export { Table, TableHoverLine } from './table/Table';
+export { StatusDot } from './status-dot/StatusDot';
 export { NotificationCenter } from './notification-center/NotificationCenter';
 export {
 	NotificationsBell,

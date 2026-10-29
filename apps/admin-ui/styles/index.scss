@@ -48,4 +48,6 @@
 	@include meta.load-css('../popover/popover');
 	@include meta.load-css('../menu/menu');
 	@include meta.load-css('../position-pad/position-pad');
+	@include meta.load-css('../table/table');
+	@include meta.load-css('../status-dot/status-dot');
 }

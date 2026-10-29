@@ -22,6 +22,8 @@ $root-class: 'modula-admin-ui';
 	--modula-admin-text-mono: 13px;
 	// The editor's PRO pills (tracked caps).
 	--modula-admin-text-pill: 11.5px;
+	// Table column heads: same size as the pills, different role.
+	--modula-admin-text-table-head: 11.5px;
 
 	// Ink
 	--modula-admin-ink: #1f1f1c;
@@ -113,6 +115,9 @@ $root-class: 'modula-admin-ui';
 	// Header row and "Show N more" footer.
 	--modula-admin-matrix-head-height: 48px;
 	--modula-admin-matrix-cell-target: 36px;
+	// Table head and body rows (the Content page).
+	--modula-admin-table-head-height: 44px;
+	--modula-admin-table-row-height: 68px;
 
 	// Effects
 	--modula-admin-shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.12);

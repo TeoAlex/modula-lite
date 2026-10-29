@@ -108,6 +108,7 @@ export function MenuGroup({ label, children }) {
  * @param {import('react').ReactNode} [props.description] Muted line under the label.
  * @param {Function}                  [props.onHighlight] Called when the pointer enters the item or focus reaches it, e.g. to preview it.
  * @param {boolean}                   [props.disabled]
+ * @param {boolean}                   [props.keepOpen]    Choosing leaves the menu open (a column filter's checkboxes, several picks in a row).
  */
 export function MenuItem({
 	children,
@@ -119,6 +120,7 @@ export function MenuItem({
 	description = null,
 	onHighlight,
 	disabled = false,
+	keepOpen = false,
 }) {
 	const close = usePopoverClose();
 	const isChecked = undefined !== checked;
@@ -141,7 +143,9 @@ export function MenuItem({
 			disabled={disabled}
 			onClick={() => {
 				onSelect?.();
-				close();
+				if (!keepOpen) {
+					close();
+				}
 			}}
 			onMouseEnter={onHighlight}
 			onFocus={onHighlight}
