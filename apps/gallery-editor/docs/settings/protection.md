@@ -110,7 +110,7 @@ Max width in pixels (0 = automatic).
 
 ### Image type hint
 
-Switch the type to Image to use these.
+File and Width work only with the Image type.
 
 ### Position
 

@@ -4671,7 +4671,7 @@ return array(
 				'type'                    => 'string',
 				'default'                 => '',
 				'editorLabel'             => 'Image type hint',
-				'editorDescription'       => 'Switch the type to Image to use these.',
+				'editorDescription'       => 'File and Width work only with the Image type.',
 				'editorControl'           =>
 				array(
 					'kind' => 'infoCallout',
