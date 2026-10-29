@@ -335,10 +335,7 @@ Added: Gallery width can be set in px or %.
 Fixed: Custom CSS keeps its line breaks and indentation when saved, the cursor no longer jumps while you type, and Tab indents.
 Improved: The notice shown when SiteGround Optimizer or Avada lazy loading is active now explains that they load your gallery images.
 Added: A Motion tab in the new gallery editor, with entrance animations, hover effects and an Animate on phones switch, previewed on the canvas.
-Added: The new gallery editor shows the filter bar on the canvas, where visitors will see it.
-Improved: The tablet and phone previews show the gallery as visitors on those devices see it, including side filter bars stacked above the images and the "on phones" filter modes on tablets.
-Fixed: "Left and right" filter bars put one bar on each side of the gallery.
-Fixed: Filter names with a comma stay one name, and names such as 007 or 0 keep their text.
+Improved: The tablet and phone previews show the gallery as visitors on those devices see it.
 Fixed: The lightbox's thumbnail strip on the right sits at the edge of the screen again.
 Fixed: Saving while dragging or resizing an image in a Custom Grid no longer undoes the change, and a full row keeps its last image.
 Fixed: Custom Grid galleries show the Gallery width setting.
