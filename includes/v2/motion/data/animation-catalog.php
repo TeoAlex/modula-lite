@@ -953,7 +953,8 @@ return array(
 				'bnb'                          => 'zoom',
 				'custom-grid'                  => 'pan',
 				'video'                        => 'none',
-				'showcase'                     => 'none',
+				// Showcase text shows only on hover, so Auto brings the captions.
+				'showcase'                     => 'captions',
 				'parallax-masonry'             => 'zoom',
 				Animation_Catalog::OTHER_TYPES => 'zoom',
 			),

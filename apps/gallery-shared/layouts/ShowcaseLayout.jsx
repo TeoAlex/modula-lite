@@ -212,6 +212,8 @@ export default function ShowcaseLayout() {
 			<div
 				ref={viewportRef}
 				className="modula-showcase__viewport"
+				// The entrance plays once on the shown slides; clones slide in as they are.
+				data-modula-entrance-strip=""
 				tabIndex={0}
 				role="region"
 				aria-roledescription="carousel"

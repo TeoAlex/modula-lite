@@ -50,7 +50,7 @@
             "bnb": "zoom",
             "custom-grid": "pan",
             "video": "none",
-            "showcase": "none",
+            "showcase": "captions",
             "parallax-masonry": "zoom",
             "others": "zoom"
         },

@@ -5,8 +5,9 @@
  * @package
  */
 
-import { memo, useCallback, useMemo } from '@wordpress/element';
+import { memo, useCallback, useContext, useMemo } from '@wordpress/element';
 import { useSelector } from 'react-redux';
+import { GalleryPreviewHoverTileContext } from '../../context/GalleryPreviewHoverTileContext';
 import { getTileLinkRenderOptions } from '../../utils/resolveGalleryItemLink';
 import { isSettingsEditorPreview } from '../../utils/displayContext';
 import GalleryPreviewAdminToolbarSlot from '../../components/GalleryPreviewAdminToolbarSlot';
@@ -77,6 +78,7 @@ function ShowcaseSlide({
 	const isPreview = useSelector((s) =>
 		isSettingsEditorPreview(s.gallery.metadata)
 	);
+	const previewHoverTile = useContext(GalleryPreviewHoverTileContext);
 	const vm = useMemo(() => {
 		const linkRender = getTileLinkRenderOptions(isPreview);
 		return getItemTileViewModel(itemData, config, {
@@ -84,9 +86,15 @@ function ShowcaseSlide({
 			forceLinkNewTab: linkRender.forceLinkNewTab,
 			fillSlot: false,
 			stripHoverBuilderClasses: isPreview,
+			hoverTile: previewHoverTile,
 			extraClassName: 'modula-showcase__slide',
 		});
-	}, [itemData, config, isPreview]);
+	}, [itemData, config, isPreview, previewHoverTile]);
+	/*
+	 * The canvas plays the live hover as grid tiles do, so it shows the text
+	 * and hover chrome the visitor sees; without a hover effect it shows none.
+	 */
+	const showsHoverLayer = !isPreview || Boolean(vm?.hasLiveHoverTile);
 
 	const src = typeof vm?.imageSrc === 'string' ? vm.imageSrc.trim() : '';
 	const alt = typeof vm?.item?.alt === 'string' ? vm.item.alt : '';
@@ -100,15 +108,16 @@ function ShowcaseSlide({
 
 	const item = vm?.item;
 	const showTitle =
-		!isPreview &&
+		showsHoverLayer &&
 		item &&
 		!item.hideTitle &&
 		String(item.title || '').trim() !== '';
 	const showDescription =
-		!isPreview &&
+		showsHoverLayer &&
 		item &&
 		!item.hideDescription &&
 		String(item.description || '').trim() !== '';
+	// The canvas draws no socials, as on grid tiles: the tile hover is the admin trash's.
 	const hasSocialNetworks =
 		!isPreview &&
 		item &&
@@ -119,7 +128,7 @@ function ShowcaseSlide({
 	const hasInlineSocials = hasSocialNetworks && !socialDesktopCollapsed;
 	const showExpandableSocials = hasSocialNetworks;
 	const hasHoverChrome =
-		!isPreview &&
+		showsHoverLayer &&
 		Array.isArray(vm?.itemClasses) &&
 		vm.itemClasses.some((cls) =>
 			String(cls || '').startsWith('modula-hover-')
@@ -195,7 +204,14 @@ function ShowcaseSlide({
 
 	const { style: itemInlineStyle, ...itemAttrsSansStyle } =
 		vm.itemAttrs || {};
-	const rootInlineStyle = parseInlineStyle(itemInlineStyle);
+	const rootInlineStyle = {
+		...parseInlineStyle(itemInlineStyle),
+		/*
+		 * The live hover vars replace the saved ones, as on grid tiles. Only
+		 * those: vm.style also carries tile sizing the strip sets itself.
+		 */
+		...(vm.hasLiveHoverTile ? previewHoverTile.style : {}),
+	};
 	const rootClass = [
 		itemAttrsSansStyle.className,
 		isActive ? 'is-active' : '',

@@ -28,6 +28,10 @@ describe('Motion recommendation', () => {
 		expect(resolveMotionChoice('hover', 'auto', 'uniform-grid')).toBe(
 			'tilt'
 		);
+		// Showcase text only shows on hover, so its recommendation brings it.
+		expect(resolveMotionChoice('hover', 'auto', 'showcase')).toBe(
+			'captions'
+		);
 	});
 
 	it('keeps an explicit choice whatever the gallery type', () => {
