@@ -300,9 +300,17 @@ _Avoid_: Mode, theme, color scheme (that is WP admin), dark mode (that is resolv
 Light or dark — what the gallery editor and albums editor paint. Derived from the editor appearance preference; system becomes the OS scheme at load, or when a preference is chosen. If the OS changes while the editor is open, the next load or the next choice picks it up.
 _Avoid_: Preference (that is the stored choice), system (system is never painted), mode
 
-**Gallery listing**:
-The React app that replaces the wp-admin posts list for Modula. Lite owns all of it: mount, REST index, DataViews UI. It is not a Pro-gated product. A listing row is a gallery or an album; **listing row badges** on the title (Beta, proofing, in an album) and a **password hint** under Status are visual of data that already exists, not listing features to unlock. Classic and Beta galleries both appear. The WordPress list table is not kept as a fallback.
-_Avoid_: WP list table, All galleries screen, dashboard, library, gallery editor (that is the edit takeover), gallery-listing-ai (that is the AI column widget on the old list), Pro listing app (there is none)
+**Content page**:
+The React app that replaces the wp-admin posts list for Modula, titled “Content”. Lite owns all of it: mount, REST index, table UI built from admin-ui. It is not a Pro-gated product. Its **content sections** are tabs over the same list. A listing row is a gallery or an album; **listing row badges** on the title (Beta, proofing, in an album) and a **password hint** under Status are visual of data that already exists, not listing features to unlock. Classic and Beta galleries both appear. The WordPress list table is not kept as a fallback.
+_Avoid_: Gallery listing (former name; code and older docs still say listing), WP list table, All galleries screen, dashboard, library, gallery editor (that is the edit takeover), gallery-listing-ai (that is the AI column widget on the old list), Pro listing app (there is none)
+
+**Content section**:
+A tab of the content page: All (galleries and albums), Galleries, Albums, Proofing (galleries with Image Proofing on), Presets, Licenses. Without Pro, Albums, Proofing, Presets and Licenses carry the PRO pill and show a **section upsell** instead of rows. Presets and Licenses lead to their existing Pro screens until those are redesigned.
+_Avoid_: Filter (Proofing is a section, not an ONLY SHOW filter), page, view
+
+**Section upsell**:
+What a Pro-only content section shows without Pro: title, short text, four benefits, three example images, the plan name and an upgrade button. No prices.
+_Avoid_: Upsell modal (that is the legacy menu-entry modal), LockedCard (that is a settings card)
 
 **New gallery editor choice**:
 The modal on the gallery listing when you click New gallery. It introduces the Beta 3.0 gallery editor and asks whether to create in the gallery editor (Try the new editor) or the classic gallery editor (Not now). Dismiss without choosing does not create a gallery. Shown every time; no remembered preference.
@@ -337,7 +345,7 @@ WP-CLI group `wp modula gallery` for galleries only: list classic vs Beta, and r
 _Avoid_: Convert to v3, migrate galleries, wp modula convert-beta
 
 **Listing row badge**:
-A pill beside the gallery or album title on a listing row: Beta, Proofing (green, with icon), or In Album. Rendered only when the listing document flag is true. Not a table column. Not a **listing row preview** trigger.
+A pill beside the gallery or album title on a listing row: Beta, Proofing (green, with icon), In Album, Draft, or PRO expired (a Pro-only gallery type while Pro is installed and its license is expired; with the **license expired banner** above the toolbar). Rendered only when the listing document flag is true. Not a table column. Not a **listing row preview** trigger.
 _Avoid_: Status badge (status is its own column), password badge (password is a hint under Status)
 
 **Password hint**:
@@ -345,11 +353,11 @@ The second line under Status on a listing row when the post has a password: lock
 _Avoid_: Password protected (UI copy), password badge, Password protected column
 
 **Listing row**:
-One gallery or one album as it appears on the gallery listing. Under the title, a gallery shows the **gallery type** product name and an album shows the **album type** product name — not a table column, and not the **Type** column (that is Galleries vs Albums). The **Items** column shows photo, video, or nested-gallery counts (`12 photos`, `12 photos 2 videos`, `3 galleries`) — not a separate Videos column. For albums, the gallery count is live **album members** only (trashed and missing galleries omitted).
+One gallery or one album as it appears on the content page: one cover thumbnail (play icon for a video cover), title with listing row badges, and the **item count** under the title (`12 photos`, `12 photos 2 videos`, `3 galleries`); on hover or focus the listing row hover actions take that line's place without moving the row. For albums, the gallery count is live **album members** only (trashed and missing galleries omitted). The **Type** column shows the **gallery type** or **album type** product name (Masonry, Custom grid…); clicking it filters the list to that type. Columns: Gallery, Type, Shortcode, Status, Updated. No Items column.
 _Avoid_: Collection, library item, photo (a row is not a gallery item)
 
 **Listing row preview**:
-A hover (or tap) popover opened only from the listing row’s stacked thumbnails (not the title, badges, or the rest of the row). Shows contextual content, not actions. Album: live **album members** (galleries only in v1) with edit chevrons and an “Open album” footer. Gallery: **gallery item previews** as thumbnails. Open gallery / Open album use Open gallery editor choice (same as title / Edit), not a raw edit URL. Closes or stays closed when the pointer moves onto **listing row hover actions**. Trash rows have no preview. Not the listing dropdown (that is filters / row actions).
+A hover (or tap) popover opened only from the listing row’s cover thumbnail (not the title, badges, or the rest of the row). Shows contextual content, not actions. Album: live **album members** (galleries only in v1) with edit chevrons and an “Open album” footer. Gallery: **gallery item previews** as thumbnails. Open gallery / Open album use Open gallery editor choice (same as title / Edit), not a raw edit URL. Closes or stays closed when the pointer moves onto **listing row hover actions**. Trash rows have no preview. Not the listing dropdown (that is filters / row actions).
 _Avoid_: Similar items, hover menu, row actions, listing dropdown
 
 **Album member**:
@@ -369,16 +377,20 @@ A small set of gallery items (photos / videos) shown as thumbnails inside a gall
 _Avoid_: Similar items, related galleries, media strip
 
 **Listing header**:
-The page chrome above the listing toolbar: title “Galleries”, library counts, and New gallery / New album. Uses WordPress `@wordpress/components` buttons (primary + secondary) on wp-admin links.
+The page chrome above the content sections: title “Content”, New album (PRO pill without Pro), New gallery (primary), each keeping its New from preset menu, and the notifications bell. Built from admin-ui.
 _Avoid_: Table header (that is thead), DataViews toolbar
 
 **Listing toolbar**:
-The search, status, and sort controls above the table (custom chrome over DataViews). Not the table column header row. Includes a **Trash filter control** (icon) that sets SHOW to In the trash. When SHOW is In the trash and the trash count is greater than zero, Clear trash sits beside search. When listing selection is non-empty, the listing bulk bar appears here too — not the DataViews bulk-actions footer.
-_Avoid_: Table header, listing header (that is title + New buttons), DataViews bulk footer
+The controls above the table: search, the **status segments**, and Sort (menu select: Newest first, Oldest first, A–Z; no item-count sort, counts are not stored). When the Trash segment is on and the trash count is greater than zero, Clear trash sits beside search. When listing selection is non-empty, the listing bulk bar appears here too. Not the table column header row.
+_Avoid_: Table header, listing header (that is title + New buttons), DataViews bulk footer, Trash filter control (removed; Trash is a segment)
 
-**Trash filter control**:
-A listing toolbar icon that applies the SHOW filter **In the trash** (same state as choosing that radio in the listing filter menu). When SHOW is already In the trash, the control is active (`aria-pressed`); clicking again toggles SHOW back to **Published**. Not Move to trash / soft-trash on a row. Not Clear trash.
-_Avoid_: Listing row hover Trash, Move to trash (⋮), Clear trash (listing)
+**Status segments**:
+The segmented control All / Published / Drafts / Trash, each with its row count. All is the default and means every status except trash (published, drafts, private). Private has no segment; the Status column filter reaches it.
+_Avoid_: SHOW filter (removed), listing filter menu (removed), Everything
+
+**Column filter**:
+A menu select with checkboxes in the Type or Status column header. Type lists the product types present in the current section and status segment. Status (Published, Draft, Private) narrows the current status segment and is hidden on Trash. Both persist with the saved view, as do sort and rows per page.
+_Avoid_: ONLY SHOW filter (removed), DataViews filter chips
 
 **Listing selection**:
 Checkbox multi-select of listing rows on the current page. Always available (not Defaults-gated). Selection changes only from the row checkbox or header select-all — not from clicking the rest of the row, listing row hover actions, or their confirm dialogs. Row checks accumulate: galleries and albums may both be selected (mixed). Header select-all is unchanged — always available; with an empty selection on a mixed page it opens a chooser (Galleries / Albums / All — only types that have selectable rows, plus All when both exist); on a homogeneous page it selects that type directly; with a non-empty selection it clears. **All** still yields a mixed selection for the whole page. Does not replace listing row actions or listing row hover actions.
@@ -389,20 +401,8 @@ Custom actions in the listing toolbar for the current listing selection. Live ho
 _Avoid_: DataViews bulk-actions footer, Bulk Editor (listing) (that is per-gallery images), classic CPT bulk dropdown
 
 **Clear trash (listing)**:
-A listing toolbar action that permanently deletes every trashed gallery and album the current user can delete. Shown only when SHOW is In the trash and the trash count is greater than zero. Sits immediately after search as a destructive secondary control labeled Clear trash. ConfirmDialog uses the deletable count (“Permanently delete N items from the trash? This cannot be undone.”) and the verb Clear trash; busy until finished. Ignores search and ONLY SHOW — those only change what the table lists. After success, SHOW stays In the trash (survivors remain if any; button hides when the trash count is zero). Not listing selection. Not soft trash.
+A listing toolbar action that permanently deletes every trashed gallery and album the current user can delete. Shown only when the Trash status segment is on and the trash count is greater than zero. Sits immediately after search as a destructive secondary control labeled Clear trash. ConfirmDialog uses the deletable count (“Permanently delete N items from the trash? This cannot be undone.”) and the verb Clear trash; busy until finished. Ignores search and column filters — those only change what the table lists. After success, the Trash segment stays on (survivors remain if any; button hides when the trash count is zero). Not listing selection. Not soft trash.
 _Avoid_: Delete permanently (that is one row or listing selection), Empty Trash (WP core posts list label), listing bulk bar
-
-**Listing filter menu**:
-The status dropdown on the listing toolbar. Two sections: **SHOW filter** (radio: Published, Drafts, Private, In the trash, with row counts) and **ONLY SHOW filter** when any checkbox applies. Default SHOW is **Published**. Trigger label follows the selected status.
-_Avoid_: DataViews filter chips, WordPress list-table views, MenuSelect (legacy toolbar control), Everything (removed; was non-trash combined)
-
-**SHOW filter**:
-The radio section inside the listing filter menu — one post status at a time: Published, Drafts, Private, or In the trash. Default is Published. There is no combined “Everything” / all-live option.
-_Avoid_: ONLY SHOW filter, status column, Everything
-
-**ONLY SHOW filter**:
-The checkbox section inside the listing filter menu — narrows the listing without changing the SHOW status selection. Filters combine with AND. Lite: Albums only, and only when the album CPT exists. Proofing, password protect, and videos are omitted on Lite. If no checkbox applies, the section is omitted.
-_Avoid_: SHOW filter, table column filters, Password protected (that is Pro; not a Lite filter)
 
 **Listing dropdown**:
 Shared popover menu shell for listing row actions and toolbar filters (trigger, panel, radio/checkbox/action items).
@@ -433,7 +433,7 @@ A listing row action (eye icon) for a published gallery or album. When Standalon
 _Avoid_: Standalone (that is the Pro product), preview Open gallery (that is Open gallery editor choice), editor permalink (that is the editable slug under the title)
 
 **Quick edit (listing)**:
-Modal editor opened from a listing row for title, status (`publish` | `draft` | `private`), and slug, using the listing's visual language. Galleries and albums; the listing row stays intact behind it. Not password. Not WordPress core Quick Edit on `edit.php`. Not a separate Rename action — title is edited here.
+Inline panel that opens under a listing row for title, status (`publish` | `draft` | `private`), and slug. Escape closes it and returns focus to Quick Edit. Galleries and albums. Not password. Not WordPress core Quick Edit on `edit.php`. Not a separate Rename action — title is edited here.
 _Avoid_: Core Quick Edit, listing row actions, listing row hover actions, password hint (display-only under Status)
 
 **Bulk Editor (listing)**:
