@@ -562,13 +562,17 @@ export function settingsToConfig(settings, opts = {}) {
 							return Math.min(160, Math.max(0, n));
 						})(),
 						centerScale: (() => {
-							const n = Number(showcase.centerScale);
 							/*
-							 * `1` was historically persisted when the range control
-							 * fell back to `min` instead of the schema default — that
-							 * killed the center “showcase” grow. Treat ≤1 as unset.
+							 * A blank value is unset. Galleries that stored `1` (the
+							 * sanitizer once saved decimals as integers) read as the
+							 * schema default through Meta_Sync on the PHP side.
 							 */
-							if (!Number.isFinite(n) || n <= 1) {
+							const raw = showcase.centerScale;
+							const n =
+								raw === null || raw === undefined || raw === ''
+									? NaN
+									: Number(raw);
+							if (!Number.isFinite(n)) {
 								return 1.4;
 							}
 							return Math.min(1.75, Math.max(1.1, n));

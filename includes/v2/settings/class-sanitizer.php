@@ -243,6 +243,9 @@ class Sanitizer {
 					: ( 'direct' === $keys['lightbox'] ? 'fancybox' : $keys['lightbox'] );
 			}
 		}
+		if ( 'showcase' === $group ) {
+			$keys = self::without_legacy_showcase_center_scale( $keys );
+		}
 		if ( 'layout' === $group && array_key_exists( 'gridImageDimensions', $keys ) ) {
 			$keys['gridImageDimensions'] = Adapter::normalize_width_height_object( $keys['gridImageDimensions'] );
 		}
@@ -576,7 +579,7 @@ class Sanitizer {
 	 * Sanitize a single value by type.
 	 *
 	 * @param mixed      $value          Raw value.
-	 * @param string     $type           One of: string, integer, boolean, array, object.
+	 * @param string     $type           One of: string, integer, number, boolean, array, object.
 	 * @param array|null $allowed_values Allowed values (for string).
 	 * @param mixed      $fallback       Default if invalid.
 	 * @param array      $def            Full definition (minimum, maximum, etc.).
@@ -588,7 +591,6 @@ class Sanitizer {
 				$out = rest_sanitize_boolean( $value );
 				return $out;
 			case 'integer':
-			case 'number':
 				if ( ! is_numeric( $value ) ) {
 					$out = is_scalar( $fallback ) ? (int) $fallback : 0;
 				} else {
@@ -601,6 +603,8 @@ class Sanitizer {
 					$out = (int) $def['maximum'];
 				}
 				return $out;
+			case 'number':
+				return self::sanitize_number( $value, $fallback, $def );
 			case 'array':
 				if ( ! is_array( $value ) ) {
 					return is_array( $fallback ) ? $fallback : array();
@@ -672,6 +676,59 @@ class Sanitizer {
 				}
 				return $out;
 		}
+	}
+
+	/**
+	 * Sanitize a `number` setting: keeps decimals (e.g. showcase.centerScale 1.25)
+	 * and clamps to the schema's float minimum / maximum.
+	 *
+	 * @param mixed $value    Raw value.
+	 * @param mixed $fallback Schema default.
+	 * @param array $def      Field definition (minimum, maximum).
+	 * @return float
+	 */
+	private static function sanitize_number( $value, $fallback, array $def ) {
+		if ( is_numeric( $value ) ) {
+			$out = (float) $value;
+		} elseif ( is_numeric( $fallback ) ) {
+			$out = (float) $fallback;
+		} else {
+			$out = 0.0;
+		}
+		if ( isset( $def['minimum'] ) && $out < (float) $def['minimum'] ) {
+			$out = (float) $def['minimum'];
+		}
+		if ( isset( $def['maximum'] ) && $out > (float) $def['maximum'] ) {
+			$out = (float) $def['maximum'];
+		}
+		return $out;
+	}
+
+	/**
+	 * Replace a showcase.centerScale of 1 or less with the schema default (1.4).
+	 *
+	 * The `number` type used to be saved as an integer, so a gallery that saved any
+	 * center scale between 1.1 and 1.75 stored 1; the visitor showed 1.4 for it.
+	 * The schema minimum is 1.1, so no authored value is 1 or less. Shared by the
+	 * save sanitizer and Meta_Sync's read normalization.
+	 *
+	 * @param array<string, mixed> $showcase Showcase group.
+	 * @return array<string, mixed>
+	 */
+	public static function without_legacy_showcase_center_scale( array $showcase ) {
+		$is_legacy = isset( $showcase['centerScale'] )
+			&& is_numeric( $showcase['centerScale'] )
+			&& (float) $showcase['centerScale'] <= 1.0;
+		if ( ! $is_legacy ) {
+			return $showcase;
+		}
+		$def = Registry::get_key_definition( 'showcase', 'centerScale' );
+		if ( isset( $def['default'] ) ) {
+			$showcase['centerScale'] = (float) $def['default'];
+		} else {
+			unset( $showcase['centerScale'] );
+		}
+		return $showcase;
 	}
 
 	/**

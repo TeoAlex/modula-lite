@@ -1133,6 +1133,9 @@ class Meta_Sync {
 				unset( $v2['customizations'] );
 			}
 		}
+		if ( isset( $v2['showcase'] ) && is_array( $v2['showcase'] ) ) {
+			$v2['showcase'] = Settings\Sanitizer::without_legacy_showcase_center_scale( $v2['showcase'] );
+		}
 		// Galleries saved before the Motion settings keep what they play; the next save stores it.
 		return Motion\Motion_Settings::with_existing_gallery_values( $v2 );
 	}
