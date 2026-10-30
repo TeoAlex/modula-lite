@@ -1139,6 +1139,7 @@ class Content_Page_Controller {
 		$facets = array();
 		foreach ( $type_counts as $key => $count ) {
 			list( $row_type, $slug ) = explode( ':', $key, 2 );
+
 			$facets[] = array(
 				'key'     => $key,
 				'rowType' => $row_type,

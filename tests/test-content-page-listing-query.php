@@ -177,6 +177,7 @@ namespace {
 			'transients' => array(),
 			'user_meta'  => array(),
 		);
+
 		WP_Query::$queries = array();
 	}
 
@@ -609,7 +610,7 @@ namespace {
 	);
 	modula_listing_query_test_assert( array( 6 ) === modula_listing_query_test_ids( $listing ), 'album and gallery types with the same slug stay apart' );
 
-	$listing = modula_listing_query_test_get(
+	$listing    = modula_listing_query_test_get(
 		array(
 			'status'      => 'all',
 			'productType' => array( 'gallery:polaroid' ),
@@ -743,7 +744,7 @@ namespace {
 		) === $saved,
 		'the view stores segment, section, rows per page, sort and column filters, dropping unknown fields and values'
 	);
-	modula_listing_query_test_assert( $saved === Content_Page_Controller::get_listing_view(), 'the saved view reads back' );
+	modula_listing_query_test_assert( Content_Page_Controller::get_listing_view() === $saved, 'the saved view reads back' );
 
 	$saved = Content_Page_Controller::update_listing_view(
 		new Modula_Listing_Query_Test_Request(
