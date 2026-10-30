@@ -70,6 +70,7 @@ export { Menu, MenuGroup, MenuItem } from './menu/Menu';
 export { PositionPad } from './position-pad/PositionPad';
 export { Table, TableHoverLine } from './table/Table';
 export { StatusDot } from './status-dot/StatusDot';
+export { Pagination } from './pagination/Pagination';
 export { NotificationCenter } from './notification-center/NotificationCenter';
 export {
 	NotificationsBell,
