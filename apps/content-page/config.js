@@ -27,6 +27,12 @@
  *   upgradeUrl: string,
  *   standaloneUpsellUrl: string,
  *   extensionsAdminUrl: string,
+ *   presetsUrl: string,
+ *   presetsCount: number,
+ *   licensesUrl: string,
+ *   licensesCount: number,
+ *   sectionImagesUrl: string,
+ *   notificationsIconUrl: string|null,
  * }}
  */
 export function getContentPageConfig() {
@@ -95,5 +101,21 @@ export function getContentPageConfig() {
 			typeof raw.extensionsAdminUrl === 'string'
 				? raw.extensionsAdminUrl
 				: '',
+		presetsUrl: typeof raw.presetsUrl === 'string' ? raw.presetsUrl : '',
+		presetsCount: Number.isInteger(raw.presetsCount) ? raw.presetsCount : 0,
+		licensesUrl: typeof raw.licensesUrl === 'string' ? raw.licensesUrl : '',
+		licensesCount: Number.isInteger(raw.licensesCount)
+			? raw.licensesCount
+			: 0,
+		sectionImagesUrl:
+			typeof raw.sectionImagesUrl === 'string'
+				? raw.sectionImagesUrl
+				: '',
+		// Printed apart (Modula_Admin_Assets::add_notifications_icon), only
+		// while the WPChill notification center is loaded: no avatar, no bell.
+		notificationsIconUrl:
+			typeof window !== 'undefined'
+				? (window.modulaContentPageNotifications?.iconUrl ?? null)
+				: null,
 	};
 }

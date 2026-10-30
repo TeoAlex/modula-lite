@@ -558,8 +558,44 @@ namespace {
 			'section' => 'albums',
 		)
 	);
-	modula_listing_query_test_assert( array() === $listing['rows'] && array() === WP_Query::$queries, 'section albums lists nothing and queries nothing without the album CPT' );
+	$album_queries = array_filter(
+		WP_Query::$queries,
+		static function ( $args ) {
+			return in_array( 'modula-album', (array) $args['post_type'], true );
+		}
+	);
+	modula_listing_query_test_assert( array() === $listing['rows'] && array() === $album_queries, 'section albums lists nothing and queries no albums without the album CPT' );
 	modula_listing_query_test_assert( 0 === $listing['segmentCounts']['all'] && array() === $listing['productTypes'], 'section albums without the album CPT has empty counts and types' );
+	modula_listing_query_test_assert(
+		array(
+			'all'       => 4,
+			'galleries' => 4,
+			'albums'    => 0,
+			'proofing'  => 1,
+		) === $listing['sectionCounts'],
+		'section counts without the album CPT: All counts galleries only, Albums 0'
+	);
+
+	// Section counts (the content section tabs).
+	modula_listing_query_test_reset();
+	$listing = modula_listing_query_test_get(
+		array(
+			'status'  => 'publish',
+			'section' => 'galleries',
+			'search'  => 'beach',
+		)
+	);
+	modula_listing_query_test_assert(
+		array(
+			'all'       => 6,
+			'galleries' => 4,
+			'albums'    => 2,
+			'proofing'  => 1,
+		) === $listing['sectionCounts'],
+		'section counts: non-trash rows per section, whatever the section, status and search'
+	);
+	$proofing_query = WP_Query::$queries[0];
+	modula_listing_query_test_assert( ! empty( $proofing_query['modula_listing_has_proofing'] ) && ! isset( $proofing_query['s'] ) && array( 'publish', 'draft', 'private', 'pending', 'future' ) === $proofing_query['post_status'], 'the Proofing count uses the has-proofing clause over non-trash galleries, without the search' );
 
 	// Product type filter and facets.
 	modula_listing_query_test_reset();

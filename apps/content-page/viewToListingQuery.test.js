@@ -126,6 +126,22 @@ describe('viewToListingQuery', () => {
 		expect(query.hasVideos).toBe(1);
 	});
 
+	it('maps a list section to the section arg; All sends none', () => {
+		expect(
+			viewToListingQuery({ ...DEFAULT_LISTING_VIEW, section: 'albums' })
+				.section
+		).toBe('albums');
+		expect(
+			viewToListingQuery({ ...DEFAULT_LISTING_VIEW, section: 'all' })
+		).not.toHaveProperty('section');
+	});
+
+	it('never sends a section that is not a list (Presets, Licenses)', () => {
+		expect(
+			viewToListingQuery({ ...DEFAULT_LISTING_VIEW, section: 'presets' })
+		).not.toHaveProperty('section');
+	});
+
 	it('maps gallery type filter', () => {
 		const query = viewToListingQuery({
 			...DEFAULT_LISTING_VIEW,

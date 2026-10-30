@@ -920,8 +920,9 @@ class Content_Page_Controller {
 	 *
 	 * Beside `rows`, `pagination`, `totals` and `statusCounts` (unchanged), the response carries
 	 * `segmentCounts` (All / Published / Drafts / Trash for the current section, search and product
-	 * type filter) and `productTypes` (the types present for the current section, search and status,
-	 * with counts; see collect_listing_facets()).
+	 * type filter), `productTypes` (the types present for the current section, search and status,
+	 * with counts; see collect_listing_facets()) and `sectionCounts` (the content section tabs'
+	 * counts; see get_section_counts()).
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response
@@ -956,6 +957,7 @@ class Content_Page_Controller {
 					'statusCounts'  => self::get_listing_status_counts( $listable ),
 					'segmentCounts' => array_fill_keys( array_keys( self::SEGMENT_STATUSES ), 0 ),
 					'productTypes'  => array(),
+					'sectionCounts' => self::get_section_counts( $listable ),
 				)
 			);
 		}
@@ -964,8 +966,9 @@ class Content_Page_Controller {
 			$orderby = 'modified';
 		}
 
-		$facets     = self::collect_listing_facets( $post_types, $filters );
-		$query_args = array(
+		$section_counts = self::get_section_counts( $listable );
+		$facets         = self::collect_listing_facets( $post_types, $filters );
+		$query_args     = array(
 			'post_type'              => $post_types,
 			'post_status'            => $filters['statuses'],
 			'posts_per_page'         => $per_page,
@@ -1013,8 +1016,62 @@ class Content_Page_Controller {
 				'statusCounts'  => self::get_listing_status_counts( $listable ),
 				'segmentCounts' => $facets['segment_counts'],
 				'productTypes'  => $facets['product_types'],
+				'sectionCounts' => $section_counts,
 			)
 		);
+	}
+
+	/**
+	 * Non-trash rows per content section, for the section tabs. They ignore the
+	 * search, status and type filter, so the tabs keep their counts while the list
+	 * is narrowed. A section whose post type the user cannot list counts 0.
+	 *
+	 * @param string[] $listable Post types the current user can list.
+	 * @return array{all: int, galleries: int, albums: int, proofing: int}
+	 */
+	private static function get_section_counts( $listable ) {
+		// PHP 5.6 cannot index a class constant directly.
+		$sections  = self::SECTION_POST_TYPES;
+		$galleries = array_values( array_intersect( $sections['galleries'], $listable ) );
+		$albums    = array_values( array_intersect( $sections['albums'], $listable ) );
+		$counts    = array(
+			'galleries' => $galleries ? self::get_listing_totals( $galleries )['rows'] : 0,
+			'albums'    => $albums ? self::get_listing_totals( $albums )['rows'] : 0,
+			'proofing'  => self::count_proofing_rows( array_values( array_intersect( $sections['proofing'], $listable ) ) ),
+		);
+
+		return array( 'all' => $counts['galleries'] + $counts['albums'] ) + $counts;
+	}
+
+	/**
+	 * Non-trash rows with Image Proofing on (the has-proofing clause). Not
+	 * cached: proofing is a settings change, which clears no listing transient.
+	 *
+	 * @param string[] $post_types Proofing post types the user can list.
+	 * @return int
+	 */
+	private static function count_proofing_rows( $post_types ) {
+		if ( ! $post_types ) {
+			return 0;
+		}
+		$query = self::run_listing_query(
+			array(
+				'post_type'              => $post_types,
+				'post_status'            => self::LIVE_STATUSES,
+				'posts_per_page'         => 1,
+				'fields'                 => 'ids',
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			),
+			array(
+				'search'       => '',
+				'has_proofing' => true,
+				'has_password' => false,
+				'has_videos'   => false,
+			)
+		);
+
+		return (int) $query->found_posts;
 	}
 
 	/**

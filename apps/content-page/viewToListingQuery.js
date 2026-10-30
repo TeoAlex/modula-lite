@@ -2,6 +2,8 @@
  * DataViews view ↔ GET modula/v2/listing query args.
  */
 
+import { CONTENT_SECTION_ALL, LIST_SECTIONS } from './contentSections';
+
 /** @typedef {{ field: string, operator: string, value?: string|string[]|boolean }} ListingFilter */
 
 /**
@@ -16,6 +18,7 @@
  * @property {string}                                     [titleField]
  * @property {string}                                     [mediaField]
  * @property {Record<string, unknown>}                    [layout]
+ * @property {string}                                     [section]    Content section listed (all, galleries, albums, proofing).
  */
 
 /**
@@ -33,6 +36,7 @@ export const DEFAULT_LISTING_VIEW = {
 	fields: ['items', 'shortcodes', 'status', 'updated'],
 	titleField: 'gallery',
 	mediaField: 'preview',
+	section: CONTENT_SECTION_ALL,
 };
 
 /** Default SHOW status when the view has no (or former Everything) status filter. */
@@ -148,6 +152,13 @@ export function viewToListingQuery(view) {
 	const status = statusFromFilters(filters);
 	if (status) {
 		query.status = status;
+	}
+
+	if (
+		view.section !== CONTENT_SECTION_ALL &&
+		LIST_SECTIONS.includes(view.section)
+	) {
+		query.section = view.section;
 	}
 
 	const rowType = rowTypeFromFilters(filters);

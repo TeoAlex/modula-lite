@@ -118,8 +118,36 @@ namespace {
 		return 'https://example.test/wp-admin/' . $path;
 	}
 
+	$GLOBALS['modula_content_page_post_types'] = array( 'modula-gallery' );
+
 	function post_type_exists( $post_type ) {
-		return 'modula-gallery' === $post_type;
+		return in_array( $post_type, $GLOBALS['modula_content_page_post_types'], true );
+	}
+
+	function wp_count_posts() {
+		return (object) array(
+			'publish' => 2,
+			'draft'   => 1,
+			'trash'   => 4,
+		);
+	}
+
+	/**
+	 * Records the header bell avatar and bubble removal requests.
+	 */
+	class Modula_Admin_Assets {
+		/** @var array<int, array{0: string, 1: string}> */
+		public static $icons = array();
+		/** @var int */
+		public static $bubble_removals = 0;
+
+		public static function add_notifications_icon( $handle, $property ) {
+			self::$icons[] = array( $handle, $property );
+		}
+
+		public static function dequeue_wpchill_notification_bubble() {
+			++self::$bubble_removals;
+		}
 	}
 
 	function get_post_type_object( $post_type ) {
@@ -197,6 +225,28 @@ namespace {
 		'the bootstrap stays on the modulaGalleryListing global Pro reads'
 	);
 	modula_content_page_hooks_assert( 1 === count( $localized ) && true === $localized[0][2]['canUseBulkEditor'], 'the filtered bootstrap is what the page receives' );
+	modula_content_page_hooks_assert(
+		'' === $filtered_config['presetsUrl'] && 0 === $filtered_config['presetsCount'] && '' === $filtered_config['licensesUrl'] && 0 === $filtered_config['licensesCount'],
+		'without Pro post types the Presets and Licenses sections have no screen and count 0'
+	);
+	modula_content_page_hooks_assert( array( array( 'modula-gallery-listing', 'modulaContentPageNotifications' ) ) === Modula_Admin_Assets::$icons, 'the header bell avatar is printed for the content page script' );
+
+	Content_Page_Admin::hide_notification_bubble( 'edit.php' );
+	modula_content_page_hooks_assert( 0 === Modula_Admin_Assets::$bubble_removals, 'other admin screens keep the floating WPChill bubble' );
+	Content_Page_Admin::hide_notification_bubble( 'modula-gallery_page_modula-gallery-listing' );
+	modula_content_page_hooks_assert( 1 === Modula_Admin_Assets::$bubble_removals, 'the content page removes the floating WPChill bubble its bell replaces' );
+
+	// With Pro's Defaults and Image Licensing post types, the sections link to their list screens.
+	$GLOBALS['modula_content_page_post_types'] = array( 'modula-gallery', 'modula-defaults', 'modula-image-license' );
+	Content_Page_Admin::enqueue( 'modula-gallery_page_modula-gallery-listing' );
+	modula_content_page_hooks_assert(
+		'https://example.test/wp-admin/edit.php?post_type=modula-defaults' === $filtered_config['presetsUrl'] && 3 === $filtered_config['presetsCount'],
+		'the Presets section links to the presets list and counts non-trash presets'
+	);
+	modula_content_page_hooks_assert(
+		'https://example.test/wp-admin/edit.php?post_type=modula-image-license' === $filtered_config['licensesUrl'] && 3 === $filtered_config['licensesCount'],
+		'the Licenses section links to the image licenses list'
+	);
 
 	ob_start();
 	Content_Page_Admin::render_page();

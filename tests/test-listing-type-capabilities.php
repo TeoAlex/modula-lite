@@ -467,7 +467,10 @@ modula_type_caps_test_assert( 3 === $listing['statusCounts']['publish'] && 0 ===
 WP_Query::$last_args = null;
 
 $albums_only = Content_Page_Controller::get_listing( new Modula_Type_Caps_Test_Request( array( 'type' => 'album' ) ) );
-modula_type_caps_test_assert( null === WP_Query::$last_args && array() === $albums_only['rows'], 'album filter for a gallery-only role returns no rows without querying' );
+// Only the Proofing tab count (galleries) may run.
+$queried_albums = null !== WP_Query::$last_args && in_array( 'modula-album', (array) WP_Query::$last_args['post_type'], true );
+modula_type_caps_test_assert( ! $queried_albums && array() === $albums_only['rows'], 'album filter for a gallery-only role returns no rows without querying albums' );
+modula_type_caps_test_assert( 0 === $albums_only['sectionCounts']['albums'] && 4 === $albums_only['sectionCounts']['galleries'], 'section counts for a gallery-only role count no albums' );
 
 modula_type_caps_test_reset( $album_caps );
 $listing = Content_Page_Controller::get_listing( new Modula_Type_Caps_Test_Request( array() ) );

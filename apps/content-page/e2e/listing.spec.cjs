@@ -28,6 +28,8 @@ async function openListing(
 		firstRow = {},
 		secondRow = {},
 		locale = {},
+		savedView = {},
+		globals = {},
 	} = {}
 ) {
 	const rows = [
@@ -88,7 +90,7 @@ async function openListing(
 			});
 		}
 		if (url.pathname === '/wp-json/modula/v2/listing/view') {
-			return route.fulfill({ json: {} });
+			return route.fulfill({ json: savedView });
 		}
 		if (url.pathname === '/wp-json/modula/v2/listing') {
 			if (listing && (await listing(route, rows, url))) {
@@ -99,6 +101,12 @@ async function openListing(
 					rows,
 					pagination: { total: 2, pages: 1, page: 1, perPage: 20 },
 					totals: { rows: 2, items: 6 },
+					sectionCounts: {
+						all: 2,
+						galleries: 1,
+						albums: 1,
+						proofing: 0,
+					},
 				},
 			});
 		}
@@ -142,7 +150,16 @@ async function openListing(
 		};
 		return route.fulfill({
 			contentType: 'text/html',
-			body: `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/wp-components.css">${css.map((name) => `<link rel="stylesheet" href="/assets/${name}">`).join('')}<style>body{margin:0;background:#f0f0f1;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}</style></head><body><div id="modula-gallery-listing-root"></div><script>window.modulaListingTestLocale=${JSON.stringify(locale)};window.modulaGalleryListing=${JSON.stringify(bootstrap)};</script><script src="/assets/listing.js"></script></body></html>`,
+			body: `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/wp-components.css">${css.map((name) => `<link rel="stylesheet" href="/assets/${name}">`).join('')}<style>body{margin:0;background:#f0f0f1;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}</style></head><body><div id="modula-gallery-listing-root"></div><script>window.modulaListingTestLocale=${JSON.stringify(locale)};window.modulaGalleryListing=${JSON.stringify(bootstrap)};${Object.entries(
+				globals
+			)
+				.map(
+					([name, value]) =>
+						`window.${name}=${JSON.stringify(value)};`
+				)
+				.join(
+					''
+				)}</script><script src="/assets/listing.js"></script></body></html>`,
 		});
 	});
 	await page.goto('https://modula.test/');
@@ -852,7 +869,7 @@ const presetConfig = {
 
 async function openNewGalleryChoice(page) {
 	await page
-		.getByRole('button', { name: '+ New gallery', exact: true })
+		.getByRole('button', { name: 'New gallery', exact: true })
 		.first()
 		.click();
 	const dialog = page.getByRole('dialog', {
@@ -996,7 +1013,7 @@ test('New album editor choice never offers New from preset', async ({
 		},
 	});
 	await page
-		.getByRole('button', { name: '+ New album', exact: true })
+		.getByRole('button', { name: 'New album', exact: true })
 		.first()
 		.click();
 	const dialog = page.getByRole('dialog', {
@@ -1007,4 +1024,272 @@ test('New album editor choice never offers New from preset', async ({
 		dialog.getByRole('button', { name: /choose a starting preset/ })
 	).toHaveCount(0);
 	await expect(dialog.getByText('New gallery starts from')).toHaveCount(0);
+});
+
+// Content header and content sections (content-page ticket 06).
+const proSectionsConfig = {
+	...createConfig,
+	canCreateAlbum: true,
+	newAlbumUrl:
+		'https://modula.test/wp-admin/post-new.php?post_type=modula-album',
+	presetsUrl:
+		'https://modula.test/wp-admin/edit.php?post_type=modula-defaults',
+	presetsCount: 4,
+	licensesUrl:
+		'https://modula.test/wp-admin/edit.php?post_type=modula-image-license',
+	licensesCount: 2,
+};
+const liteSectionsConfig = {
+	...createConfig,
+	isPro: false,
+	hasAlbums: false,
+	upgradeUrl: 'https://modula.test/pricing',
+	sectionImagesUrl: 'https://modula.test/images/',
+};
+
+/**
+ * @param {import('@playwright/test').Page} page Page.
+ * @return {import('@playwright/test').Locator} The content sections row.
+ */
+function sectionTabs(page) {
+	return page.getByRole('navigation', { name: 'Content sections' });
+}
+
+/**
+ * Waits for the next GET /listing and returns its query args.
+ *
+ * @param {import('@playwright/test').Page} page  Page.
+ * @param {() => Promise<void>}             click Action that changes the list.
+ * @return {Promise<URLSearchParams>} Query args.
+ */
+async function listingArgsAfter(page, click) {
+	const request = page.waitForRequest(
+		(req) =>
+			'GET' === req.method() &&
+			new URL(req.url()).pathname === '/wp-json/modula/v2/listing'
+	);
+	await click();
+	return new URL((await request).url()).searchParams;
+}
+
+test('Pro: Content header and the six sections with counts', async ({
+	page,
+}) => {
+	await openListing(page, {
+		config: proSectionsConfig,
+		listing: async (route, rows) => {
+			await route.fulfill({
+				json: {
+					rows,
+					pagination: { total: 2, pages: 1, page: 1, perPage: 20 },
+					totals: { rows: 2, items: 6 },
+					sectionCounts: {
+						all: 33,
+						galleries: 30,
+						albums: 3,
+						proofing: 2,
+					},
+				},
+			});
+			return true;
+		},
+	});
+
+	await expect(
+		page.getByRole('heading', { level: 1, name: 'Content' })
+	).toBeVisible();
+	await expect(
+		page.getByRole('button', { name: 'New album', exact: true })
+	).toBeVisible();
+	await expect(
+		page.getByRole('button', { name: 'New gallery', exact: true })
+	).toBeVisible();
+
+	const tabs = sectionTabs(page);
+	await expect(tabs.getByRole('button')).toHaveText([
+		'All(33)',
+		'Galleries(30)',
+		'Albums(3)',
+		'Proofing(2)',
+	]);
+	await expect(tabs.getByRole('link')).toHaveText([
+		'Presets(4)',
+		'Licenses(2)',
+	]);
+	await expect(tabs.getByRole('link', { name: /^Presets/ })).toHaveAttribute(
+		'href',
+		proSectionsConfig.presetsUrl
+	);
+	await expect(tabs.getByRole('button', { name: /^All/ })).toHaveAttribute(
+		'aria-current',
+		'page'
+	);
+	await capture(page, 'content-header-pro');
+});
+
+test('Pro: a section lists its rows, is saved with the view and sets the New buttons', async ({
+	page,
+}) => {
+	await openListing(page, { config: proSectionsConfig });
+	const tabs = sectionTabs(page);
+
+	const savedView = page.waitForRequest(
+		(req) =>
+			'POST' === req.method() &&
+			new URL(req.url()).pathname === '/wp-json/modula/v2/listing/view'
+	);
+	const args = await listingArgsAfter(page, () =>
+		tabs.getByRole('button', { name: /^Albums/ }).click()
+	);
+	expect(args.get('section')).toBe('albums');
+	expect(args.get('page')).toBe('1');
+	expect((await savedView).postDataJSON().section).toBe('albums');
+	await expect(tabs.getByRole('button', { name: /^Albums/ })).toHaveAttribute(
+		'aria-current',
+		'page'
+	);
+	// Albums: New album only.
+	await expect(
+		page.getByRole('button', { name: 'New album', exact: true })
+	).toBeVisible();
+	await expect(
+		page.getByRole('button', { name: 'New gallery', exact: true })
+	).toHaveCount(0);
+
+	// Proofing: no New button.
+	const proofing = await listingArgsAfter(page, () =>
+		tabs.getByRole('button', { name: /^Proofing/ }).click()
+	);
+	expect(proofing.get('section')).toBe('proofing');
+	await expect(page.getByRole('button', { name: /^New / })).toHaveCount(0);
+
+	// All sends no section.
+	const all = await listingArgsAfter(page, () =>
+		tabs.getByRole('button', { name: /^All/ }).click()
+	);
+	expect(all.has('section')).toBe(false);
+});
+
+test('Pro: the saved section opens; Albums is gone without the album CPT', async ({
+	page,
+}) => {
+	const requested = [];
+	page.on('request', (req) => {
+		const url = new URL(req.url());
+		if (url.pathname === '/wp-json/modula/v2/listing') {
+			requested.push(url.searchParams.get('section'));
+		}
+	});
+	await openListing(page, {
+		config: proSectionsConfig,
+		savedView: { section: 'proofing' },
+	});
+	await expect(
+		sectionTabs(page).getByRole('button', { name: /^Proofing/ })
+	).toHaveAttribute('aria-current', 'page');
+	expect(requested).toContain('proofing');
+
+	await page.unrouteAll({ behavior: 'ignoreErrors' });
+	requested.length = 0;
+	await openListing(page, {
+		config: { ...proSectionsConfig, hasAlbums: false },
+		savedView: { section: 'albums' },
+	});
+	await expect(
+		sectionTabs(page).getByRole('button', { name: /^Albums/ })
+	).toHaveCount(0);
+	await expect(
+		sectionTabs(page).getByRole('button', { name: /^All/ })
+	).toHaveAttribute('aria-current', 'page');
+	expect(requested).not.toContain('albums');
+});
+
+for (const [name, plan, title] of [
+	['Albums', 'Trio', 'Group your galleries into albums'],
+	['Proofing', 'Business', 'Let clients pick their favorite photos'],
+	['Presets', 'Business', 'Start every gallery from saved settings'],
+	['Licenses', 'Trio', 'Sell licenses for your photos'],
+]) {
+	test(`Lite: ${name} shows its section upsell in place of the list`, async ({
+		page,
+	}) => {
+		await openListing(page, { config: liteSectionsConfig });
+		const tabs = sectionTabs(page);
+		const tab = tabs.getByRole('button', { name: `${name} PRO` });
+		await expect(tab).toBeVisible();
+
+		await tab.click();
+		await expect(tab).toHaveAttribute('aria-current', 'page');
+		const upsell = page.getByRole('region', { name: title });
+		await expect(upsell).toBeVisible();
+		await expect(upsell.getByText(`Included in ${plan}`)).toBeVisible();
+		const upgrade = upsell.getByRole('link', {
+			name: new RegExp(`^Get ${plan}`),
+		});
+		await expect(upgrade).toHaveAttribute(
+			'href',
+			liteSectionsConfig.upgradeUrl
+		);
+		await expect(upgrade).toHaveAttribute('target', '_blank');
+		await expect(page.getByRole('row')).toHaveCount(0);
+		// The upsell sections offer no New button.
+		await expect(page.getByRole('button', { name: /^New / })).toHaveCount(
+			0
+		);
+		await capture(page, `content-lite-upsell-${name.toLowerCase()}`);
+
+		// Galleries brings the list back.
+		await tabs.getByRole('button', { name: /^Galleries/ }).click();
+		await expect(upsell).toHaveCount(0);
+		await expect(page.getByRole('row')).toHaveCount(3);
+	});
+}
+
+test('Lite: New album carries the PRO pill and opens the Albums upsell, not a create flow', async ({
+	page,
+}) => {
+	const created = [];
+	page.on('request', (req) => {
+		if (req.url().includes('post-new.php')) {
+			created.push(req.url());
+		}
+	});
+	await openListing(page, { config: liteSectionsConfig });
+
+	await expect(
+		sectionTabs(page).getByRole('button', { name: /^All/ })
+	).toHaveText('All(2)');
+	await page.getByRole('button', { name: 'New album PRO' }).click();
+	await expect(
+		sectionTabs(page).getByRole('button', { name: 'Albums PRO' })
+	).toHaveAttribute('aria-current', 'page');
+	await expect(
+		page.getByRole('region', { name: 'Group your galleries into albums' })
+	).toBeVisible();
+	await expect(
+		page.getByRole('dialog', { name: 'The editor, rebuilt from scratch' })
+	).toHaveCount(0);
+	expect(created).toEqual([]);
+});
+
+test('Lite: New gallery opens the editor choice', async ({ page }) => {
+	await openListing(page, { config: liteSectionsConfig });
+	const dialog = await openNewGalleryChoice(page);
+	await expect(dialog).toBeVisible();
+});
+
+test('the notifications bell shows when its avatar is printed', async ({
+	page,
+}) => {
+	await openListing(page, {
+		config: proSectionsConfig,
+		globals: {
+			modulaContentPageNotifications: {
+				iconUrl: 'https://modula.test/images/bear.jpg',
+			},
+		},
+	});
+	await expect(
+		page.getByRole('button', { name: /^Notifications/ })
+	).toBeVisible();
 });

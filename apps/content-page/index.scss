@@ -1,3 +1,5 @@
+@use "../admin-ui/styles";
+
 #wpcontent {
 	padding-left: 0;
 }
@@ -39,68 +41,31 @@
 .modula-content-page {
 
 	@include listing-control-tokens;
+}
 
+/* The header and section tabs span the page, as on the design boards. */
+.modula-admin-ui.modula-content-page__chrome {
+	background: var(--modula-admin-surface);
+}
+
+/* New album and New gallery sit closer together than the bell (board: 10px). */
+.modula-content-page__create {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+/* A section upsell in place of the list (board 6: 88px 40px around it). */
+.modula-content-page__upsell {
+	display: flex;
+	justify-content: center;
+	padding: 88px var(--modula-admin-page-gutter);
+}
+
+/* The list keeps its former frame until it moves onto admin-ui (ticket 07). */
+.modula-content-page__body {
 	padding: 24px 32px 40px;
 	max-width: 1400px;
-}
-
-.modula-content-page__header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
-	margin-bottom: 24px;
-}
-
-.modula-content-page__header-brand {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	min-width: 0;
-}
-
-.modula-content-page__header-text {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	gap: 0;
-	min-width: 0;
-	line-height: 1;
-}
-
-.modula-content-page__logo {
-	display: block;
-	align-self: center;
-	width: 40px;
-	height: 40px;
-	flex-shrink: 0;
-	object-fit: contain;
-	border-radius: 6px;
-}
-
-/* Beat wp-admin `.wrap h1` padding so logo centers against the text block. */
-.modula-content-page h1.modula-content-page__title-heading {
-	margin: 0;
-	padding: 0;
-	font-size: 1.375rem;
-	font-weight: 600;
-	line-height: 1.2;
-	color: #1e1e1e;
-}
-
-.modula-content-page__counts {
-	margin: 0;
-	padding: 0;
-	color: #757575;
-	font-size: 12px;
-	line-height: 1.25;
-}
-
-.modula-content-page__header-actions {
-	display: flex;
-	gap: 8px;
-	flex-shrink: 0;
-	align-items: center;
 }
 
 /* DataViews panel card */

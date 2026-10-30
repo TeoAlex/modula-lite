@@ -37,6 +37,7 @@ class Content_Page_Admin {
 		add_filter( 'parent_file', array( __CLASS__, 'filter_parent_file' ) );
 		add_filter( 'submenu_file', array( __CLASS__, 'filter_submenu_file' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'hide_notification_bubble' ), 20 );
 		add_filter( 'modula_albums_editor_config', array( __CLASS__, 'filter_albums_editor_config' ) );
 	}
 
@@ -184,6 +185,57 @@ class Content_Page_Admin {
 	}
 
 	/**
+	 * The Presets or Licenses content section: Pro's existing list screen for
+	 * that post type, and its count. Without the post type (Pro, or its
+	 * extension, is off) or the right to edit it, there is no screen: an empty
+	 * URL and 0.
+	 *
+	 * @param string $post_type Pro post type behind the section.
+	 * @return array{url: string, count: int}
+	 */
+	private static function pro_section_screen( $post_type ) {
+		$object = get_post_type_object( $post_type );
+		if ( ! $object || ! current_user_can( $object->cap->edit_posts ) ) {
+			return array(
+				'url'   => '',
+				'count' => 0,
+			);
+		}
+
+		$counts = wp_count_posts( $post_type );
+		$total  = 0;
+		foreach ( Content_Page_Controller::LIVE_STATUSES as $status ) {
+			$total += isset( $counts->$status ) ? (int) $counts->$status : 0;
+		}
+		return array(
+			'url'   => admin_url( 'edit.php?post_type=' . $post_type ),
+			'count' => $total,
+		);
+	}
+
+	/**
+	 * Hides the floating WPChill bubble on the content page: its header bell
+	 * shows the same notifications. Runs after WPChill enqueues the bubble.
+	 *
+	 * @param string $hook_suffix Current admin hook.
+	 * @return void
+	 */
+	public static function hide_notification_bubble( $hook_suffix ) {
+		if ( ! self::is_content_page_hook( $hook_suffix ) ) {
+			return;
+		}
+		\Modula_Admin_Assets::dequeue_wpchill_notification_bubble();
+	}
+
+	/**
+	 * @param string $hook_suffix Current admin hook.
+	 * @return bool Whether it is the content page.
+	 */
+	private static function is_content_page_hook( $hook_suffix ) {
+		return 'modula-gallery_page_' . Content_Page_Controller::PAGE_SLUG === $hook_suffix;
+	}
+
+	/**
 	 * @return bool
 	 */
 	private static function can_create_album() {
@@ -257,9 +309,13 @@ class Content_Page_Admin {
 	 * @return void
 	 */
 	public static function enqueue( $hook_suffix ) {
-		if ( 'modula-gallery_page_' . Content_Page_Controller::PAGE_SLUG !== $hook_suffix ) {
+		if ( ! self::is_content_page_hook( $hook_suffix ) ) {
 			return;
 		}
+
+		// Pro's preset and image license post types (Defaults, Image Licensing).
+		$presets  = self::pro_section_screen( 'modula-defaults' );
+		$licenses = self::pro_section_screen( 'modula-image-license' );
 
 		$scripts = \Modula\Scripts::get_instance();
 		$scripts->load_js_asset(
@@ -314,9 +370,16 @@ class Content_Page_Admin {
 					'upgradeUrl'            => defined( 'MODULA_PRO_STORE_UPGRADE_URL' ) ? MODULA_PRO_STORE_UPGRADE_URL : 'https://wp-modula.com/pricing',
 					'standaloneUpsellUrl'   => 'https://wp-modula.com/pricing/?utm_source=modula-lite&utm_medium=listing&utm_campaign=modula-standalone&utm_content=v3',
 					'extensionsAdminUrl'    => admin_url( 'edit.php?post_type=modula-gallery&page=modula-addons' ),
+					'presetsUrl'            => $presets['url'],
+					'presetsCount'          => $presets['count'],
+					'licensesUrl'           => $licenses['url'],
+					'licensesCount'         => $licenses['count'],
+					'sectionImagesUrl'      => MODULA_URL . 'assets/images/admin/content-sections/',
 				)
 			)
 		);
+
+		\Modula_Admin_Assets::add_notifications_icon( 'modula-gallery-listing', 'modulaContentPageNotifications' );
 
 		do_action( 'modula_gallery_listing_enqueue' );
 	}

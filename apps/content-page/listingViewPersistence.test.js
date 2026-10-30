@@ -31,7 +31,15 @@ describe('listingViewPersistence', () => {
 			perPage: 50,
 			titleField: 'gallery',
 			mediaField: 'preview',
+			section: 'all',
 		});
+	});
+
+	it('restores the saved content section', () => {
+		expect(mergePersistedListingView({ section: 'proofing' }).section).toBe(
+			'proofing'
+		);
+		expect(mergePersistedListingView({}).section).toBe('all');
 	});
 
 	it('restores layout, fields, sort, and perPage without search or filters', () => {

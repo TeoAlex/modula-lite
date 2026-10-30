@@ -24,6 +24,7 @@ export const PERSISTED_VIEW_KEYS = [
 	'layout',
 	'titleField',
 	'mediaField',
+	'section',
 ];
 
 /**
