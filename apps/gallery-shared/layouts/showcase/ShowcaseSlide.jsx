@@ -16,6 +16,9 @@ import { getItemTileViewModel } from '../../utils/galleryItemViewModel';
 import { mergeReactClassNameProps } from '../../utils/attributeUtils';
 import GalleryItemExpandableSocials from '../../components/social/GalleryItemExpandableSocials';
 
+// The editor's tile select hit (`GalleryPreviewItemAdminToolbar`).
+const ADMIN_SELECT_HIT_CLASS = 'modula-gallery-preview-item-admin__select-hit';
+
 /**
  * @param {unknown} styleValue
  * @return {Record<string, string>}
@@ -198,6 +201,18 @@ function ShowcaseSlide({
 			/>
 		);
 
+	/*
+	 * On the canvas the admin mount sits above the hit target, as on grid
+	 * tiles, so the selected tile's toolbar takes clicks. Its select hit
+	 * covers the slide; a click on it still moves the strip there. The
+	 * toolbar and trash leave the strip where it is.
+	 */
+	const onAdminMountClickCapture = (e) => {
+		if (e.target?.classList?.contains(ADMIN_SELECT_HIT_CLASS)) {
+			onSelect?.();
+		}
+	};
+
 	if (!vm) {
 		return null;
 	}
@@ -240,9 +255,6 @@ function ShowcaseSlide({
 					'modula-showcase__scale' + (isActive ? ' is-active' : '')
 				}
 			>
-				{isPreview ? (
-					<GalleryPreviewAdminToolbarSlot itemData={itemData} />
-				) : null}
 				<div className="modula-showcase__hover-media">
 					{img}
 					{hasOverlayChrome ? (
@@ -275,6 +287,18 @@ function ShowcaseSlide({
 					) : null}
 				</div>
 				{hitTarget}
+				{isPreview ? (
+					<div
+						className="modula-item-preview-admin-mount"
+						onClickCapture={onAdminMountClickCapture}
+					>
+						<div className="modula-item-preview-admin-mount__inner">
+							<GalleryPreviewAdminToolbarSlot
+								itemData={itemData}
+							/>
+						</div>
+					</div>
+				) : null}
 				{showExpandableSocials ? (
 					<GalleryItemExpandableSocials
 						itemId={item.id}
