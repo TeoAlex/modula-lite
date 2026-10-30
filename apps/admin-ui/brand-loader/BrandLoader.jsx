@@ -12,6 +12,7 @@
  * `assets/css/admin/takeover-boot.css`) before any JS runs, so it cannot
  * render this component; `BrandLoader.test.js` keeps the two in step.
  */
+import { useLayoutEffect, useRef } from '@wordpress/element';
 
 /**
  * One blade in the `-50 -50 100 100` view box, tip up; traced from
@@ -25,13 +26,38 @@ export const BRAND_MARK_BLADE_POINTS = '-14,-30 1.5,-46 19,-12';
 export const BRAND_MARK_BLADE_ANGLES = [0, 60, 120, 180, 240, 300];
 
 /**
+ * Runs the loader's animations on the page's clock (document timeline time 0)
+ * instead of from when this node was inserted. A load swaps the loader node
+ * several times (boot shell, settings, shell chunk); on one clock each new
+ * node picks up the motion where the last one was, rather than restarting.
+ * The boot shell's inline script does the same for its mark.
+ *
+ * @param {Element} node Loader root.
+ */
+export function alignBrandLoaderToPageClock(node) {
+	if (typeof node?.getAnimations !== 'function') {
+		return;
+	}
+	node.getAnimations({ subtree: true }).forEach((animation) => {
+		animation.startTime = 0;
+	});
+}
+
+/**
  * @param {Object} props
  * @param {string} [props.label] What loads ("Loading editor…"), for screen readers only.
  * @param {number} [props.size]  Mark size in px; the wordmark is half as tall.
  */
 export function BrandLoader({ label, size = 40 }) {
+	const rootRef = useRef(null);
+
+	// Before paint, so the first frame is already in phase.
+	useLayoutEffect(() => {
+		alignBrandLoaderToPageClock(rootRef.current);
+	}, []);
+
 	return (
-		<span className="modula-admin-brand-loader">
+		<span className="modula-admin-brand-loader" ref={rootRef}>
 			<svg
 				className="modula-admin-brand-loader__mark"
 				width={size}

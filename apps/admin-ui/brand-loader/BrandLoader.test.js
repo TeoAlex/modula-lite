@@ -13,6 +13,7 @@ import { existsSync, readFileSync } from 'fs';
 import { dirname, relative, resolve } from 'path';
 import { createElement, createRoot } from '@wordpress/element';
 import {
+	alignBrandLoaderToPageClock,
 	BrandLoader,
 	BRAND_MARK_BLADE_ANGLES,
 	BRAND_MARK_BLADE_POINTS,
@@ -162,6 +163,25 @@ describe('BrandLoader', () => {
 		).toBeNull();
 	});
 
+	it('runs its animations on the page clock from the first frame', () => {
+		const animations = [{ startTime: 1234 }, { startTime: 5678 }];
+		const getAnimations = jest.fn(() => animations);
+		Element.prototype.getAnimations = getAnimations;
+		try {
+			render({});
+		} finally {
+			delete Element.prototype.getAnimations;
+		}
+
+		expect(getAnimations).toHaveBeenCalledWith({ subtree: true });
+		expect(animations.map(({ startTime }) => startTime)).toEqual([0, 0]);
+	});
+
+	it('leaves environments without Web Animations alone', () => {
+		expect(() => alignBrandLoaderToPageClock(mount)).not.toThrow();
+		expect(() => alignBrandLoaderToPageClock(null)).not.toThrow();
+	});
+
 	it('takes its size in px, the wordmark half as tall', () => {
 		const loader = render({ size: 64 });
 		const mark = loader.querySelector('svg');
@@ -247,6 +267,12 @@ describe('BrandLoader and the boot shell', () => {
 		// The React side stops every animation under the admin-ui root.
 		expect(source('apps/admin-ui/root/_root.scss')).toMatch(
 			/prefers-reduced-motion: reduce[\s\S]*?animation: none !important;/
+		);
+	});
+
+	it('runs the boot loader on the same page clock', () => {
+		expect(php).toContain(
+			'if(r&&r.getAnimations){r.getAnimations({subtree:true}).forEach(function(n){n.startTime=0;});}'
 		);
 	});
 

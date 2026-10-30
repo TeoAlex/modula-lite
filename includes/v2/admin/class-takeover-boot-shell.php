@@ -101,9 +101,12 @@ class Takeover_Boot_Shell {
 		echo '</div>';
 		echo '</div>';
 
-		// Sync the mount attribute from the early <html> flag (set in admin_head).
+		// Sync the mount attribute from the early <html> flag (set in admin_head),
+		// and run the loader on the page's clock (startTime 0), as admin-ui's
+		// BrandLoader does: React swaps the loader node while the editor loads,
+		// and on one clock each new node continues the motion instead of restarting it.
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded strings.
-		echo '<script>(function(){var r=document.getElementById(' . wp_json_encode( $root_id ) . ');var a=document.documentElement.getAttribute(' . wp_json_encode( self::DOCUMENT_APPEARANCE_ATTR ) . ');if(r&&(a==="dark"||a==="light")){r.setAttribute("data-appearance",a);}})();</script>' . "\n";
+		echo '<script>(function(){var r=document.getElementById(' . wp_json_encode( $root_id ) . ');var a=document.documentElement.getAttribute(' . wp_json_encode( self::DOCUMENT_APPEARANCE_ATTR ) . ');if(r&&(a==="dark"||a==="light")){r.setAttribute("data-appearance",a);}if(r&&r.getAnimations){r.getAnimations({subtree:true}).forEach(function(n){n.startTime=0;});}})();</script>' . "\n";
 	}
 
 	/**
