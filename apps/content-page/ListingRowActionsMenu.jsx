@@ -1,7 +1,7 @@
 import { useState } from '@wordpress/element';
-import { __experimentalConfirmDialog as ConfirmDialog } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import {
+	Icon,
 	arrowRight,
 	backup,
 	copy,
@@ -14,17 +14,20 @@ import {
 	trash,
 	undo,
 } from '@wordpress/icons';
+import {
+	ConfirmDialog,
+	Menu,
+	MenuGroup,
+	MenuItem,
+	PlanBadge,
+	usePopoverClose,
+} from 'admin-ui';
 import { copyText } from 'admin-ui/copy-field/copyText';
 import { getContentPageConfig } from './config';
 import {
-	ListingDropdown,
-	ListingDropdownActionItem,
-	ListingDropdownDivider,
-	ListingDropdownIconToggle,
-} from './ListingDropdown';
-import {
 	getListingDestructiveConfirmButtonLabel,
 	getListingDestructiveConfirmMessage,
+	getListingDestructiveConfirmTitle,
 	isListingDestructiveConfirmAction,
 } from './listingDestructiveConfirm';
 import { getListingRowMenuGroups } from './listingRowActions';
@@ -47,6 +50,49 @@ const ACTION_ICONS = {
 	restore: undo,
 	'delete-permanently': trash,
 };
+
+/**
+ * The menu's groups. Items keep the menu open while their action runs
+ * (disabled meanwhile) and close it when it ends, so it lives inside the
+ * Menu, where `usePopoverClose` reaches it.
+ *
+ * @param {Object}                                                 props
+ * @param {Object}                                                 props.item
+ * @param {import('./listingRowActions').ListingRowActionDef[][]}  props.groups
+ * @param {boolean}                                                props.disabled
+ * @param {(actionId: string, close: () => void) => Promise<void>} props.onRun
+ */
+function RowActionItems({ item, groups, disabled, onRun }) {
+	const close = usePopoverClose();
+
+	return groups.map((group) => (
+		<MenuGroup key={group.map((action) => action.id).join('-')}>
+			{group.map((action) => {
+				const icon = ACTION_ICONS[action.id];
+				return (
+					<MenuItem
+						key={action.id}
+						icon={icon ? <Icon icon={icon} size={18} /> : null}
+						description={action.getDescription?.(item) || null}
+						badge={
+							action.showProBadge ? (
+								<PlanBadge plan="PRO" tone="outline" lock />
+							) : null
+						}
+						destructive={Boolean(action.isDestructive)}
+						disabled={disabled}
+						keepOpen
+						onSelect={() => {
+							void onRun(action.id, close);
+						}}
+					>
+						{action.getLabel(item)}
+					</MenuItem>
+				);
+			})}
+		</MenuGroup>
+	));
+}
 
 /**
  * @param {Object}                                                      props
@@ -73,6 +119,7 @@ export function ListingRowActionsMenu({
 	convertBetaGallery,
 	restoreClassicEditor,
 }) {
+	const [open, setOpen] = useState(false);
 	const [busyId, setBusyId] = useState(/** @type {string|null} */ (null));
 	const [pendingConfirm, setPendingConfirm] = useState(
 		/** @type {'trash'|'delete-permanently'|'restore-classic-editor'|null} */ (
@@ -92,20 +139,26 @@ export function ListingRowActionsMenu({
 		return null;
 	}
 
-	const runAction = async (actionId, onClose) => {
+	const runAction = async (actionId, close) => {
 		if (busyId || pendingConfirm || confirmBusy) {
 			return;
 		}
 
-		const def = groups.flat().find((entry) => entry.id === actionId);
-		if (!def) {
-			onClose();
+		// The menu closes first; the confirm returns focus to its trigger.
+		if (isListingDestructiveConfirmAction(actionId)) {
+			close();
+			setPendingConfirm(actionId);
 			return;
 		}
 
-		if (isListingDestructiveConfirmAction(actionId)) {
-			onClose();
-			setPendingConfirm(actionId);
+		// Apply preset opens Pro's modal dialog: the menu goes first.
+		if (actionId === 'apply-preset') {
+			close();
+			if (typeof applyListingPreset === 'function') {
+				await applyListingPreset([item]).catch(() => {
+					// The listing shell reports the outcome.
+				});
+			}
 			return;
 		}
 
@@ -159,18 +212,6 @@ export function ListingRowActionsMenu({
 						await duplicateListingRow(item);
 					}
 					break;
-				case 'apply-preset':
-					if (typeof applyListingPreset === 'function') {
-						// Close the ⋮ before opening the modal so outside-click
-						// from menu teardown does not cancel Apply preset.
-						setBusyId(null);
-						onClose();
-						await new Promise((resolve) => {
-							window.setTimeout(resolve, 0);
-						});
-						await applyListingPreset([item]);
-					}
-					break;
 				case 'restore':
 					if (typeof restoreListingRows === 'function') {
 						await restoreListingRows([item]);
@@ -183,7 +224,7 @@ export function ListingRowActionsMenu({
 			// Leave the user on the listing; toast comes later.
 		} finally {
 			setBusyId(null);
-			onClose();
+			close();
 		}
 	};
 
@@ -226,77 +267,49 @@ export function ListingRowActionsMenu({
 			onClick={(event) => event.stopPropagation()}
 			onMouseDown={(event) => event.stopPropagation()}
 		>
-			<ListingDropdown
-				className="modula-content-page-dropdown__menu--actions"
-				placement="bottom-start"
-				renderToggle={({ isOpen, onToggle }) => (
-					<ListingDropdownIconToggle
+			<Menu
+				open={open}
+				onOpenChange={setOpen}
+				label={__('Actions', 'modula-best-grid-gallery')}
+				align="end"
+				trigger={(triggerProps) => (
+					<button
+						type="button"
 						className="modula-content-page__row-actions-toggle"
-						icon={moreVertical}
-						label={__('Actions', 'modula-best-grid-gallery')}
-						isOpen={isOpen}
-						onToggle={onToggle}
-					/>
+						aria-label={__('Actions', 'modula-best-grid-gallery')}
+						{...triggerProps}
+					>
+						<Icon icon={moreVertical} size={20} />
+					</button>
 				)}
-				renderContent={({ onClose }) => (
-					<>
-						{groups.map((group, groupIndex) => (
-							<div
-								key={group.map((action) => action.id).join('-')}
-							>
-								{groupIndex > 0 ? (
-									<ListingDropdownDivider />
-								) : null}
-								{group.map((action) => {
-									const icon = ACTION_ICONS[action.id];
-									const description =
-										action.getDescription?.(item);
-									return (
-										<ListingDropdownActionItem
-											key={action.id}
-											icon={icon}
-											label={action.getLabel(item)}
-											description={description}
-											showProBadge={Boolean(
-												action.showProBadge
-											)}
-											isDestructive={Boolean(
-												action.isDestructive
-											)}
-											disabled={Boolean(
-												busyId || pendingConfirm
-											)}
-											onClick={() =>
-												runAction(action.id, onClose)
-											}
-										/>
-									);
-								})}
-							</div>
-						))}
-					</>
-				)}
-			/>
-			<ConfirmDialog
-				isOpen={Boolean(pendingConfirm)}
-				isBusy={confirmBusy}
-				confirmButtonText={
-					pendingConfirm
-						? getListingDestructiveConfirmButtonLabel(
-								pendingConfirm,
-								item
-							)
-						: undefined
-				}
-				onConfirm={() => {
-					void confirmDestructiveAction();
-				}}
-				onCancel={cancelDestructiveConfirm}
 			>
-				{pendingConfirm
-					? getListingDestructiveConfirmMessage(pendingConfirm, item)
-					: null}
-			</ConfirmDialog>
+				<RowActionItems
+					item={item}
+					groups={groups}
+					disabled={Boolean(busyId || pendingConfirm)}
+					onRun={runAction}
+				/>
+			</Menu>
+			{pendingConfirm ? (
+				<ConfirmDialog
+					open
+					busy={confirmBusy}
+					cancelOnOutsideClick
+					title={getListingDestructiveConfirmTitle(pendingConfirm)}
+					message={getListingDestructiveConfirmMessage(
+						pendingConfirm,
+						item
+					)}
+					confirmLabel={getListingDestructiveConfirmButtonLabel(
+						pendingConfirm,
+						item
+					)}
+					onConfirm={() => {
+						void confirmDestructiveAction();
+					}}
+					onCancel={cancelDestructiveConfirm}
+				/>
+			) : null}
 		</div>
 	);
 }

@@ -1,10 +1,6 @@
 import { useMemo, useState } from '@wordpress/element';
-import {
-	Button,
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- same ConfirmDialog as Clear trash / row actions
-	__experimentalConfirmDialog as ConfirmDialog,
-} from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
+import { Button, ConfirmDialog } from 'admin-ui';
 import { getListingBulkBarActions } from './listingBulkBar';
 
 /**
@@ -161,10 +157,15 @@ export function ListingSelectionBulkBar({
 				{actions.map((action) => (
 					<Button
 						key={action.id}
-						className={`modula-content-page__bulk-bar-action modula-content-page__bulk-bar-action--${action.id}`}
+						className={[
+							'modula-content-page__bulk-bar-action',
+							`modula-content-page__bulk-bar-action--${action.id}`,
+							action.isDestructive ? 'is-destructive' : '',
+						]
+							.filter(Boolean)
+							.join(' ')}
 						variant="secondary"
-						isDestructive={Boolean(action.isDestructive)}
-						isBusy={actionBusyId === action.id}
+						aria-busy={actionBusyId === action.id || undefined}
 						disabled={busy || Boolean(action.disabled)}
 						title={
 							action.disabled && action.disabledReason
@@ -186,19 +187,24 @@ export function ListingSelectionBulkBar({
 					</Button>
 				))}
 			</div>
-			<ConfirmDialog
-				isOpen={Boolean(pendingAction)}
-				isBusy={confirmBusy}
-				confirmButtonText={
-					pendingAction?.confirmButtonLabel || undefined
-				}
-				onConfirm={() => {
-					void confirmPending();
-				}}
-				onCancel={cancelConfirm}
-			>
-				{pendingAction?.confirmMessage || null}
-			</ConfirmDialog>
+			{pendingAction ? (
+				<ConfirmDialog
+					open
+					busy={confirmBusy}
+					cancelOnOutsideClick
+					// Convert removes nothing: it backs up and switches editors.
+					confirmVariant={
+						pendingAction.isDestructive ? 'danger' : 'primary'
+					}
+					title={pendingAction.confirmTitle || ''}
+					message={pendingAction.confirmMessage || ''}
+					confirmLabel={pendingAction.confirmButtonLabel || ''}
+					onConfirm={() => {
+						void confirmPending();
+					}}
+					onCancel={cancelConfirm}
+				/>
+			) : null}
 		</>
 	);
 }

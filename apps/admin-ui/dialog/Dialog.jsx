@@ -2,6 +2,7 @@ import { useId } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { CloseIcon } from '../icons/icons';
 import { focusTrapTarget } from '../notification-center/focusTrapTarget';
+import { isDialogBackdropClick } from './outsideClick';
 import { useModalDialog } from './useModalDialog';
 
 // Candidates for Tab inside the dialog; hidden ones are filtered out below.
@@ -53,17 +54,23 @@ function focusClose(dialog) {
  * then returns to where it was when the dialog opened (the button that
  * opened it).
  *
+ * `size="small"` is a short dialog that fits its content (a choice of a
+ * few buttons, a single field). With `closeOnOutsideClick` a click on the
+ * backdrop calls `onClose` too, unless `closeDisabled`.
+ *
  * @param {Object}                    props
  * @param {boolean}                   props.open
- * @param {Function}                  props.onClose         Close, Escape.
+ * @param {Function}                  props.onClose               Close, Escape.
  * @param {string}                    props.title
- * @param {import('react').ReactNode} [props.subtitle]      Under the title, e.g. "3 images · 1 modified".
- * @param {import('react').ReactNode} [props.headerContent] After the title, e.g. a TabList.
- * @param {import('react').ReactNode} [props.headerActions] At the right, before Close, e.g. a Columns menu.
- * @param {boolean}                   [props.closeDisabled] Disables Close while the caller cannot close (work in progress).
- * @param {string}                    [props.closeLabel]    Close's accessible name, e.g. "Close reorder"; "Close" by default.
+ * @param {import('react').ReactNode} [props.subtitle]            Under the title, e.g. "3 images · 1 modified".
+ * @param {import('react').ReactNode} [props.headerContent]       After the title, e.g. a TabList.
+ * @param {import('react').ReactNode} [props.headerActions]       At the right, before Close, e.g. a Columns menu.
+ * @param {boolean}                   [props.closeDisabled]       Disables Close while the caller cannot close (work in progress).
+ * @param {string}                    [props.closeLabel]          Close's accessible name, e.g. "Close reorder"; "Close" by default.
+ * @param {'large'|'small'}           [props.size]
+ * @param {boolean}                   [props.closeOnOutsideClick] A backdrop click calls `onClose`.
  * @param {string}                    [props.className]
- * @param {import('react').ReactNode} props.children        The body.
+ * @param {import('react').ReactNode} props.children              The body.
  */
 export function Dialog({
 	open,
@@ -74,6 +81,8 @@ export function Dialog({
 	headerActions = null,
 	closeDisabled = false,
 	closeLabel = __('Close', 'modula-best-grid-gallery'),
+	size = 'large',
+	closeOnOutsideClick = false,
 	className = '',
 	children,
 }) {
@@ -85,9 +94,15 @@ export function Dialog({
 	const titleId = `modula-admin-dialog-title-${useId()}`;
 
 	return (
+		// Escape is the keyboard's close; the click only adds the backdrop.
+		// eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
 		<dialog
 			ref={dialogRef}
-			className={['modula-admin-dialog', className]
+			className={[
+				'modula-admin-dialog',
+				'small' === size ? 'is-small' : '',
+				className,
+			]
 				.filter(Boolean)
 				.join(' ')}
 			aria-labelledby={titleId}
@@ -109,6 +124,18 @@ export function Dialog({
 				}
 			}}
 			onKeyDown={cycleTab}
+			onClick={(event) => {
+				if (
+					closeOnOutsideClick &&
+					!closeDisabled &&
+					isDialogBackdropClick(
+						event,
+						event.currentTarget.getBoundingClientRect()
+					)
+				) {
+					onClose();
+				}
+			}}
 		>
 			<div className="modula-admin-dialog__header">
 				<div className="modula-admin-dialog__heading">

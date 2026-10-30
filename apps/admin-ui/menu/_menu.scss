@@ -30,6 +30,12 @@
 	color: var(--modula-admin-ink-muted);
 }
 
+// Move to trash, Delete permanently: label and icon in the danger colour.
+.modula-admin-menu__item.is-destructive,
+.modula-admin-menu__item.is-destructive .modula-admin-menu__icon {
+	color: var(--modula-admin-danger);
+}
+
 .modula-admin-menu__label {
 	flex-grow: 1;
 

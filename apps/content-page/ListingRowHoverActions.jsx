@@ -1,11 +1,10 @@
 import { Fragment, useState } from '@wordpress/element';
-// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- the listing's ConfirmDialog until it moves onto admin-ui (content-page ticket 10)
-import { __experimentalConfirmDialog as ConfirmDialog } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { LockIcon } from 'admin-ui';
+import { ConfirmDialog, LockIcon } from 'admin-ui';
 import {
 	getListingDestructiveConfirmButtonLabel,
 	getListingDestructiveConfirmMessage,
+	getListingDestructiveConfirmTitle,
 	isListingDestructiveConfirmAction,
 } from './listingDestructiveConfirm';
 import { openListingBulkEditor } from './listingBulkEditor';
@@ -184,26 +183,26 @@ export function ListingRowHoverActions({
 					))}
 				</span>
 			) : null}
-			<ConfirmDialog
-				isOpen={Boolean(pendingConfirm)}
-				isBusy={confirmBusy}
-				confirmButtonText={
-					pendingConfirm
-						? getListingDestructiveConfirmButtonLabel(
-								pendingConfirm,
-								item
-							)
-						: undefined
-				}
-				onConfirm={() => {
-					void confirmDestructiveAction();
-				}}
-				onCancel={cancelDestructiveConfirm}
-			>
-				{pendingConfirm
-					? getListingDestructiveConfirmMessage(pendingConfirm, item)
-					: null}
-			</ConfirmDialog>
+			{pendingConfirm ? (
+				<ConfirmDialog
+					open
+					busy={confirmBusy}
+					cancelOnOutsideClick
+					title={getListingDestructiveConfirmTitle(pendingConfirm)}
+					message={getListingDestructiveConfirmMessage(
+						pendingConfirm,
+						item
+					)}
+					confirmLabel={getListingDestructiveConfirmButtonLabel(
+						pendingConfirm,
+						item
+					)}
+					onConfirm={() => {
+						void confirmDestructiveAction();
+					}}
+					onCancel={cancelDestructiveConfirm}
+				/>
+			) : null}
 		</>
 	);
 }

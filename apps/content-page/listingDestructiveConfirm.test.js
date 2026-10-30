@@ -7,6 +7,7 @@
 import {
 	getListingDestructiveConfirmButtonLabel,
 	getListingDestructiveConfirmMessage,
+	getListingDestructiveConfirmTitle,
 	isListingDestructiveConfirmAction,
 } from './listingDestructiveConfirm';
 
@@ -92,5 +93,18 @@ describe('listingDestructiveConfirm', () => {
 				row({ isBeta: true, hasClassicSettingsBackup: true })
 			)
 		).toBe('Restore classic editor');
+	});
+
+	it('titles each confirm with its verb as a question', () => {
+		expect(getListingDestructiveConfirmTitle('trash')).toBe(
+			'Move to trash?'
+		);
+		expect(getListingDestructiveConfirmTitle('delete-permanently')).toBe(
+			'Delete permanently?'
+		);
+		expect(
+			getListingDestructiveConfirmTitle('restore-classic-editor')
+		).toBe('Restore classic editor?');
+		expect(getListingDestructiveConfirmTitle('restore')).toBe('');
 	});
 });

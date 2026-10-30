@@ -322,10 +322,10 @@ class Content_Page_Admin {
 			'modula-gallery-listing',
 			'assets/js/admin/content-page'
 		);
+		// The page draws on admin-ui only; Pro's Bulk Editor enqueues wp-components itself.
 		$scripts->load_css_asset(
 			'modula-gallery-listing',
-			'assets/js/admin/content-page',
-			array( 'wp-components' )
+			'assets/js/admin/content-page'
 		);
 
 		/**

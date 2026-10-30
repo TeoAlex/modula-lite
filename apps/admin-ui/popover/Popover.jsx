@@ -135,16 +135,21 @@ export function usePopoverClose() {
  * `transform` would become its frame, so none of the editor's popover
  * hosts has one. The caller owns `open`.
  *
+ * A panel that opens on hover (the Content page's row preview) passes
+ * `focusOnOpen={false}`: focus stays where it is, so moving the pointer never
+ * moves it; Tab still reaches the panel's controls.
+ *
  * @param {Object}                    props
  * @param {boolean}                   props.open
- * @param {Function}                  props.onOpenChange Receives the next boolean.
- * @param {Function}                  props.trigger      Receives PopoverTriggerProps, returns the button.
- * @param {string}                    props.label        Panel name.
+ * @param {Function}                  props.onOpenChange  Receives the next boolean.
+ * @param {Function}                  props.trigger       Receives PopoverTriggerProps, returns the button.
+ * @param {string}                    props.label         Panel name.
  * @param {'dialog'|'menu'}           [props.role]
- * @param {'start'|'end'}             [props.align]      Panel edge lined up with the trigger.
- * @param {'bottom'|'top'}            [props.side]       The side it prefers (above for a trigger at the window's foot).
- * @param {Function}                  [props.onKeyDown]  Panel key handler (Menu's arrow keys).
- * @param {string}                    [props.className]  Added to the panel.
+ * @param {'start'|'end'}             [props.align]       Panel edge lined up with the trigger.
+ * @param {'bottom'|'top'}            [props.side]        The side it prefers (above for a trigger at the window's foot).
+ * @param {Function}                  [props.onKeyDown]   Panel key handler (Menu's arrow keys).
+ * @param {string}                    [props.className]   Added to the panel.
+ * @param {boolean}                   [props.focusOnOpen] Opening moves focus into the panel.
  * @param {import('react').ReactNode} props.children
  */
 export function Popover({
@@ -157,6 +162,7 @@ export function Popover({
 	side = 'bottom',
 	onKeyDown,
 	className = '',
+	focusOnOpen = true,
 	children,
 }) {
 	const anchorRef = useRef(null);
@@ -217,7 +223,7 @@ export function Popover({
 	// is hidden, and a hidden element cannot take focus.
 	const placed = placement !== null;
 	useEffect(() => {
-		if (!open || !placed) {
+		if (!open || !placed || !focusOnOpen) {
 			return;
 		}
 		const panel = panelRef.current;
@@ -229,7 +235,7 @@ export function Popover({
 			) ??
 			panel;
 		initial.focus();
-	}, [open, placed]);
+	}, [open, placed, focusOnOpen]);
 
 	useEffect(() => {
 		if (!open) {

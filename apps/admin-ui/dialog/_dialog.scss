@@ -102,3 +102,21 @@
 	flex-direction: column;
 	min-height: 0;
 }
+
+// A short dialog fits its content (a choice of a few buttons, one field).
+.modula-admin-dialog.is-small {
+	width: min(480px, calc(100vw - 32px));
+	height: auto;
+	max-height: calc(100vh - 64px);
+
+	.modula-admin-dialog__title {
+		font-size: var(--modula-admin-text-card-title);
+		font-weight: 600;
+	}
+
+	// No scroll container here: a menu inside may open past the body.
+	.modula-admin-dialog__body {
+		gap: 16px;
+		padding: 0 32px 28px;
+	}
+}

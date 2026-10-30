@@ -20,6 +20,27 @@ export function isListingDestructiveConfirmAction(actionId) {
 	);
 }
 
+/** @type {Record<ListingDestructiveConfirmAction, string>} */
+const CONFIRM_TITLES = {
+	trash: __('Move to trash?', 'modula-best-grid-gallery'),
+	'delete-permanently': __('Delete permanently?', 'modula-best-grid-gallery'),
+	'restore-classic-editor': __(
+		'Restore classic editor?',
+		'modula-best-grid-gallery'
+	),
+};
+
+/**
+ * The ConfirmDialog title: the control's verb as a question. Row and bulk
+ * confirms share it; the message carries the row or the count.
+ *
+ * @param {ListingDestructiveConfirmAction} actionId
+ * @return {string} Title, empty for an action that does not confirm.
+ */
+export function getListingDestructiveConfirmTitle(actionId) {
+	return CONFIRM_TITLES[actionId] ?? '';
+}
+
 /**
  * @param {ListingDestructiveConfirmAction} actionId
  * @param {Object}                          item

@@ -6,8 +6,6 @@ import {
 	useCallback,
 } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-// Toasts move onto admin-ui with the row actions and dialogs (content-page ticket 10).
-import { Snackbar } from '@wordpress/components';
 import { useQueryClient } from '@tanstack/react-query';
 import {
 	AdminUiRoot,
@@ -127,7 +125,8 @@ export default function ContentPageApp() {
 	const listingRef = useRef(null);
 	// A save whose listing refresh failed; its notice retries the refresh.
 	const [refreshFailure, setRefreshFailure] = useState(null);
-	const [savedToast, setSavedToast] = useState('');
+	// One toast for Quick edit saves, bulk Convert and Apply preset.
+	const [toastMessage, setToastMessage] = useState('');
 	const [refreshBusy, setRefreshBusy] = useState(false);
 	const [focusKey, setFocusKey] = useState(null);
 	const [selection, setSelection] = useState(/** @type {string[]} */ ([]));
@@ -139,8 +138,6 @@ export default function ContentPageApp() {
 			null
 		)
 	);
-	const [convertNotice, setConvertNotice] = useState('');
-	const [applyPresetNotice, setApplyPresetNotice] = useState('');
 	const { data, isLoading, isError, error, refetch } = useListingQuery(view);
 	const proExpiredTypeKeys = useMemo(
 		() => getProExpiredTypeKeys(config),
@@ -217,7 +214,7 @@ export default function ContentPageApp() {
 			return;
 		}
 		setRefreshFailure(null);
-		setSavedToast('');
+		setToastMessage('');
 		// Capture the edit session; query refreshes must not replace its draft.
 		// One panel at a time: another row's Quick Edit replaces this one.
 		setQuickEditItem(item);
@@ -234,7 +231,7 @@ export default function ContentPageApp() {
 						listingQuickEditItemKey(item)
 				);
 				setRefreshFailure(null);
-				setSavedToast(
+				setToastMessage(
 					getListingQuickEditSavedMessage({
 						item,
 						saved,
@@ -314,7 +311,7 @@ export default function ContentPageApp() {
 				if (feedback?.type === 'notice') {
 					setSelectionNotice(feedback.message);
 				} else if (feedback?.type === 'toast') {
-					setApplyPresetNotice(feedback.message);
+					setToastMessage(feedback.message);
 				}
 				if (!result || !(result.applied > 0)) {
 					return result;
@@ -331,7 +328,7 @@ export default function ContentPageApp() {
 					items,
 					postConvertBetaGallery
 				);
-				setConvertNotice(formatListingBulkConvertToast(result));
+				setToastMessage(formatListingBulkConvertToast(result));
 				if (!(result.converted > 0)) {
 					return result;
 				}
@@ -852,9 +849,14 @@ export default function ContentPageApp() {
 						)}
 					</div>
 				)}
+				<ListingSelectAllChooserDialog
+					options={selectAllChooserOptions}
+					onChoose={chooseSelectAll}
+					onCancel={cancelSelectAllChooser}
+				/>
 				<Toast
-					message={savedToast}
-					onDismiss={() => setSavedToast('')}
+					message={toastMessage}
+					onDismiss={() => setToastMessage('')}
 				/>
 			</AdminUiRoot>
 			<EditorChoiceModal
@@ -868,22 +870,6 @@ export default function ContentPageApp() {
 				onClose={dismissEditorChoice}
 				onChoose={handleEditorChoice}
 			/>
-			<ListingSelectAllChooserDialog
-				options={selectAllChooserOptions}
-				onChoose={chooseSelectAll}
-				onCancel={cancelSelectAllChooser}
-			/>
-			{convertNotice || applyPresetNotice ? (
-				<Snackbar
-					className="modula-content-page__convert-toast"
-					onRemove={() => {
-						setConvertNotice('');
-						setApplyPresetNotice('');
-					}}
-				>
-					{convertNotice || applyPresetNotice}
-				</Snackbar>
-			) : null}
 		</div>
 	);
 }

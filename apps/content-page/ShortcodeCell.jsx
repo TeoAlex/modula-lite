@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { Popover } from '@wordpress/components';
 import { Icon, check, chevronDown, copy } from '@wordpress/icons';
+import { Popover } from 'admin-ui';
 import { copyText } from 'admin-ui/copy-field/copyText';
 import { listingRowToFields } from './listingRowToFields';
 
@@ -149,88 +149,95 @@ export function ShortcodeCell({ item }) {
 							className="modula-content-page__shortcode-sep"
 							aria-hidden="true"
 						/>
-						<button
-							type="button"
-							className="modula-content-page__shortcode-icon-btn modula-content-page__shortcode-icon-btn--chevron"
-							aria-expanded={open}
-							aria-haspopup="menu"
-							aria-label={__(
-								'More shortcodes',
+						<Popover
+							open={open}
+							onOpenChange={setOpen}
+							label={__(
+								'Additional shortcodes',
 								'modula-best-grid-gallery'
 							)}
-							onClick={() => setOpen((value) => !value)}
+							align="end"
+							className="modula-content-page__shortcode-popover"
+							trigger={(triggerProps) => (
+								<button
+									type="button"
+									className="modula-content-page__shortcode-icon-btn modula-content-page__shortcode-icon-btn--chevron"
+									aria-label={__(
+										'More shortcodes',
+										'modula-best-grid-gallery'
+									)}
+									{...triggerProps}
+								>
+									<Icon
+										icon={chevronDown}
+										size={16}
+										className={
+											open
+												? 'modula-content-page__shortcode-chevron is-open'
+												: 'modula-content-page__shortcode-chevron'
+										}
+										aria-hidden="true"
+									/>
+								</button>
+							)}
 						>
-							<Icon
-								icon={chevronDown}
-								size={16}
-								className={
-									open
-										? 'modula-content-page__shortcode-chevron is-open'
-										: 'modula-content-page__shortcode-chevron'
-								}
-								aria-hidden="true"
+							<ExtraShortcodeRows
+								rows={extraRows}
+								copiedId={copiedId}
+								onCopy={copyCode}
 							/>
-						</button>
+						</Popover>
 					</>
 				) : null}
 			</div>
-			{open && hasExtraShortcodes ? (
-				<Popover
-					anchor={wrapRef.current}
-					placement="bottom-end"
-					offset={6}
-					focusOnMount={false}
-					onFocusOutside={() => setOpen(false)}
-					onClose={() => setOpen(false)}
-					className="modula-content-page__shortcode-popover"
+		</div>
+	);
+}
+
+/**
+ * The extra shortcodes (album, standalone…) in the chevron's popover, each
+ * with its label and a copy button.
+ *
+ * @param {Object}                             props
+ * @param {Array<Object>}                      props.rows
+ * @param {string|null}                        props.copiedId
+ * @param {(code: string, id: string) => void} props.onCopy
+ */
+function ExtraShortcodeRows({ rows, copiedId, onCopy }) {
+	return (
+		<div className="modula-content-page__shortcode-menu">
+			{rows.map((row) => (
+				<div
+					key={row.id}
+					className="modula-content-page__shortcode-menu-row"
 				>
-					<div
-						className="modula-content-page__shortcode-menu"
-						role="menu"
-						aria-label={__(
-							'Additional shortcodes',
-							'modula-best-grid-gallery'
-						)}
-					>
-						{extraRows.map((row) => (
-							<div
-								key={row.id}
-								className="modula-content-page__shortcode-menu-row"
-								role="none"
-							>
-								{row.label ? (
-									<div className="modula-content-page__shortcode-menu-label">
-										{row.label}
-									</div>
-								) : null}
-								<div className="modula-content-page__shortcode-menu-field">
-									<code className="modula-content-page__shortcode-menu-code">
-										{row.code}
-									</code>
-									<CopyShortcodeButton
-										code={row.code}
-										id={row.id}
-										copiedId={copiedId}
-										onCopy={copyCode}
-										ariaLabel={sprintf(
-											/* translators: %s: shortcode type label */
-											__(
-												'Copy %s shortcode',
-												'modula-best-grid-gallery'
-											),
-											row.label ||
-												__(
-													'shortcode',
-													'modula-best-grid-gallery'
-												)
-										)}
-									/>
-								</div>
-							</div>
-						))}
+					{row.label ? (
+						<div className="modula-content-page__shortcode-menu-label">
+							{row.label}
+						</div>
+					) : null}
+					<div className="modula-content-page__shortcode-menu-field">
+						<code className="modula-content-page__shortcode-menu-code">
+							{row.code}
+						</code>
+						<CopyShortcodeButton
+							code={row.code}
+							id={row.id}
+							copiedId={copiedId}
+							onCopy={onCopy}
+							ariaLabel={sprintf(
+								/* translators: %s: shortcode type label */
+								__(
+									'Copy %s shortcode',
+									'modula-best-grid-gallery'
+								),
+								row.label ||
+									__('shortcode', 'modula-best-grid-gallery')
+							)}
+						/>
 					</div>
-				</Popover>
-			) : null}
+				</div>
+			))}
 		</div>
 	);
 }

@@ -49,6 +49,13 @@ export function getListingBulkConvertConfirmMessage(count) {
 }
 
 /**
+ * @return {string} Confirm title.
+ */
+export function getListingBulkConvertConfirmTitle() {
+	return __('Convert to new editor?', 'modula-best-grid-gallery');
+}
+
+/**
  * @return {string} Confirm button label.
  */
 export function getListingBulkConvertConfirmButtonLabel() {

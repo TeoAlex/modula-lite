@@ -76,15 +76,6 @@ async function openListing(
 	Object.assign(rows[1], secondRow);
 	await page.route('https://modula.test/**', async (route) => {
 		const url = new URL(route.request().url());
-		if (url.pathname === '/wp-components.css') {
-			return route.fulfill({
-				path: path.resolve(
-					__dirname,
-					'../../../node_modules/@wordpress/components/build-style/style.css'
-				),
-				contentType: 'text/css; charset=utf-8',
-			});
-		}
 		if (url.pathname.startsWith('/assets/')) {
 			const name = path.basename(url.pathname);
 			return route.fulfill({
@@ -155,7 +146,7 @@ async function openListing(
 		};
 		return route.fulfill({
 			contentType: 'text/html',
-			body: `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/wp-components.css">${css.map((name) => `<link rel="stylesheet" href="/assets/${name}">`).join('')}<style>body{margin:0;background:#f0f0f1;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}</style></head><body><div id="modula-gallery-listing-root"></div><script>window.modulaListingTestLocale=${JSON.stringify(locale)};window.modulaGalleryListing=${JSON.stringify(bootstrap)};${Object.entries(
+			body: `<!doctype html><html><head><meta charset="utf-8">${css.map((name) => `<link rel="stylesheet" href="/assets/${name}">`).join('')}<style>body{margin:0;background:#f0f0f1;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}</style></head><body><div id="modula-gallery-listing-root"></div><script>window.modulaListingTestLocale=${JSON.stringify(locale)};window.modulaGalleryListing=${JSON.stringify(bootstrap)};${Object.entries(
 				globals
 			)
 				.map(
@@ -834,8 +825,10 @@ test('New from preset arrows list presets, mark the default and keep the main cl
 	await dialog
 		.getByRole('button', { name: 'New editor: choose a starting preset' })
 		.click();
-	const menu = page.locator('.modula-editor-choice-modal__start-menu');
-	await expect(menu.getByText('New editor: start from')).toBeVisible();
+	const menu = page.getByRole('menu', { name: 'New editor: start from' });
+	await expect(
+		menu.getByRole('group', { name: 'New editor: start from' })
+	).toBeVisible();
 	await expect(
 		menu.getByRole('menuitem', { name: /^Portfolio grid/ })
 	).toContainText('Default · 3 columns · 15px');
@@ -850,10 +843,15 @@ test('New from preset arrows list presets, mark the default and keep the main cl
 	).toBeVisible();
 	await capture(page, 'new-from-preset-menu');
 
-	// Esc closes the menu first; the modal stays open.
+	// Esc closes the menu first and returns focus to its arrow; the modal stays open.
 	await page.keyboard.press('Escape');
 	await expect(menu).toHaveCount(0);
 	await expect(dialog).toBeVisible();
+	await expect(
+		dialog.getByRole('button', {
+			name: 'New editor: choose a starting preset',
+		})
+	).toBeFocused();
 
 	const url = await createUrlAfter(page, () =>
 		dialog.getByRole('button', { name: 'Try the new editor' }).click()
@@ -893,7 +891,7 @@ for (const [label, pick, expected] of [
 		await dialog.getByRole('button', { name: pick.arrow }).click();
 		const url = await createUrlAfter(page, () =>
 			page
-				.locator('.modula-editor-choice-modal__start-menu')
+				.getByRole('menu')
 				.getByRole('menuitem', { name: pick.item })
 				.click()
 		);
@@ -1710,4 +1708,226 @@ test('09: without Pro there is no banner and no badge', async ({ page }) => {
 	await expect(licenseBanner(page)).toHaveCount(0);
 	await expect(proExpiredBadge(page, 'City lights')).toHaveCount(0);
 	expect(requests).toEqual([]);
+});
+
+/**
+ * Records trash and delete requests to the gallery and album REST routes
+ * (apiFetch sends DELETE as POST with a method override). With `hold`, each
+ * answer waits until `release()` is called.
+ *
+ * @param {import('@playwright/test').Page} page      Page.
+ * @param {{ hold?: boolean }}              [options] Hold the answers.
+ * @return {Promise<{ requests: Array<{ path: string, force: boolean }>, release: () => void }>} Recorded requests.
+ */
+async function lifecycleRequests(page, { hold = false } = {}) {
+	const requests = [];
+	let release = () => {};
+	const released = hold
+		? new Promise((resolve) => {
+				release = resolve;
+			})
+		: Promise.resolve();
+	await page.route(
+		/\/wp-json\/wp\/v2\/modula-(gallery|album)\/\d+/,
+		async (route) => {
+			const request = route.request();
+			const method =
+				request.headers()['x-http-method-override'] || request.method();
+			if ('DELETE' !== method) {
+				return route.fallback();
+			}
+			const url = new URL(request.url());
+			requests.push({
+				path: url.pathname,
+				force: 'true' === url.searchParams.get('force'),
+			});
+			await released;
+			return route.fulfill({ json: { deleted: true } });
+		}
+	);
+	return { requests, release: () => release() };
+}
+
+/**
+ * @param {import('@playwright/test').Page} page  Page.
+ * @param {string}                          title The row's title as listed.
+ * @return {import('@playwright/test').Locator} The row's ⋮ button.
+ */
+function rowActionsButton(page, title) {
+	return page
+		.getByRole('row')
+		.filter({ has: page.getByRole('link', { name: title, exact: true }) })
+		.getByRole('button', { name: 'Actions', exact: true });
+}
+
+test('10: the ⋮ menu is an admin-ui menu: its groups, the View on site PRO badge, arrow keys and Escape', async ({
+	page,
+}) => {
+	await openListing(page, {
+		config: {
+			extensionEntitlements: {
+				'modula-standalone': { available: false, enabled: false },
+			},
+		},
+	});
+	const trigger = rowActionsButton(page, 'City lights');
+	await trigger.click();
+	const menu = page.getByRole('menu', { name: 'Actions' });
+	await expect(menu).toBeVisible();
+	await expect(menu.getByRole('group')).toHaveCount(3);
+	await expect(menu.getByRole('menuitem').first()).toBeFocused();
+	await expect(
+		menu.getByRole('menuitem', { name: /^View on site/ })
+	).toContainText('PRO');
+	await page.keyboard.press('ArrowDown');
+	await expect(menu.getByRole('menuitem').nth(1)).toBeFocused();
+	await capture(page, 'row-actions-menu');
+	await page.keyboard.press('Escape');
+	await expect(menu).toHaveCount(0);
+	await expect(trigger).toBeFocused();
+});
+
+test('10: Move to trash asks first; Escape and an outside click cancel; the confirm stays busy until the request ends', async ({
+	page,
+}) => {
+	await openListing(page);
+	const lifecycle = await lifecycleRequests(page, { hold: true });
+	const trigger = rowActionsButton(page, 'City lights');
+	const confirm = page.getByRole('dialog', { name: 'Move to trash?' });
+	const openConfirm = async () => {
+		await trigger.click();
+		await page
+			.getByRole('menu', { name: 'Actions' })
+			.getByRole('menuitem', { name: 'Move to trash' })
+			.click();
+		await expect(page.getByRole('menu')).toHaveCount(0);
+		await expect(confirm).toBeVisible();
+	};
+
+	await openConfirm();
+	await expect(confirm).toContainText('Move this gallery to the trash?');
+	await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+	await page.keyboard.press('Escape');
+	await expect(confirm).toHaveCount(0);
+	await expect(trigger).toBeFocused();
+
+	await openConfirm();
+	// The backdrop: outside the dialog's box.
+	await page.mouse.click(4, 4);
+	await expect(confirm).toHaveCount(0);
+	expect(lifecycle.requests).toEqual([]);
+
+	await openConfirm();
+	await capture(page, 'row-trash-confirm');
+	await confirm.getByRole('button', { name: 'Move to trash' }).click();
+	await expect(
+		confirm.getByRole('button', { name: 'Move to trash' })
+	).toBeDisabled();
+	await expect(
+		confirm.getByRole('button', { name: 'Cancel' })
+	).toBeDisabled();
+	await page.keyboard.press('Escape');
+	await page.mouse.click(4, 4);
+	await expect(confirm).toBeVisible();
+	lifecycle.release();
+	await expect(confirm).toHaveCount(0);
+	expect(lifecycle.requests).toEqual([
+		{ path: '/wp-json/wp/v2/modula-gallery/101', force: false },
+	]);
+});
+
+test('10: the bulk bar trashes a mixed selection after a confirm with the count', async ({
+	page,
+}) => {
+	await openListing(page, { listing: contentListing() });
+	const lifecycle = await lifecycleRequests(page);
+	await page.getByRole('checkbox', { name: 'Select City lights' }).check();
+	await page
+		.getByRole('checkbox', { name: 'Select Summer collection' })
+		.check();
+	const bar = page.getByRole('toolbar', { name: 'Listing selection' });
+	await bar.getByRole('button', { name: 'Move to trash' }).click();
+	const confirm = page.getByRole('dialog', { name: 'Move to trash?' });
+	await expect(confirm).toContainText('Move 2 items to the trash?');
+	await capture(page, 'bulk-trash-confirm');
+	await confirm.getByRole('button', { name: 'Move to trash' }).click();
+	await expect(confirm).toHaveCount(0);
+	expect(lifecycle.requests).toEqual([
+		{ path: '/wp-json/wp/v2/modula-gallery/101', force: false },
+		{ path: '/wp-json/wp/v2/modula-album/102', force: false },
+	]);
+	await expect(bar).toHaveCount(0);
+});
+
+test('10: Clear trash confirms with the deletable count and deletes them permanently', async ({
+	page,
+}) => {
+	const trashRows = [
+		{ id: 201, type: 'gallery', status: 'trash', canDelete: true },
+		{ id: 202, type: 'album', status: 'trash', canDelete: true },
+		{ id: 203, type: 'gallery', status: 'trash', canDelete: false },
+	];
+	const listed = contentListing();
+	await openListing(page, {
+		listing: async (route, rows, url) => {
+			if ('100' !== url.searchParams.get('per_page')) {
+				return listed(route, rows, url);
+			}
+			await route.fulfill({
+				json: {
+					rows: trashRows,
+					pagination: { total: 3, pages: 1, page: 1, perPage: 100 },
+				},
+			});
+			return true;
+		},
+	});
+	const lifecycle = await lifecycleRequests(page, { hold: true });
+	await statusSegment(page, 'Trash').click();
+	await page.getByRole('button', { name: 'Clear trash' }).click();
+	const confirm = page.getByRole('dialog', { name: 'Clear trash?' });
+	await expect(confirm).toContainText(
+		'Permanently delete 2 items from the trash? This cannot be undone.'
+	);
+	await confirm.getByRole('button', { name: 'Clear trash' }).click();
+	await expect(
+		confirm.getByRole('button', { name: 'Clear trash' })
+	).toBeDisabled();
+	lifecycle.release();
+	await expect(confirm).toHaveCount(0);
+	expect(lifecycle.requests).toEqual([
+		{ path: '/wp-json/wp/v2/modula-gallery/201', force: true },
+		{ path: '/wp-json/wp/v2/modula-album/202', force: true },
+	]);
+});
+
+test('10: the select-all chooser is a dialog: Galleries selects the galleries; Escape and an outside click cancel', async ({
+	page,
+}) => {
+	await openListing(page, { listing: contentListing() });
+	const selectAll = page.getByRole('checkbox', { name: 'Select all' });
+	const chooser = page.getByRole('dialog', { name: 'Select on this page' });
+
+	await selectAll.check();
+	await expect(chooser).toBeVisible();
+	await capture(page, 'select-all-chooser');
+	await page.keyboard.press('Escape');
+	await expect(chooser).toHaveCount(0);
+	await expect(
+		page.getByRole('checkbox', { name: 'Select City lights' })
+	).not.toBeChecked();
+
+	await selectAll.check();
+	await page.mouse.click(4, 4);
+	await expect(chooser).toHaveCount(0);
+
+	await selectAll.check();
+	await chooser.getByRole('button', { name: 'Galleries' }).click();
+	await expect(chooser).toHaveCount(0);
+	await expect(
+		page.getByRole('checkbox', { name: 'Select City lights' })
+	).toBeChecked();
+	await expect(
+		page.getByRole('checkbox', { name: 'Select Summer collection' })
+	).not.toBeChecked();
 });

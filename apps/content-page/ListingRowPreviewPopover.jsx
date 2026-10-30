@@ -1,13 +1,7 @@
-import {
-	useCallback,
-	useEffect,
-	useId,
-	useRef,
-	useState,
-} from '@wordpress/element';
-import { Popover } from '@wordpress/components';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { Icon, arrowRight, chevronRight, columns } from '@wordpress/icons';
 import { __, sprintf } from '@wordpress/i18n';
+import { Popover } from 'admin-ui';
 import { canShowListingRowPreview } from './listingRowPreviewPath';
 import { listingRowFromPreviewMember } from './listingBetaEditorPrompt';
 import { decodeListingTitle } from './listingRowToFields';
@@ -63,8 +57,6 @@ export function ListingRowPreviewTrigger({
 	className = '',
 	requestGalleryEdit,
 }) {
-	const triggerId = useId();
-	const rootRef = useRef(/** @type {HTMLSpanElement|null} */ (null));
 	const openTimerRef = useRef(/** @type {number|null} */ (null));
 	const closeTimerRef = useRef(/** @type {number|null} */ (null));
 	const [open, setOpen] = useState(false);
@@ -126,9 +118,10 @@ export function ListingRowPreviewTrigger({
 		}
 	};
 
-	return (
+	// Hover, focus and touch open it, not a click: the trigger keeps its
+	// own handlers and takes only the popup's ARIA from the Popover.
+	const renderTrigger = (triggerProps) => (
 		<span
-			ref={rootRef}
 			className={[
 				'modula-content-page__row-preview-trigger',
 				className,
@@ -136,6 +129,8 @@ export function ListingRowPreviewTrigger({
 			]
 				.filter(Boolean)
 				.join(' ')}
+			aria-expanded={triggerProps['aria-expanded']}
+			aria-controls={triggerProps['aria-controls']}
 			onMouseEnter={scheduleOpen}
 			onMouseLeave={scheduleClose}
 			onFocus={scheduleOpen}
@@ -161,64 +156,58 @@ export function ListingRowPreviewTrigger({
 			}}
 		>
 			{children}
-			{open ? (
-				<Popover
-					anchor={rootRef.current}
-					placement="bottom-start"
-					offset={8}
-					focusOnMount={false}
-					onFocusOutside={close}
-					className="modula-content-page-row-preview__popover"
-				>
-					<div
-						className="modula-content-page-row-preview"
-						id={`modula-content-page-row-preview-${triggerId}`}
-						role="dialog"
-						aria-label={
-							item.type === 'album'
-								? __(
-										'Galleries in this album',
-										'modula-best-grid-gallery'
-									)
-								: __(
-										'Items in this gallery',
-										'modula-best-grid-gallery'
-									)
-						}
-						onMouseEnter={cancelClose}
-						onMouseLeave={scheduleClose}
-					>
-						{previewQuery.isLoading ? (
-							<p className="modula-content-page-row-preview__loading">
-								{__('Loading…', 'modula-best-grid-gallery')}
-							</p>
-						) : null}
-						{previewQuery.isError ? (
-							<p className="modula-content-page-row-preview__error">
-								{__(
-									'Could not load preview.',
-									'modula-best-grid-gallery'
-								)}
-							</p>
-						) : null}
-						{previewQuery.data?.type === 'album' ? (
-							<AlbumPreviewBody
-								data={previewQuery.data}
-								item={item}
-								requestGalleryEdit={requestGalleryEdit}
-							/>
-						) : null}
-						{previewQuery.data?.type === 'gallery' ? (
-							<GalleryPreviewBody
-								data={previewQuery.data}
-								item={item}
-								requestGalleryEdit={requestGalleryEdit}
-							/>
-						) : null}
-					</div>
-				</Popover>
-			) : null}
 		</span>
+	);
+
+	return (
+		<Popover
+			open={open}
+			onOpenChange={(next) => (next ? openNow() : close())}
+			trigger={renderTrigger}
+			label={
+				item.type === 'album'
+					? __('Galleries in this album', 'modula-best-grid-gallery')
+					: __('Items in this gallery', 'modula-best-grid-gallery')
+			}
+			focusOnOpen={false}
+			className="modula-content-page-row-preview__popover"
+		>
+			{/* eslint-disable-next-line jsx-a11y/no-static-element-interactions -- pointer or focus on the panel keeps it open */}
+			<div
+				className="modula-content-page-row-preview"
+				onMouseEnter={cancelClose}
+				onMouseLeave={scheduleClose}
+				onFocus={cancelClose}
+			>
+				{previewQuery.isLoading ? (
+					<p className="modula-content-page-row-preview__loading">
+						{__('Loading…', 'modula-best-grid-gallery')}
+					</p>
+				) : null}
+				{previewQuery.isError ? (
+					<p className="modula-content-page-row-preview__error">
+						{__(
+							'Could not load preview.',
+							'modula-best-grid-gallery'
+						)}
+					</p>
+				) : null}
+				{previewQuery.data?.type === 'album' ? (
+					<AlbumPreviewBody
+						data={previewQuery.data}
+						item={item}
+						requestGalleryEdit={requestGalleryEdit}
+					/>
+				) : null}
+				{previewQuery.data?.type === 'gallery' ? (
+					<GalleryPreviewBody
+						data={previewQuery.data}
+						item={item}
+						requestGalleryEdit={requestGalleryEdit}
+					/>
+				) : null}
+			</div>
+		</Popover>
 	);
 }
 

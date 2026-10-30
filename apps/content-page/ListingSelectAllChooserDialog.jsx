@@ -1,5 +1,5 @@
-import { Button, Modal } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
+import { Button, Dialog } from 'admin-ui';
 
 /**
  * Header select-all chooser: Galleries / Albums / All (mixed empty page).
@@ -12,9 +12,6 @@ import { __ } from '@wordpress/i18n';
  */
 export function ListingSelectAllChooserDialog({ options, onChoose, onCancel }) {
 	const open = Array.isArray(options) && options.length > 0;
-	if (!open) {
-		return null;
-	}
 
 	const labelFor = (choice) => {
 		if (choice === 'gallery') {
@@ -27,9 +24,12 @@ export function ListingSelectAllChooserDialog({ options, onChoose, onCancel }) {
 	};
 
 	return (
-		<Modal
+		<Dialog
+			open={open}
+			onClose={onCancel}
 			title={__('Select on this page', 'modula-best-grid-gallery')}
-			onRequestClose={onCancel}
+			size="small"
+			closeOnOutsideClick
 			className="modula-content-page__select-all-chooser"
 		>
 			<p className="modula-content-page__select-all-chooser-copy">
@@ -39,7 +39,10 @@ export function ListingSelectAllChooserDialog({ options, onChoose, onCancel }) {
 				)}
 			</p>
 			<div className="modula-content-page__select-all-chooser-actions">
-				{options.map((choice) => (
+				<Button variant="ghost" onClick={onCancel}>
+					{__('Cancel', 'modula-best-grid-gallery')}
+				</Button>
+				{(options || []).map((choice) => (
 					<Button
 						key={choice}
 						variant={choice === 'all' ? 'primary' : 'secondary'}
@@ -48,10 +51,7 @@ export function ListingSelectAllChooserDialog({ options, onChoose, onCancel }) {
 						{labelFor(choice)}
 					</Button>
 				))}
-				<Button variant="tertiary" onClick={onCancel}>
-					{__('Cancel', 'modula-best-grid-gallery')}
-				</Button>
 			</div>
-		</Modal>
+		</Dialog>
 	);
 }

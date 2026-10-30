@@ -405,7 +405,7 @@ A listing toolbar action that permanently deletes every trashed gallery and albu
 _Avoid_: Delete permanently (that is one row or listing selection), Empty Trash (WP core posts list label), listing bulk bar
 
 **Listing dropdown**:
-Shared popover menu shell for listing row actions and New from preset (trigger, panel, action items), until those move onto admin-ui menus. The toolbar's Sort and the column filters are admin-ui menus.
+Retired name for the popover shell the listing row actions and New from preset used. Every menu on the Content page is now an admin-ui Menu: the ⋮ row actions, New from preset, Sort, the column filters, rows per page.
 _Avoid_: MenuSelect, DataViews default row menu, `@wordpress/components` SelectControl
 
 **Shortcode cell**:

@@ -9,6 +9,7 @@ import {
 	filterDeletableTrashRows,
 	getClearTrashConfirmButtonLabel,
 	getClearTrashConfirmMessage,
+	getClearTrashConfirmTitle,
 	shouldShowClearTrash,
 	shouldShowClearTrashForView,
 } from './listingClearTrash';
@@ -67,6 +68,7 @@ describe('listingClearTrash', () => {
 
 	it('uses Clear trash as the confirm verb', () => {
 		expect(getClearTrashConfirmButtonLabel()).toBe('Clear trash');
+		expect(getClearTrashConfirmTitle()).toBe('Clear trash?');
 	});
 
 	it('pages through the trash listing without search or column filters', async () => {

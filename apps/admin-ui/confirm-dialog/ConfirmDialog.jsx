@@ -1,6 +1,7 @@
 import { useId } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Button } from '../button/Button';
+import { isDialogBackdropClick } from '../dialog/outsideClick';
 import { useModalDialog } from '../dialog/useModalDialog';
 
 /**
@@ -28,17 +29,21 @@ function focusCancel(dialog) {
  * While the action runs (`busy`), the buttons are disabled and Escape does
  * nothing; the caller closes the dialog when the action ends.
  *
+ * With `cancelOnOutsideClick` a click on the backdrop cancels too (the
+ * Content page's destructive confirms), except while busy.
+ *
  * @param {Object}                    props
  * @param {boolean}                   props.open
- * @param {string}                    props.title            Question, e.g. "Turn off Password Protect?".
- * @param {import('react').ReactNode} props.message          What the action removes.
- * @param {string}                    props.confirmLabel     Names the action ("Turn off").
+ * @param {string}                    props.title                  Question, e.g. "Turn off Password Protect?".
+ * @param {import('react').ReactNode} props.message                What the action removes.
+ * @param {string}                    props.confirmLabel           Names the action ("Turn off").
  * @param {Function}                  props.onConfirm
- * @param {Function}                  props.onCancel         Cancel, Escape.
+ * @param {Function}                  props.onCancel               Cancel, Escape.
  * @param {'danger'|'primary'}        [props.confirmVariant]
- * @param {string}                    [props.secondaryLabel] Names a second, narrower action.
+ * @param {string}                    [props.secondaryLabel]       Names a second, narrower action.
  * @param {Function}                  [props.onSecondary]
- * @param {boolean}                   [props.busy]           The action is running.
+ * @param {boolean}                   [props.busy]                 The action is running.
+ * @param {boolean}                   [props.cancelOnOutsideClick] A backdrop click cancels.
  */
 export function ConfirmDialog({
 	open,
@@ -51,6 +56,7 @@ export function ConfirmDialog({
 	secondaryLabel = '',
 	onSecondary,
 	busy = false,
+	cancelOnOutsideClick = false,
 }) {
 	const { dialogRef, onClose } = useModalDialog(open, onCancel, focusCancel);
 	const id = useId();
@@ -58,6 +64,8 @@ export function ConfirmDialog({
 	const messageId = `modula-admin-confirm-message-${id}`;
 
 	return (
+		// Escape is the keyboard's cancel; the click only adds the backdrop.
+		// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
 		<dialog
 			ref={dialogRef}
 			className="modula-admin-confirm"
@@ -70,6 +78,18 @@ export function ConfirmDialog({
 				}
 			}}
 			onClose={onClose}
+			onClick={(event) => {
+				if (
+					cancelOnOutsideClick &&
+					!busy &&
+					isDialogBackdropClick(
+						event,
+						event.currentTarget.getBoundingClientRect()
+					)
+				) {
+					onCancel();
+				}
+			}}
 		>
 			<h2 id={titleId} className="modula-admin-confirm__title">
 				{title}

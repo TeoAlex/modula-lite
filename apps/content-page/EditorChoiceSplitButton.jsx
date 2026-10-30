@@ -1,11 +1,7 @@
+import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Icon, chevronDown } from '@wordpress/icons';
-import {
-	ListingDropdown,
-	ListingDropdownActionItem,
-	ListingDropdownDivider,
-	ListingDropdownSectionLabel,
-} from './ListingDropdown';
+import { AdminUiRoot, Menu, MenuGroup, MenuItem } from 'admin-ui';
 import { navigateAdminHref } from './completeEditorChoice';
 import { BLANK_START } from './listingCreateGalleryUrl';
 
@@ -51,6 +47,8 @@ export function EditorChoiceSplitButton({
 	settingsUrl = '',
 	onChoose,
 }) {
+	const [open, setOpen] = useState(false);
+
 	return (
 		<div className="modula-editor-choice-modal__split">
 			<button
@@ -60,73 +58,65 @@ export function EditorChoiceSplitButton({
 			>
 				{children}
 			</button>
-			<ListingDropdown
-				className="modula-editor-choice-modal__start-menu"
-				placement="top-end"
-				renderToggle={({ isOpen, onToggle }) => (
-					<button
-						type="button"
-						className={`${className} modula-editor-choice-modal__split-arrow`}
-						onClick={onToggle}
-						aria-expanded={isOpen}
-						aria-haspopup="menu"
-						aria-label={arrowLabel}
-					>
-						<Icon
-							icon={chevronDown}
-							size={18}
-							fill="currentColor"
-						/>
-					</button>
-				)}
-				renderContent={({ onClose }) => {
-					const closeThen = (action) => () => {
-						onClose();
-						action();
-					};
-					return (
-						<>
-							<ListingDropdownSectionLabel label={menuLabel} />
-							<div className="modula-editor-choice-modal__start-presets">
-								{presetOptions.presets.map((preset) => (
-									<ListingDropdownActionItem
-										key={preset.id}
-										label={preset.title}
-										description={getPresetDescription(
-											preset
-										)}
-										onClick={closeThen(() =>
-											onChoose(preset.id)
-										)}
-									/>
-								))}
-							</div>
-							<ListingDropdownActionItem
-								label={__('Blank', 'modula-best-grid-gallery')}
-								description={__(
-									'Built-in defaults',
+			{/* The modal sits outside the page's AdminUiRoot: the menu brings its own tokens. */}
+			<AdminUiRoot className="modula-editor-choice-modal__start">
+				<Menu
+					open={open}
+					onOpenChange={setOpen}
+					label={menuLabel}
+					align="end"
+					side="top"
+					trigger={(triggerProps) => (
+						<button
+							type="button"
+							className={`${className} modula-editor-choice-modal__split-arrow`}
+							aria-label={arrowLabel}
+							{...triggerProps}
+						>
+							<Icon
+								icon={chevronDown}
+								size={18}
+								fill="currentColor"
+							/>
+						</button>
+					)}
+				>
+					<MenuGroup label={menuLabel}>
+						{presetOptions.presets.map((preset) => (
+							<MenuItem
+								key={preset.id}
+								description={
+									getPresetDescription(preset) || null
+								}
+								onSelect={() => onChoose(preset.id)}
+							>
+								{preset.title}
+							</MenuItem>
+						))}
+						<MenuItem
+							description={__(
+								'Built-in defaults',
+								'modula-best-grid-gallery'
+							)}
+							onSelect={() => onChoose(BLANK_START)}
+						>
+							{__('Blank', 'modula-best-grid-gallery')}
+						</MenuItem>
+					</MenuGroup>
+					{settingsUrl ? (
+						<MenuGroup>
+							<MenuItem
+								onSelect={() => navigateAdminHref(settingsUrl)}
+							>
+								{__(
+									'Choose the default preset in Settings',
 									'modula-best-grid-gallery'
 								)}
-								onClick={closeThen(() => onChoose(BLANK_START))}
-							/>
-							{settingsUrl ? (
-								<>
-									<ListingDropdownDivider />
-									<ListingDropdownActionItem
-										label={__(
-											'Choose the default preset in Settings',
-											'modula-best-grid-gallery'
-										)}
-										onClick={closeThen(() =>
-											navigateAdminHref(settingsUrl)
-										)}
-									/>
-								</>
-							) : null}
-						</>
-					);
-				}}
-			/>
+							</MenuItem>
+						</MenuGroup>
+					) : null}
+				</Menu>
+			</AdminUiRoot>
 		</div>
 	);
 }

@@ -68,24 +68,29 @@ export function Menu({
 }
 
 /**
- * A labelled group of menu items ("Upload", "Library").
+ * A group of menu items, with a divider above it after the first group. A
+ * `label` heads it ("Upload", "Library"); without one the divider alone
+ * sets it apart (a row's ⋮ menu).
  *
  * @param {Object}                    props
- * @param {string}                    props.label
+ * @param {string}                    [props.label]
  * @param {import('react').ReactNode} props.children
  */
-export function MenuGroup({ label, children }) {
+export function MenuGroup({ label = '', children }) {
 	const labelId = `modula-admin-menu-group-${useId()}`;
+	const hasLabel = '' !== label;
 
 	return (
 		<div
 			className="modula-admin-menu__group"
 			role="group"
-			aria-labelledby={labelId}
+			aria-labelledby={hasLabel ? labelId : undefined}
 		>
-			<div id={labelId} className="modula-admin-menu__group-label">
-				{label}
-			</div>
+			{hasLabel ? (
+				<div id={labelId} className="modula-admin-menu__group-label">
+					{label}
+				</div>
+			) : null}
 			{children}
 		</div>
 	);
@@ -109,6 +114,7 @@ export function MenuGroup({ label, children }) {
  * @param {Function}                  [props.onHighlight] Called when the pointer enters the item or focus reaches it, e.g. to preview it.
  * @param {boolean}                   [props.disabled]
  * @param {boolean}                   [props.keepOpen]    Choosing leaves the menu open (a column filter's checkboxes, several picks in a row).
+ * @param {boolean}                   [props.destructive] Drawn in the danger colour (Move to trash).
  */
 export function MenuItem({
 	children,
@@ -121,6 +127,7 @@ export function MenuItem({
 	onHighlight,
 	disabled = false,
 	keepOpen = false,
+	destructive = false,
 }) {
 	const close = usePopoverClose();
 	const isChecked = undefined !== checked;
@@ -136,7 +143,12 @@ export function MenuItem({
 		<button
 			type="button"
 			role={role}
-			className="modula-admin-menu__item"
+			className={[
+				'modula-admin-menu__item',
+				destructive ? 'is-destructive' : '',
+			]
+				.filter(Boolean)
+				.join(' ')}
 			tabIndex={-1}
 			aria-checked={isChecked ? checked : undefined}
 			data-autofocus={checked ? 'true' : undefined}

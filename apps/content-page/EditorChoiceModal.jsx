@@ -21,7 +21,7 @@ function isFromPopover(event) {
 	return Boolean(
 		target &&
 			typeof target.closest === 'function' &&
-			target.closest('.components-popover')
+			target.closest('.modula-admin-popover')
 	);
 }
 

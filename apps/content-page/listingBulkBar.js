@@ -14,8 +14,10 @@ import {
 import {
 	getListingBulkConvertConfirmButtonLabel,
 	getListingBulkConvertConfirmMessage,
+	getListingBulkConvertConfirmTitle,
 	isListingBulkConvertEligible,
 } from './listingBulkConvert';
+import { getListingDestructiveConfirmTitle } from './listingDestructiveConfirm';
 import {
 	getListingSelectionMode,
 	listingSelectionItemId,
@@ -30,6 +32,7 @@ import {
  * @property {string}                 label                Visible button label.
  * @property {boolean}                [isDestructive]      Whether the action is destructive.
  * @property {boolean}                requiresConfirm      Whether ConfirmDialog is required.
+ * @property {string}                 [confirmTitle]       Confirm question.
  * @property {string}                 [confirmMessage]     Count-based confirm copy.
  * @property {string}                 [confirmButtonLabel] Confirm button verb.
  * @property {Object[]}               items                Eligible rows for this action.
@@ -246,6 +249,7 @@ export function getListingBulkBarActions({
 						'modula-best-grid-gallery'
 					),
 					requiresConfirm: true,
+					confirmTitle: getListingBulkConvertConfirmTitle(),
 					confirmMessage: getListingBulkConvertConfirmMessage(
 						convertEligible.length
 					),
@@ -265,6 +269,7 @@ export function getListingBulkBarActions({
 				label: __('Move to trash', 'modula-best-grid-gallery'),
 				isDestructive: true,
 				requiresConfirm: true,
+				confirmTitle: getListingDestructiveConfirmTitle('trash'),
 				confirmMessage: getListingBulkDestructiveConfirmMessage(
 					'trash',
 					{ count: trashItems.length, type: confirmType }
@@ -298,6 +303,8 @@ export function getListingBulkBarActions({
 			label: __('Delete permanently', 'modula-best-grid-gallery'),
 			isDestructive: true,
 			requiresConfirm: true,
+			confirmTitle:
+				getListingDestructiveConfirmTitle('delete-permanently'),
 			confirmMessage: getListingBulkDestructiveConfirmMessage(
 				'delete-permanently',
 				{ count: deleteItems.length, type: confirmType }

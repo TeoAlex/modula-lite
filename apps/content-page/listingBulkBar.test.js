@@ -142,6 +142,7 @@ describe('getListingBulkBarActions', () => {
 			label: 'Move to trash',
 			isDestructive: true,
 			requiresConfirm: true,
+			confirmTitle: 'Move to trash?',
 			confirmMessage: 'Move 2 galleries to the trash?',
 			confirmButtonLabel: 'Move to trash',
 		});
@@ -181,6 +182,7 @@ describe('getListingBulkBarActions', () => {
 			label: 'Delete permanently',
 			isDestructive: true,
 			requiresConfirm: true,
+			confirmTitle: 'Delete permanently?',
 			confirmMessage:
 				'Delete 2 galleries permanently? This cannot be undone.',
 			confirmButtonLabel: 'Delete permanently',
@@ -346,6 +348,7 @@ describe('getListingBulkBarActions', () => {
 			id: 'convert-new-editor',
 			label: 'Convert to new editor',
 			requiresConfirm: true,
+			confirmTitle: 'Convert to new editor?',
 			confirmMessage:
 				'Convert 1 gallery to the new editor? Classic settings are backed up. The shortcode stays the same.',
 			confirmButtonLabel: 'Convert to new editor',

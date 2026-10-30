@@ -1,13 +1,12 @@
 import { useState } from '@wordpress/element';
-// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- the listing's ConfirmDialog until it moves onto admin-ui (content-page ticket 10)
-import { __experimentalConfirmDialog as ConfirmDialog } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
-import { Button } from 'admin-ui';
+import { Button, ConfirmDialog } from 'admin-ui';
 import {
 	fetchAllTrashListingRows,
 	filterDeletableTrashRows,
 	getClearTrashConfirmButtonLabel,
 	getClearTrashConfirmMessage,
+	getClearTrashConfirmTitle,
 } from './listingClearTrash';
 
 /**
@@ -68,8 +67,6 @@ export function ListingClearTrashButton({ deleteListingRows }) {
 		}
 	};
 
-	const count = pendingRows?.length ?? 0;
-
 	return (
 		<>
 			<Button
@@ -83,17 +80,20 @@ export function ListingClearTrashButton({ deleteListingRows }) {
 			>
 				{getClearTrashConfirmButtonLabel()}
 			</Button>
-			<ConfirmDialog
-				isOpen={Boolean(pendingRows)}
-				isBusy={confirmBusy}
-				confirmButtonText={getClearTrashConfirmButtonLabel()}
-				onConfirm={() => {
-					void confirmClearTrash();
-				}}
-				onCancel={cancelConfirm}
-			>
-				{pendingRows ? getClearTrashConfirmMessage(count) : null}
-			</ConfirmDialog>
+			{pendingRows ? (
+				<ConfirmDialog
+					open
+					busy={confirmBusy}
+					cancelOnOutsideClick
+					title={getClearTrashConfirmTitle()}
+					message={getClearTrashConfirmMessage(pendingRows.length)}
+					confirmLabel={getClearTrashConfirmButtonLabel()}
+					onConfirm={() => {
+						void confirmClearTrash();
+					}}
+					onCancel={cancelConfirm}
+				/>
+			) : null}
 		</>
 	);
 }

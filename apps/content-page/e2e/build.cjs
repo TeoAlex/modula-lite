@@ -16,7 +16,7 @@ module.exports = async () => {
 			filename: '[name].js',
 			publicPath: '/assets/',
 		},
-		// Bundle the actual WP components for an isolated browser, without WP globals.
+		// Bundle the WordPress packages for an isolated browser, without WP globals.
 		plugins: [
 			...base.plugins.filter(
 				(plugin) =>

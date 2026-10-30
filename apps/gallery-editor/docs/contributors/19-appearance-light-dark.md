@@ -37,8 +37,6 @@ After mount, React owns appearance via resolved `data-appearance` on `.modula-se
 
 The takeover stage behind the gallery stays dark in both appearances (canvas "1 · Editor").
 
-Do not import listing `ListingDropdown`.
-
 ## CSS tokens
 
 Semantic variables are defined per **resolved** appearance on the app root in [`editor-shell/styles/_appearance-vars.scss`](../../../editor-shell/styles/_appearance-vars.scss) (imported from [`styles/core.scss`](../../styles/core.scss)).

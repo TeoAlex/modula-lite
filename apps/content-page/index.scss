@@ -91,7 +91,9 @@
 	min-width: 200px;
 }
 
-.modula-admin-ui .modula-content-page__clear-trash {
+/* Clear trash and the bulk bar's Move to trash / Delete permanently. */
+.modula-admin-ui .modula-content-page__clear-trash,
+.modula-admin-ui .modula-content-page__bulk-bar-action.is-destructive {
 	color: var(--modula-admin-danger);
 }
 
@@ -100,29 +102,6 @@
 	align-items: center;
 	gap: 8px;
 	flex-shrink: 0;
-}
-
-.modula-content-page-wrap .modula-content-page .modula-content-page__bulk-bar-action.components-button.is-secondary {
-	flex-shrink: 0;
-	height: var(--listing-control-height);
-	min-height: var(--listing-control-height);
-	padding: 0 14px;
-	border-radius: var(--listing-control-radius);
-	font-size: 13px;
-	font-weight: 500;
-	line-height: 1;
-}
-
-.modula-content-page-wrap .modula-content-page .modula-content-page__bulk-bar-action.components-button.is-secondary.is-destructive {
-	box-shadow: inset 0 0 0 1px currentColor;
-}
-
-.modula-content-page__convert-toast {
-	position: fixed;
-	z-index: 100000;
-	bottom: 40px;
-	left: 50%;
-	transform: translateX(-50%);
 }
 
 /* Sort: the label and a menu select, pushed to the end of the toolbar. */
@@ -248,175 +227,6 @@
 	&:focus-visible {
 		@include mixins.focus-ring;
 	}
-}
-
-.modula-content-page-dropdown__popover.components-dropdown__content {
-	border: none !important;
-	box-shadow: none !important;
-	background: transparent !important;
-}
-
-.modula-content-page-dropdown__popover.components-dropdown__content .components-popover__content,
-.modula-content-page-dropdown__popover .components-popover__content {
-	padding: 0 !important;
-	min-width: 0;
-	border: 1px solid #dcdcde !important;
-	border-radius: 8px;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-	overflow: hidden;
-	outline: none;
-}
-
-/* Popover portals to body — inherit listing tokens here (outside .modula-content-page). */
-.modula-content-page-dropdown__popover,
-.modula-content-page-dropdown__menu {
-	--mod-ui-accent: #2271b1;
-	--mod-ui-accent-ink: #135e96;
-	--mod-ui-ink: #1e1e1e;
-	--mod-ui-ink-2: #50575e;
-	--mod-ui-ink-3: #757575;
-}
-
-.modula-content-page-dropdown__icon-toggle {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 32px;
-	height: 32px;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	border-radius: 4px;
-	background: transparent;
-	color: #757575;
-	cursor: pointer;
-
-	&:hover {
-		color: #1e1e1e;
-	}
-
-	&:focus,
-	&:focus-visible {
-		outline: none;
-		box-shadow: 0 0 0 1px var(--listing-control-focus-border);
-	}
-}
-
-.modula-content-page-dropdown__menu {
-	box-sizing: border-box;
-	padding: 8px 0;
-	background: #fff;
-}
-
-.modula-content-page-dropdown__menu--actions {
-	min-width: 252px;
-	max-width: 280px;
-}
-
-.modula-content-page-dropdown__section-label {
-	padding: 4px 12px 6px;
-	font-size: 11px;
-	font-weight: 600;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	color: #757575;
-}
-
-.modula-content-page-dropdown__divider {
-	height: 1px;
-	margin: 6px 12px;
-	background: #f0f0f0;
-}
-
-.modula-content-page-dropdown__action-item {
-	display: flex;
-	align-items: flex-start;
-	gap: 10px;
-	width: 100%;
-	margin: 0;
-	padding: 8px 12px;
-	border: 0;
-	border-radius: 0;
-	background: transparent;
-	color: #1e1e1e;
-	text-align: left;
-	cursor: pointer;
-	box-sizing: border-box;
-
-	&.has-description {
-		padding-top: 9px;
-		padding-bottom: 9px;
-	}
-
-	&:hover,
-	&:focus-visible {
-		background: #f6f7f7;
-		outline: none;
-	}
-
-	&.is-destructive,
-	&.is-destructive .modula-content-page-dropdown__action-item-icon {
-		color: #b32d2e;
-	}
-
-	&:disabled {
-		opacity: 0.55;
-		cursor: not-allowed;
-	}
-}
-
-.modula-content-page-dropdown__action-item-icon {
-	display: inline-flex;
-	flex: 0 0 20px;
-	align-items: center;
-	justify-content: center;
-	margin-top: 1px;
-	color: #646970;
-}
-
-.modula-content-page-dropdown__action-item-text {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	min-width: 0;
-	flex: 1 1 auto;
-}
-
-.modula-content-page-dropdown__action-item-label-row {
-	display: flex;
-	align-items: flex-start;
-	gap: 8px;
-	min-width: 0;
-}
-
-.modula-content-page-dropdown__action-item-label {
-	flex: 1 1 auto;
-	min-width: 0;
-	overflow-wrap: break-word;
-	font-size: 14px;
-	font-weight: 500;
-	line-height: 1.3;
-}
-
-.modula-content-page-dropdown__pro-badge {
-	flex: 0 0 auto;
-	margin-top: 1px;
-	padding: 1px 6px;
-	border-radius: 4px;
-	background: #1e1e1e;
-	color: #fff;
-	font-size: 10px;
-	font-weight: 600;
-	line-height: 1.4;
-	letter-spacing: 0.02em;
-	text-transform: uppercase;
-}
-
-.modula-content-page-dropdown__action-item-description {
-	font-size: 12px;
-	line-height: 1.35;
-	color: #757575;
-	overflow-wrap: break-word;
 }
 
 .modula-content-page__search-summary {
@@ -583,7 +393,8 @@
 	background: var(--modula-admin-surface);
 }
 
-.modula-content-page__row-preview-trigger {
+.modula-content-page__row-preview-trigger,
+.modula-content-page__gallery-cell > .modula-admin-popover-anchor {
 	display: inline-flex;
 	flex-shrink: 0;
 }
@@ -841,23 +652,16 @@
 	}
 }
 
-.modula-content-page-row-preview__popover.components-popover {
+/* The row preview: an admin-ui Popover laid out edge to edge. */
+.modula-admin-popover.modula-content-page-row-preview__popover {
 	--mod-ui-accent: #2271b1;
 	--mod-ui-accent-ink: #135e96;
 	--mod-ui-ink: #1e1e1e;
 	--mod-ui-ink-2: #50575e;
 	--mod-ui-ink-3: #757575;
-}
-
-.modula-content-page-row-preview__popover .components-popover__content {
-	padding: 0 !important;
 	min-width: 280px;
 	max-width: 320px;
-	border: 1px solid #dcdcde !important;
-	border-radius: 10px;
-	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-	overflow: hidden;
-	outline: none;
+	padding: 0;
 }
 
 .modula-content-page-row-preview {
@@ -1168,7 +972,7 @@
 .modula-content-page__shortcode-menu {
 	min-width: 260px;
 	max-width: 360px;
-	padding: 8px;
+	padding: 2px 8px;
 }
 
 .modula-content-page__shortcode-menu-row+.modula-content-page__shortcode-menu-row {
@@ -1206,21 +1010,42 @@
 	background: transparent;
 }
 
+/* Select-all chooser: a small admin-ui Dialog, its answers laid out like a confirm. */
 .modula-content-page__select-all-chooser-copy {
-	margin: 0 0 16px;
+	margin: 0;
+	color: var(--modula-admin-ink-secondary);
+	font-size: var(--modula-admin-text-body);
+	line-height: 1.5;
 }
 
 .modula-content-page__select-all-chooser-actions {
 	display: flex;
 	flex-wrap: wrap;
+	justify-content: flex-end;
 	gap: 8px;
-	align-items: center;
 }
 
 /* The ⋮ sits at the row's end, in its own narrow column. */
 .modula-content-page__row-actions {
 	display: flex;
 	justify-content: flex-end;
+}
+
+.modula-content-page__row-actions-toggle {
+	@include mixins.button-reset;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: var(--modula-admin-radius-sm);
+	color: var(--modula-admin-ink-muted);
+
+	&:hover,
+	&[aria-expanded="true"] {
+		background: var(--modula-admin-surface-hover);
+		color: var(--modula-admin-ink);
+	}
 }
 
 /* No rows in any status: the create-only empty state in place of the list. */
@@ -1549,13 +1374,10 @@
 	color: #1e1e1e;
 }
 
-.modula-editor-choice-modal__start-menu {
-	min-width: 280px;
-}
-
-.modula-editor-choice-modal__start-presets {
-	max-height: 320px;
-	overflow-y: auto;
+/* The arrow's AdminUiRoot and Popover anchor stretch it to the main button's height. */
+.modula-editor-choice-modal__start,
+.modula-editor-choice-modal__start > .modula-admin-popover-anchor {
+	display: flex;
 }
 
 @media (max-width: 782px) {

@@ -107,6 +107,13 @@ export function getClearTrashConfirmMessage(count) {
 }
 
 /**
+ * @return {string} Confirm title.
+ */
+export function getClearTrashConfirmTitle() {
+	return __('Clear trash?', 'modula-best-grid-gallery');
+}
+
+/**
  * @return {string}
  */
 export function getClearTrashConfirmButtonLabel() {
