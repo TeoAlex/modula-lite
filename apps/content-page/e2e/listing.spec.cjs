@@ -1931,3 +1931,37 @@ test('10: the select-all chooser is a dialog: Galleries selects the galleries; E
 		page.getByRole('checkbox', { name: 'Select Summer collection' })
 	).not.toBeChecked();
 });
+
+// Pro's Bulk Editor on admin-ui (content-page ticket 11); its dialog has its
+// own mocked-REST suite in Pro (`npm run test:bulk-editor-browser`).
+test('11: the Bulk Editor hover action hands the gallery to Pro, never on albums', async ({
+	page,
+}) => {
+	await page.addInitScript(() => {
+		window.modulaBulkEditorOpened = [];
+		window.modula = {
+			bulkEditor: {
+				open: (id) => window.modulaBulkEditorOpened.push(id),
+			},
+		};
+	});
+	await openListing(page, { listing: contentListing() });
+	const gallery = page.getByRole('row').filter({
+		has: page.getByRole('link', { name: 'City lights', exact: true }),
+	});
+	const album = page.getByRole('row').filter({
+		has: page.getByRole('link', { name: 'Summer collection', exact: true }),
+	});
+
+	await album.hover();
+	await expect(
+		album.getByRole('button', { name: 'Bulk Editor', exact: true })
+	).toHaveCount(0);
+	await gallery.hover();
+	await gallery
+		.getByRole('button', { name: 'Bulk Editor', exact: true })
+		.click();
+	expect(await page.evaluate(() => window.modulaBulkEditorOpened)).toEqual([
+		101,
+	]);
+});

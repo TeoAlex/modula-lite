@@ -437,7 +437,7 @@ Inline panel that opens under a listing row for title, status (`publish` | `draf
 _Avoid_: Core Quick Edit, listing row actions, listing row hover actions, password hint (display-only under Status)
 
 **Bulk Editor (listing)**:
-A per-gallery hover (and entitled) action that opens the Pro classic Bulk Editor for that gallery’s images only (title, caption, alt, filters, delete). Classic and Beta galleries. Hidden when Pro Bulk Editor is not entitled. Never on albums. Not multi-select of listing rows. Distinct from gallery-editor bulk edit inside the takeover.
+A per-gallery hover (and entitled) action that opens the Pro classic Bulk Editor for that gallery’s images only (title, caption, alt, filters, delete). Classic and Beta galleries. Hidden when Pro Bulk Editor is not entitled. Never on albums. Not multi-select of listing rows. Distinct from gallery-editor bulk edit inside the takeover. The Bulk Editor is one admin-ui Dialog in its own `AdminUiRoot` on every screen that opens it (this action, the classic edit screen, the classic list row action): the images as an admin-ui Table with selection, filters as chips with “+ Add”, the caption in the classic editor only while edited, deletes behind a ConfirmDialog and results as a Toast.
 _Avoid_: Bulk edit (gallery editor), multi-row listing bulk, Quick edit (listing), album Bulk Editor (there is none)
 
 **Editor permalink**:
