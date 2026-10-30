@@ -22,6 +22,7 @@ import {
 	sliderNavigationThumbTemplate,
 } from '../utils/sliderNavigationImages';
 import { applyReducedMotionToCarouselOptions } from '../utils/reducedMotion';
+import { syncSliderAdaptiveHeight } from '../utils/sliderAdaptiveHeight';
 
 /**
  * Refresh per-slide offsets (Carousel internal J list) before reading .offset.
@@ -180,6 +181,16 @@ export default function SliderCarousel({
 			items,
 			config
 		);
+		const adaptiveHeight = !!config?.sliderCarousel?.adaptiveHeight;
+		/*
+		 * Fancyapps' render sizes the viewport through transforms (a slide mid
+		 * entrance measures short); 'render' fires right after, before paint,
+		 * so the layout height replaces it in the same frame.
+		 */
+		const syncAdaptiveHeight = () => syncSliderAdaptiveHeight(mainInstance);
+		if (adaptiveHeight) {
+			mainInstance.on('render', syncAdaptiveHeight);
+		}
 		mainInstance.init();
 
 		/** Bind once per instance so refresh can re-wrap without chaining patches. */
@@ -299,38 +310,42 @@ export default function SliderCarousel({
 		mainInstance.on('refresh', patchStepNavigation);
 
 		/**
-		 * Adaptive height measures slide lastElementChild; image slides remasure on
-		 * load, but embedded content/shortcodes do not — observe size and refresh.
+		 * Fancyapps measures only while it renders (navigation, resize), so a
+		 * slide whose box changes afterwards (an image or embed that loads, a
+		 * caption that wraps) would keep a stale height: observe every slide's
+		 * measured box and resize the viewport.
 		 */
-		const adaptiveHeight = !!config?.sliderCarousel?.adaptiveHeight;
-		let embeddedResizeRaf = 0;
+		let slideResizeRaf = 0;
 		/** @type {ResizeObserver|null} */
-		let embeddedResizeObserver = null;
+		let slideResizeObserver = null;
 		if (adaptiveHeight && typeof window.ResizeObserver !== 'undefined') {
-			const scheduleEmbeddedRemeasure = () => {
-				if (embeddedResizeRaf) {
+			const scheduleAdaptiveHeightSync = () => {
+				if (slideResizeRaf) {
 					return;
 				}
-				embeddedResizeRaf = window.requestAnimationFrame(() => {
-					embeddedResizeRaf = 0;
-					refreshCarouselSlideMetrics(mainInstance);
+				slideResizeRaf = window.requestAnimationFrame(() => {
+					slideResizeRaf = 0;
+					syncAdaptiveHeight();
 				});
 			};
-			embeddedResizeObserver = new window.ResizeObserver(
-				scheduleEmbeddedRemeasure
+			slideResizeObserver = new window.ResizeObserver(
+				scheduleAdaptiveHeightSync
 			);
-			mainEl
-				.querySelectorAll('.modula-item--embedded')
-				.forEach((el) => embeddedResizeObserver.observe(el));
-			scheduleEmbeddedRemeasure();
+			for (const slide of mainInstance.getSlides()) {
+				if (slide.el) {
+					slideResizeObserver.observe(
+						slide.el.lastElementChild || slide.el
+					);
+				}
+			}
 		}
 
 		return () => {
 			unbindNavigationImages();
-			if (embeddedResizeRaf) {
-				window.cancelAnimationFrame(embeddedResizeRaf);
+			if (slideResizeRaf) {
+				window.cancelAnimationFrame(slideResizeRaf);
 			}
-			embeddedResizeObserver?.disconnect();
+			slideResizeObserver?.disconnect();
 			mainInstance.destroy();
 		};
 	}, [
