@@ -72,7 +72,7 @@ export default function FilterBar() {
 		(state) => state.items?.originalItems || state.items?.items || []
 	);
 	const filtersSettings = settings.filters || {};
-	const { applyFilter, removeFilter, clearFilters } = useGalleryActions();
+	const { applyFilter, clearFilters } = useGalleryActions();
 
 	const containerClass = buildFilterBarContainerClasses();
 	const listId = useId();
@@ -158,13 +158,12 @@ export default function FilterBar() {
 				return;
 			}
 			if (isFilterActive(key, value)) {
-				removeFilter(key);
 				return;
 			}
 			clearFilters();
 			applyFilter(key, value);
 		},
-		[applyFilter, clearFilters, isFilterActive, removeFilter]
+		[applyFilter, clearFilters, isFilterActive]
 	);
 
 	const selectOptions = useMemo(
