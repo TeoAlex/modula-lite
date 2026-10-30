@@ -60,8 +60,8 @@
 }
 
 // Brand loader (brand-loader/_brand-loader.scss): the mark turns one blade
-// per loop, so the loop is seamless. Reduced motion stops both through the
-// root rule above.
+// per loop, so the loop is seamless. Reduced motion stops all three through
+// the root rule above; the wordmark then rests filled.
 @keyframes modula-admin-brand-loader-turn {
 
 	to {
@@ -73,6 +73,19 @@
 
 	50% {
 		transform: translateY(-7px);
+	}
+}
+
+// The wordmark's fill sweeps across in 1.6s, holds 0.4s, then starts over.
+@keyframes modula-admin-brand-loader-sweep {
+
+	0% {
+		background-size: 0% 100%;
+	}
+
+	80%,
+	100% {
+		background-size: 100% 100%;
 	}
 }
 

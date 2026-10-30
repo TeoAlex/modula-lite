@@ -1,11 +1,13 @@
 /**
- * The Modula mark (the six-blade pinwheel of the logo) as a loading
- * aperture: each blade slides out along its own axis and back in turn while
- * the mark turns 60° per loop. It is decorative (`aria-hidden`); the caller
- * puts it in a `role="status"` region, and `label` is the text under it.
- * With reduced motion it stands still.
+ * The Modula logo as a loader: the six-blade mark turns as an aperture
+ * (each blade slides out along its own axis and back in turn while the mark
+ * turns 60° per loop), and the "Modula" wordmark beside it fills in the text
+ * colour from left to right on a loop. Both are decorative (`aria-hidden`);
+ * the caller puts the loader in a `role="status"` region, and `label` is
+ * visually hidden text that region announces. With reduced motion the mark
+ * stands still and the wordmark shows filled.
  *
- * The pre-React boot shell draws the same mark in PHP
+ * The pre-React boot shell draws the same logo in PHP
  * (`Modula\V2\Admin\Takeover_Boot_Shell`, styled by
  * `assets/css/admin/takeover-boot.css`) before any JS runs, so it cannot
  * render this component; `BrandLoader.test.js` keeps the two in step.
@@ -24,8 +26,8 @@ export const BRAND_MARK_BLADE_ANGLES = [0, 60, 120, 180, 240, 300];
 
 /**
  * @param {Object} props
- * @param {string} [props.label] Text under the mark ("Loading editor…").
- * @param {number} [props.size]  Mark size in px.
+ * @param {string} [props.label] What loads ("Loading editor…"), for screen readers only.
+ * @param {number} [props.size]  Mark size in px; the wordmark is half as tall.
  */
 export function BrandLoader({ label, size = 40 }) {
 	return (
@@ -49,8 +51,13 @@ export function BrandLoader({ label, size = 40 }) {
 					))}
 				</g>
 			</svg>
+			<span
+				className="modula-admin-brand-loader__wordmark"
+				style={{ height: size / 2 }}
+				aria-hidden="true"
+			/>
 			{label ? (
-				<span className="modula-admin-brand-loader__label">
+				<span className="modula-admin-brand-loader__label modula-admin-sr-only">
 					{label}
 				</span>
 			) : null}

@@ -3,7 +3,7 @@
  * Pre-React boot shell shared by the takeover editors.
  *
  * The gallery editor (Lite) and the Albums editor (Pro) paint the same mount,
- * loader (the Modula mark) and desktop-only notice before their React bundles load, and
+ * loader (the Modula logo) and desktop-only notice before their React bundles load, and
  * resolve the shared editor appearance preference from localStorage first.
  * Each editor supplies its root id/classes, listing URL and notice copy.
  *
@@ -78,10 +78,12 @@ class Takeover_Boot_Shell {
 	}
 
 	/**
-	 * Fixed mount with the boot loader (the Modula mark) and the desktop-only notice.
+	 * Fixed mount with the boot loader (the Modula logo) and the desktop-only notice.
 	 *
-	 * React replaces the mount children when it renders. On phones and tablets the
-	 * CSS shows the notice instead of the loader.
+	 * The loader is the mark, the wordmark the CSS fills in beside it, and a
+	 * visually hidden label the status region announces. React replaces the
+	 * mount children when it renders. On phones and tablets the CSS shows the
+	 * notice instead of the loader.
 	 *
 	 * @param array{id: string, class: string, back_url: string, desktop_message: string} $args Root id, editor root classes,
 	 *        listing URL for the notice's Back link, and the notice body (translated by the owning plugin).
@@ -94,6 +96,7 @@ class Takeover_Boot_Shell {
 		self::render_desktop_only_notice( $args['back_url'], $args['desktop_message'] );
 		echo '<div class="modula-takeover__boot" role="status" aria-live="polite" aria-busy="true">';
 		self::render_mark();
+		echo '<span class="modula-takeover__boot-wordmark" aria-hidden="true"></span>';
 		echo '<span class="modula-takeover__boot-label">' . esc_html__( 'Loading editor…', 'modula-best-grid-gallery' ) . '</span>';
 		echo '</div>';
 		echo '</div>';

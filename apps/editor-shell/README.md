@@ -185,11 +185,13 @@ class on its app root next to its own (`modula-settings-editor__app`,
 
 `Modula\V2\Admin\Takeover_Boot_Shell` (PHP) and `assets/css/admin/takeover-boot.css`
 paint the same mount, loader and desktop-only notice for both editors
-before their bundles load. The loader is the Modula mark animated as an
-aperture, the same one admin-ui's `BrandLoader` draws in
-`SettingsEditorShellFallback`; PHP cannot render the component, so
+before their bundles load. The loader is the Modula logo: the mark animated
+as an aperture and the wordmark filling in beside it, with "Loading editor…"
+kept for screen readers only. It is the same one admin-ui's `BrandLoader`
+draws in `SettingsEditorShellFallback` and while each editor's settings load;
+PHP cannot render the component, so
 `apps/admin-ui/brand-loader/BrandLoader.test.js` checks that the two share
-geometry and timing. The appearance script resolves the shared preference
+geometry, wordmark and timing. The appearance script resolves the shared preference
 (including the one-time copy of the former albums key) to `data-modula-se-appearance`
 on `<html>`. Each editor passes its root id and classes, listing URL and notice copy.
 

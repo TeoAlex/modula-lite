@@ -3,7 +3,7 @@
  */
 import { __ } from '@wordpress/i18n';
 import { useMemo, useLayoutEffect } from '@wordpress/element';
-import { Notice, Spinner } from 'admin-ui';
+import { BrandLoader, Notice } from 'admin-ui';
 import {
 	AdminUiScope,
 	DesktopOnlyNotice,
@@ -93,14 +93,13 @@ function SettingsEditorAppInner() {
 						aria-busy="true"
 					>
 						<AdminUiScope>
-							<Spinner />
+							<BrandLoader
+								label={__(
+									'Loading settings…',
+									'modula-best-grid-gallery'
+								)}
+							/>
 						</AdminUiScope>
-						<span>
-							{__(
-								'Loading settings…',
-								'modula-best-grid-gallery'
-							)}
-						</span>
 					</div>
 				)}
 				{isError && (

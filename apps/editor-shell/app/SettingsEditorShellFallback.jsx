@@ -1,7 +1,8 @@
 /**
  * Shared Suspense fallback while a settings-editor shell chunk loads.
  * Each editor passes its own loading class (default: the gallery editor's).
- * It shows the same Modula mark as the pre-React boot shell.
+ * It shows the same Modula logo as the pre-React boot shell; the message is
+ * for screen readers only.
  */
 import { __ } from '@wordpress/i18n';
 import { BrandLoader } from 'admin-ui';

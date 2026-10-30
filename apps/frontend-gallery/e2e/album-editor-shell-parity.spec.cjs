@@ -188,6 +188,17 @@ async function openBootShell(page, url, bundle, appearance) {
 					'height',
 					'fill',
 				]),
+				wordmark: pick('.modula-takeover__boot-wordmark', [
+					'width',
+					'height',
+					'maskImage',
+					'backgroundColor',
+				]),
+				label: pick('.modula-takeover__boot-label', [
+					'position',
+					'width',
+					'height',
+				]),
 			};
 		});
 	} finally {
@@ -591,6 +602,15 @@ for (const appearance of APPEARANCES) {
 		);
 		expect(galleryBoot.mount).toBeTruthy();
 		expect(galleryBoot.boot).toBeTruthy();
+		expect(galleryBoot.wordmark?.maskImage).toContain(
+			'modula-logo-black.webp'
+		);
+		// "Loading editor…" is announced, not shown.
+		expect(galleryBoot.label).toEqual({
+			position: 'absolute',
+			width: '1px',
+			height: '1px',
+		});
 		expect(albumBoot).toEqual(galleryBoot);
 		await expect(page.locator('.modula-takeover__boot')).toContainText(
 			'Loading editor…'
