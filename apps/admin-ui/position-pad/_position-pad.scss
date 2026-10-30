@@ -5,10 +5,16 @@
 	position: relative;
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	grid-template-rows: repeat(3, minmax(0, 1fr));
+	// A row never gets shorter than its places: shorter tracks let each row's
+	// places spill over the row above and take its clicks.
+	grid-template-rows: repeat(3, minmax(24px, 1fr));
 	gap: 2px;
 	box-sizing: border-box;
 	width: 100%;
+	// The 4:3 frame that holds three 24px rows (3 × 24 + 2 × 2 gap + 2 × 6
+	// padding + 2 border = 90px high). It also keeps the pad this wide in a
+	// shrink-to-fit column, where `width: 100%` resolves to its min-content.
+	min-width: 120px;
 	max-width: var(--modula-admin-field-width);
 	aspect-ratio: 4 / 3;
 	padding: 6px;
@@ -50,7 +56,6 @@
 	align-items: center;
 	justify-content: center;
 	min-width: 0;
-	min-height: 24px;
 	border-radius: var(--modula-admin-radius-sm);
 
 	&:focus-visible {
