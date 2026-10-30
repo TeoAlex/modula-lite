@@ -414,7 +414,7 @@ _Avoid_: Shortcode picker, ways to show this gallery, takeover shortcodes chrome
 
 **Listing row hover actions**:
 The shortcuts in the reserved line under a listing row title, where they take the item count's place on hover or keyboard focus without moving the row. Live galleries: Edit / Quick Edit / Duplicate / Bulk Editor / Trash. Live albums: Edit / Quick Edit / Duplicate / Trash (no Bulk Editor). Without Pro, Save as preset (PRO pill) sits before Trash and opens the Presets section upsell. Trash rows: Restore / Delete permanently. No Apply preset here. Edit is the same path as listing row actions Edit (including Open gallery editor choice). Duplicate is the same action as in the ⋮ menu (same status, stay on listing); the hover label is the short verb Duplicate. Clicks and their confirm dialogs do not change **listing selection**. Hover and the ⋮ menu both stay beside listing selection; they are not mutually exclusive.
-_Avoid_: Listing row preview (that is content, not actions), listing row actions (that is the ⋮ menu), Rename (title changes only via Quick edit), Quick edit (listing) (that is the modal), Apply preset (listing)
+_Avoid_: Listing row preview (that is content, not actions), listing row actions (that is the ⋮ menu), Rename (title changes only via Quick edit), Quick edit (listing) (that is the inline panel), Apply preset (listing)
 
 **Listing row actions**:
 The ⋮ menu on a listing row. Live rows: Edit / Try the new editor / Convert to new editor (classic galleries always; classic albums only when Albums editor takeover is available) / Restore classic editor (Beta galleries with a classic settings backup only) / View on site, then Copy shortcode / Duplicate, then Apply preset when Defaults-entitled (not on trash), then Move to trash (destructive). Try the new editor runs Try the beta. Convert to new editor switches the same post in place (shortcode unchanged) and writes classic settings backup for galleries. Restore classic editor confirms, restores the backup into flat settings, clears `_modula_beta`, and deletes `modula_settings_v2`. Duplicate creates a copy with the same status as the source and stays on the listing. Trash rows: Restore and Delete permanently only. Move to trash and Delete permanently each require a ConfirmDialog before the request; trash Restore does not. Restore classic editor requires a ConfirmDialog. Listing selection is separate (checkboxes). No Export.
@@ -433,7 +433,7 @@ A listing row action (eye icon) for a published gallery or album. When Standalon
 _Avoid_: Standalone (that is the Pro product), preview Open gallery (that is Open gallery editor choice), editor permalink (that is the editable slug under the title)
 
 **Quick edit (listing)**:
-Inline panel that opens under a listing row for title, status (`publish` | `draft` | `private`), and slug. Escape closes it and returns focus to Quick Edit. Galleries and albums. Not password. Not WordPress core Quick Edit on `edit.php`. Not a separate Rename action — title is edited here.
+Inline panel that opens under a listing row for title, status (`publish` | `draft` | `private`), and slug. One at a time. Escape or Cancel closes it without asking and returns focus to Quick Edit; a save in flight keeps it open. No publication date. Galleries and albums. Not password. Not WordPress core Quick Edit on `edit.php`. Not a separate Rename action — title is edited here.
 _Avoid_: Core Quick Edit, listing row actions, listing row hover actions, password hint (display-only under Status)
 
 **Bulk Editor (listing)**:

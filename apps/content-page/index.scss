@@ -69,12 +69,6 @@
 	margin-top: 20px;
 }
 
-.modula-content-page__save-notice {
-	margin: 20px 0 0;
-	color: var(--modula-admin-success-ink);
-	font-size: var(--modula-admin-text-control);
-}
-
 /* Board: a 76px row; search 340px, the segments, then Sort at the end. */
 .modula-content-page__toolbar {
 	display: flex;
@@ -683,268 +677,162 @@
 	}
 }
 
-/* The modal is portalled outside the listing root. */
-.modula-content-page-quick-edit-overlay.components-modal__screen-overlay {
-	background: rgba(20, 24, 30, 0.4);
-}
-
-.components-modal__frame.modula-content-page-quick-edit {
-
-	@include listing-control-tokens;
+/*
+ * Quick edit: a card in the Table's expansion row. Board: 112×84 cover,
+ * then Title and Status on one line and Link under them; Cancel and Save
+ * changes after a divider.
+ */
+.modula-content-page__quick-edit {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
 	box-sizing: border-box;
+	padding: 20px 24px 18px;
+	border: 1px solid var(--modula-admin-border-divider);
+	border-radius: var(--modula-admin-radius-md);
+	background: var(--modula-admin-surface);
+	box-shadow: 0 8px 24px rgba(31, 31, 28, 0.07);
+}
+
+.modula-content-page__quick-edit-body {
+	display: flex;
+	align-items: flex-start;
+	gap: 24px;
+}
+
+.modula-content-page__quick-edit-cover .modula-content-page__cover {
+	width: 112px;
+	height: 84px;
+	border-radius: 6px;
+}
+
+.modula-content-page__quick-edit-fields {
+	display: grid;
+	flex-grow: 1;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 16px 24px;
+	min-width: 0;
+}
+
+.modula-content-page__quick-edit-field {
+	display: flex;
 	flex-direction: column;
-	width: 600px;
-	max-width: calc(100vw - 32px);
-	max-height: calc(100dvh - 32px);
-	min-height: 0;
-	margin: auto;
-	border: 1px solid #dcdcde;
-	border-radius: 16px;
-	background: #fff;
-	color: var(--mod-ui-ink);
-	box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
-	font-size: 14px;
-	inset: auto;
+	gap: 7px;
+	min-width: 0;
 
-	.components-modal__content {
-		display: flex;
-		flex-direction: column;
-		min-height: 0;
-		margin: 0;
-		padding: 0;
-		overflow: hidden;
-	}
-
-	.components-modal__header {
-		position: static;
-		flex-shrink: 0;
-		height: auto;
-		margin: 0;
-		padding: 20px 24px 0;
-		border: 0;
-	}
-
-	.components-modal__header-heading {
-		font-size: 18px;
-		font-weight: 600;
-		line-height: 1.4;
-	}
-
-	.components-modal__children-container,
-	form {
-		display: flex;
-		flex-direction: column;
-		min-height: 0;
-	}
-
-	.components-button {
-		min-height: var(--listing-control-height);
-		border-radius: var(--listing-control-radius);
-		font-size: 13px;
+	> label,
+	> span:first-child {
+		color: var(--modula-admin-ink-secondary);
+		font-size: var(--modula-admin-text-control);
 		font-weight: 500;
-
-		&.is-primary {
-			background: var(--mod-ui-accent);
-			color: #fff;
-		}
-
-		&.is-secondary {
-			color: var(--mod-ui-ink-2);
-			box-shadow: inset 0 0 0 1px var(--listing-control-border);
-		}
-
-		&:disabled {
-			opacity: 0.5;
-			cursor: default;
-		}
-
-		&:focus-visible {
-			outline: 2px solid var(--mod-ui-accent);
-			outline-offset: 2px;
-		}
 	}
 
-	input,
-	select {
-		box-sizing: border-box;
-		width: 100%;
-		max-width: 100%;
-		min-height: var(--listing-control-height);
-		margin: 0;
-		padding: 8px 12px;
-		border: 1px solid var(--listing-control-border);
-		border-radius: var(--listing-control-radius);
-		background-color: #fff;
-		color: var(--mod-ui-ink);
-		font: inherit;
-		line-height: 1.4;
-
-		&:focus {
-			border-color: var(--listing-control-focus-border);
-			box-shadow: var(--listing-control-focus-ring);
-			outline: none;
-		}
-
-		&:disabled {
-			opacity: 0.6;
-		}
-	}
-
-	select {
-		padding-right: 28px;
+	&.is-wide {
+		grid-column: 1 / -1;
 	}
 }
 
-.modula-content-page-quick-edit__body {
-	display: flex;
-	flex-direction: column;
-	min-height: 0;
-	gap: 16px;
-	padding: 16px 24px 24px;
-	overflow-y: auto;
+.modula-content-page__quick-edit-hint {
+	color: var(--modula-admin-ink-muted);
+	font-size: var(--modula-admin-text-caption);
 }
 
-.modula-content-page-quick-edit__identity {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	padding-bottom: 4px;
-
-	img {
-		flex: 0 0 40px;
-		border-radius: 8px;
-		object-fit: cover;
-	}
-
-	div {
-		min-width: 0;
-	}
-
-	strong {
-		display: block;
-		overflow-wrap: anywhere;
-		font-size: 13px;
-	}
-
-	span {
-		display: block;
-		margin-top: 4px;
-		color: var(--mod-ui-ink-3);
-		font-size: 12px;
-	}
-}
-
-.modula-content-page-quick-edit__field {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-
-	label {
-		font-size: 13px;
-		font-weight: 500;
-		line-height: 1.4;
-	}
-}
-
-.modula-content-page-quick-edit__hint {
-	margin: 0;
-	color: var(--mod-ui-ink-3);
-	font-size: 12px;
-	line-height: 1.5;
-	overflow-wrap: anywhere;
-
-	svg {
-		vertical-align: middle;
-		margin-right: 4px;
-	}
-}
-
-.modula-content-page-quick-edit__view {
+// The status menu select, as tall as the text fields beside it.
+.modula-content-page__quick-edit-status {
 	display: inline-flex;
 	align-items: center;
-	align-self: flex-start;
-	gap: 4px;
-	color: var(--mod-ui-accent);
-	font-size: 12px;
-	text-decoration: none;
-
-	&:hover {
-		text-decoration: underline;
-	}
+	justify-content: space-between;
+	gap: 12px;
+	box-sizing: border-box;
+	min-width: 160px;
+	height: 44px;
+	padding: 0 12px;
+	border: 1px solid var(--modula-admin-border-field);
+	border-radius: var(--modula-admin-radius-sm);
+	background: var(--modula-admin-surface);
+	color: var(--modula-admin-ink);
+	font: inherit;
+	font-size: var(--modula-admin-text-body);
+	cursor: pointer;
 
 	&:focus-visible {
-		outline: 2px solid var(--mod-ui-accent);
-		outline-offset: 2px;
+
+		@include mixins.focus-ring;
+	}
+
+	&:disabled {
+		opacity: 0.6;
+		cursor: default;
 	}
 }
 
-.modula-content-page-quick-edit__pro {
-	padding: 1px 5px;
-	border-radius: 4px;
-	background: #f0f0f1;
-	font-size: 10px;
-	font-weight: 600;
-}
-
-.modula-content-page-quick-edit__error {
-	margin: 0;
-	padding: 10px 12px;
-	border-radius: 8px;
-	background: #fcf0f1;
-	color: #8a2424;
-	font-size: 13px;
-	overflow-wrap: anywhere;
-}
-
-.modula-content-page-quick-edit__discard-title {
-	margin: 0;
-	font-size: 16px;
-}
-
-.modula-content-page-quick-edit__discard-message {
-	margin: 0;
-	line-height: 1.6;
-}
-
-.modula-content-page-quick-edit__footer {
+// Link: the site's permalink prefix, then the editable slug, in one field.
+.modula-content-page__quick-edit-link {
 	display: flex;
-	flex-shrink: 0;
-	flex-wrap: wrap;
+	align-items: center;
+	box-sizing: border-box;
+	height: 44px;
+	overflow: hidden;
+	border: 1px solid var(--modula-admin-border-field);
+	border-radius: var(--modula-admin-radius-sm);
+	background: var(--modula-admin-surface);
+
+	&:focus-within {
+
+		@include mixins.field-focus;
+	}
+
+	input[type="text"] {
+		flex-grow: 1;
+		min-width: 0;
+		height: 100%;
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0 12px 0 2px;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		box-shadow: none;
+		color: var(--modula-admin-ink);
+		font: inherit;
+		font-size: var(--modula-admin-text-body);
+		outline: none;
+	}
+}
+
+.modula-content-page__quick-edit-prefix {
+	display: flex;
+	align-items: center;
+	height: 100%;
+	padding: 0 4px 0 12px;
+	background: var(--modula-admin-surface-sunken);
+	color: var(--modula-admin-ink-muted);
+	font-size: var(--modula-admin-text-control);
+	white-space: nowrap;
+}
+
+.modula-content-page__quick-edit-footer {
+	display: flex;
+	align-items: center;
 	justify-content: flex-end;
-	gap: 8px;
-	padding: 16px 24px;
-	border-top: 1px solid #e9e9e9;
+	gap: 10px;
+	padding-top: 16px;
+	border-top: 1px solid var(--modula-admin-border-divider);
 }
 
 @media (max-width: 600px) {
 
-	.components-modal__frame.modula-content-page-quick-edit {
-
-		.components-modal__header {
-			padding: 16px 16px 0;
-		}
+	.modula-content-page__quick-edit-body {
+		flex-direction: column;
 	}
 
-	.modula-content-page-quick-edit__body,
-	.modula-content-page-quick-edit__footer {
-		padding: 16px;
-	}
-}
-
-@media (hover: none),
-(pointer: coarse) {
-
-	.components-modal__frame.modula-content-page-quick-edit {
-		--listing-control-height: 44px;
-
-		input,
-		select {
-			font-size: 16px;
-		}
+	.modula-content-page__quick-edit-fields {
+		grid-template-columns: minmax(0, 1fr);
+		width: 100%;
 	}
 
-	.modula-content-page-quick-edit__view {
-		min-height: 44px;
+	.modula-content-page__quick-edit-cover {
+		display: none;
 	}
 }
 

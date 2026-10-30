@@ -55,12 +55,12 @@ function PlayIcon() {
 
 /**
  * The row's one cover thumbnail; a video cover carries the play mark, a row
- * without one shows an empty frame.
+ * without one shows an empty frame. Quick edit shows it larger.
  *
  * @param {Object}                                    props
  * @param {import('./listingRowToFields').ListingRow} props.item
  */
-function ListingCover({ item }) {
+export function ListingCover({ item }) {
 	const url = typeof item.cover?.url === 'string' ? item.cover.url : '';
 	const classes = [
 		'modula-content-page__cover',

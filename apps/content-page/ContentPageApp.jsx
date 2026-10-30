@@ -9,7 +9,14 @@ import { __, sprintf } from '@wordpress/i18n';
 // Toasts move onto admin-ui with the row actions and dialogs (content-page ticket 10).
 import { Snackbar } from '@wordpress/components';
 import { useQueryClient } from '@tanstack/react-query';
-import { AdminUiRoot, Button, Notice, Pagination, Table } from 'admin-ui';
+import {
+	AdminUiRoot,
+	Button,
+	Notice,
+	Pagination,
+	Table,
+	Toast,
+} from 'admin-ui';
 import { getContentPageConfig } from './config';
 import {
 	getContentSections,
@@ -24,7 +31,7 @@ import { getListingColumns } from './listingColumns';
 import { ListingSearchSummary } from './ListingSearchSummary';
 import { ListingToolbar } from './ListingToolbar';
 import { EditorChoiceModal } from './EditorChoiceModal';
-import { ListingQuickEditModal } from './ListingQuickEditModal';
+import { ListingQuickEditPanel } from './ListingQuickEditPanel';
 import {
 	completeCreateEditorChoice,
 	completeDismissEditorChoice,
@@ -70,6 +77,7 @@ import { useListingRowPostDocumentMutation } from './query/useListingRowPostDocu
 import { useListingViewMutation } from './query/useListingViewMutation';
 import { useListingViewQuery } from './query/useListingViewQuery';
 import {
+	getListingQuickEditSavedMessage,
 	isListingQuickEditEligible,
 	listingQuickEditItemKey,
 } from './listingQuickEdit';
@@ -113,7 +121,9 @@ export default function ContentPageApp() {
 	);
 	const saveTimerRef = useRef(null);
 	const listingRef = useRef(null);
-	const [saveResult, setSaveResult] = useState(null);
+	// A save whose listing refresh failed; its notice retries the refresh.
+	const [refreshFailure, setRefreshFailure] = useState(null);
+	const [savedToast, setSavedToast] = useState('');
 	const [refreshBusy, setRefreshBusy] = useState(false);
 	const [focusKey, setFocusKey] = useState(null);
 	const [selection, setSelection] = useState(/** @type {string[]} */ ([]));
@@ -178,17 +188,28 @@ export default function ContentPageApp() {
 		[config.albumTakeoverAvailable]
 	);
 
+	// The row whose Quick edit save is in flight.
+	const quickEditSavingKeyRef = useRef(null);
+
+	// Cancel and Escape; a panel whose save is in flight stays open. The
+	// Table's expansion row returns focus to Quick Edit as it closes.
 	const cancelQuickEdit = useCallback(() => {
-		setFocusKey(listingQuickEditItemKey(quickEditItem));
-		setQuickEditItem(null);
-	}, [quickEditItem]);
+		setQuickEditItem((current) =>
+			null !== quickEditSavingKeyRef.current &&
+			listingQuickEditItemKey(current) === quickEditSavingKeyRef.current
+				? current
+				: null
+		);
+	}, []);
 
 	const requestQuickEdit = useCallback((item) => {
 		if (!isListingQuickEditEligible(item)) {
 			return;
 		}
-		setSaveResult(null);
+		setRefreshFailure(null);
+		setSavedToast('');
 		// Capture the edit session; query refreshes must not replace its draft.
+		// One panel at a time: another row's Quick Edit replaces this one.
 		setQuickEditItem(item);
 	}, []);
 
@@ -197,50 +218,22 @@ export default function ContentPageApp() {
 			setRefreshBusy(true);
 			try {
 				const result = await refetch({ throwOnError: true });
-				const present = result.data?.rows?.some(
+				const isListed = !!result.data?.rows?.some(
 					(row) =>
 						listingQuickEditItemKey(row) ===
 						listingQuickEditItemKey(item)
 				);
-				const excluded =
-					!present &&
-					typeof saved?.status === 'string' &&
-					!getListingViewStatuses(view).includes(saved.status);
-				setSaveResult({
-					item,
-					saved,
-					failed: false,
-					message:
-						item.type === 'gallery' && saved?.status === 'future'
-							? __(
-									'Changes saved. This gallery is scheduled and will not be public until its publication date. It is listed under All.',
-									'modula-best-grid-gallery'
-								)
-							: excluded
-								? __(
-										'Changes saved. This item no longer matches the status filter.',
-										'modula-best-grid-gallery'
-									)
-								: present
-									? __(
-											'Changes saved.',
-											'modula-best-grid-gallery'
-										)
-									: __(
-											'Changes saved. This item is not visible in the current listing view.',
-											'modula-best-grid-gallery'
-										),
-				});
+				setRefreshFailure(null);
+				setSavedToast(
+					getListingQuickEditSavedMessage({
+						item,
+						saved,
+						isListed,
+						viewStatuses: getListingViewStatuses(view),
+					})
+				);
 			} catch (refreshError) {
-				setSaveResult({
-					item,
-					saved,
-					failed: true,
-					message: __(
-						'Changes saved, but the listing could not be refreshed. Refresh the listing to see the saved values.',
-						'modula-best-grid-gallery'
-					),
-				});
+				setRefreshFailure({ item, saved });
 			} finally {
 				setRefreshBusy(false);
 				setFocusKey(listingQuickEditItemKey(item));
@@ -251,9 +244,19 @@ export default function ContentPageApp() {
 
 	const saveQuickEdit = useCallback(
 		async (item, document) => {
-			const saved = await savePostDocument({ item, document });
-			await refreshSavedListing(item, saved);
-			setQuickEditItem(null);
+			const key = listingQuickEditItemKey(item);
+			quickEditSavingKeyRef.current = key;
+			try {
+				const saved = await savePostDocument({ item, document });
+				await refreshSavedListing(item, saved);
+			} finally {
+				quickEditSavingKeyRef.current = null;
+			}
+			// Close only this row's panel; Quick Edit on another row may have
+			// opened one while the save ran.
+			setQuickEditItem((current) =>
+				listingQuickEditItemKey(current) === key ? null : current
+			);
 		},
 		[savePostDocument, refreshSavedListing]
 	);
@@ -438,10 +441,13 @@ export default function ContentPageApp() {
 		[rows]
 	);
 
+	// Another page, search, filter or section shows other rows: the selection
+	// and the Quick edit panel go.
 	useEffect(() => {
 		setSelection([]);
 		setSelectionNotice(null);
 		setSelectAllChooserOptions(null);
+		setQuickEditItem(null);
 	}, [
 		view.page,
 		view.perPage,
@@ -623,19 +629,24 @@ export default function ContentPageApp() {
 							</Notice>
 						) : null}
 
-						{saveResult && saveResult.failed ? (
+						{refreshFailure ? (
 							<Notice
 								className="modula-content-page__notice"
 								role="alert"
 							>
-								<span>{saveResult.message}</span>
+								<span>
+									{__(
+										'Changes saved, but the listing could not be refreshed. Refresh the listing to see the saved values.',
+										'modula-best-grid-gallery'
+									)}
+								</span>
 								<Button
 									variant="secondary"
 									disabled={refreshBusy}
 									onClick={() =>
 										refreshSavedListing(
-											saveResult.item,
-											saveResult.saved
+											refreshFailure.item,
+											refreshFailure.saved
 										)
 									}
 								>
@@ -646,15 +657,7 @@ export default function ContentPageApp() {
 								</Button>
 							</Notice>
 						) : null}
-						{saveResult && !saveResult.failed ? (
-							<p
-								className="modula-content-page__save-notice"
-								role="status"
-							>
-								{saveResult.message}
-							</p>
-						) : null}
-						{isError && !saveResult?.failed ? (
+						{isError && !refreshFailure ? (
 							<p
 								className="modula-content-page__error"
 								role="alert"
@@ -780,6 +783,25 @@ export default function ContentPageApp() {
 											isSelectable:
 												isListingRowSelectable,
 										}}
+										expandedRowId={listingQuickEditItemKey(
+											quickEditItem
+										)}
+										renderExpansion={() => (
+											<ListingQuickEditPanel
+												key={listingQuickEditItemKey(
+													quickEditItem
+												)}
+												item={quickEditItem}
+												onCancel={cancelQuickEdit}
+												onSave={(document) =>
+													saveQuickEdit(
+														quickEditItem,
+														document
+													)
+												}
+											/>
+										)}
+										onExpansionClose={cancelQuickEdit}
 										loading={!viewReady || isLoading}
 										emptyMessage={getListingEmptyMessage({
 											segment: getListingSegment(view),
@@ -810,16 +832,11 @@ export default function ContentPageApp() {
 						)}
 					</div>
 				)}
-			</AdminUiRoot>
-			{quickEditItem ? (
-				<ListingQuickEditModal
-					item={quickEditItem}
-					onCancel={cancelQuickEdit}
-					onSave={(document) =>
-						saveQuickEdit(quickEditItem, document)
-					}
+				<Toast
+					message={savedToast}
+					onDismiss={() => setSavedToast('')}
 				/>
-			) : null}
+			</AdminUiRoot>
 			<EditorChoiceModal
 				isOpen={editorChoiceMode !== null}
 				mode={editorChoiceMode === 'open' ? 'open' : 'create'}

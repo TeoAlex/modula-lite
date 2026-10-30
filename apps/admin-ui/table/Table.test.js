@@ -371,6 +371,32 @@ describe('Table', () => {
 			).toBeNull();
 			expect(document.activeElement).toBe(quickEdit);
 		});
+
+		it('stays open on the Escape that ends an IME composition', () => {
+			render();
+			const quickEdit = [...mount.querySelectorAll('button')].find(
+				(button) => 'Quick Edit Travel' === button.textContent
+			);
+			focus(quickEdit);
+			click(quickEdit);
+			const field = mount.querySelector(
+				'input[aria-label="Title of Travel"]'
+			);
+
+			act(() => {
+				field.dispatchEvent(
+					new window.KeyboardEvent('keydown', {
+						key: 'Escape',
+						bubbles: true,
+						isComposing: true,
+					})
+				);
+			});
+
+			expect(
+				mount.querySelector('.modula-admin-table__expansion')
+			).not.toBeNull();
+		});
 	});
 
 	it('shows skeleton rows while loading', () => {

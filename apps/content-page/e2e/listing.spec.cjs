@@ -183,6 +183,50 @@ function statusSegment(page, label) {
 		.getByRole('button', { name: new RegExp(`^${label}`) });
 }
 
+/**
+ * @param {import('@playwright/test').Page} page  Page.
+ * @param {string}                          title The row's title as listed.
+ * @return {import('@playwright/test').Locator} The row's Quick edit panel.
+ */
+function quickEditPanel(page, title) {
+	return page.getByRole('form', {
+		name: `Quick edit ${title}`,
+		exact: true,
+	});
+}
+
+/**
+ * Opens Quick edit from the row's hover actions, by keyboard focus.
+ *
+ * @param {import('@playwright/test').Page} page  Page.
+ * @param {string}                          title The row's title as listed.
+ * @return {Promise<import('@playwright/test').Locator>} The panel.
+ */
+async function openQuickEdit(page, title) {
+	const row = page.getByRole('row').filter({
+		has: page.getByRole('link', { name: title, exact: true }),
+	});
+	await row.getByRole('link', { name: title, exact: true }).focus();
+	await row.getByRole('button', { name: 'Quick Edit', exact: true }).click();
+	const panel = quickEditPanel(page, title);
+	await expect(panel).toBeVisible();
+	return panel;
+}
+
+/**
+ * Picks a status from the panel's Status menu select.
+ *
+ * @param {import('@playwright/test').Locator} panel The Quick edit panel.
+ * @param {string}                             label Published, Draft or Private.
+ */
+async function pickQuickEditStatus(panel, label) {
+	await panel.getByRole('button', { name: /^Status/ }).click();
+	await panel
+		.page()
+		.getByRole('menuitemradio', { name: label, exact: true })
+		.click();
+}
+
 test('row shortcuts reveal without moving the row or its neighbors', async ({
 	page,
 }) => {
@@ -221,21 +265,24 @@ for (const title of ['City lights', 'Summer collection']) {
 		await row
 			.getByRole('button', { name: 'Quick Edit', exact: true })
 			.click();
-		const dialog = page.getByRole('dialog', {
-			name: 'Quick edit',
-			exact: true,
-		});
-		await dialog
+		const panel = quickEditPanel(page, title);
+		await panel
 			.getByRole('textbox', { name: 'Title', exact: true })
 			.fill(`${title} revised`);
-		await dialog
-			.getByRole('combobox', { name: 'Status', exact: true })
-			.selectOption('private');
-		await dialog
-			.getByRole('textbox', { name: 'URL slug', exact: true })
+		await pickQuickEditStatus(panel, 'Private');
+		await expect(
+			panel.getByRole('button', { name: /^Status/ })
+		).toContainText('Private');
+		await panel
+			.getByRole('textbox', { name: 'Link', exact: true })
 			.fill('revised-slug');
-		await dialog.getByRole('button', { name: 'Save changes' }).click();
-		await expect(dialog).toHaveCount(0);
+		await panel.getByRole('button', { name: 'Save changes' }).click();
+		await expect(panel).toHaveCount(0);
+		await expect(
+			page.getByRole('status').getByText('Changes saved.', {
+				exact: true,
+			})
+		).toBeVisible();
 		const updatedRow = page.getByRole('row').filter({
 			has: page.getByRole('link', {
 				name: `${title} revised`,
@@ -245,17 +292,14 @@ for (const title of ['City lights', 'Summer collection']) {
 		await expect(
 			updatedRow.getByText('Private', { exact: true })
 		).toBeVisible();
-		await updatedRow.hover();
-		await updatedRow
-			.getByRole('button', { name: 'Quick Edit', exact: true })
-			.click();
+		const reopened = await openQuickEdit(page, `${title} revised`);
 		await expect(
-			dialog.getByRole('textbox', { name: 'URL slug', exact: true })
+			reopened.getByRole('textbox', { name: 'Link', exact: true })
 		).toHaveValue('revised-slug');
 	});
 }
 
-test('save errors preserve the draft, retry works, and pending saves cannot be dismissed or duplicated', async ({
+test('08: save errors show in the panel and keep the draft, retry works, and a pending save cannot be closed or repeated', async ({
 	page,
 }) => {
 	let writes = 0;
@@ -279,49 +323,40 @@ test('save errors preserve the draft, retry works, and pending saves cannot be d
 			return false;
 		},
 	});
-	await page.getByRole('link', { name: 'City lights', exact: true }).focus();
-	await page
-		.getByRole('button', { name: 'Quick Edit', exact: true })
-		.first()
-		.click();
-	const dialog = page.getByRole('dialog', {
-		name: 'Quick edit',
-		exact: true,
-	});
-	await dialog
+	const panel = await openQuickEdit(page, 'City lights');
+	await panel
 		.getByRole('textbox', { name: 'Title', exact: true })
 		.fill('Retry this title');
-	await dialog.getByRole('button', { name: 'Save changes' }).click();
-	await expect(dialog.getByRole('alert')).toHaveText(
+	await panel.getByRole('button', { name: 'Save changes' }).click();
+	await expect(panel.getByRole('alert')).toHaveText(
 		'The server could not save this gallery.'
 	);
-	await capture(page, 'modal-error');
+	await capture(page, 'quick-edit-error');
 	await expect(
-		dialog.getByRole('textbox', { name: 'Title', exact: true })
+		panel.getByRole('textbox', { name: 'Title', exact: true })
 	).toHaveValue('Retry this title');
-	await dialog.getByRole('button', { name: 'Save changes' }).click();
+	await panel.getByRole('button', { name: 'Save changes' }).click();
+	await expect(panel.getByRole('button', { name: 'Saving…' })).toBeDisabled();
 	await expect(
-		dialog.getByRole('button', { name: 'Saving…' })
+		panel.getByRole('button', { name: 'Cancel', exact: true })
 	).toBeDisabled();
-	await expect(
-		dialog.getByRole('button', { name: 'Close', exact: true })
-	).toBeDisabled();
-	await expect(
-		dialog.getByRole('button', { name: 'Cancel', exact: true })
-	).toBeDisabled();
+	await expect(panel.getByRole('alert')).toHaveCount(0);
 	await page.keyboard.press('Escape');
 	await page.keyboard.press('Enter');
 	await page.mouse.click(5, 5);
-	await expect(dialog).toBeVisible();
+	await expect(panel).toBeVisible();
 	expect(writes).toBe(2);
 	releaseSave();
-	await expect(dialog).toHaveCount(0);
+	await expect(panel).toHaveCount(0);
 	await expect(
 		page.getByRole('link', { name: 'Retry this title', exact: true })
 	).toBeVisible();
+	await expect(
+		page.getByRole('status').getByText('Changes saved.', { exact: true })
+	).toBeVisible();
 });
 
-test('Quick edit opens a focused modal and leaves the listing row intact', async ({
+test('08: Quick edit opens under its row with the title focused and leaves the row intact', async ({
 	page,
 }) => {
 	await openListing(page);
@@ -335,84 +370,79 @@ test('Quick edit opens a focused modal and leaves the listing row intact', async
 		exact: true,
 	});
 	await trigger.click();
-	const dialog = page.getByRole('dialog', {
-		name: 'Quick edit',
-		exact: true,
-	});
-	await expect(dialog).toBeVisible();
+	const panel = quickEditPanel(page, 'City lights');
+	await expect(panel).toBeVisible();
+	await expect(page.getByRole('dialog')).toHaveCount(0);
 	await expect(
-		dialog.getByRole('textbox', { name: 'Title', exact: true })
+		panel.getByRole('textbox', { name: 'Title', exact: true })
 	).toBeFocused();
 	await expect(
-		dialog.getByRole('button', { name: 'Save changes' })
+		panel.getByRole('button', { name: 'Save changes' })
 	).toBeDisabled();
-	await capture(page, 'modal-desktop');
-	// Use the physical table here: the accessible tree correctly hides it during editing.
-	expect(await page.locator('tbody tr').first().boundingBox()).toEqual(
-		before
-	);
-	await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
-	await expect(dialog).toHaveCount(0);
+	// The panel sits in the table row right under its listing row.
+	expect(
+		await panel.evaluate(
+			(element) =>
+				element.closest('tr').previousElementSibling.textContent
+		)
+	).toContain('City lights');
+	expect(await row.boundingBox()).toEqual(before);
+	await capture(page, 'quick-edit-desktop');
+	await panel.getByRole('button', { name: 'Cancel', exact: true }).click();
+	await expect(panel).toHaveCount(0);
 	await expect(trigger).toBeFocused();
 });
 
-test('dirty dismissal retains edits until the user explicitly discards them', async ({
+test('08: Escape closes without asking, drops the draft and returns focus to Quick Edit', async ({
 	page,
 }) => {
 	await openListing(page);
-	await page.getByRole('link', { name: 'City lights', exact: true }).focus();
-	await page
-		.getByRole('button', { name: 'Quick Edit', exact: true })
-		.first()
-		.click();
-	const dialog = page.getByRole('dialog', {
-		name: 'Quick edit',
-		exact: true,
-	});
-	await dialog
+	let panel = await openQuickEdit(page, 'City lights');
+	await panel
 		.getByRole('textbox', { name: 'Title', exact: true })
 		.fill('New city title');
 	await page.keyboard.press('Escape');
+	await expect(panel).toHaveCount(0);
 	await expect(
-		dialog.getByRole('button', { name: 'Keep editing', exact: true })
+		page
+			.getByRole('row')
+			.filter({
+				has: page.getByRole('link', {
+					name: 'City lights',
+					exact: true,
+				}),
+			})
+			.getByRole('button', { name: 'Quick Edit', exact: true })
 	).toBeFocused();
-	await capture(page, 'modal-discard');
+	panel = await openQuickEdit(page, 'City lights');
+	await expect(
+		panel.getByRole('textbox', { name: 'Title', exact: true })
+	).toHaveValue('City lights');
+	// Escape in the open Status menu closes only the menu.
+	await panel.getByRole('button', { name: /^Status/ }).click();
+	await expect(page.getByRole('menu')).toBeVisible();
 	await page.keyboard.press('Escape');
-	await expect(
-		dialog.getByRole('textbox', { name: 'Title', exact: true })
-	).toHaveValue('New city title');
-	await expect(
-		dialog.getByRole('textbox', { name: 'Title', exact: true })
-	).toBeFocused();
-	await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-	await dialog
-		.getByRole('button', { name: 'Keep editing', exact: true })
-		.click();
-	await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
-	await dialog
-		.getByRole('button', { name: 'Discard changes', exact: true })
-		.click();
-	await expect(dialog).toHaveCount(0);
-	await expect(
-		page.getByRole('link', { name: 'City lights', exact: true })
-	).toBeVisible();
+	await expect(page.getByRole('menu')).toHaveCount(0);
+	await expect(panel).toBeVisible();
 });
 
-test('background refresh preserves dirty fields and modal focus stays contained', async ({
+test('08: only one Quick edit panel is open at a time', async ({ page }) => {
+	await openListing(page);
+	await openQuickEdit(page, 'City lights');
+	await openQuickEdit(page, 'Summer collection');
+	await expect(page.getByRole('form', { name: /^Quick edit/ })).toHaveCount(
+		1
+	);
+	await expect(quickEditPanel(page, 'City lights')).toHaveCount(0);
+});
+
+test('background refresh preserves the draft in the open panel', async ({
 	page,
 	context,
 }) => {
 	const rows = await openListing(page);
-	await page.getByRole('link', { name: 'City lights', exact: true }).focus();
-	await page
-		.getByRole('button', { name: 'Quick Edit', exact: true })
-		.first()
-		.click();
-	const dialog = page.getByRole('dialog', {
-		name: 'Quick edit',
-		exact: true,
-	});
-	await dialog
+	const panel = await openQuickEdit(page, 'City lights');
+	await panel
 		.getByRole('textbox', { name: 'Title', exact: true })
 		.fill('My unsaved title');
 	rows[0].title = 'Background update';
@@ -423,62 +453,29 @@ test('background refresh preserves dirty fields and modal focus stays contained'
 	);
 	await context.setOffline(false);
 	await refresh;
+	// The panel keeps the row it opened on, not the refreshed title.
+	await expect(panel).toBeVisible();
 	await expect(
-		dialog.getByRole('textbox', { name: 'Title', exact: true })
+		panel.getByRole('textbox', { name: 'Title', exact: true })
 	).toHaveValue('My unsaved title');
-	await expect(
-		dialog.getByText('City lights', { exact: true })
-	).toBeVisible();
-	for (let step = 0; step < 10; step++) {
-		await page.keyboard.press('Tab');
-		expect(
-			await dialog.evaluate((element) =>
-				element.contains(document.activeElement)
-			)
-		).toBe(true);
-	}
-	await page.mouse.click(5, 5);
-	await expect(dialog).toBeVisible();
-	await expect(page.getByRole('searchbox')).toHaveCount(0);
 });
 
-test('View saved page keeps saved public state and Standalone access policy', async ({
+test('08: Link shows the permalink prefix before the slug', async ({
 	page,
 }) => {
 	await openListing(page, {
-		config: { isPro: false, extensionEntitlements: {} },
+		firstRow: {
+			permalinkPrefix: 'https://modula.test/gallery/',
+			permalinkSuffix: '/',
+		},
 	});
-	await page.getByRole('link', { name: 'City lights', exact: true }).focus();
-	await page
-		.getByRole('button', { name: 'Quick Edit', exact: true })
-		.first()
-		.click();
-	const dialog = page.getByRole('dialog', {
-		name: 'Quick edit',
-		exact: true,
-	});
-	const savedPage = dialog.getByRole('link', { name: /View saved page/ });
-	await expect(savedPage).toHaveAttribute(
-		'href',
-		'https://modula.test/upgrade'
-	);
-	await expect(savedPage).toContainText('Pro');
-	await dialog
-		.getByRole('textbox', { name: 'URL slug', exact: true })
-		.fill('not-saved');
-	await dialog
-		.getByRole('combobox', { name: 'Status', exact: true })
-		.selectOption('draft');
-	await expect(savedPage).toHaveAttribute(
-		'href',
-		'https://modula.test/upgrade'
-	);
-	await expect(
-		dialog.getByText('Saved URL:', { exact: false })
-	).toContainText('/gallery/city-lights/');
+	const panel = await openQuickEdit(page, 'City lights');
+	const link = panel.getByRole('textbox', { name: 'Link', exact: true });
+	await expect(link).toHaveValue('city-lights');
+	await expect(link).toHaveAccessibleDescription('modula.test/gallery/');
 });
 
-test('touch shortcuts and narrow modal remain usable with a short viewport', async ({
+test('touch shortcuts and the narrow Quick edit panel remain usable', async ({
 	browser,
 }) => {
 	const context = await browser.newContext({
@@ -494,36 +491,18 @@ test('touch shortcuts and narrow modal remain usable with a short viewport', asy
 	await expect(trigger).toBeVisible();
 	expect((await trigger.boundingBox()).height).toBeGreaterThanOrEqual(44);
 	await trigger.tap();
-	const dialog = page.getByRole('dialog', {
-		name: 'Quick edit',
-		exact: true,
-	});
-	await expect(dialog).toBeVisible();
-	const input = dialog.getByRole('textbox', { name: 'Title', exact: true });
+	const panel = quickEditPanel(page, 'City lights');
+	await expect(panel).toBeVisible();
+	const input = panel.getByRole('textbox', { name: 'Title', exact: true });
 	await input.fill(
-		'A long translated gallery title that should fit without making the modal overflow'
+		'A long translated gallery title that should fit without making the panel overflow'
 	);
-	await capture(page, 'modal-touch');
-	expect((await dialog.boundingBox()).width).toBeLessThanOrEqual(358);
+	await capture(page, 'quick-edit-touch');
 	expect(
-		await dialog.evaluate(
+		await panel.evaluate(
 			(element) => element.scrollWidth <= element.clientWidth
 		)
 	).toBe(true);
-	await page.setViewportSize({ width: 390, height: 420 });
-	await capture(page, 'modal-short-viewport');
-	await expect(
-		dialog.getByRole('button', { name: 'Save changes' })
-	).toBeInViewport();
-	await expect(
-		dialog.getByRole('button', { name: 'Close', exact: true })
-	).toBeInViewport();
-	await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
-	await expect(
-		dialog.getByRole('button', { name: 'Keep editing' })
-	).toBeInViewport();
-	await capture(page, 'modal-touch-discard');
-	await dialog.getByRole('button', { name: 'Keep editing' }).click();
 	await page.route('**/wp-json/wp/v2/modula-gallery/101*', (route) =>
 		route.fulfill({
 			status: 500,
@@ -533,14 +512,14 @@ test('touch shortcuts and narrow modal remain usable with a short viewport', asy
 			}),
 		})
 	);
-	await dialog.getByRole('button', { name: 'Save changes' }).click();
-	await expect(dialog.getByRole('alert')).toContainText(
+	await panel.getByRole('button', { name: 'Save changes' }).click();
+	await expect(panel.getByRole('alert')).toContainText(
 		'The server could not save this gallery.'
 	);
-	await dialog.getByRole('alert').scrollIntoViewIfNeeded();
-	await capture(page, 'modal-touch-error');
+	await panel.getByRole('alert').scrollIntoViewIfNeeded();
+	await capture(page, 'quick-edit-touch-error');
 	await expect(
-		dialog.getByRole('button', { name: 'Save changes' })
+		panel.getByRole('button', { name: 'Save changes' })
 	).toBeInViewport();
 	await context.close();
 });
@@ -549,23 +528,11 @@ test('saved identity and Title preserve literal entity text consistently', async
 	page,
 }) => {
 	await openListing(page, { firstRow: { title: 'Rock &amp;amp; Roll' } });
-	await page
-		.getByRole('link', { name: 'Rock &amp; Roll', exact: true })
-		.focus();
-	await page
-		.getByRole('button', { name: 'Quick Edit', exact: true })
-		.first()
-		.click();
-	const dialog = page.getByRole('dialog', {
-		name: 'Quick edit',
-		exact: true,
-	});
+	// The panel is named with the same decoded title the row shows.
+	const panel = await openQuickEdit(page, 'Rock &amp; Roll');
 	await expect(
-		dialog.getByRole('textbox', { name: 'Title', exact: true })
+		panel.getByRole('textbox', { name: 'Title', exact: true })
 	).toHaveValue('Rock &amp; Roll');
-	await expect(
-		dialog.getByText('Rock &amp; Roll', { exact: true })
-	).toBeVisible();
 });
 
 test('long translated shortcuts keep the row height on hover', async ({
@@ -631,11 +598,10 @@ for (const name of ['City lights', 'Summer collection']) {
 		await row
 			.getByRole('button', { name: 'Quick Edit', exact: true })
 			.click();
-		await page
-			.getByRole('combobox', { name: 'Status', exact: true })
-			.selectOption('draft');
-		await page.getByRole('button', { name: 'Save changes' }).click();
-		await expect(page.getByRole('dialog')).toHaveCount(0);
+		const panel = quickEditPanel(page, name);
+		await pickQuickEditStatus(panel, 'Draft');
+		await panel.getByRole('button', { name: 'Save changes' }).click();
+		await expect(panel).toHaveCount(0);
 		await expect(page.getByRole('link', { name, exact: true })).toHaveCount(
 			0
 		);
@@ -677,21 +643,17 @@ test('03: unsupported status is preserved and canonical server values determine 
 			return true;
 		},
 	});
-	await page.getByRole('link', { name: 'City lights', exact: true }).focus();
-	await page
-		.getByRole('button', { name: 'Quick Edit', exact: true })
-		.first()
-		.click();
+	const panel = await openQuickEdit(page, 'City lights');
 	await expect(
-		page.getByRole('textbox', { name: 'Status', exact: true })
+		panel.getByRole('textbox', { name: 'Status', exact: true })
 	).toHaveValue('pending');
 	await expect(
-		page.getByRole('textbox', { name: 'Status', exact: true })
+		panel.getByRole('textbox', { name: 'Status', exact: true })
 	).toHaveAttribute('readonly', '');
-	await page
+	await panel
 		.getByRole('textbox', { name: 'Title', exact: true })
 		.fill('Draft input');
-	await page.getByRole('button', { name: 'Save changes' }).click();
+	await panel.getByRole('button', { name: 'Save changes' }).click();
 	const row = page.getByRole('row').filter({
 		has: page.getByRole('link', {
 			name: 'Canonical title',
@@ -704,14 +666,11 @@ test('03: unsupported status is preserved and canonical server values determine 
 	await expect(page.getByRole('row').last()).toContainText('Canonical title');
 	await row.getByRole('button', { name: 'Quick Edit', exact: true }).click();
 	await expect(
-		page.getByRole('textbox', { name: 'URL slug', exact: true })
+		quickEditPanel(page, 'Canonical title').getByRole('textbox', {
+			name: 'Link',
+			exact: true,
+		})
 	).toHaveValue('canonical-slug');
-	await expect(page.getByText('Saved URL:', { exact: false })).toContainText(
-		'/gallery/canonical-slug/'
-	);
-	await expect(
-		page.getByRole('link', { name: /View saved page/ })
-	).toHaveCount(0);
 });
 
 test('03: refresh failure retries only the read and page movement is not blamed on filters', async ({
@@ -745,16 +704,12 @@ test('03: refresh failure retries only the read and page movement is not blamed 
 			return true;
 		},
 	});
-	await page.getByRole('link', { name: 'City lights', exact: true }).focus();
-	await page
-		.getByRole('button', { name: 'Quick Edit', exact: true })
-		.first()
-		.click();
-	await page
+	const panel = await openQuickEdit(page, 'City lights');
+	await panel
 		.getByRole('textbox', { name: 'Title', exact: true })
 		.fill('Moved title');
-	await page.getByRole('button', { name: 'Save changes' }).click();
-	await expect(page.getByRole('dialog')).toHaveCount(0);
+	await panel.getByRole('button', { name: 'Save changes' }).click();
+	await expect(panel).toHaveCount(0);
 	await expect(
 		page
 			.getByRole('alert')
@@ -779,84 +734,28 @@ test('03: refresh failure retries only the read and page movement is not blamed 
 	expect(writes).toBe(1);
 });
 
-test('publication date uses site time, survives errors and supports discard without album expansion', async ({
+test('08: Quick edit sends only the changed fields and never a publication date', async ({
 	page,
 }) => {
-	let attempts = 0;
 	const writes = [];
 	await openListing(page, {
 		save: async (route, changes) => {
 			writes.push(changes);
-			if (++attempts === 1) {
-				await route.fulfill({
-					status: 500,
-					json: { message: 'Date save failed' },
-				});
-				return true;
-			}
+			return false;
 		},
 	});
-	const open = async () => {
-		await page
-			.getByRole('link', { name: 'City lights', exact: true })
-			.focus();
-		await page
-			.getByRole('button', { name: 'Quick Edit', exact: true })
-			.first()
-			.click();
-		return page.getByRole('dialog', { name: 'Quick edit', exact: true });
-	};
-	let dialog = await open();
+	const panel = await openQuickEdit(page, 'City lights');
 	await expect(
-		dialog.getByLabel('Publication date', { exact: true })
-	).toHaveValue('2001-07-15T14:35:27');
-	await expect(
-		dialog.getByText(/Site timezone: Europe\/Bucharest/)
-	).toBeVisible();
-	await dialog
-		.getByLabel('Publication date', { exact: true })
-		.fill('1942-08-17T13:24:37');
-	await dialog
-		.getByRole('button', { name: 'Save changes', exact: true })
-		.click();
-	await expect(dialog.getByRole('alert')).toHaveText('Date save failed');
-	await expect(
-		dialog.getByLabel('Publication date', { exact: true })
-	).toHaveValue('1942-08-17T13:24:37');
-	await dialog
-		.getByRole('button', { name: 'Save changes', exact: true })
-		.click();
-	await expect(dialog).toHaveCount(0);
-	expect(writes).toEqual([
-		{ date: '1942-08-17T13:24:37' },
-		{ date: '1942-08-17T13:24:37' },
-	]);
-	dialog = await open();
-	await expect(
-		dialog.getByLabel('Publication date', { exact: true })
-	).toHaveValue('1942-08-17T13:24:37');
-	await dialog
-		.getByLabel('Publication date', { exact: true })
-		.fill('2050-01-01T12:00');
-	await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
-	await dialog
-		.getByRole('button', { name: 'Discard changes', exact: true })
-		.click();
-	dialog = await open();
-	await expect(
-		dialog.getByLabel('Publication date', { exact: true })
-	).toHaveValue('1942-08-17T13:24:37');
-	await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
-	await page
-		.getByRole('link', { name: 'Summer collection', exact: true })
-		.focus();
-	await page
-		.getByRole('button', { name: 'Quick Edit', exact: true })
-		.nth(1)
-		.click();
-	await expect(
-		page.getByLabel('Publication date', { exact: true })
+		panel.getByLabel('Publication date', { exact: true })
 	).toHaveCount(0);
+	await panel
+		.getByRole('textbox', { name: 'Link', exact: true })
+		.fill('night-city');
+	await panel
+		.getByRole('button', { name: 'Save changes', exact: true })
+		.click();
+	await expect(panel).toHaveCount(0);
+	expect(writes).toEqual([{ slug: 'night-city' }]);
 });
 
 // New gallery editor choice + New from preset (default-preset ticket 01).

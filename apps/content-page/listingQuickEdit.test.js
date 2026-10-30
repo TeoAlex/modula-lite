@@ -5,6 +5,7 @@
  */
 
 import {
+	getListingQuickEditSavedMessage,
 	isListingQuickEditEligible,
 	listingQuickEditItemKey,
 } from './listingQuickEdit';
@@ -51,7 +52,7 @@ describe('isListingQuickEditEligible', () => {
 });
 
 describe('listingQuickEditItemKey', () => {
-	it('matches DataViews getItemId for gallery and album rows', () => {
+	it('matches the content table row id for gallery and album rows', () => {
 		expect(listingQuickEditItemKey(row())).toBe('gallery-42');
 		expect(listingQuickEditItemKey(row({ type: 'album', id: 7 }))).toBe(
 			'album-7'
@@ -62,5 +63,64 @@ describe('listingQuickEditItemKey', () => {
 		expect(listingQuickEditItemKey(row({ type: undefined }))).toBe(null);
 		expect(listingQuickEditItemKey(row({ id: undefined }))).toBe(null);
 		expect(listingQuickEditItemKey(null)).toBe(null);
+	});
+});
+
+describe('getListingQuickEditSavedMessage', () => {
+	const live = ['publish', 'draft', 'private'];
+
+	it('confirms a save the refreshed page still lists', () => {
+		expect(
+			getListingQuickEditSavedMessage({
+				item: row(),
+				saved: { status: 'publish' },
+				isListed: true,
+				viewStatuses: live,
+			})
+		).toBe('Changes saved.');
+	});
+
+	it('says why a row left the page: the status filter, or the view', () => {
+		expect(
+			getListingQuickEditSavedMessage({
+				item: row(),
+				saved: { status: 'draft' },
+				isListed: false,
+				viewStatuses: ['publish'],
+			})
+		).toBe('Changes saved. This item no longer matches the status filter.');
+		// A renamed row that moved to another page under A–Z.
+		expect(
+			getListingQuickEditSavedMessage({
+				item: row(),
+				saved: { status: 'publish' },
+				isListed: false,
+				viewStatuses: live,
+			})
+		).toBe(
+			'Changes saved. This item is not visible in the current listing view.'
+		);
+	});
+
+	it('explains a scheduled gallery, listed or not', () => {
+		const scheduled = expect.stringContaining('This gallery is scheduled');
+		for (const isListed of [true, false]) {
+			expect(
+				getListingQuickEditSavedMessage({
+					item: row(),
+					saved: { status: 'future' },
+					isListed,
+					viewStatuses: live,
+				})
+			).toEqual(scheduled);
+		}
+		expect(
+			getListingQuickEditSavedMessage({
+				item: row({ type: 'album' }),
+				saved: { status: 'future' },
+				isListed: true,
+				viewStatuses: live,
+			})
+		).toBe('Changes saved.');
 	});
 });

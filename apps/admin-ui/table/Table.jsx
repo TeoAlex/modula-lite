@@ -217,7 +217,8 @@ function BodyRow({
 /**
  * The row under an expanded row (Quick Edit). It traps nothing: Tab leaves
  * it like any other content. Opening moves focus to its
- * `[data-autofocus="true"]` or first control; Escape asks to close, and
+ * `[data-autofocus="true"]` or first control; Escape asks to close (not
+ * the one that ends an IME composition), and
  * closing returns focus to where it was when the row opened, unless the
  * user has already moved it elsewhere.
  *
@@ -256,7 +257,12 @@ function ExpansionRow({ colSpan, onClose, children }) {
 				<div
 					ref={panelRef}
 					onKeyDown={(event) => {
-						if ('Escape' === event.key && onClose) {
+						// An Escape that ends an IME composition is not a close.
+						if (
+							'Escape' === event.key &&
+							!event.nativeEvent.isComposing &&
+							onClose
+						) {
 							event.preventDefault();
 							onClose();
 						}
