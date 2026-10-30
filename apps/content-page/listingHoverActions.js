@@ -9,21 +9,29 @@ import { isListingBulkEditorEligible } from './listingBulkEditor';
 import { isListingQuickEditEligible } from './listingQuickEdit';
 import { isListingRowActionEligible } from './listingRowActions';
 
-/** @typedef {'edit'|'quick-edit'|'duplicate'|'bulk-editor'|'trash'|'restore'|'delete-permanently'} ListingRowHoverActionId */
+/** @typedef {'edit'|'quick-edit'|'duplicate'|'bulk-editor'|'save-as-preset'|'trash'|'restore'|'delete-permanently'} ListingRowHoverActionId */
+
+/**
+ * @typedef {Object} ListingRowHoverActionOptions
+ * @property {boolean} [canUseBulkEditor]       Pro Bulk Editor is entitled.
+ * @property {boolean} [showSaveAsPresetUpsell] Lite: Save as preset carries the PRO pill and opens the Presets upsell.
+ */
 
 /**
  * @typedef {Object} ListingRowHoverAction
  * @property {ListingRowHoverActionId} id              Action id.
  * @property {string}                  label           Visible hover link label.
  * @property {boolean}                 [isDestructive] Whether the action is destructive.
+ * @property {boolean}                 [isUpsell]      Opens an upsell; drawn with the PRO pill.
  */
 
 /**
  * @typedef {Object} ListingRowHoverActionDef
- * @property {ListingRowHoverActionId}                                             id              Action id.
- * @property {string}                                                              label           Visible hover link label.
- * @property {boolean}                                                             [isDestructive] Whether the action is destructive.
- * @property {(item: Object, options?: { canUseBulkEditor?: boolean }) => boolean} isEligible      Whether the action applies to the row.
+ * @property {ListingRowHoverActionId}                                          id              Action id.
+ * @property {string}                                                           label           Visible hover link label.
+ * @property {boolean}                                                          [isDestructive] Whether the action is destructive.
+ * @property {boolean}                                                          [isUpsell]      Opens an upsell.
+ * @property {(item: Object, options: ListingRowHoverActionOptions) => boolean} isEligible      Whether the action applies to the row.
  */
 
 /** @type {ListingRowHoverActionDef[]} */
@@ -48,6 +56,14 @@ const LIVE_ROW_HOVER_ACTIONS = [
 		label: __('Bulk Editor', 'modula-best-grid-gallery'),
 		isEligible: (item, options) =>
 			isListingBulkEditorEligible(item, options),
+	},
+	{
+		// Pro has no listing host to save a preset from yet; Lite shows the upsell.
+		id: 'save-as-preset',
+		label: __('Save as preset', 'modula-best-grid-gallery'),
+		isUpsell: true,
+		isEligible: (item, options) =>
+			Boolean(options.showSaveAsPresetUpsell) && item.canEdit === true,
 	},
 	{
 		id: 'trash',
@@ -76,13 +92,14 @@ const TRASH_ROW_HOVER_ACTIONS = [
 /**
  * Ordered hover actions for a gallery or album listing row.
  *
- * Live rows: Edit / Quick Edit / Duplicate / Bulk Editor / Trash.
+ * Live rows: Edit / Quick Edit / Duplicate / Bulk Editor / Save as preset / Trash.
  * Trash rows: Restore / Delete permanently.
  * Bulk Editor (listing) only when entitled (galleries only; never albums).
+ * Save as preset only as the Lite upsell.
  * Duplicate uses the same eligibility as listing row actions; hover label is the short verb.
  *
- * @param {Object|null|undefined}          item      Listing row.
- * @param {{ canUseBulkEditor?: boolean }} [options]
+ * @param {Object|null|undefined}        item      Listing row.
+ * @param {ListingRowHoverActionOptions} [options]
  * @return {ListingRowHoverAction[]} Eligible hover actions in display order.
  */
 export function getListingRowHoverActions(item, options = {}) {
@@ -97,7 +114,10 @@ export function getListingRowHoverActions(item, options = {}) {
 
 	return defs
 		.filter((action) => action.isEligible(item, options))
-		.map(({ id, label, isDestructive }) =>
-			isDestructive ? { id, label, isDestructive } : { id, label }
-		);
+		.map(({ id, label, isDestructive, isUpsell }) => ({
+			id,
+			label,
+			...(isDestructive ? { isDestructive } : {}),
+			...(isUpsell ? { isUpsell } : {}),
+		}));
 }

@@ -1,37 +1,33 @@
 /**
- * Persisted gallery listing view preferences.
+ * Persisted content page list preferences.
  *
  * @jest-environment node
  */
 
 import { DEFAULT_LISTING_VIEW, viewToListingQuery } from './viewToListingQuery';
-import { getListingStatusValue } from './listingToolbarView';
 import {
 	mergePersistedListingView,
-	normalizeListingViewFields,
 	pickPersistedView,
 } from './listingViewPersistence';
 
 describe('listingViewPersistence', () => {
-	it('omits search and filters from persisted payload', () => {
+	it('saves sort, page size, section, segment and column filters, never search or page', () => {
 		expect(
 			pickPersistedView({
 				...DEFAULT_LISTING_VIEW,
-				type: 'grid',
 				search: 'Hansen',
-				filters: [
-					{ field: 'status', operator: 'isAny', value: ['trash'] },
-				],
+				page: 4,
 				perPage: 50,
+				segment: 'draft',
+				columnFilters: { type: ['gallery:grid'], status: [] },
+				section: 'galleries',
 			})
 		).toEqual({
-			type: 'grid',
-			fields: DEFAULT_LISTING_VIEW.fields,
 			sort: DEFAULT_LISTING_VIEW.sort,
 			perPage: 50,
-			titleField: 'gallery',
-			mediaField: 'preview',
-			section: 'all',
+			section: 'galleries',
+			segment: 'draft',
+			columnFilters: { type: ['gallery:grid'], status: [] },
 		});
 	});
 
@@ -42,75 +38,52 @@ describe('listingViewPersistence', () => {
 		expect(mergePersistedListingView({}).section).toBe('all');
 	});
 
-	it('restores layout, fields, sort, and perPage without search or filters', () => {
+	it('restores segment, column filters, sort and page size without search, on page 1', () => {
 		const merged = mergePersistedListingView({
-			type: 'grid',
-			fields: [
-				'gallery',
-				'items',
-				'preview',
-				'created',
-				'author',
-				'updated',
-			],
 			sort: { field: 'title', direction: 'asc' },
 			perPage: 10,
-			titleField: 'gallery',
-			mediaField: 'preview',
+			segment: 'publish',
+			columnFilters: { type: ['album:grid'], status: [] },
+			search: 'kept out',
+			page: 3,
 		});
 
-		expect(merged.type).toBe('grid');
-		expect(merged.fields).toEqual([
-			'items',
-			'created',
-			'author',
-			'updated',
-		]);
 		expect(merged.sort).toEqual({ field: 'title', direction: 'asc' });
 		expect(merged.perPage).toBe(10);
-		expect(merged.titleField).toBe('gallery');
-		expect(merged.mediaField).toBe('preview');
+		expect(merged.segment).toBe('publish');
+		expect(merged.columnFilters).toEqual({
+			type: ['album:grid'],
+			status: [],
+		});
 		expect(merged.search).toBe('');
-		expect(merged.filters).toEqual([]);
-		expect(getListingStatusValue(merged)).toBe('publish');
-		expect(viewToListingQuery(merged).status).toBe('publish');
 		expect(merged.page).toBe(1);
 	});
 
-	it('strips primary and media fields from visible columns', () => {
-		expect(
-			normalizeListingViewFields({
-				fields: ['gallery', 'preview', 'items', 'updated'],
-				titleField: 'gallery',
-				mediaField: 'preview',
-			})
-		).toEqual(['items', 'updated']);
+	it('restores the Status column filter on All', () => {
+		const merged = mergePersistedListingView({
+			segment: 'all',
+			columnFilters: { status: ['private'] },
+		});
+		expect(viewToListingQuery(merged).status).toBe('private');
 	});
 
-	it('strips filter-only fields from visible columns', () => {
-		expect(
-			normalizeListingViewFields({
-				fields: [
-					'items',
-					'rowType',
-					'hasProofing',
-					'hasPassword',
-					'hasVideos',
-					'updated',
-				],
-				titleField: 'gallery',
-				mediaField: 'preview',
-			})
-		).toEqual(['items', 'updated']);
+	it('opens a view saved before the status segments on All', () => {
+		const merged = mergePersistedListingView({
+			type: 'table',
+			fields: ['items', 'updated'],
+			sort: { field: 'updated', direction: 'desc' },
+		});
+		expect(merged.segment).toBe('all');
+		expect(merged).not.toHaveProperty('fields');
+		expect(viewToListingQuery(merged).status).toBe('all');
 	});
 
-	it('strips legacy listingActions column from persisted fields', () => {
-		expect(
-			normalizeListingViewFields({
-				fields: ['listingActions', 'items', 'updated'],
-				titleField: 'gallery',
-				mediaField: 'preview',
-			})
-		).toEqual(['items', 'updated']);
+	it('falls back for a page size or sort the list no longer offers', () => {
+		const merged = mergePersistedListingView({
+			perPage: 25,
+			sort: { field: 'created', direction: 'asc' },
+		});
+		expect(merged.perPage).toBe(20);
+		expect(merged.sort).toEqual({ field: 'updated', direction: 'asc' });
 	});
 });

@@ -405,7 +405,7 @@ A listing toolbar action that permanently deletes every trashed gallery and albu
 _Avoid_: Delete permanently (that is one row or listing selection), Empty Trash (WP core posts list label), listing bulk bar
 
 **Listing dropdown**:
-Shared popover menu shell for listing row actions and toolbar filters (trigger, panel, radio/checkbox/action items).
+Shared popover menu shell for listing row actions and New from preset (trigger, panel, action items), until those move onto admin-ui menus. The toolbar's Sort and the column filters are admin-ui menus.
 _Avoid_: MenuSelect, DataViews default row menu, `@wordpress/components` SelectControl
 
 **Shortcode cell**:
@@ -413,7 +413,7 @@ The Shortcodes column control on a listing row: the primary embed shortcode with
 _Avoid_: Shortcode picker, ways to show this gallery, takeover shortcodes chrome (that is the gallery editor top bar)
 
 **Listing row hover actions**:
-The shortcuts in a permanently reserved space under a listing row title and layout, revealed on hover or keyboard focus without moving the row. Live galleries: Edit / Quick Edit / Duplicate / Bulk Editor / Trash. Live albums: Edit / Quick Edit / Duplicate / Trash (no Bulk Editor). Trash rows: Restore / Delete permanently. No Apply preset here. Edit is the same path as listing row actions Edit (including Open gallery editor choice). Duplicate is the same action as in the ⋮ menu (same status, stay on listing); the hover label is the short verb Duplicate. Clicks and their confirm dialogs do not change **listing selection**. Hover and the ⋮ menu both stay beside listing selection; they are not mutually exclusive.
+The shortcuts in the reserved line under a listing row title, where they take the item count's place on hover or keyboard focus without moving the row. Live galleries: Edit / Quick Edit / Duplicate / Bulk Editor / Trash. Live albums: Edit / Quick Edit / Duplicate / Trash (no Bulk Editor). Without Pro, Save as preset (PRO pill) sits before Trash and opens the Presets section upsell. Trash rows: Restore / Delete permanently. No Apply preset here. Edit is the same path as listing row actions Edit (including Open gallery editor choice). Duplicate is the same action as in the ⋮ menu (same status, stay on listing); the hover label is the short verb Duplicate. Clicks and their confirm dialogs do not change **listing selection**. Hover and the ⋮ menu both stay beside listing selection; they are not mutually exclusive.
 _Avoid_: Listing row preview (that is content, not actions), listing row actions (that is the ⋮ menu), Rename (title changes only via Quick edit), Quick edit (listing) (that is the modal), Apply preset (listing)
 
 **Listing row actions**:

@@ -5,11 +5,11 @@ import {
 	useState,
 	useCallback,
 } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
-import { Button, Notice, Snackbar } from '@wordpress/components';
-import { DataViews } from '@wordpress/dataviews/wp';
+import { __, sprintf } from '@wordpress/i18n';
+// Toasts move onto admin-ui with the row actions and dialogs (content-page ticket 10).
+import { Snackbar } from '@wordpress/components';
 import { useQueryClient } from '@tanstack/react-query';
-import { AdminUiRoot } from 'admin-ui';
+import { AdminUiRoot, Button, Notice, Pagination, Table } from 'admin-ui';
 import { getContentPageConfig } from './config';
 import {
 	getContentSections,
@@ -20,8 +20,7 @@ import { ContentPageHeader } from './ContentPageHeader';
 import { ContentSectionTabs } from './ContentSectionTabs';
 import { ContentSectionUpsell } from './ContentSectionUpsell';
 import { getCreatePresetOptions } from './listingCreatePresets';
-import { getListingFields } from './fields';
-import { ListingPaginationFooter } from './ListingPaginationFooter';
+import { getListingColumns } from './listingColumns';
 import { ListingSearchSummary } from './ListingSearchSummary';
 import { ListingToolbar } from './ListingToolbar';
 import { EditorChoiceModal } from './EditorChoiceModal';
@@ -44,9 +43,7 @@ import {
 } from './listingBulkConvert';
 import { ListingSelectAllChooserDialog } from './ListingSelectAllChooserDialog';
 import {
-	getListingSelectionBulkActions,
-	isListingSelectionCheckboxTarget,
-	isListingSelectionHeaderTarget,
+	isListingRowSelectable,
 	listingSelectionItemId,
 	resolveListingSelectionChange,
 	selectListingRowsByChoice,
@@ -58,14 +55,14 @@ import {
 	useConvertBetaGalleryMutation,
 } from './query/useConvertBetaGalleryMutation';
 import { useRestoreClassicEditorMutation } from './query/useRestoreClassicEditorMutation';
+import { mergePersistedListingView } from './listingViewPersistence';
 import {
-	mergePersistedListingView,
-	normalizeListingViewFields,
-} from './listingViewPersistence';
-import {
+	applyListingTypeFilter,
 	getActiveListingSearch,
-	sanitizeListingOnlyShowFilters,
+	getListingSegment,
+	getListingViewStatuses,
 } from './listingToolbarView';
+import { getListingEmptyMessage, getListingRowNoun } from './listingTable';
 import { useDuplicateListingRowMutation } from './query/useDuplicateListingRowMutation';
 import { useListingQuery } from './query/useListingQuery';
 import { useListingRowLifecycleMutation } from './query/useListingRowLifecycleMutation';
@@ -76,23 +73,8 @@ import {
 	isListingQuickEditEligible,
 	listingQuickEditItemKey,
 } from './listingQuickEdit';
-import { DEFAULT_LISTING_VIEW, viewToListingQuery } from './viewToListingQuery';
-
-const DEFAULT_LAYOUTS = {
-	table: {
-		layout: {
-			primaryField: 'gallery',
-		},
-	},
-	grid: {
-		layout: {
-			previewSize: 200,
-		},
-	},
-};
-
-/** ONLY SHOW filters a content section replaces (row type and Proofing). */
-const SECTION_FILTER_FIELDS = ['rowType', 'hasProofing'];
+import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
+import { decodeListingTitle } from './listingRowToFields';
 
 /**
  * Content page app shell.
@@ -112,6 +94,8 @@ export default function ContentPageApp() {
 	const viewQuery = useListingViewQuery();
 	const viewMutation = useListingViewMutation();
 	const [view, setView] = useState(DEFAULT_LISTING_VIEW);
+	// The latest view, for changes reported back to back (rows per page, then page 1).
+	const viewRef = useRef(view);
 	const [viewReady, setViewReady] = useState(false);
 	// A section upsell (Lite) replaces the list for this visit only; the
 	// saved view keeps the list section under it.
@@ -129,10 +113,6 @@ export default function ContentPageApp() {
 	);
 	const saveTimerRef = useRef(null);
 	const listingRef = useRef(null);
-	/** Only checkbox-column interactions may change listing selection (not row clicks). */
-	const selectionFromCheckboxRef = useRef(false);
-	/** Header select-all vs row checkbox — last-row checks must not clear. */
-	const selectionFromHeaderRef = useRef(false);
 	const [saveResult, setSaveResult] = useState(null);
 	const [refreshBusy, setRefreshBusy] = useState(false);
 	const [focusKey, setFocusKey] = useState(null);
@@ -222,12 +202,10 @@ export default function ContentPageApp() {
 						listingQuickEditItemKey(row) ===
 						listingQuickEditItemKey(item)
 				);
-				const statusFilter = viewToListingQuery(view).status;
 				const excluded =
 					!present &&
 					typeof saved?.status === 'string' &&
-					typeof statusFilter === 'string' &&
-					!statusFilter.split(',').includes(saved.status);
+					!getListingViewStatuses(view).includes(saved.status);
 				setSaveResult({
 					item,
 					saved,
@@ -235,7 +213,7 @@ export default function ContentPageApp() {
 					message:
 						item.type === 'gallery' && saved?.status === 'future'
 							? __(
-									'Changes saved. This gallery is scheduled and will not be public until its publication date. Choose Scheduled in the status filter to find it.',
+									'Changes saved. This gallery is scheduled and will not be public until its publication date. It is listed under All.',
 									'modula-best-grid-gallery'
 								)
 							: excluded
@@ -365,47 +343,21 @@ export default function ContentPageApp() {
 			queryClient,
 		]
 	);
-	const fields = useMemo(
-		() =>
-			getListingFields({
-				hasAlbums: config.hasAlbums,
-				canUseBulkEditor: config.canUseBulkEditor,
-				albumTakeoverAvailable: config.albumTakeoverAvailable,
-				rowActionHandlers,
-				requestGalleryEdit,
-				requestQuickEdit,
-			}),
-		[
-			config.hasAlbums,
-			config.canUseBulkEditor,
-			config.albumTakeoverAvailable,
-			rowActionHandlers,
-			requestGalleryEdit,
-			requestQuickEdit,
-		]
-	);
-
 	useEffect(() => {
 		if (viewReady || viewQuery.isLoading) {
 			return;
 		}
 		const restored = mergePersistedListingView(viewQuery.data);
-		setView(
-			sanitizeListingOnlyShowFilters(
-				{
-					...restored,
-					// A section saved under Pro (or the album CPT) may be gone.
-					section: resolveContentSection(
-						restored.section,
-						getContentSections(config, null)
-					),
-				},
-				{
-					hasAlbums: config.hasAlbums,
-					isPro: config.isPro,
-				}
-			)
-		);
+		const restoredView = {
+			...restored,
+			// A section saved under Pro (or the album CPT) may be gone.
+			section: resolveContentSection(
+				restored.section,
+				getContentSections(config, null)
+			),
+		};
+		viewRef.current = restoredView;
+		setView(restoredView);
 		setViewReady(true);
 	}, [viewQuery.data, viewQuery.isLoading, viewReady, config]);
 
@@ -418,15 +370,8 @@ export default function ContentPageApp() {
 	}, []);
 
 	const handleChangeView = (nextView) => {
-		const sanitizedView = sanitizeListingOnlyShowFilters(nextView, {
-			hasAlbums: config.hasAlbums,
-			isPro: config.isPro,
-		});
-		const normalizedView = {
-			...sanitizedView,
-			fields: normalizeListingViewFields(sanitizedView),
-		};
-		setView(normalizedView);
+		viewRef.current = nextView;
+		setView(nextView);
 		if (!viewReady) {
 			return;
 		}
@@ -434,10 +379,7 @@ export default function ContentPageApp() {
 			window.clearTimeout(saveTimerRef.current);
 		}
 		saveTimerRef.current = window.setTimeout(() => {
-			viewMutation.mutate({
-				...normalizedView,
-				fields: normalizeListingViewFields(normalizedView),
-			});
+			viewMutation.mutate(nextView);
 		}, 400);
 	};
 
@@ -456,25 +398,14 @@ export default function ContentPageApp() {
 	const shownSection =
 		upsellSection || resolveContentSection(view.section, sections);
 	const createActions = getHeaderCreateActions(shownSection, config);
-	const selectionBulkActions = useMemo(
-		() => getListingSelectionBulkActions(),
-		[]
-	);
+	// Only the checkboxes reach this: the table selects nothing on a row click.
 	const handleChangeSelection = useCallback(
-		(nextSelection) => {
-			// DataViews toggles selection on the whole <tr> click. Product rule:
-			// listing selection is checkbox-only (and header select-all).
-			if (!selectionFromCheckboxRef.current) {
-				return;
-			}
-			const fromHeader = selectionFromHeaderRef.current;
-			selectionFromCheckboxRef.current = false;
-			selectionFromHeaderRef.current = false;
+		(nextSelection, { selectAll }) => {
 			const result = resolveListingSelectionChange({
 				currentSelection: selection,
 				nextSelection,
 				pageRows: rows,
-				fromHeader,
+				fromHeader: selectAll,
 			});
 			setSelection(result.selection);
 			setSelectionNotice(result.notice);
@@ -483,32 +414,16 @@ export default function ContentPageApp() {
 		[selection, rows]
 	);
 
+	// After deletes or a smaller page size the page may be past the last one.
 	useEffect(() => {
-		const root = listingRef.current;
-		if (!root) {
-			return undefined;
+		const lastPage = Math.max(1, Number(data?.pagination?.pages) || 1);
+		if (!data || viewRef.current.page <= lastPage) {
+			return;
 		}
-		const markCheckboxSource = (event) => {
-			selectionFromCheckboxRef.current = isListingSelectionCheckboxTarget(
-				event.target
-			);
-			selectionFromHeaderRef.current = isListingSelectionHeaderTarget(
-				event.target
-			);
-		};
-		const markCheckboxKey = (event) => {
-			if (event.key !== ' ' && event.key !== 'Enter') {
-				return;
-			}
-			markCheckboxSource(event);
-		};
-		root.addEventListener('pointerdown', markCheckboxSource, true);
-		root.addEventListener('keydown', markCheckboxKey, true);
-		return () => {
-			root.removeEventListener('pointerdown', markCheckboxSource, true);
-			root.removeEventListener('keydown', markCheckboxKey, true);
-		};
-	}, [viewReady]);
+		const corrected = { ...viewRef.current, page: lastPage };
+		viewRef.current = corrected;
+		setView(corrected);
+	}, [data]);
 
 	const cancelSelectAllChooser = useCallback(() => {
 		setSelectAllChooserOptions(null);
@@ -531,25 +446,17 @@ export default function ContentPageApp() {
 		view.page,
 		view.perPage,
 		view.search,
-		view.filters,
+		view.segment,
+		view.columnFilters,
 		view.sort?.field,
 		view.sort?.direction,
 		view.section,
 	]);
 
-	const isMutating =
-		duplicateMutation.isPending ||
-		lifecycleMutation.isPending ||
-		classicEditorPreferenceMutation.isPending ||
-		tryBetaGalleryMutation.isPending ||
-		convertBetaGalleryMutation.isPending ||
-		restoreClassicEditorMutation.isPending;
-	const listingBusy =
-		!viewReady || viewQuery.isLoading || isLoading || isMutating;
-
 	const activeSearch = getActiveListingSearch(view);
 	const showCreateOnlyEmptyState =
 		shouldShowCreateOnlyEmptyState(statusCounts);
+	const rowNoun = getListingRowNoun(shownSection, config.hasAlbums);
 
 	const openCreateEditorChoice = useCallback(() => {
 		if (!config.postNewUrl) {
@@ -591,16 +498,35 @@ export default function ContentPageApp() {
 		if (slug === view.section) {
 			return;
 		}
-		// The section now decides galleries, albums and proofing; the older
-		// ONLY SHOW filters for them would narrow it to nothing.
+		// Each section lists its own types; a type checked in another one
+		// would narrow this one to nothing.
 		handleChangeView({
-			...view,
+			...applyListingTypeFilter(view, []),
 			section: slug,
-			page: 1,
-			filters: (view.filters || []).filter(
-				(filter) => !SECTION_FILTER_FIELDS.includes(filter.field)
-			),
 		});
+	};
+
+	// Lite: Save as preset on a row opens the Presets section upsell.
+	const presetsUpsell = sections.some(
+		(section) => section.slug === 'presets' && section.upsell
+	);
+	const tableColumns = getListingColumns({
+		view,
+		onChangeView: handleChangeView,
+		productTypes: data?.productTypes,
+		canUseBulkEditor: config.canUseBulkEditor,
+		albumTakeoverAvailable: config.albumTakeoverAvailable,
+		rowActionHandlers,
+		requestGalleryEdit,
+		requestQuickEdit,
+		onSaveAsPresetUpsell: presetsUpsell
+			? () => selectSection('presets')
+			: undefined,
+	});
+	const clearSelection = () => {
+		setSelection([]);
+		setSelectionNotice(null);
+		setSelectAllChooserOptions(null);
 	};
 
 	const chooseEditorAndCreate = useCallback(
@@ -686,31 +612,23 @@ export default function ContentPageApp() {
 						imagesUrl={config.sectionImagesUrl}
 						upgradeUrl={config.upgradeUrl}
 					/>
-				) : null}
-			</AdminUiRoot>
+				) : (
+					<div className="modula-content-page__list">
+						{selectionNotice ? (
+							<Notice
+								className="modula-content-page__notice"
+								onDismiss={() => setSelectionNotice(null)}
+							>
+								{selectionNotice}
+							</Notice>
+						) : null}
 
-			{/* The list moves onto admin-ui with the table (ticket 07). */}
-			{upsellSection ? null : (
-				<div className="modula-content-page__body">
-					{selectionNotice ? (
-						<Notice
-							className="modula-content-page__selection-notice"
-							status="warning"
-							isDismissible
-							onRemove={() => setSelectionNotice(null)}
-						>
-							{selectionNotice}
-						</Notice>
-					) : null}
-
-					{saveResult ? (
-						<Notice
-							status={saveResult.failed ? 'warning' : 'success'}
-							spokenMessage={saveResult.message}
-							isDismissible={false}
-						>
-							<span>{saveResult.message}</span>
-							{saveResult.failed ? (
+						{saveResult && saveResult.failed ? (
+							<Notice
+								className="modula-content-page__notice"
+								role="alert"
+							>
+								<span>{saveResult.message}</span>
 								<Button
 									variant="secondary"
 									disabled={refreshBusy}
@@ -726,88 +644,81 @@ export default function ContentPageApp() {
 										'modula-best-grid-gallery'
 									)}
 								</Button>
-							) : null}
-						</Notice>
-					) : null}
-					{isError && !saveResult?.failed ? (
-						<p className="modula-content-page__error" role="alert">
-							{error?.message ||
-								__(
-									'Could not load galleries.',
-									'modula-best-grid-gallery'
-								)}
-						</p>
-					) : null}
-
-					{viewReady &&
-					!listingBusy &&
-					!isError &&
-					rows.length === 0 &&
-					showCreateOnlyEmptyState ? (
-						<div className="modula-content-page__empty">
-							<p>
-								{config.hasAlbums
-									? __(
-											'No galleries or albums yet.',
-											'modula-best-grid-gallery'
-										)
-									: __(
-											'No galleries yet.',
-											'modula-best-grid-gallery'
-										)}
+							</Notice>
+						) : null}
+						{saveResult && !saveResult.failed ? (
+							<p
+								className="modula-content-page__save-notice"
+								role="status"
+							>
+								{saveResult.message}
 							</p>
-							<div className="modula-content-page__empty-actions">
-								{config.postNewUrl ? (
-									<Button
-										variant="primary"
-										onClick={openCreateEditorChoice}
-									>
-										{__(
-											'+ New gallery',
-											'modula-best-grid-gallery'
-										)}
-									</Button>
-								) : null}
-								{config.canCreateAlbum && config.newAlbumUrl ? (
-									<Button
-										variant="secondary"
-										onClick={openCreateAlbumEditorChoice}
-									>
-										{__(
-											'+ New album',
-											'modula-best-grid-gallery'
-										)}
-									</Button>
-								) : null}
+						) : null}
+						{isError && !saveResult?.failed ? (
+							<p
+								className="modula-content-page__error"
+								role="alert"
+							>
+								{error?.message ||
+									__(
+										'Could not load galleries.',
+										'modula-best-grid-gallery'
+									)}
+							</p>
+						) : null}
+
+						{viewReady &&
+						!isLoading &&
+						!isError &&
+						rows.length === 0 &&
+						showCreateOnlyEmptyState ? (
+							<div className="modula-content-page__empty">
+								<p>
+									{config.hasAlbums
+										? __(
+												'No galleries or albums yet.',
+												'modula-best-grid-gallery'
+											)
+										: __(
+												'No galleries yet.',
+												'modula-best-grid-gallery'
+											)}
+								</p>
+								<div className="modula-content-page__empty-actions">
+									{config.postNewUrl ? (
+										<Button
+											variant="primary"
+											onClick={openCreateEditorChoice}
+										>
+											{__(
+												'New gallery',
+												'modula-best-grid-gallery'
+											)}
+										</Button>
+									) : null}
+									{config.canCreateAlbum &&
+									config.newAlbumUrl ? (
+										<Button
+											variant="secondary"
+											onClick={
+												openCreateAlbumEditorChoice
+											}
+										>
+											{__(
+												'New album',
+												'modula-best-grid-gallery'
+											)}
+										</Button>
+									) : null}
+								</div>
 							</div>
-						</div>
-					) : viewReady ? (
-						<DataViews
-							data={rows}
-							fields={fields}
-							view={view}
-							onChangeView={handleChangeView}
-							paginationInfo={{
-								totalItems: pagination.total,
-								totalPages: Math.max(1, pagination.pages),
-							}}
-							defaultLayouts={DEFAULT_LAYOUTS}
-							getItemId={(item) =>
-								listingSelectionItemId(item) || ''
-							}
-							isLoading={listingBusy}
-							search={false}
-							selection={selection}
-							onChangeSelection={handleChangeSelection}
-							actions={selectionBulkActions}
-						>
-							<div className="modula-content-page__controls">
+						) : (
+							<>
 								<ListingToolbar
 									view={view}
 									onChangeView={handleChangeView}
+									segmentCounts={data?.segmentCounts || null}
 									statusCounts={statusCounts}
-									hasAlbums={config.hasAlbums}
-									isPro={config.isPro}
 									selection={selection}
 									pageRows={rows}
 									canUseApplyPreset={config.canUseApplyPreset}
@@ -828,11 +739,7 @@ export default function ContentPageApp() {
 									deleteListingRows={
 										rowActionHandlers.deleteListingRows
 									}
-									onSelectionCleared={() => {
-										setSelection([]);
-										setSelectionNotice(null);
-										setSelectAllChooserOptions(null);
-									}}
+									onSelectionCleared={clearSelection}
 								/>
 								{activeSearch ? (
 									<ListingSearchSummary
@@ -841,18 +748,69 @@ export default function ContentPageApp() {
 										onChangeView={handleChangeView}
 									/>
 								) : null}
-							</div>
-							<DataViews.Layout />
-							<ListingPaginationFooter
-								view={view}
-								onChangeView={handleChangeView}
-								totalItems={pagination.total}
-								totalPages={Math.max(1, pagination.pages)}
-							/>
-						</DataViews>
-					) : null}
-				</div>
-			)}
+								<div className="modula-content-page__table">
+									<Table
+										label={__(
+											'Content',
+											'modula-best-grid-gallery'
+										)}
+										columns={tableColumns}
+										rows={rows}
+										getRowId={(item) =>
+											listingSelectionItemId(item) || ''
+										}
+										selection={{
+											selectedIds: selection,
+											onChange: handleChangeSelection,
+											selectAllLabel: __(
+												'Select all',
+												'modula-best-grid-gallery'
+											),
+											rowLabel: (item) =>
+												sprintf(
+													/* translators: %s: gallery or album title. */
+													__(
+														'Select %s',
+														'modula-best-grid-gallery'
+													),
+													decodeListingTitle(
+														item.title
+													)
+												),
+											isSelectable:
+												isListingRowSelectable,
+										}}
+										loading={!viewReady || isLoading}
+										emptyMessage={getListingEmptyMessage({
+											segment: getListingSegment(view),
+											search: activeSearch,
+											noun: rowNoun(2),
+										})}
+									/>
+								</div>
+								<Pagination
+									total={pagination.total}
+									page={view.page}
+									perPage={view.perPage}
+									noun={rowNoun}
+									onPageChange={(page) =>
+										handleChangeView({
+											...viewRef.current,
+											page,
+										})
+									}
+									onPerPageChange={(perPage) =>
+										handleChangeView({
+											...viewRef.current,
+											perPage,
+										})
+									}
+								/>
+							</>
+						)}
+					</div>
+				)}
+			</AdminUiRoot>
 			{quickEditItem ? (
 				<ListingQuickEditModal
 					item={quickEditItem}

@@ -1,9 +1,9 @@
 import { Dropdown } from '@wordpress/components';
-import { Icon, check } from '@wordpress/icons';
+import { Icon } from '@wordpress/icons';
 import { __ } from '@wordpress/i18n';
 
 /**
- * Shared listing dropdown shell (row actions, toolbar filters).
+ * Shared listing dropdown shell (row actions, New from preset).
  *
  * @param {Object}                                                                         props
  * @param {string}                                                                         [props.className]
@@ -42,52 +42,6 @@ export function ListingDropdown({
 				</div>
 			)}
 		/>
-	);
-}
-
-/**
- * @param {Object}                              props
- * @param {import('@wordpress/icons').IconType} props.icon
- * @param {string}                              props.label
- * @param {boolean}                             props.isOpen
- * @param {() => void}                          props.onToggle
- * @param {string}                              [props.className]
- */
-export function ListingDropdownToolbarTrigger({
-	icon,
-	label,
-	isOpen,
-	onToggle,
-	className = '',
-}) {
-	return (
-		<button
-			type="button"
-			className={[
-				'modula-content-page-dropdown__toolbar-trigger',
-				className,
-				isOpen ? 'is-open' : '',
-			]
-				.filter(Boolean)
-				.join(' ')}
-			onClick={onToggle}
-			aria-expanded={isOpen}
-			aria-haspopup="menu"
-		>
-			<span
-				className="modula-content-page-dropdown__toolbar-trigger-icon"
-				aria-hidden
-			>
-				<Icon icon={icon} size={16} />
-			</span>
-			<span className="modula-content-page-dropdown__toolbar-trigger-label">
-				{label}
-			</span>
-			<span
-				className="modula-content-page-dropdown__toolbar-trigger-caret"
-				aria-hidden
-			/>
-		</button>
 	);
 }
 
@@ -146,112 +100,6 @@ export function ListingDropdownDivider() {
 			className="modula-content-page-dropdown__divider"
 			role="separator"
 		/>
-	);
-}
-
-/**
- * @param {Object}             props
- * @param {string}             props.label
- * @param {boolean}            [props.isSelected]
- * @param {number|string|null} [props.count]
- * @param {() => void}         props.onSelect
- */
-export function ListingDropdownRadioItem({
-	label,
-	isSelected = false,
-	count = null,
-	onSelect,
-}) {
-	return (
-		<button
-			type="button"
-			role="menuitemradio"
-			aria-checked={isSelected}
-			className={[
-				'modula-content-page-dropdown__radio-item',
-				isSelected ? 'is-selected' : '',
-			]
-				.filter(Boolean)
-				.join(' ')}
-			onClick={(event) => {
-				event.stopPropagation();
-				onSelect();
-			}}
-		>
-			{isSelected ? (
-				<span
-					className="modula-content-page-dropdown__radio-item-check"
-					aria-hidden
-				>
-					<Icon icon={check} size={12} />
-				</span>
-			) : (
-				<span
-					className="modula-content-page-dropdown__radio-item-spacer"
-					aria-hidden
-				/>
-			)}
-			<span className="modula-content-page-dropdown__radio-item-label">
-				{label}
-			</span>
-			{count !== null && count !== undefined ? (
-				<span className="modula-content-page-dropdown__radio-item-count">
-					{count}
-				</span>
-			) : null}
-		</button>
-	);
-}
-
-/**
- * @param {Object}                              props
- * @param {string}                              props.label
- * @param {boolean}                             props.checked
- * @param {import('@wordpress/icons').IconType} [props.icon]
- * @param {() => void}                          props.onToggle
- */
-export function ListingDropdownCheckboxItem({
-	label,
-	checked,
-	icon,
-	onToggle,
-}) {
-	return (
-		<button
-			type="button"
-			role="menuitemcheckbox"
-			aria-checked={checked}
-			className={[
-				'modula-content-page-dropdown__checkbox-item',
-				checked ? 'is-checked' : '',
-			]
-				.filter(Boolean)
-				.join(' ')}
-			onClick={(event) => {
-				event.preventDefault();
-				event.stopPropagation();
-				onToggle();
-			}}
-			onMouseDown={(event) => {
-				event.stopPropagation();
-			}}
-		>
-			<span
-				className="modula-content-page-dropdown__checkbox-box"
-				aria-hidden
-			/>
-			{icon ? (
-				<span
-					className="modula-content-page-dropdown__checkbox-icon"
-					aria-hidden
-				>
-					<Icon icon={icon} size={16} />
-				</span>
-			) : null}
-			<span className="modula-content-page-dropdown__checkbox-label">
-				{label}
-			</span>
-		</button>
 	);
 }
 

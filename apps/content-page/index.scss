@@ -1,4 +1,5 @@
 @use "../admin-ui/styles";
+@use "../admin-ui/styles/mixins";
 
 #wpcontent {
 	padding-left: 0;
@@ -30,9 +31,6 @@
 	--listing-control-height: 40px;
 	--listing-control-radius: 10px;
 	--listing-control-border: #c3c4c7;
-	--listing-control-border-hover: #8c8f94;
-	--listing-control-icon-size: 16px;
-	--listing-toolbar-icon-color: var(--mod-ui-ink-3);
 	--listing-control-focus-border: var(--mod-ui-accent);
 	--listing-control-focus-ring: 0 0 0 1px var(--mod-ui-accent);
 
@@ -62,50 +60,40 @@
 	padding: 88px var(--modula-admin-page-gutter);
 }
 
-/* The list keeps its former frame until it moves onto admin-ui (ticket 07). */
-.modula-content-page__body {
-	padding: 24px 32px 40px;
-	max-width: 1400px;
+/* The list: toolbar, table and footer inside the page gutter. */
+.modula-content-page__list {
+	padding: 0 var(--modula-admin-page-gutter) 40px;
 }
 
-/* DataViews panel card */
-.modula-content-page .dataviews-wrapper {
-	background: #fff;
-	border: 1px solid #e0e0e0;
-	border-radius: 12px;
-	overflow: hidden;
+.modula-content-page__notice {
+	margin-top: 20px;
 }
 
-.modula-content-page__controls {
-	padding: 16px 20px;
-	border-bottom: 1px solid #f0f0f0;
+.modula-content-page__save-notice {
+	margin: 20px 0 0;
+	color: var(--modula-admin-success-ink);
+	font-size: var(--modula-admin-text-control);
 }
 
-.modula-content-page__toolbar-row {
+/* Board: a 76px row; search 340px, the segments, then Sort at the end. */
+.modula-content-page__toolbar {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 10px;
-	flex-wrap: nowrap;
-	min-width: 0;
+	gap: 16px;
+	min-height: 76px;
+	padding: 17px 0;
+	box-sizing: border-box;
 }
 
 .modula-content-page__search {
 	position: relative;
-	flex: 1 1 auto;
-	min-width: 240px;
-	max-width: none;
+	flex: 0 1 340px;
+	min-width: 200px;
 }
 
-.modula-content-page-wrap .modula-content-page .modula-content-page__clear-trash.components-button.is-secondary.is-destructive {
-	flex-shrink: 0;
-	height: var(--listing-control-height);
-	min-height: var(--listing-control-height);
-	padding: 0 14px;
-	border-radius: var(--listing-control-radius);
-	box-shadow: inset 0 0 0 1px currentColor;
-	font-size: 13px;
-	font-weight: 500;
-	line-height: 1;
+.modula-admin-ui .modula-content-page__clear-trash {
+	color: var(--modula-admin-danger);
 }
 
 .modula-content-page__bulk-bar {
@@ -138,55 +126,37 @@
 	transform: translateX(-50%);
 }
 
-.modula-content-page__toolbar-actions {
+/* Sort: the label and a menu select, pushed to the end of the toolbar. */
+.modula-content-page__sort {
 	display: flex;
 	align-items: center;
 	gap: 10px;
-	flex-shrink: 0;
-	margin-left: auto;
+	margin-inline-start: auto;
+	color: var(--modula-admin-ink-soft);
+	font-size: var(--modula-admin-text-control);
 }
 
-.modula-content-page__trash-filter {
-	box-sizing: border-box;
+.modula-content-page__sort-trigger {
+	@include mixins.button-reset;
 	display: inline-flex;
 	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
-	min-width: var(--listing-control-height);
-	width: var(--listing-control-height);
-	height: var(--listing-control-height);
-	margin: 0;
-	padding: 0;
-	border: 1px solid var(--listing-control-border);
-	border-radius: var(--listing-control-radius);
-	background: #fff;
-	color: var(--listing-toolbar-icon-color);
-	cursor: pointer;
-	box-shadow: none;
-
-	svg {
-		display: block;
-		width: var(--listing-control-icon-size);
-		height: var(--listing-control-icon-size);
-		fill: currentColor;
-	}
+	justify-content: space-between;
+	gap: 8px;
+	box-sizing: border-box;
+	min-width: 170px;
+	height: 42px;
+	padding: 0 12px;
+	border: 1px solid var(--modula-admin-border-field);
+	border-radius: var(--modula-admin-radius-sm);
+	background: var(--modula-admin-surface);
+	color: var(--modula-admin-ink);
 
 	&:hover {
-		border-color: var(--listing-control-border-hover);
-		color: var(--mod-ui-ink);
+		border-color: var(--modula-admin-ink);
 	}
 
-	&:focus,
 	&:focus-visible {
-		border-color: var(--listing-control-focus-border);
-		box-shadow: var(--listing-control-focus-ring);
-		outline: none;
-	}
-
-	&.is-active {
-		border-color: var(--listing-control-focus-border);
-		color: var(--mod-ui-accent);
-		box-shadow: var(--listing-control-focus-ring);
+		@include mixins.focus-ring;
 	}
 }
 
@@ -198,57 +168,55 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 44px;
-	color: var(--listing-toolbar-icon-color);
+	width: 38px;
+	color: var(--modula-admin-ink-soft);
 	pointer-events: none;
 	z-index: 1;
 
 	svg {
 		display: block;
-		width: var(--listing-control-icon-size);
-		height: var(--listing-control-icon-size);
-		fill: none;
-		stroke: currentColor;
+		width: 16px;
+		height: 16px;
+		fill: currentColor;
 	}
 }
 
+// Board: 42px, the segment grey at rest, white with an ink border on focus.
 // wp-admin `#wpbody-content input[type=search]` overrides border-radius and padding.
 .modula-content-page-wrap .modula-content-page input.modula-content-page__search-input {
 	box-sizing: border-box;
 	display: block;
 	width: 100%;
-	min-height: var(--listing-control-height);
-	height: var(--listing-control-height);
+	min-height: 42px;
+	height: 42px;
 	margin: 0;
-	padding: 0 36px 0 44px !important;
-	border: 1px solid var(--listing-control-border) !important;
-	border-radius: var(--listing-control-radius) !important;
-	background: #fff !important;
+	padding: 0 36px 0 38px !important;
+	border: 1px solid transparent !important;
+	border-radius: var(--modula-admin-radius-sm) !important;
+	background: var(--modula-admin-surface-segment) !important;
 	background-image: none !important;
-	color: #1e1e1e !important;
-	font-size: 14px;
-	font-weight: 400;
+	color: var(--modula-admin-ink) !important;
+	font: inherit;
+	font-size: var(--modula-admin-text-control);
 	line-height: 20px;
 	appearance: none;
 	-webkit-appearance: none;
 	box-shadow: none !important;
 
 	&::placeholder {
-		color: #757575;
+		color: var(--modula-admin-ink-muted);
 		opacity: 1;
 	}
 
 	&:hover {
-		border-color: var(--listing-control-border-hover) !important;
+		background: var(--modula-admin-surface-hover) !important;
 	}
 
 	&:focus,
 	&:focus-visible {
-		border-color: var(--listing-control-focus-border) !important;
-		box-shadow: var(--listing-control-focus-ring) !important;
+		border-color: var(--modula-admin-ink) !important;
 		outline: none !important;
-		background: #fff !important;
-		color: #1e1e1e !important;
+		background: var(--modula-admin-surface) !important;
 	}
 
 	&::-webkit-search-cancel-button {
@@ -257,6 +225,7 @@
 }
 
 .modula-content-page__search-clear {
+	@include mixins.button-reset;
 	position: absolute;
 	right: 4px;
 	top: 50%;
@@ -264,33 +233,22 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 28px;
-	height: 28px;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	border-radius: 50%;
-	background: transparent;
-	color: #757575;
-	cursor: pointer;
+	width: 32px;
+	height: 32px;
+	border-radius: var(--modula-admin-radius-sm);
+	color: var(--modula-admin-ink-muted);
+
+	svg {
+		fill: currentColor;
+	}
 
 	&:hover {
-		background: #f0f0f1;
-		color: #1e1e1e;
+		color: var(--modula-admin-ink);
 	}
-}
 
-.modula-content-page__toolbar-filter {
-	width: auto;
-	flex: 0 0 auto;
-}
-
-.modula-content-page__toolbar-filter--status .modula-content-page-dropdown__toolbar-trigger {
-	min-width: 150px;
-}
-
-.modula-content-page__toolbar-filter--sort .modula-content-page-dropdown__toolbar-trigger {
-	min-width: 140px;
+	&:focus-visible {
+		@include mixins.focus-ring;
+	}
 }
 
 .modula-content-page-dropdown__popover.components-dropdown__content {
@@ -318,78 +276,6 @@
 	--mod-ui-ink: #1e1e1e;
 	--mod-ui-ink-2: #50575e;
 	--mod-ui-ink-3: #757575;
-}
-
-.modula-content-page-dropdown__toolbar-trigger {
-	box-sizing: border-box;
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	min-height: var(--listing-control-height);
-	height: var(--listing-control-height);
-	margin: 0;
-	padding: 0 30px 0 10px;
-	border: 1px solid var(--listing-control-border);
-	border-radius: var(--listing-control-radius);
-	background: #fff;
-	color: #1e1e1e;
-	font-family: inherit;
-	font-size: 14px;
-	font-weight: 500;
-	line-height: 20px;
-	cursor: pointer;
-	box-shadow: none;
-	position: relative;
-
-	&:hover {
-		border-color: var(--listing-control-border-hover);
-	}
-
-	&:focus,
-	&:focus-visible,
-	&.is-open {
-		border-color: var(--listing-control-focus-border);
-		box-shadow: var(--listing-control-focus-ring);
-		outline: none;
-
-		.modula-content-page-dropdown__toolbar-trigger-caret {
-			border-color: var(--listing-control-focus-border);
-		}
-	}
-}
-
-.modula-content-page-dropdown__toolbar-trigger-icon {
-	display: inline-flex;
-	flex-shrink: 0;
-	align-items: center;
-	justify-content: center;
-	width: var(--listing-control-icon-size);
-	height: var(--listing-control-icon-size);
-	color: var(--listing-toolbar-icon-color);
-
-	svg {
-		width: var(--listing-control-icon-size);
-		height: var(--listing-control-icon-size);
-		fill: currentColor;
-		stroke: none;
-	}
-}
-
-.modula-content-page-dropdown__toolbar-trigger-label {
-	white-space: nowrap;
-}
-
-.modula-content-page-dropdown__toolbar-trigger-caret {
-	position: absolute;
-	top: 50%;
-	right: 13px;
-	width: 6px;
-	height: 6px;
-	margin-top: 0;
-	border-right: 1.25px solid var(--listing-toolbar-icon-color);
-	border-bottom: 1.25px solid var(--listing-toolbar-icon-color);
-	transform: translateY(-50%) rotate(45deg);
-	pointer-events: none;
 }
 
 .modula-content-page-dropdown__icon-toggle {
@@ -423,23 +309,9 @@
 	background: #fff;
 }
 
-.modula-content-page-dropdown__menu--status {
-	min-width: 260px;
-}
-
-.modula-content-page-dropdown__menu--sort {
-	min-width: 180px;
-}
-
 .modula-content-page-dropdown__menu--actions {
 	min-width: 252px;
 	max-width: 280px;
-}
-
-.modula-content-page-dropdown__menu--pagination {
-	min-width: 160px;
-	max-height: 240px;
-	overflow-y: auto;
 }
 
 .modula-content-page-dropdown__section-label {
@@ -455,163 +327,6 @@
 	height: 1px;
 	margin: 6px 12px;
 	background: #f0f0f0;
-}
-
-.modula-content-page-dropdown__radio-item {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	width: 100%;
-	margin: 0;
-	padding: 8px 12px;
-	border: 0;
-	border-radius: 0;
-	background: transparent;
-	color: #1e1e1e;
-	font: inherit;
-	font-size: 14px;
-	font-weight: 400;
-	line-height: 20px;
-	text-align: left;
-	cursor: pointer;
-	box-sizing: border-box;
-
-	&:hover,
-	&:focus-visible {
-		background: #f6f7f7;
-		outline: none;
-	}
-
-	&.is-selected {
-		background: rgba(34, 113, 177, 0.08);
-		color: var(--mod-ui-accent);
-		font-weight: 600;
-	}
-}
-
-.modula-content-page-dropdown__radio-item-spacer {
-	flex: 0 0 14px;
-	width: 14px;
-	height: 14px;
-}
-
-.modula-content-page-dropdown__radio-item-check {
-	flex: 0 0 14px;
-	position: relative;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 14px;
-	height: 14px;
-	box-sizing: border-box;
-	color: var(--mod-ui-accent);
-
-	svg {
-		display: block;
-		width: 12px;
-		height: 12px;
-		fill: currentColor !important;
-		stroke: none;
-	}
-}
-
-.modula-content-page-dropdown__radio-item.is-selected .modula-content-page-dropdown__radio-item-check svg {
-	fill: var(--mod-ui-accent) !important;
-}
-
-.modula-content-page-dropdown__radio-item-label {
-	flex: 1 1 auto;
-	min-width: 0;
-}
-
-.modula-content-page-dropdown__radio-item-count {
-	flex-shrink: 0;
-	font-size: 13px;
-	font-weight: 400;
-	color: #757575;
-}
-
-.modula-content-page-dropdown__radio-item.is-selected .modula-content-page-dropdown__radio-item-count {
-	color: var(--mod-ui-accent);
-	font-weight: 500;
-}
-
-.modula-content-page-dropdown__checkbox-item {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	width: 100%;
-	margin: 0;
-	padding: 8px 12px;
-	border: 0;
-	border-radius: 0;
-	background: transparent;
-	color: #1e1e1e;
-	font: inherit;
-	font-size: 14px;
-	line-height: 20px;
-	text-align: left;
-	cursor: pointer;
-	box-sizing: border-box;
-
-	&:hover,
-	&:focus-visible {
-		background: #f6f7f7;
-		outline: none;
-	}
-}
-
-.modula-content-page-dropdown__checkbox-box {
-	flex: 0 0 16px;
-	position: relative;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 16px;
-	height: 16px;
-	border: 1.5px solid #c3c4c7;
-	border-radius: 3px;
-	background-color: #fff;
-	box-sizing: border-box;
-}
-
-.modula-content-page-dropdown__checkbox-item.is-checked .modula-content-page-dropdown__checkbox-box {
-	border-color: #2271b1 !important;
-	border-color: var(--mod-ui-accent, #2271b1) !important;
-	background-color: #2271b1 !important;
-	background-color: var(--mod-ui-accent, #2271b1) !important;
-
-	&::after {
-		content: '';
-		position: absolute;
-		top: 1px;
-		left: 4px;
-		width: 5px;
-		height: 9px;
-		border-right: 2px solid #fff;
-		border-bottom: 2px solid #fff;
-		transform: rotate(45deg);
-	}
-}
-
-.modula-content-page-dropdown__checkbox-icon {
-	display: inline-flex;
-	flex: 0 0 16px;
-	align-items: center;
-	justify-content: center;
-	color: #646970;
-
-	svg {
-		display: block;
-		width: 16px;
-		height: 16px;
-		fill: currentColor;
-	}
-}
-
-.modula-content-page-dropdown__checkbox-label {
-	flex: 1 1 auto;
-	min-width: 0;
 }
 
 .modula-content-page-dropdown__action-item {
@@ -705,64 +420,12 @@
 	overflow-wrap: break-word;
 }
 
-.modula-content-page__view-settings {
-	display: flex;
-	flex-shrink: 0;
-	gap: 8px;
-
-	.components-button.is-compact {
-		min-width: var(--listing-control-height);
-		width: var(--listing-control-height);
-		height: var(--listing-control-height);
-		padding: 0;
-		border: 1px solid var(--listing-control-border);
-		border-radius: var(--listing-control-radius);
-		background: #fff;
-		color: var(--listing-toolbar-icon-color);
-		box-shadow: none;
-
-		svg {
-			display: none;
-		}
-
-		&::before {
-			content: '';
-			display: block;
-			width: var(--listing-control-icon-size);
-			height: var(--listing-control-icon-size);
-			background-color: currentColor;
-			mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m19 7.5h-7.628c-.3089-.87389-1.1423-1.5-2.122-1.5-.97966 0-1.81309.62611-2.12197 1.5h-2.12803v1.5h2.12803c.30888.87389 1.14231 1.5 2.12197 1.5.9797 0 1.8131-.62611 2.122-1.5h7.628z'/%3E%3Cpath d='m19 15h-2.128c-.3089-.8739-1.1423-1.5-2.122-1.5s-1.8131.6261-2.122 1.5h-7.628v1.5h7.628c.3089.8739 1.1423 1.5 2.122 1.5s1.8131-.6261 2.122-1.5h2.128z'/%3E%3C/svg%3E");
-			mask-size: contain;
-			mask-repeat: no-repeat;
-			mask-position: center;
-			-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m19 7.5h-7.628c-.3089-.87389-1.1423-1.5-2.122-1.5-.97966 0-1.81309.62611-2.12197 1.5h-2.12803v1.5h2.12803c.30888.87389 1.14231 1.5 2.12197 1.5.9797 0 1.8131-.62611 2.122-1.5h7.628z'/%3E%3Cpath d='m19 15h-2.128c-.3089-.8739-1.1423-1.5-2.122-1.5s-1.8131.6261-2.122 1.5h-7.628v1.5h7.628c.3089.8739 1.1423 1.5 2.122 1.5s1.8131-.6261 2.122-1.5h2.128z'/%3E%3C/svg%3E");
-			-webkit-mask-size: contain;
-			-webkit-mask-repeat: no-repeat;
-			-webkit-mask-position: center;
-		}
-
-		&:hover {
-			background: #f6f7f7;
-			border-color: var(--listing-control-border-hover);
-		}
-
-		&:focus,
-		&:focus-visible {
-			border-color: var(--listing-control-focus-border);
-			box-shadow: var(--listing-control-focus-ring);
-			outline: none;
-		}
-	}
-}
-
 .modula-content-page__search-summary {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 16px;
-	margin-top: 14px;
-	padding-top: 14px;
-	border-top: 1px solid #f0f0f0;
+	padding-bottom: 14px;
 }
 
 .modula-content-page__search-summary-main {
@@ -774,188 +437,141 @@
 
 .modula-content-page__search-summary-icon {
 	flex-shrink: 0;
-	color: #757575;
+	color: var(--modula-admin-ink-muted);
+	fill: currentColor;
 }
 
 .modula-content-page__search-summary-text {
 	margin: 0;
-	font-size: 13px;
-	color: #50575e;
+	color: var(--modula-admin-ink-soft);
+	font-size: var(--modula-admin-text-control);
 }
 
 .modula-content-page__search-summary-query {
 	font-weight: 600;
-	color: #1e1e1e;
+	color: var(--modula-admin-ink);
 }
 
-.modula-content-page__search-summary-clear.components-button.is-link {
-	flex-shrink: 0;
-	height: auto;
-	min-height: 0;
-	padding: 0;
-	font-size: 13px;
-	text-decoration: none;
-	color: var(--mod-ui-accent);
+/* Narrow windows scroll the table, not the page. */
+.modula-content-page__table {
+	min-width: 0;
+	overflow-x: auto;
 }
 
-/* Hide any legacy DataViews filter chrome if it appears. */
-.modula-content-page .dataviews-filters__container {
-	display: none;
-}
-
+/* Gallery cell: 64×48 cover, then the title line and the reserved line. */
 .modula-content-page__gallery-cell {
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: 16px;
 	min-width: 0;
 }
 
-.modula-content-page__thumb-stack {
+.modula-content-page__cover {
 	position: relative;
-	display: inline-block;
-	width: 52px;
-	height: 48px;
-	flex-shrink: 0;
-}
-
-.modula-content-page__thumb-stack--empty {
-	width: 44px;
-	height: 44px;
-}
-
-.modula-content-page__thumb {
-	width: 44px;
-	height: 44px;
-	border-radius: 6px;
-	object-fit: cover;
-	flex-shrink: 0;
-	background: #f0f0f0;
-	border: 1px solid rgba(255, 255, 255, 0.9);
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-}
-
-.modula-content-page__thumb--empty {
-	display: inline-block;
-	box-shadow: none;
-	border-color: transparent;
-}
-
-.modula-content-page__thumb-layer {
-	position: absolute;
-	left: 0;
-	bottom: 0;
-}
-
-.modula-content-page__thumb-layer--0 {
-	z-index: 3;
-	transform: none;
-}
-
-.modula-content-page__thumb-layer--1 {
-	z-index: 2;
-	transform: translate(4px, -4px) rotate(4deg);
-	opacity: 0.95;
-}
-
-.modula-content-page__thumb-layer--2 {
-	z-index: 1;
-	transform: translate(8px, -8px) rotate(8deg);
-	opacity: 0.85;
-}
-
-/* DataViews media cell clips/resizes images; keep room for the stack. */
-.modula-content-page .dataviews-column-primary__media {
-	max-width: none;
-	width: auto;
-	height: 52px;
-	overflow: visible;
-	background: transparent;
-	border-radius: 0;
-}
-
-.modula-content-page__primary-media {
 	display: flex;
 	align-items: center;
-	gap: 4px;
-	min-width: 0;
+	justify-content: center;
+	flex-shrink: 0;
+	box-sizing: border-box;
+	width: 64px;
+	height: 48px;
+	overflow: hidden;
+	border-radius: var(--modula-admin-radius-sm);
+	background: var(--modula-admin-surface-segment);
+
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	&.is-empty {
+		border: 1px dashed var(--modula-admin-border-strong);
+		background: var(--modula-admin-surface-sunken);
+		color: var(--modula-admin-border-strong);
+
+		svg {
+			fill: currentColor;
+		}
+	}
+
+	&.is-video {
+		background: var(--modula-admin-code-surface);
+		color: #fff;
+	}
+
+	&.is-trash img {
+		opacity: 0.5;
+		filter: grayscale(0.6);
+	}
 }
 
-.modula-content-page__primary-media .modula-content-page__row-actions {
-	flex: 0 0 32px;
-}
-
-.modula-content-page .dataviews-column-primary__media::after {
-	display: none;
-}
-
-.modula-content-page .dataviews-column-primary__media img.modula-content-page__thumb {
-	width: 44px;
-	height: 44px;
+// The play mark sits on the video's cover image, or alone on the dark tile.
+.modula-content-page__cover-play {
+	position: absolute;
+	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
 }
 
 .modula-content-page__gallery-meta {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
+	gap: 3px;
 	min-width: 0;
-}
-
-.modula-content-page__title {
-	font-weight: 600;
-	color: #1e1e1e;
-	text-decoration: none;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	outline: none;
-	-webkit-tap-highlight-color: transparent;
-
-	&:hover {
-		color: #2271b1;
-	}
-
-	&:focus {
-		outline: none;
-		box-shadow: none;
-	}
-
-	&:focus-visible {
-		outline: 2px solid #2271b1;
-		outline-offset: 2px;
-		border-radius: 2px;
-	}
-}
-
-.modula-content-page__layout {
-	font-size: 12px;
-	color: #757575;
 }
 
 .modula-content-page__title-row {
 	display: flex;
 	align-items: center;
-	flex-wrap: wrap;
-	gap: 6px;
+	gap: 10px;
 	min-width: 0;
+}
+
+.modula-content-page__title {
+	overflow: hidden;
+	color: var(--modula-admin-ink);
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 24px;
+	text-decoration: none;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+
+	&:hover {
+		color: var(--modula-admin-ink);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	&:focus-visible {
+		@include mixins.focus-ring;
+	}
+
+	&.is-trash {
+		color: var(--modula-admin-ink-soft);
+	}
 }
 
 .modula-content-page__badges {
 	display: inline-flex;
-	flex-wrap: wrap;
-	gap: 4px;
+	flex-shrink: 0;
+	gap: 6px;
 }
 
+/* Board: 22px pills, 12px semibold. */
 .modula-content-page__badge {
 	display: inline-flex;
 	align-items: center;
-	gap: 4px;
-	padding: 1px 6px;
-	border-radius: 999px;
-	font-size: 11px;
-	font-weight: 500;
-	line-height: 1.4;
-	background: #f0f0f0;
-	color: #50575e;
+	gap: 5px;
+	box-sizing: border-box;
+	height: 22px;
+	padding: 0 9px;
+	border-radius: var(--modula-admin-radius-pill);
+	background: var(--modula-admin-surface-segment);
+	color: var(--modula-admin-ink-soft);
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
 }
 
 .modula-content-page__badge-icon {
@@ -964,97 +580,106 @@
 }
 
 .modula-content-page__badge--beta {
-	background: #fff;
-	border: 1px solid #c3c4c7;
-	color: #50575e;
-}
-
-.modula-content-page__badge--album {
-	padding: 2px 8px 2px 6px;
-	background: #f0f6fc;
-	color: #135e96;
+	border: 1px solid var(--modula-admin-border);
+	background: var(--modula-admin-surface);
 }
 
 .modula-content-page__row-preview-trigger {
 	display: inline-flex;
-	max-width: 100%;
-	min-width: 0;
+	flex-shrink: 0;
 }
 
-.modula-content-page__row-preview-trigger--title {
-	display: block;
-	width: 100%;
-}
-
-/* Keep shortcuts in flow so revealing them never changes row geometry. */
+/* The shortcuts in the reserved line, split by bars. */
 .modula-content-page__row-hover-actions {
 	display: flex;
-	flex-wrap: wrap;
 	align-items: center;
-	gap: 0 12px;
-	margin-top: 2px;
-	font-size: 12px;
-	line-height: 1.4;
-	opacity: 0;
-	pointer-events: none;
+	gap: 4px;
+	font-size: 13px;
 }
 
-.modula-content-page .dataviews-view-table tbody tr:hover .modula-content-page__row-hover-actions,
-.modula-content-page .dataviews-view-table tbody tr:focus-within .modula-content-page__row-hover-actions,
-.modula-content-page__gallery-meta:hover .modula-content-page__row-hover-actions,
-.modula-content-page__gallery-meta:focus-within .modula-content-page__row-hover-actions {
-	opacity: 1;
-	pointer-events: auto;
+.modula-content-page__row-hover-sep {
+	color: var(--modula-admin-border-strong);
 }
 
 .modula-content-page__row-hover-action {
-	appearance: none;
-	margin: 0;
-	/* No horizontal padding — keeps “Edit” flush with the title/layout above. */
-	padding: 0;
-	min-height: 0;
-	border: 0;
-	border-radius: 2px;
-	background: transparent;
-	color: var(--mod-ui-ink-2);
-	font: inherit;
-	line-height: inherit;
-	cursor: pointer;
-	text-decoration: none;
+	@include mixins.button-reset;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 24px;
+	color: var(--modula-admin-ink);
 
-	&:hover,
-	&:focus-visible {
-		color: var(--mod-ui-ink);
+	svg {
+		width: 11px;
+		height: 11px;
+		color: var(--modula-admin-ink-muted);
+	}
+
+	&:hover {
 		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--mod-ui-accent);
-		outline-offset: 2px;
+		@include mixins.focus-ring;
 	}
 
 	&.is-destructive {
-		color: #b32d2e;
+		color: var(--modula-admin-danger);
+	}
+}
 
-		&:hover,
+/* Type: the product name; as a button it filters the list to that type. */
+.modula-content-page__type {
+	display: block;
+	overflow: hidden;
+	color: var(--modula-admin-ink-secondary);
+	line-height: 24px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+
+	&.is-filter {
+		@include mixins.button-reset;
+		max-width: 100%;
+		text-align: start;
+
+		&:hover {
+			color: var(--modula-admin-ink);
+			text-decoration: underline;
+			text-underline-offset: 3px;
+		}
+
 		&:focus-visible {
-			color: #8a2424;
-			background: transparent;
+			@include mixins.focus-ring;
 		}
 	}
 }
 
+.modula-content-page__password-hint {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+
+	svg {
+		width: 12px;
+		height: 12px;
+	}
+}
+
+// Without hover, the shortcuts take the reserved line for good.
 @media (hover: none),
 (pointer: coarse) {
 
-	.modula-content-page__row-hover-actions {
+	.modula-content-page .modula-admin-table__hover-actions {
 		opacity: 1;
-		pointer-events: auto;
+	}
+
+	.modula-content-page .modula-admin-table__hover-rest {
+		visibility: hidden;
 	}
 
 	.modula-content-page__row-hover-action {
 		min-height: 44px;
-		min-width: 44px;
 	}
 }
 
@@ -1542,44 +1167,16 @@
 	}
 }
 
+/* Board: Proofing is green with its icon, Draft the warm tint. */
 .modula-content-page__badge--proofing {
-	padding: 2px 8px 2px 6px;
-	background: #d8f5dc;
-	color: #1e4620;
+	padding-inline-start: 7px;
+	background: var(--modula-admin-success-surface);
+	color: var(--modula-admin-success-ink);
 }
 
-.modula-content-page__badge--inAlbum {
-	background: #f6f7f7;
-	border: 1px solid #dcdcde;
-	color: #50575e;
-}
-
-.modula-content-page__items {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-}
-
-.modula-content-page__items-primary {
-	font-weight: 600;
-	font-size: 13px;
-	color: #1e1e1e;
-}
-
-.modula-content-page__items-secondary {
-	font-size: 12px;
-	color: #757575;
-}
-
-.modula-content-page .dataviews-view-table__col-shortcodes {
-	width: auto;
-	min-width: 11rem;
-}
-
-.modula-content-page .dataviews-view-table td:has(.modula-content-page__shortcode-cell) .dataviews-view-table__cell-content-wrapper {
-	width: 100%;
-	min-width: 0;
-	max-width: none;
+.modula-content-page__badge--draft {
+	background: var(--modula-admin-plan-surface);
+	color: var(--modula-admin-plan-ink);
 }
 
 .modula-content-page__shortcode-cell {
@@ -1590,17 +1187,14 @@
 	box-sizing: border-box;
 }
 
+/* Board: the code as plain mono text, then a bare 28px copy button. */
 .modula-content-page__shortcode {
 	display: flex;
 	align-items: center;
-	gap: 4px;
+	gap: 8px;
 	width: 100%;
 	max-width: 100%;
 	min-width: 0;
-	padding: 4px 6px 4px 8px;
-	background: #f6f7f7;
-	border: 1px solid #dcdcde;
-	border-radius: 4px;
 	box-sizing: border-box;
 }
 
@@ -1608,10 +1202,6 @@
 .modula-content-page__shortcode-cell.is-compact .modula-content-page__shortcode {
 	gap: 2px;
 	width: auto;
-	padding: 0;
-	background: transparent;
-	border: 0;
-	border-radius: 0;
 }
 
 .modula-content-page__shortcode-cell.is-compact .modula-content-page__shortcode-text,
@@ -1620,47 +1210,50 @@
 }
 
 .modula-content-page__shortcode-text {
-	flex: 1;
 	min-width: 0;
-	font-size: 12px;
-	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-	color: #2c3338;
 	overflow: hidden;
+	padding: 0;
+	background: transparent;
+	color: var(--modula-admin-ink-soft);
+	font-family: var(--modula-admin-font-mono);
+	font-size: 12.5px;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	background: transparent;
 }
 
 .modula-content-page__shortcode-sep {
 	width: 1px;
 	align-self: stretch;
-	margin: 2px 2px;
-	background: #dcdcde;
+	margin: 4px 0;
+	background: var(--modula-admin-border);
 }
 
 .modula-content-page__shortcode-icon-btn {
+	@include mixins.button-reset;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
-	width: 24px;
-	height: 24px;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	border-radius: 3px;
-	background: transparent;
-	color: #757575;
-	cursor: pointer;
-}
+	width: 28px;
+	height: 28px;
+	border-radius: var(--modula-admin-radius-sm);
+	color: var(--modula-admin-ink);
 
-.modula-content-page__shortcode-icon-btn:hover {
-	background: #fff;
-	color: #1e1e1e;
-}
+	svg {
+		fill: currentColor;
+	}
 
-.modula-content-page__shortcode-icon-btn.is-copied {
-	color: #00a32a;
+	&:hover {
+		background: var(--modula-admin-surface-hover);
+	}
+
+	&:focus-visible {
+		@include mixins.focus-ring;
+	}
+
+	&.is-copied {
+		color: var(--modula-admin-success);
+	}
 }
 
 .modula-content-page__shortcode-chevron.is-open {
@@ -1708,32 +1301,6 @@
 	background: transparent;
 }
 
-/* Actions column stays hidden (⋮ lives in preview). Bulk footer is not product chrome. */
-.modula-content-page .dataviews-view-table__actions-column,
-.modula-content-page .dataviews-bulk-actions-footer__container {
-	display: none !important;
-}
-
-/* Header select-all is always visible; chooser handles mixed empty pages. */
-
-.modula-content-page .dataviews-view-table__checkbox-column {
-	width: 40px;
-	padding-left: 20px !important;
-	vertical-align: middle;
-}
-
-.modula-content-page .dataviews-view-table tbody td.dataviews-view-table__checkbox-column {
-	vertical-align: middle;
-}
-
-.modula-content-page .dataviews-view-table-selection-checkbox {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	height: 100%;
-	min-height: 2.5rem;
-}
-
 .modula-content-page__select-all-chooser-copy {
 	margin: 0 0 16px;
 }
@@ -1745,240 +1312,34 @@
 	align-items: center;
 }
 
-.modula-content-page .dataviews-view-table tr td:first-child,
-.modula-content-page .dataviews-view-table tr th:first-child {
-	padding-left: 20px;
-}
-
-.modula-content-page .dataviews-view-table tr td:last-child,
-.modula-content-page .dataviews-view-table tr th:last-child {
-	padding-right: 20px;
-}
-
-.modula-content-page .dataviews-footer {
-	padding-inline: 20px;
-}
-
-.modula-content-page__footer.dataviews-footer {
-	display: flex;
-	justify-content: flex-end;
-	padding-block: 14px;
-	background: #fff;
-}
-
-.modula-content-page__pagination {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-}
-
-.modula-content-page__pagination-page {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-}
-
-.modula-content-page__pagination-label {
-	font-size: 13px;
-	line-height: 1;
-	color: var(--mod-ui-ink-3);
-	white-space: nowrap;
-}
-
-.modula-content-page__pagination-page-trigger {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 28px;
-	margin: 0;
-	padding: 4px 18px 4px 8px;
-	border: 0;
-	border-radius: 6px;
-	background: transparent;
-	font-family: inherit;
-	font-size: 13px;
-	font-weight: 600;
-	line-height: 1;
-	color: var(--mod-ui-ink);
-	cursor: pointer;
-	position: relative;
-	outline: none;
-	-webkit-tap-highlight-color: transparent;
-
-	&:hover {
-		background: #f6f7f7;
-	}
-
-	&:focus {
-		outline: none;
-		box-shadow: none;
-	}
-
-	&:focus-visible,
-	&.is-open {
-		background: #f0f6fc;
-		outline: none;
-		box-shadow: none;
-	}
-}
-
-.modula-content-page__pagination-page-value {
-	min-width: 0.75em;
-	text-align: center;
-}
-
-.modula-content-page__pagination-page-caret {
-	position: absolute;
-	top: 50%;
-	right: 6px;
-	width: 5px;
-	height: 5px;
-	border-right: 1.25px solid var(--mod-ui-ink-3);
-	border-bottom: 1.25px solid var(--mod-ui-ink-3);
-	transform: translateY(calc(-50% - 1px)) rotate(45deg);
-	pointer-events: none;
-}
-
-.modula-content-page__pagination-page-trigger.is-open .modula-content-page__pagination-page-caret {
-	border-color: var(--mod-ui-accent);
-}
-
-.modula-content-page__pagination-nav {
-	display: flex;
-	align-items: center;
-	gap: 4px;
-}
-
-.modula-content-page__pagination-nav-button.components-button.is-compact {
-	min-width: 32px;
-	width: 32px;
-	height: 32px;
-	padding: 0;
-	border: 1px solid var(--listing-control-border);
-	border-radius: 8px;
-	background: #fff;
-	color: var(--listing-toolbar-icon-color);
-	box-shadow: none;
-
-	&:hover:not(:disabled) {
-		background: #f6f7f7;
-		border-color: var(--listing-control-border-hover);
-		color: var(--mod-ui-ink-2);
-	}
-
-	&:focus {
-		outline: none;
-		box-shadow: none;
-	}
-
-	&:focus-visible {
-		border-color: var(--listing-control-focus-border);
-		box-shadow: var(--listing-control-focus-ring);
-	}
-
-	&:disabled,
-	&[aria-disabled='true'] {
-		opacity: 0.45;
-		cursor: default;
-	}
-}
-
+/* The ⋮ sits at the row's end, in its own narrow column. */
 .modula-content-page__row-actions {
 	display: flex;
-	justify-content: center;
+	justify-content: flex-end;
 }
 
-.modula-content-page__status-cell {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 4px;
-}
-
-.modula-content-page__status,
-.modula-content-page__password-hint {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	min-width: 0;
-}
-
-.modula-content-page__status-leading {
-	display: inline-flex;
-	flex: 0 0 12px;
-	align-items: center;
-	justify-content: center;
-	width: 12px;
-	height: 12px;
-}
-
-.modula-content-page__status-dot {
-	display: block;
-	flex: none;
-	width: 8px;
-	height: 8px;
-	border-radius: 50%;
-	background: #757575;
-}
-
-.modula-content-page__status-dot--publish {
-	background: #00a32a;
-}
-
-.modula-content-page__status-dot--draft {
-	background: #dba617;
-}
-
-.modula-content-page__status-dot--private {
-	background: #646970;
-}
-
-.modula-content-page__status-dot--trash {
-	background: #b32d2e;
-}
-
-.modula-content-page__password-hint {
-	font-size: 12px;
-	line-height: 1.3;
-	color: #757575;
-}
-
-.modula-content-page__password-hint-icon {
-	display: block;
-	width: 16px;
-	height: 16px;
-	fill: currentColor;
-}
-
-.modula-content-page__status {
-	font-size: 13px;
-	line-height: 1.3;
-	color: #50575e;
-}
-
+/* No rows in any status: the create-only empty state in place of the list. */
 .modula-content-page__empty {
-	padding: 48px 24px;
+	padding: 80px 24px;
+	color: var(--modula-admin-ink-muted);
+	font-size: var(--modula-admin-text-body);
 	text-align: center;
-	background: #fff;
-	border: 1px solid #e0e0e0;
-	border-radius: 8px;
 }
 
 .modula-content-page__empty p {
 	margin: 0 0 16px;
-	color: #50575e;
 }
 
 .modula-content-page__empty-actions {
 	display: flex;
 	justify-content: center;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 10px;
 }
 
 .modula-content-page__error {
-	color: #b32d2e;
-	margin-bottom: 16px;
+	margin: 20px 0 0;
+	color: var(--modula-admin-danger);
 }
 
 /* New gallery editor choice — portals to body. */

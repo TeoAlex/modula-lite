@@ -1,6 +1,6 @@
-import { Button } from '@wordpress/components';
 import { Icon, search } from '@wordpress/icons';
 import { __, sprintf } from '@wordpress/i18n';
+import { Button } from 'admin-ui';
 import { clearListingSearch } from './listingToolbarView';
 
 /**
@@ -48,7 +48,6 @@ export function ListingSearchSummary({ view, total, onChangeView }) {
 			</div>
 			<Button
 				variant="link"
-				className="modula-content-page__search-summary-clear"
 				onClick={() => onChangeView(clearListingSearch(view))}
 			>
 				{__('Clear search', 'modula-best-grid-gallery')}

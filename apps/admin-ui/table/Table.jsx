@@ -55,9 +55,10 @@ const LOADING_WIDTHS = ['62%', '48%', '70%', '54%', '40%'];
 /**
  * @typedef {Object} TableSelection
  * @property {Array}    selectedIds    Ids of the selected rows, on this page or not.
- * @property {Function} onChange       Receives the next selected ids.
+ * @property {Function} onChange       Receives the next selected ids and `{ selectAll }`, true when the head checkbox made the change.
  * @property {string}   selectAllLabel Names the head checkbox.
  * @property {Function} rowLabel       Receives the row, returns the name of its checkbox.
+ * @property {Function} [isSelectable] Receives the row; false leaves it without a checkbox and out of select-all.
  */
 
 /**
@@ -156,11 +157,20 @@ function FilterCount({ count }) {
  * @param {Object}                    props.row
  * @param {TableColumn[]}             props.columns
  * @param {TableSelection}            [props.selection]
+ * @param {boolean}                   props.isSelectable
  * @param {boolean}                   props.isSelected
  * @param {Function}                  props.onToggle
  * @param {import('react').ReactNode} [props.expansion]
  */
-function BodyRow({ row, columns, selection, isSelected, onToggle, expansion }) {
+function BodyRow({
+	row,
+	columns,
+	selection,
+	isSelectable,
+	isSelected,
+	onToggle,
+	expansion,
+}) {
 	const [isPointerIn, setPointerIn] = useState(false);
 	const [hasFocus, setHasFocus] = useState(false);
 	const isActive = isPointerIn || hasFocus;
@@ -186,11 +196,13 @@ function BodyRow({ row, columns, selection, isSelected, onToggle, expansion }) {
 			>
 				{selection ? (
 					<td className="modula-admin-table__select">
-						<Checkbox
-							checked={isSelected}
-							onChange={onToggle}
-							aria-label={selection.rowLabel(row)}
-						/>
+						{isSelectable ? (
+							<Checkbox
+								checked={isSelected}
+								onChange={onToggle}
+								aria-label={selection.rowLabel(row)}
+							/>
+						) : null}
 					</td>
 				) : null}
 				{columns.map((column) => (
@@ -265,7 +277,8 @@ function ExpansionRow({ colSpan, onClose, children }) {
  *
  * The select-all checkbox is indeterminate while some shown rows are
  * selected; using it selects every shown row when none is, and clears
- * otherwise.
+ * otherwise. Rows that `selection.isSelectable` turns down have no checkbox
+ * and take no part in select-all.
  *
  * @param {Object}                    props
  * @param {string}                    props.label              Names the table.
@@ -295,8 +308,12 @@ export function Table({
 }) {
 	const rowIds = rows.map(getRowId);
 	const colSpan = columns.length + (selection ? 1 : 0);
+	const isRowSelectable = (row) =>
+		!!selection && (!selection.isSelectable || selection.isSelectable(row));
+	// Select-all reads and sets only the rows that have a checkbox.
+	const selectableIds = rows.filter(isRowSelectable).map(getRowId);
 	const allState = selection
-		? selectAllState(rowIds, selection.selectedIds)
+		? selectAllState(selectableIds, selection.selectedIds)
 		: 'none';
 
 	const renderBody = () => {
@@ -345,12 +362,14 @@ export function Table({
 					row={row}
 					columns={columns}
 					selection={selection}
+					isSelectable={isRowSelectable(row)}
 					isSelected={
 						!!selection && selection.selectedIds.includes(rowId)
 					}
 					onToggle={() =>
 						selection.onChange(
-							toggleValue(selection.selectedIds, rowId)
+							toggleValue(selection.selectedIds, rowId),
+							{ selectAll: false }
 						)
 					}
 					expansion={
@@ -394,14 +413,15 @@ export function Table({
 							<Checkbox
 								checked={'all' === allState}
 								indeterminate={'some' === allState}
-								disabled={loading || 0 === rows.length}
+								disabled={loading || 0 === selectableIds.length}
 								aria-label={selection.selectAllLabel}
 								onChange={() =>
 									selection.onChange(
 										selectionAfterSelectAll(
-											rowIds,
+											selectableIds,
 											selection.selectedIds
-										)
+										),
+										{ selectAll: true }
 									)
 								}
 							/>

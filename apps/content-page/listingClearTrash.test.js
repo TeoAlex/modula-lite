@@ -10,28 +10,39 @@ import {
 	getClearTrashConfirmButtonLabel,
 	getClearTrashConfirmMessage,
 	shouldShowClearTrash,
+	shouldShowClearTrashForView,
 } from './listingClearTrash';
 
 describe('listingClearTrash', () => {
-	it('shows Clear trash only for In the trash with a positive trash count', () => {
+	it('shows Clear trash only on the Trash segment with a positive trash count', () => {
 		expect(
 			shouldShowClearTrash({
-				statusFilter: 'trash',
+				segment: 'trash',
 				trashCount: 3,
 			})
 		).toBe(true);
 		expect(
 			shouldShowClearTrash({
-				statusFilter: 'all',
+				segment: 'all',
 				trashCount: 3,
 			})
 		).toBe(false);
 		expect(
 			shouldShowClearTrash({
-				statusFilter: 'trash',
+				segment: 'trash',
 				trashCount: 0,
 			})
 		).toBe(false);
+	});
+
+	it('reads the segment from the view', () => {
+		expect(
+			shouldShowClearTrashForView({ segment: 'trash' }, { trash: 2 })
+		).toBe(true);
+		expect(shouldShowClearTrashForView({}, { trash: 2 })).toBe(false);
+		expect(shouldShowClearTrashForView({ segment: 'trash' }, null)).toBe(
+			false
+		);
 	});
 
 	it('filters trash rows the admin can permanently delete', () => {
@@ -58,7 +69,7 @@ describe('listingClearTrash', () => {
 		expect(getClearTrashConfirmButtonLabel()).toBe('Clear trash');
 	});
 
-	it('pages through the trash listing without search or ONLY SHOW', async () => {
+	it('pages through the trash listing without search or column filters', async () => {
 		const calls = [];
 		const fetchJson = async ({ path }) => {
 			calls.push(path);
@@ -80,6 +91,7 @@ describe('listingClearTrash', () => {
 		expect(calls[0]).toContain('status=trash');
 		expect(calls[0]).not.toContain('search=');
 		expect(calls[0]).not.toContain('type=');
+		expect(calls[0]).not.toContain('productType');
 		expect(calls[0]).not.toContain('hasProofing');
 	});
 });

@@ -175,6 +175,38 @@ describe('getListingRowHoverActions', () => {
 		).not.toContain('duplicate');
 	});
 
+	it('adds Save as preset before Trash as the Lite upsell on live rows', () => {
+		const actions = getListingRowHoverActions(row({ type: 'album' }), {
+			showSaveAsPresetUpsell: true,
+		});
+		expect(actions.map((action) => action.id)).toEqual([
+			'edit',
+			'quick-edit',
+			'duplicate',
+			'save-as-preset',
+			'trash',
+		]);
+		expect(
+			actions.find((action) => action.id === 'save-as-preset')
+		).toEqual({
+			id: 'save-as-preset',
+			label: 'Save as preset',
+			isUpsell: true,
+		});
+	});
+
+	it('keeps Save as preset off Pro, trash rows and rows the admin cannot edit', () => {
+		const ids = (item, options) =>
+			getListingRowHoverActions(item, options).map((action) => action.id);
+		expect(ids(row())).not.toContain('save-as-preset');
+		expect(
+			ids(row({ status: 'trash' }), { showSaveAsPresetUpsell: true })
+		).not.toContain('save-as-preset');
+		expect(
+			ids(row({ canEdit: false }), { showSaveAsPresetUpsell: true })
+		).not.toContain('save-as-preset');
+	});
+
 	it('returns an empty list for unknown or empty items', () => {
 		expect(getListingRowHoverActions(row({ type: 'preset' }))).toEqual([]);
 		expect(getListingRowHoverActions(null)).toEqual([]);

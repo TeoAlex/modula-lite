@@ -5,21 +5,21 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { addQueryArgs } from '@wordpress/url';
 import {
-	getListingStatusValue,
-	LISTING_STATUS_DEFAULT,
+	getListingSegment,
+	LISTING_SEGMENT_DEFAULT,
 } from './listingToolbarView';
 
 /**
  * Whether Clear trash belongs on the listing toolbar.
  *
- * @param {{ statusFilter?: string, trashCount?: number }} options
+ * @param {{ segment?: string, trashCount?: number }} options
  * @return {boolean}
  */
 export function shouldShowClearTrash({
-	statusFilter = LISTING_STATUS_DEFAULT,
+	segment = LISTING_SEGMENT_DEFAULT,
 	trashCount = 0,
 } = {}) {
-	return statusFilter === 'trash' && Number(trashCount) > 0;
+	return segment === 'trash' && Number(trashCount) > 0;
 }
 
 /**
@@ -29,7 +29,7 @@ export function shouldShowClearTrash({
  */
 export function shouldShowClearTrashForView(view, statusCounts) {
 	return shouldShowClearTrash({
-		statusFilter: getListingStatusValue(view),
+		segment: getListingSegment(view),
 		trashCount: statusCounts?.trash ?? 0,
 	});
 }
@@ -50,7 +50,7 @@ export function filterDeletableTrashRows(rows) {
 }
 
 /**
- * Load every trash listing row (galleries + albums), ignoring search / ONLY SHOW.
+ * Load every trash listing row (galleries + albums), ignoring search and column filters.
  *
  * @param {(options: { path: string }) => Promise<{
  *   rows?: Object[],

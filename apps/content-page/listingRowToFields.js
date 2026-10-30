@@ -88,6 +88,9 @@ export function decodeListingTitle(title) {
  * @property {string}                             thumbnailUrl
  * @property {string[]}                           [thumbnailUrls]
  * @property {string}                             layoutLabel
+ * @property {string}                             [productType]              Type column filter key (`gallery:<type>`, `album:<type>`); empty without a stored type.
+ * @property {string}                             [productTypeName]          Type column label.
+ * @property {{ url: string, isVideo: boolean }}  [cover]                    The row's one cover thumbnail.
  * @property {ListingRowItems}                    items
  * @property {string}                             shortcode
  * @property {{ rows?: ListingShortcodeRow[] }}   [shortcodes]
@@ -104,7 +107,7 @@ export function decodeListingTitle(title) {
  */
 
 /**
- * @typedef {'beta'|'album'|'proofing'|'inAlbum'} ListingBadgeId
+ * @typedef {'beta'|'album'|'proofing'|'inAlbum'|'draft'} ListingBadgeId
  */
 
 /**
@@ -255,6 +258,9 @@ export function listingRowToFields(row) {
 	}
 	if (row.inAlbum) {
 		badges.push('inAlbum');
+	}
+	if (row.status === 'draft') {
+		badges.push('draft');
 	}
 
 	const items = formatItems(row.items || {}, row.type || 'gallery');

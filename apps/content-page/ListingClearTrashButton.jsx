@@ -1,9 +1,8 @@
 import { useState } from '@wordpress/element';
-import {
-	Button,
-	__experimentalConfirmDialog as ConfirmDialog,
-} from '@wordpress/components';
+// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- the listing's ConfirmDialog until it moves onto admin-ui (content-page ticket 10)
+import { __experimentalConfirmDialog as ConfirmDialog } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
+import { Button } from 'admin-ui';
 import {
 	fetchAllTrashListingRows,
 	filterDeletableTrashRows,
@@ -76,8 +75,7 @@ export function ListingClearTrashButton({ deleteListingRows }) {
 			<Button
 				className="modula-content-page__clear-trash"
 				variant="secondary"
-				isDestructive
-				isBusy={prepareBusy}
+				aria-haspopup="dialog"
 				disabled={prepareBusy || confirmBusy}
 				onClick={() => {
 					void openConfirm();

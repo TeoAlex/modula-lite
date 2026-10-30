@@ -1,16 +1,28 @@
 /**
- * Listing toolbar ↔ DataViews view helpers (status, sort, search summary).
+ * Listing view rules behind the toolbar and the column filters: status
+ * segments, the Status and Type column filters, sort and search.
  */
 
 /** @typedef {import('./viewToListingQuery').ListingView} ListingView */
+/** @typedef {'all'|'publish'|'draft'|'trash'} ListingSegment */
+/** @typedef {'newest'|'oldest'|'az'} ListingSortValue */
 
-/** Legacy SHOW “Everything” value. Applying it now selects Published. */
-export const LISTING_STATUS_ALL = 'all';
+/** Status segments, in toolbar order. All is every status except trash. */
+export const LISTING_SEGMENTS = ['all', 'publish', 'draft', 'trash'];
 
-/** Default SHOW filter: Published. */
-export const LISTING_STATUS_DEFAULT = 'publish';
+/** @type {ListingSegment} */
+export const LISTING_SEGMENT_DEFAULT = 'all';
 
-/** @type {readonly ['publish', 'future', 'draft', 'private', 'trash']} */
+/** Statuses the All segment lists (the REST `status=all`). */
+export const LISTING_LIVE_STATUSES = [
+	'publish',
+	'draft',
+	'private',
+	'pending',
+	'future',
+];
+
+/** Every status a listing row can have, for the counts that decide the empty state. */
 export const LISTING_STATUS_FILTER_VALUES = [
 	'publish',
 	'future',
@@ -19,195 +31,185 @@ export const LISTING_STATUS_FILTER_VALUES = [
 	'trash',
 ];
 
-export const LISTING_SORT_NEWEST = 'updated-desc';
-export const LISTING_SORT_OLDEST = 'updated-asc';
+/** What the Status column filter can pick; it narrows the All segment. */
+export const LISTING_COLUMN_FILTER_STATUSES = ['publish', 'draft', 'private'];
 
-/** @type {readonly ['hasProofing', 'hasPassword', 'hasVideos']} */
-export const LISTING_ONLY_SHOW_TOGGLE_FIELDS = [
-	'hasProofing',
-	'hasPassword',
-	'hasVideos',
-];
+export const LISTING_SORT_NEWEST = 'newest';
+export const LISTING_SORT_OLDEST = 'oldest';
+export const LISTING_SORT_AZ = 'az';
 
-/** @type {readonly ['rowType', 'hasProofing', 'hasPassword', 'hasVideos']} */
-export const LISTING_ONLY_SHOW_FIELDS = [
-	'rowType',
-	...LISTING_ONLY_SHOW_TOGGLE_FIELDS,
-];
+/** Sort menu values, in menu order, and the view sort each one stores. */
+const LISTING_SORTS = {
+	[LISTING_SORT_NEWEST]: { field: 'updated', direction: 'desc' },
+	[LISTING_SORT_OLDEST]: { field: 'updated', direction: 'asc' },
+	[LISTING_SORT_AZ]: { field: 'title', direction: 'asc' },
+};
 
-/**
- * Only show checkbox fields for the current listing bootstrap.
- *
- * @param {{ hasAlbums?: boolean, isPro?: boolean }} [options]
- * @return {string[]}
- */
-export function getListingOnlyShowFields({
-	hasAlbums = false,
-	isPro = false,
-} = {}) {
-	/** @type {string[]} */
-	const fields = [];
-	if (hasAlbums) {
-		fields.push('rowType');
-	}
-	if (isPro) {
-		fields.push(...LISTING_ONLY_SHOW_TOGGLE_FIELDS);
-	}
-	return fields;
-}
+/** Sort fields that mean the title (A–Z). */
+const TITLE_SORT_FIELDS = ['title', 'gallery'];
 
 /**
- * Drop Only show filters the current site cannot offer (Lite paywalled, or no albums).
- *
- * @param {ListingView}                              view
- * @param {{ hasAlbums?: boolean, isPro?: boolean }} [options]
- * @return {ListingView}
+ * @param {unknown}  values
+ * @param {string[]} allowed
+ * @return {string[]} The allowed strings, once each, in their order.
  */
-export function sanitizeListingOnlyShowFilters(view, options = {}) {
-	const allowed = new Set(getListingOnlyShowFields(options));
-	const filters = (Array.isArray(view?.filters) ? view.filters : []).filter(
-		(filter) => {
-			if (!filter || typeof filter !== 'object') {
-				return false;
-			}
-			if (!LISTING_ONLY_SHOW_FIELDS.includes(filter.field)) {
-				return true;
-			}
-			return allowed.has(filter.field);
-		}
+function pickAllowed(values, allowed) {
+	if (!Array.isArray(values)) {
+		return [];
+	}
+	return values.filter(
+		(value, index) =>
+			allowed.includes(value) && values.indexOf(value) === index
 	);
-
-	return {
-		...view,
-		filters,
-	};
 }
 
-const EVERYTHING_STATUSES = ['publish', 'draft', 'private'];
-
 /**
- * @param {ListingView} view
- * @return {string}
+ * @param {unknown} values
+ * @return {string[]} Non-empty product type keys, once each.
  */
-export function getListingStatusValue(view) {
-	const filters = Array.isArray(view.filters) ? view.filters : [];
-	const statusFilter = filters.find((filter) => filter.field === 'status');
-	if (!statusFilter || statusFilter.value == null) {
-		return LISTING_STATUS_DEFAULT;
+function pickTypeKeys(values) {
+	if (!Array.isArray(values)) {
+		return [];
 	}
-
-	const values = Array.isArray(statusFilter.value)
-		? statusFilter.value
-		: [statusFilter.value];
-
-	if (values.length === 0) {
-		return LISTING_STATUS_DEFAULT;
-	}
-
-	if (
-		values.length >= EVERYTHING_STATUSES.length &&
-		EVERYTHING_STATUSES.every((status) => values.includes(status)) &&
-		!values.includes('trash')
-	) {
-		return LISTING_STATUS_DEFAULT;
-	}
-
-	if (values.length === 1 && typeof values[0] === 'string') {
-		return values[0];
-	}
-
-	return LISTING_STATUS_DEFAULT;
+	return values.filter(
+		(key, index) =>
+			typeof key === 'string' &&
+			key !== '' &&
+			values.indexOf(key) === index
+	);
 }
 
 /**
  * @param {ListingView} view
- * @param {string}      statusValue
- * @return {ListingView}
+ * @return {ListingSegment} The view's segment, All when missing or unknown.
  */
-export function applyListingStatusFilter(view, statusValue) {
-	const otherFilters = (
-		Array.isArray(view.filters) ? view.filters : []
-	).filter((filter) => filter.field !== 'status');
+export function getListingSegment(view) {
+	return LISTING_SEGMENTS.includes(view?.segment)
+		? view.segment
+		: LISTING_SEGMENT_DEFAULT;
+}
 
-	const nextStatus =
-		statusValue === LISTING_STATUS_ALL || !statusValue
-			? LISTING_STATUS_DEFAULT
-			: statusValue;
-
+/**
+ * Choosing a segment clears the Status column filter: it only narrows All.
+ *
+ * @param {ListingView}    view
+ * @param {ListingSegment} segment
+ * @return {ListingView} The view on page 1 of that segment.
+ */
+export function applyListingSegment(view, segment) {
 	return {
 		...view,
 		page: 1,
-		filters: [
-			...otherFilters,
-			{
-				field: 'status',
-				operator: 'isAny',
-				value: [nextStatus],
-			},
-		],
+		segment: LISTING_SEGMENTS.includes(segment)
+			? segment
+			: LISTING_SEGMENT_DEFAULT,
+		columnFilters: { ...getListingColumnFilters(view), status: [] },
 	};
 }
 
 /**
- * Whether SHOW is In the trash (Trash filter control active).
+ * The Status column filter has a choice to make only on All; Published and
+ * Drafts hold one status and Trash none it can pick.
  *
  * @param {ListingView} view
- * @return {boolean}
+ * @return {boolean} Whether the Status head is a column filter.
  */
-export function isListingTrashFilterActive(view) {
-	return getListingStatusValue(view) === 'trash';
+export function isListingStatusFilterAvailable(view) {
+	return getListingSegment(view) === LISTING_SEGMENT_DEFAULT;
 }
 
 /**
- * Toggle the listing toolbar Trash filter control.
- * Off → SHOW In the trash. On → SHOW Published (listing default).
+ * @param {ListingView} view
+ * @return {{ type: string[], status: string[] }} Valid column filter values; status only while it applies.
+ */
+export function getListingColumnFilters(view) {
+	const filters =
+		view?.columnFilters && typeof view.columnFilters === 'object'
+			? view.columnFilters
+			: {};
+	const status = isListingStatusFilterAvailable(view)
+		? pickAllowed(filters.status, LISTING_COLUMN_FILTER_STATUSES)
+		: [];
+	return { type: pickTypeKeys(filters.type), status };
+}
+
+/**
+ * @param {ListingView} view
+ * @param {string[]}    statuses Checked statuses; empty clears.
+ * @return {ListingView} The view on page 1.
+ */
+export function applyListingStatusFilter(view, statuses) {
+	return {
+		...view,
+		page: 1,
+		columnFilters: {
+			...getListingColumnFilters(view),
+			status: pickAllowed(statuses, LISTING_COLUMN_FILTER_STATUSES),
+		},
+	};
+}
+
+/**
+ * @param {ListingView} view
+ * @param {string[]}    keys Product type keys (`gallery:<type>`, `album:<type>`); empty clears.
+ * @return {ListingView} The view on page 1.
+ */
+export function applyListingTypeFilter(view, keys) {
+	return {
+		...view,
+		page: 1,
+		columnFilters: {
+			...getListingColumnFilters(view),
+			type: pickTypeKeys(keys),
+		},
+	};
+}
+
+/**
+ * Statuses the view lists: the segment's, narrowed by the Status column filter.
  *
  * @param {ListingView} view
- * @return {ListingView}
+ * @return {string[]} Post statuses.
  */
-export function toggleListingTrashFilter(view) {
-	if (isListingTrashFilterActive(view)) {
-		return applyListingStatusFilter(view, 'publish');
+export function getListingViewStatuses(view) {
+	const segment = getListingSegment(view);
+	if (segment !== LISTING_SEGMENT_DEFAULT) {
+		return [segment];
 	}
-	return applyListingStatusFilter(view, 'trash');
+	const { status } = getListingColumnFilters(view);
+	return status.length > 0 ? status : LISTING_LIVE_STATUSES;
 }
 
 /**
  * @param {ListingView} view
- * @return {string}
+ * @return {ListingSortValue} The Sort menu value for the view's sort.
  */
 export function getListingSortValue(view) {
-	const sort = view.sort || { field: 'updated', direction: 'desc' };
-	if (sort.field === 'updated' && sort.direction === 'asc') {
-		return LISTING_SORT_OLDEST;
+	const sort = view?.sort || LISTING_SORTS[LISTING_SORT_NEWEST];
+	if (TITLE_SORT_FIELDS.includes(sort.field)) {
+		return LISTING_SORT_AZ;
 	}
-	return LISTING_SORT_NEWEST;
+	return sort.direction === 'asc' ? LISTING_SORT_OLDEST : LISTING_SORT_NEWEST;
 }
 
 /**
- * @param {ListingView} view
- * @param {string}      sortValue
- * @return {ListingView}
+ * @param {ListingView}      view
+ * @param {ListingSortValue} sortValue Unknown values sort newest first.
+ * @return {ListingView} The view on page 1.
  */
 export function applyListingSort(view, sortValue) {
-	if (sortValue === LISTING_SORT_OLDEST) {
-		return {
-			...view,
-			page: 1,
-			sort: { field: 'updated', direction: 'asc' },
-		};
-	}
-
 	return {
 		...view,
 		page: 1,
-		sort: { field: 'updated', direction: 'desc' },
+		sort: {
+			...(LISTING_SORTS[sortValue] || LISTING_SORTS[LISTING_SORT_NEWEST]),
+		},
 	};
 }
 
 /**
  * @param {ListingView} view
- * @return {string}
+ * @return {string} The search without surrounding spaces.
  */
 export function getActiveListingSearch(view) {
 	return typeof view.search === 'string' ? view.search.trim() : '';
@@ -215,101 +217,12 @@ export function getActiveListingSearch(view) {
 
 /**
  * @param {ListingView} view
- * @return {ListingView}
+ * @return {ListingView} The view without search, on page 1.
  */
 export function clearListingSearch(view) {
 	return {
 		...view,
 		page: 1,
 		search: '',
-	};
-}
-
-/**
- * Whether the search-results summary row should show.
- *
- * @param {ListingView} view
- * @return {boolean}
- */
-export function shouldShowListingSearchSummary(view) {
-	return getActiveListingSearch(view) !== '';
-}
-
-/**
- * Toolbar trigger label for the status filter (not menu copy).
- *
- * @param {string} statusValue
- * @return {string}
- */
-export function getListingStatusTriggerLabel(statusValue) {
-	switch (statusValue) {
-		case 'future':
-			return 'Scheduled';
-		case 'draft':
-			return 'Drafts';
-		case 'private':
-			return 'Private';
-		case 'trash':
-			return 'In the trash';
-		case 'publish':
-		case LISTING_STATUS_ALL:
-		default:
-			return 'Published';
-	}
-}
-
-/**
- * @param {ListingView} view
- * @param {string}      field
- * @return {boolean}
- */
-export function isListingOnlyShowFilterActive(view, field) {
-	const filters = Array.isArray(view.filters) ? view.filters : [];
-	const match = filters.find((filter) => filter.field === field);
-	if (!match || match.value == null) {
-		return false;
-	}
-	if (field === 'rowType') {
-		const value = Array.isArray(match.value) ? match.value[0] : match.value;
-		return value === 'album';
-	}
-	const value = Array.isArray(match.value) ? match.value[0] : match.value;
-	return value === '1' || value === 1 || value === true || value === 'true';
-}
-
-/**
- * @param {ListingView} view
- * @param {string}      field
- * @param {boolean}     active
- * @return {ListingView}
- */
-export function setListingOnlyShowFilter(view, field, active) {
-	const otherFilters = (
-		Array.isArray(view.filters) ? view.filters : []
-	).filter((filter) => filter.field !== field);
-
-	if (!active) {
-		return {
-			...view,
-			page: 1,
-			filters: otherFilters,
-		};
-	}
-
-	if (field === 'rowType') {
-		return {
-			...view,
-			page: 1,
-			filters: [
-				...otherFilters,
-				{ field: 'rowType', operator: 'is', value: 'album' },
-			],
-		};
-	}
-
-	return {
-		...view,
-		page: 1,
-		filters: [...otherFilters, { field, operator: 'is', value: '1' }],
 	};
 }

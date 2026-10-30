@@ -7,7 +7,6 @@ import apiFetch from '@wordpress/api-fetch';
 import { getContentPageConfig } from './config';
 import { queryClient } from './query/client';
 import ContentPageApp from './ContentPageApp';
-import './dataviews.css';
 import './index.scss';
 
 const config = getContentPageConfig();

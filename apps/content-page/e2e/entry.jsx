@@ -3,7 +3,6 @@ import { createRoot } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import ContentPageApp from '../ContentPageApp';
-import '../dataviews.css';
 import '../index.scss';
 
 apiFetch.use(apiFetch.createRootURLMiddleware('/wp-json/'));

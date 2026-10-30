@@ -1,5 +1,8 @@
-import { useState } from '@wordpress/element';
+import { Fragment, useState } from '@wordpress/element';
+// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- the listing's ConfirmDialog until it moves onto admin-ui (content-page ticket 10)
 import { __experimentalConfirmDialog as ConfirmDialog } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
+import { LockIcon } from 'admin-ui';
 import {
 	getListingDestructiveConfirmButtonLabel,
 	getListingDestructiveConfirmMessage,
@@ -10,10 +13,11 @@ import { getListingRowHoverActions } from './listingHoverActions';
 import { closeListingRowPreview } from './ListingRowPreviewPopover';
 
 /**
- * Shortcuts in the reserved area under a listing row title.
+ * Shortcuts in the reserved line under a listing row title, separated by
+ * bars; they take the item count's place on hover or focus.
  *
- * Live: Edit / Quick Edit / Duplicate / Bulk Editor / Trash.
- * Trash: Restore / Delete permanently.
+ * Live: Edit / Quick Edit / Duplicate / Bulk Editor / Save as preset (Lite
+ * upsell) / Trash. Trash: Restore / Delete permanently.
  *
  * @param {Object}                                props
  * @param {Object}                                props.item
@@ -24,6 +28,7 @@ import { closeListingRowPreview } from './ListingRowPreviewPopover';
  * @param {(items: Object[]) => Promise<unknown>} [props.trashListingRows]
  * @param {(items: Object[]) => Promise<unknown>} [props.restoreListingRows]
  * @param {(items: Object[]) => Promise<unknown>} [props.deleteListingRows]
+ * @param {() => void}                            [props.onSaveAsPresetUpsell] Opens the Presets upsell; without it, no Save as preset.
  */
 export function ListingRowHoverActions({
 	item,
@@ -34,12 +39,16 @@ export function ListingRowHoverActions({
 	trashListingRows,
 	restoreListingRows,
 	deleteListingRows,
+	onSaveAsPresetUpsell,
 }) {
 	const [pendingConfirm, setPendingConfirm] = useState(
 		/** @type {'trash'|'delete-permanently'|null} */ (null)
 	);
 	const [confirmBusy, setConfirmBusy] = useState(false);
-	const actions = getListingRowHoverActions(item, { canUseBulkEditor });
+	const actions = getListingRowHoverActions(item, {
+		canUseBulkEditor,
+		showSaveAsPresetUpsell: typeof onSaveAsPresetUpsell === 'function',
+	});
 
 	if (actions.length === 0 && !pendingConfirm) {
 		return null;
@@ -75,6 +84,9 @@ export function ListingRowHoverActions({
 				break;
 			case 'bulk-editor':
 				openListingBulkEditor(item.id);
+				break;
+			case 'save-as-preset':
+				onSaveAsPresetUpsell();
 				break;
 			case 'restore':
 				if (typeof restoreListingRows === 'function') {
@@ -115,49 +127,62 @@ export function ListingRowHoverActions({
 		}
 	};
 
-	const stopRowSelect = (event) => {
-		event.stopPropagation();
-	};
-
 	return (
 		<>
 			{actions.length > 0 ? (
-				<div
+				// Pointer or focus on the shortcuts closes the cover's preview.
+				// eslint-disable-next-line jsx-a11y/no-static-element-interactions
+				<span
 					className="modula-content-page__row-hover-actions"
-					onClick={stopRowSelect}
-					onMouseDown={stopRowSelect}
-					onMouseEnter={() => {
-						closeListingRowPreview();
-					}}
-					onFocus={() => {
-						closeListingRowPreview();
-					}}
+					onMouseEnter={closeListingRowPreview}
+					onFocus={closeListingRowPreview}
 				>
-					{actions.map((action) => (
-						<button
-							key={action.id}
-							data-quick-edit-key={
-								action.id === 'quick-edit'
-									? `${item.type}-${item.id}`
-									: undefined
-							}
-							type="button"
-							className={
-								action.isDestructive
-									? 'modula-content-page__row-hover-action is-destructive'
-									: 'modula-content-page__row-hover-action'
-							}
-							onClick={(event) => {
-								event.preventDefault();
-								event.stopPropagation();
-								runAction(action.id);
-							}}
-							onMouseDown={stopRowSelect}
-						>
-							{action.label}
-						</button>
+					{actions.map((action, index) => (
+						<Fragment key={action.id}>
+							{index > 0 ? (
+								<span
+									className="modula-content-page__row-hover-sep"
+									aria-hidden="true"
+								>
+									|
+								</span>
+							) : null}
+							<button
+								data-quick-edit-key={
+									action.id === 'quick-edit'
+										? `${item.type}-${item.id}`
+										: undefined
+								}
+								type="button"
+								className={[
+									'modula-content-page__row-hover-action',
+									action.isDestructive
+										? 'is-destructive'
+										: '',
+								]
+									.filter(Boolean)
+									.join(' ')}
+								onClick={(event) => {
+									event.preventDefault();
+									runAction(action.id);
+								}}
+							>
+								{action.label}
+								{action.isUpsell ? (
+									<>
+										<span className="modula-admin-sr-only">
+											{__(
+												', PRO',
+												'modula-best-grid-gallery'
+											)}
+										</span>
+										<LockIcon />
+									</>
+								) : null}
+							</button>
+						</Fragment>
 					))}
-				</div>
+				</span>
 			) : null}
 			<ConfirmDialog
 				isOpen={Boolean(pendingConfirm)}

@@ -96,6 +96,16 @@ describe('listingRowToFields', () => {
 		).toEqual(['album']);
 	});
 
+	it('adds the Draft badge last on draft rows', () => {
+		expect(
+			listingRowToFields(galleryRow({ status: 'draft', isBeta: true }))
+				.badges
+		).toEqual(['beta', 'draft']);
+		expect(
+			listingRowToFields(galleryRow({ status: 'private' })).badges
+		).toEqual([]);
+	});
+
 	it('includes proofing and inAlbum badges only when true', () => {
 		expect(
 			listingRowToFields(

@@ -38,12 +38,16 @@ const TYPE_OPTIONS = [
  * @param {Array}    [props.initialSelection]
  * @param {Array}    [props.initialTypes]
  * @param {Function} [props.onSelectionChange]
+ * @param {Function} [props.onSelectionSource] Receives the change's `{ selectAll }`.
+ * @param {Function} [props.isSelectable]
  */
 function Harness({
 	rows = ROWS,
 	initialSelection = [],
 	initialTypes = [],
 	onSelectionChange = () => {},
+	onSelectionSource = () => {},
+	isSelectable,
 }) {
 	const [selectedIds, setSelectedIds] = useState(initialSelection);
 	const [types, setTypes] = useState(initialTypes);
@@ -55,12 +59,14 @@ function Harness({
 		getRowId: (row) => row.id,
 		selection: {
 			selectedIds,
-			onChange: (next) => {
+			onChange: (next, source) => {
 				onSelectionChange(next);
+				onSelectionSource(source);
 				setSelectedIds(next);
 			},
 			selectAllLabel: 'Select all',
 			rowLabel: (row) => `Select ${row.title}`,
+			isSelectable,
 		},
 		columns: [
 			{
@@ -222,6 +228,44 @@ describe('Table', () => {
 			click(mount.querySelector('input[aria-label="Select Travel"]'));
 
 			expect(selectAll().indeterminate).toBe(true);
+		});
+
+		it('tells a head change from a row change', () => {
+			const onSelectionSource = jest.fn();
+			render({ onSelectionSource });
+
+			click(mount.querySelector('input[aria-label="Select Travel"]'));
+			expect(onSelectionSource).toHaveBeenLastCalledWith({
+				selectAll: false,
+			});
+
+			click(selectAll());
+			expect(onSelectionSource).toHaveBeenLastCalledWith({
+				selectAll: true,
+			});
+		});
+
+		it('leaves rows that are not selectable without a checkbox and out of select-all', () => {
+			const onSelectionChange = jest.fn();
+			render({
+				onSelectionChange,
+				isSelectable: (row) => 2 !== row.id,
+			});
+
+			expect(
+				mount.querySelector('input[aria-label="Select Travel"]')
+			).toBeNull();
+
+			click(selectAll());
+
+			expect(onSelectionChange).toHaveBeenLastCalledWith([1, 3]);
+			expect(selectAll().checked).toBe(true);
+		});
+
+		it('is disabled when no row is selectable', () => {
+			render({ isSelectable: () => false });
+
+			expect(selectAll().disabled).toBe(true);
 		});
 
 		it('is disabled with no rows, which show the empty message', () => {

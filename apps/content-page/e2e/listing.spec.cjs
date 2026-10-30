@@ -45,6 +45,9 @@ async function openListing(
 			canEdit: true,
 			canDelete: true,
 			layoutLabel: 'Uniform grid',
+			productType: 'gallery:grid',
+			productTypeName: 'Uniform grid',
+			cover: { url: '', isVideo: false },
 			items: { images: 4, total: 4 },
 			shortcode: '[modula id="101"]',
 			editUrl: '/edit/101',
@@ -61,6 +64,8 @@ async function openListing(
 			canEdit: true,
 			canDelete: true,
 			layoutLabel: 'Grid',
+			productType: 'album:grid',
+			productTypeName: 'Grid',
 			items: { galleries: 2, total: 2 },
 			shortcode: '[modula-album id="102"]',
 			editUrl: '/edit/102',
@@ -165,6 +170,17 @@ async function openListing(
 	await page.goto('https://modula.test/');
 	await expect(page.getByRole('row')).toHaveCount(3);
 	return rows;
+}
+
+/**
+ * @param {import('@playwright/test').Page} page  Page.
+ * @param {string}                          label Segment label, without its count.
+ * @return {import('@playwright/test').Locator} The status segment button.
+ */
+function statusSegment(page, label) {
+	return page
+		.getByRole('group', { name: 'Status', exact: true })
+		.getByRole('button', { name: new RegExp(`^${label}`) });
 }
 
 test('row shortcuts reveal without moving the row or its neighbors', async ({
@@ -552,7 +568,7 @@ test('saved identity and Title preserve literal entity text consistently', async
 	).toBeVisible();
 });
 
-test('long translated shortcuts wrap without hover shifts', async ({
+test('long translated shortcuts keep the row height on hover', async ({
 	page,
 }) => {
 	await page.setViewportSize({ width: 800, height: 900 });
@@ -588,10 +604,9 @@ for (const name of ['City lights', 'Summer collection']) {
 		await openListing(page, {
 			secondRow: { status: 'publish' },
 			listing: async (route, rows, url) => {
+				const status = url.searchParams.get('status');
 				const visible = rows.filter(
-					(row) =>
-						!url.searchParams.get('status') ||
-						row.status === url.searchParams.get('status')
+					(row) => 'all' === status || row.status === status
 				);
 				await route.fulfill({
 					json: {
@@ -608,12 +623,7 @@ for (const name of ['City lights', 'Summer collection']) {
 				return true;
 			},
 		});
-		await page
-			.getByRole('button', { name: 'Published', exact: true })
-			.click();
-		await page
-			.getByRole('menuitemradio', { name: 'Published', exact: true })
-			.click();
+		await statusSegment(page, 'Published').click();
 		const row = page
 			.getByRole('row')
 			.filter({ has: page.getByRole('link', { name, exact: true }) });
@@ -631,7 +641,7 @@ for (const name of ['City lights', 'Summer collection']) {
 		);
 		await expect(
 			page
-				.locator('.components-notice__content')
+				.getByRole('status')
 				.getByText(
 					'Changes saved. This item no longer matches the status filter.',
 					{ exact: true }
@@ -747,7 +757,7 @@ test('03: refresh failure retries only the read and page movement is not blamed 
 	await expect(page.getByRole('dialog')).toHaveCount(0);
 	await expect(
 		page
-			.locator('.components-notice__content')
+			.getByRole('alert')
 			.getByText(
 				'Changes saved, but the listing could not be refreshed. Refresh the listing to see the saved values.',
 				{ exact: true }
@@ -759,7 +769,7 @@ test('03: refresh failure retries only the read and page movement is not blamed 
 		.click();
 	await expect(
 		page
-			.locator('.components-notice__content')
+			.getByRole('status')
 			.getByText(
 				'Changes saved. This item is not visible in the current listing view.',
 				{ exact: true }
@@ -1291,5 +1301,351 @@ test('the notifications bell shows when its avatar is printed', async ({
 	});
 	await expect(
 		page.getByRole('button', { name: /^Notifications/ })
+	).toBeVisible();
+});
+
+// The content table on admin-ui (content-page ticket 07).
+
+/**
+ * A /listing response with the counts and types the toolbar and column
+ * filters read; pages follow `pagination.total` and the requested size.
+ *
+ * @param {Object} [overrides] Response fields to replace.
+ * @return {Function} An `openListing` listing handler.
+ */
+function contentListing(overrides = {}) {
+	return async (route, rows, url) => {
+		const perPage = Number(url.searchParams.get('per_page')) || 20;
+		const total = overrides.total ?? rows.length;
+		await route.fulfill({
+			json: {
+				rows,
+				pagination: {
+					total,
+					pages: Math.max(1, Math.ceil(total / perPage)),
+					page: Number(url.searchParams.get('page')) || 1,
+					perPage,
+				},
+				totals: { rows: 2, items: 6 },
+				statusCounts: { publish: 1, draft: 1, private: 0, trash: 3 },
+				segmentCounts: { all: 2, publish: 1, draft: 1, trash: 3 },
+				productTypes: [
+					{ key: 'album:grid', label: 'Grid', count: 1 },
+					{ key: 'gallery:grid', label: 'Uniform grid', count: 1 },
+				],
+				sectionCounts: { all: 2, galleries: 1, albums: 1, proofing: 0 },
+				...overrides.response,
+			},
+		});
+		return true;
+	};
+}
+
+/**
+ * Waits for the next saved view (PUT /listing/view, sent as POST).
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ * @return {Promise<Object>} The saved view.
+ */
+async function nextSavedView(page) {
+	const request = await page.waitForRequest(
+		(req) =>
+			'POST' === req.method() &&
+			new URL(req.url()).pathname === '/wp-json/modula/v2/listing/view'
+	);
+	return request.postDataJSON();
+}
+
+/**
+ * @param {import('@playwright/test').Page} page  Page.
+ * @param {string}                          label Column head text.
+ * @return {import('@playwright/test').Locator} The column head's filter trigger.
+ */
+function columnFilter(page, label) {
+	return page
+		.getByRole('columnheader', { name: new RegExp(`^${label}`) })
+		.getByRole('button');
+}
+
+test('07: All is the default segment; a segment lists its statuses and is saved', async ({
+	page,
+}) => {
+	await openListing(page, { listing: contentListing() });
+
+	await expect(statusSegment(page, 'All')).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await expect(
+		page.getByRole('group', { name: 'Status', exact: true })
+	).toHaveText('All(2)Published(1)Drafts(1)Trash(3)');
+	await expect(page.getByRole('button', { name: 'Clear trash' })).toHaveCount(
+		0
+	);
+
+	const saved = nextSavedView(page);
+	const drafts = await listingArgsAfter(page, () =>
+		statusSegment(page, 'Drafts').click()
+	);
+	expect(drafts.get('status')).toBe('draft');
+	expect(drafts.get('page')).toBe('1');
+	expect((await saved).segment).toBe('draft');
+	// The Status column filter only narrows All.
+	await expect(columnFilter(page, 'Status')).toHaveCount(0);
+
+	const trash = await listingArgsAfter(page, () =>
+		statusSegment(page, 'Trash').click()
+	);
+	expect(trash.get('status')).toBe('trash');
+	await expect(
+		page.getByRole('button', { name: 'Clear trash' })
+	).toBeVisible();
+	await capture(page, 'content-table-trash');
+});
+
+test('07: the saved segment, column filters, sort and rows per page open the list', async ({
+	page,
+}) => {
+	const requested = [];
+	await openListing(page, {
+		savedView: {
+			segment: 'publish',
+			columnFilters: { type: ['gallery:grid'], status: [] },
+			sort: { field: 'title', direction: 'asc' },
+			perPage: 50,
+		},
+		listing: async (route, rows, url) => {
+			requested.push(url.searchParams);
+			return contentListing()(route, rows, url);
+		},
+	});
+
+	await expect
+		.poll(() => {
+			const last = requested[requested.length - 1];
+			return [
+				last.get('status'),
+				last.get('productType'),
+				last.get('orderby'),
+				last.get('order'),
+				last.get('per_page'),
+			].join(' ');
+		})
+		.toBe('publish gallery:grid title asc 50');
+	await expect(statusSegment(page, 'Published')).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await expect(page.getByRole('button', { name: /^Sort/ })).toHaveText('A–Z');
+	await expect(
+		page.getByRole('button', { name: 'Show 50 per page' })
+	).toBeVisible();
+	await expect(columnFilter(page, 'Type')).toContainText('1');
+});
+
+test('07: the Type column filter lists the types present; a row type filters to it', async ({
+	page,
+}) => {
+	await openListing(page, { listing: contentListing() });
+
+	await columnFilter(page, 'Type').click();
+	const menu = page.getByRole('menu', { name: 'Filter by type' });
+	await expect(menu.getByRole('menuitemcheckbox')).toHaveText([
+		/^All types/,
+		/^Grid/,
+		/^Uniform grid/,
+	]);
+	const saved = nextSavedView(page);
+	const filtered = await listingArgsAfter(page, () =>
+		menu.getByRole('menuitemcheckbox', { name: /^Uniform grid/ }).click()
+	);
+	expect(filtered.get('productType')).toBe('gallery:grid');
+	expect(filtered.get('page')).toBe('1');
+	expect((await saved).columnFilters).toEqual({
+		type: ['gallery:grid'],
+		status: [],
+	});
+	// Checking keeps the menu open for the next pick.
+	await expect(menu).toBeVisible();
+	await capture(page, 'content-table-type-filter');
+	await page.keyboard.press('Escape');
+	await expect(columnFilter(page, 'Type')).toContainText('1');
+
+	const byRow = await listingArgsAfter(page, () =>
+		page
+			.getByRole('button', { name: 'Show only Grid', exact: true })
+			.click()
+	);
+	expect(byRow.get('productType')).toBe('album:grid');
+});
+
+test('07: the Status column filter narrows All and a segment clears it', async ({
+	page,
+}) => {
+	await openListing(page, { listing: contentListing() });
+
+	await columnFilter(page, 'Status').click();
+	const menu = page.getByRole('menu', { name: 'Filter by status' });
+	await expect(menu.getByRole('menuitemcheckbox')).toHaveText([
+		'Published',
+		'Draft',
+		'Private',
+	]);
+	const privateOnly = await listingArgsAfter(page, () =>
+		menu.getByRole('menuitemcheckbox', { name: 'Private' }).click()
+	);
+	expect(privateOnly.get('status')).toBe('private');
+	const both = await listingArgsAfter(page, () =>
+		menu.getByRole('menuitemcheckbox', { name: 'Published' }).click()
+	);
+	expect(both.get('status')).toBe('private,publish');
+	await expect(statusSegment(page, 'All')).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await page.keyboard.press('Escape');
+
+	const published = await listingArgsAfter(page, () =>
+		statusSegment(page, 'Published').click()
+	);
+	expect(published.get('status')).toBe('publish');
+	const all = await listingArgsAfter(page, () =>
+		statusSegment(page, 'All').click()
+	);
+	expect(all.get('status')).toBe('all');
+});
+
+test('07: Sort is a menu select of Newest first, Oldest first and A–Z', async ({
+	page,
+}) => {
+	await openListing(page, { listing: contentListing() });
+	const trigger = page.getByRole('button', { name: /^Sort/ });
+	await expect(trigger).toHaveText('Newest first');
+
+	await trigger.click();
+	const menu = page.getByRole('menu', { name: 'Sort' });
+	await expect(menu.getByRole('menuitemradio')).toHaveText([
+		'Newest first',
+		'Oldest first',
+		'A–Z',
+	]);
+	await expect(
+		menu.getByRole('menuitemradio', { name: 'Newest first' })
+	).toHaveAttribute('aria-checked', 'true');
+	const saved = nextSavedView(page);
+	const az = await listingArgsAfter(page, () =>
+		menu.getByRole('menuitemradio', { name: 'A–Z' }).click()
+	);
+	expect(az.get('orderby')).toBe('title');
+	expect(az.get('order')).toBe('asc');
+	expect((await saved).sort).toEqual({ field: 'title', direction: 'asc' });
+	await expect(trigger).toBeFocused();
+
+	await trigger.click();
+	const oldest = await listingArgsAfter(page, () =>
+		menu.getByRole('menuitemradio', { name: 'Oldest first' }).click()
+	);
+	expect(oldest.get('orderby')).toBe('modified');
+	expect(oldest.get('order')).toBe('asc');
+});
+
+test('07: footer pagination pages through and saves rows per page', async ({
+	page,
+}) => {
+	await openListing(page, { listing: contentListing({ total: 45 }) });
+	await expect(page.getByText('1–20 of 45', { exact: true })).toBeVisible();
+
+	const second = await listingArgsAfter(page, () =>
+		page.getByRole('button', { name: 'Page 2', exact: true }).click()
+	);
+	expect(second.get('page')).toBe('2');
+	await expect(
+		page.getByRole('button', { name: 'Page 2', exact: true })
+	).toHaveAttribute('aria-current', 'page');
+	const third = await listingArgsAfter(page, () =>
+		page.getByRole('button', { name: 'Next page' }).click()
+	);
+	expect(third.get('page')).toBe('3');
+
+	await page.getByRole('button', { name: 'Show 20 per page' }).click();
+	const saved = nextSavedView(page);
+	const fifty = await listingArgsAfter(page, () =>
+		page.getByRole('menuitemradio', { name: '50', exact: true }).click()
+	);
+	expect(fifty.get('per_page')).toBe('50');
+	expect(fifty.get('page')).toBe('1');
+	expect((await saved).perPage).toBe(50);
+	await expect(page.getByText('45 items', { exact: true })).toBeVisible();
+	await capture(page, 'content-table-footer');
+});
+
+test('07: hover and keyboard focus swap the item count for the row shortcuts', async ({
+	page,
+}) => {
+	await openListing(page, { listing: contentListing() });
+	const row = page.getByRole('row').filter({
+		has: page.getByRole('link', { name: 'City lights', exact: true }),
+	});
+	const shortcuts = row.locator('.modula-admin-table__hover-actions');
+	await page.mouse.move(0, 0);
+	await expect(row.getByText('4 photos', { exact: true })).toBeVisible();
+	await expect(shortcuts).toHaveCSS('opacity', '0');
+
+	await row.getByRole('link', { name: 'City lights', exact: true }).hover();
+	await expect(shortcuts).toHaveCSS('opacity', '1');
+	await expect(row.getByText('4 photos', { exact: true })).toBeHidden();
+
+	await page.mouse.move(0, 0);
+	await expect(row.getByText('4 photos', { exact: true })).toBeVisible();
+	await row.getByRole('link', { name: 'City lights', exact: true }).focus();
+	await expect(shortcuts).toHaveCSS('opacity', '1');
+	await page.keyboard.press('Tab');
+	await expect(
+		row.getByRole('button', { name: 'Edit', exact: true })
+	).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(
+		row.getByRole('button', { name: 'Quick Edit', exact: true })
+	).toBeFocused();
+	await expect(row.getByText('4 photos', { exact: true })).toBeHidden();
+});
+
+test('07: row checkboxes select; select-all on a mixed page opens the chooser', async ({
+	page,
+}) => {
+	await openListing(page, { listing: contentListing() });
+	await page.getByRole('checkbox', { name: 'Select City lights' }).check();
+	await expect(
+		page.getByRole('toolbar', { name: 'Listing selection' })
+	).toBeVisible();
+	// The rest of the row does not select (the album's Status cell).
+	await page.getByRole('cell', { name: 'Draft', exact: true }).click();
+	await expect(
+		page.getByRole('checkbox', { name: 'Select Summer collection' })
+	).not.toBeChecked();
+	await page.getByRole('checkbox', { name: 'Select City lights' }).uncheck();
+
+	await page.getByRole('checkbox', { name: 'Select all' }).check();
+	await expect(
+		page.getByRole('dialog', { name: 'Select on this page' })
+	).toBeVisible();
+});
+
+test('07: Lite: Save as preset carries the PRO pill and opens the Presets upsell', async ({
+	page,
+}) => {
+	await openListing(page, {
+		config: liteSectionsConfig,
+		listing: contentListing(),
+	});
+	const row = page.getByRole('row').filter({
+		has: page.getByRole('link', { name: 'City lights', exact: true }),
+	});
+	await row.hover();
+	await row.getByRole('button', { name: 'Save as preset, PRO' }).click();
+	await expect(
+		page.getByRole('region', {
+			name: 'Start every gallery from saved settings',
+		})
 	).toBeVisible();
 });

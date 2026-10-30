@@ -2,8 +2,8 @@
  * Create-only listing empty state vs listing toolbar.
  *
  * The create-only empty state is for a gallery listing with no rows in any
- * SHOW status, including In the trash. Any remaining status keeps the
- * listing toolbar so SHOW can change.
+ * status, trash included. Any remaining status keeps the listing toolbar so
+ * the status segments can reach it.
  */
 
 import { LISTING_STATUS_FILTER_VALUES } from './listingToolbarView';

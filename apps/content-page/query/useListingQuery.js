@@ -1,21 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import apiFetch from '@wordpress/api-fetch';
 import { addQueryArgs } from '@wordpress/url';
-import { getContentPageConfig } from '../config';
-import { sanitizeListingOnlyShowFilters } from '../listingToolbarView';
 import { viewToListingQuery } from '../viewToListingQuery';
 
 /**
  * @param {import('../viewToListingQuery').ListingView} view
  */
 export function useListingQuery(view) {
-	const config = getContentPageConfig();
-	const queryArgs = viewToListingQuery(
-		sanitizeListingOnlyShowFilters(view, {
-			hasAlbums: config.hasAlbums,
-			isPro: config.isPro,
-		})
-	);
+	const queryArgs = viewToListingQuery(view);
 
 	return useQuery({
 		queryKey: ['modula-listing', queryArgs],

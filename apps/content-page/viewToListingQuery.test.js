@@ -1,5 +1,5 @@
 /**
- * Seam: gallery listing view ↔ query — DataViews view to GET modula/v2/listing args.
+ * Seam: content page view → GET modula/v2/listing args.
  *
  * @jest-environment node
  */
@@ -7,13 +7,13 @@
 import { DEFAULT_LISTING_VIEW, viewToListingQuery } from './viewToListingQuery';
 
 describe('viewToListingQuery', () => {
-	it('maps default view to newest-first published page 1', () => {
+	it('maps the default view to newest first, every live status, page 1', () => {
 		expect(viewToListingQuery(DEFAULT_LISTING_VIEW)).toEqual({
 			page: 1,
 			per_page: 20,
 			orderby: 'modified',
 			order: 'desc',
-			status: 'publish',
+			status: 'all',
 		});
 	});
 
@@ -33,53 +33,60 @@ describe('viewToListingQuery', () => {
 		expect(query.search).toBe('1975');
 	});
 
-	it('maps status filter isAny to status query arg', () => {
+	it('maps each status segment to its status arg', () => {
+		for (const segment of ['all', 'publish', 'draft', 'trash']) {
+			expect(
+				viewToListingQuery({ ...DEFAULT_LISTING_VIEW, segment }).status
+			).toBe(segment);
+		}
+	});
+
+	it('reads an unknown or missing segment as All', () => {
+		expect(
+			viewToListingQuery({ ...DEFAULT_LISTING_VIEW, segment: 'pending' })
+				.status
+		).toBe('all');
+		expect(viewToListingQuery({ page: 1 }).status).toBe('all');
+	});
+
+	it('narrows All to the statuses the Status column filter checks', () => {
 		expect(
 			viewToListingQuery({
 				...DEFAULT_LISTING_VIEW,
-				filters: [
-					{ field: 'status', operator: 'isAny', value: ['draft'] },
-				],
+				columnFilters: { type: [], status: ['publish', 'private'] },
+			}).status
+		).toBe('publish,private');
+	});
+
+	it('ignores the Status column filter outside All', () => {
+		expect(
+			viewToListingQuery({
+				...DEFAULT_LISTING_VIEW,
+				segment: 'trash',
+				columnFilters: { status: ['private'] },
+			}).status
+		).toBe('trash');
+	});
+
+	it('drops statuses the Status column filter cannot pick', () => {
+		expect(
+			viewToListingQuery({
+				...DEFAULT_LISTING_VIEW,
+				columnFilters: { status: ['trash', 'draft'] },
 			}).status
 		).toBe('draft');
-		expect(
-			viewToListingQuery({
-				...DEFAULT_LISTING_VIEW,
-				filters: [
-					{ field: 'status', operator: 'isAny', value: ['private'] },
-				],
-			}).status
-		).toBe('private');
 	});
 
-	it('maps trash status filter', () => {
-		const query = viewToListingQuery({
-			...DEFAULT_LISTING_VIEW,
-			filters: [{ field: 'status', operator: 'isAny', value: ['trash'] }],
-		});
-		expect(query.status).toBe('trash');
-	});
-
-	it('maps empty or former Everything filters to published status', () => {
+	it('maps the Type column filter to productType keys', () => {
 		expect(
 			viewToListingQuery({
 				...DEFAULT_LISTING_VIEW,
-				filters: [],
-			}).status
-		).toBe('publish');
-
-		expect(
-			viewToListingQuery({
-				...DEFAULT_LISTING_VIEW,
-				filters: [
-					{
-						field: 'status',
-						operator: 'isAny',
-						value: ['publish', 'draft', 'private'],
-					},
-				],
-			}).status
-		).toBe('publish');
+				columnFilters: { type: ['gallery:grid', 'album:custom-grid'] },
+			}).productType
+		).toBe('gallery:grid,album:custom-grid');
+		expect(viewToListingQuery(DEFAULT_LISTING_VIEW)).not.toHaveProperty(
+			'productType'
+		);
 	});
 
 	it('maps page and perPage', () => {
@@ -104,26 +111,22 @@ describe('viewToListingQuery', () => {
 	it('maps updated sort field to modified orderby', () => {
 		const query = viewToListingQuery({
 			...DEFAULT_LISTING_VIEW,
-			sort: { field: 'updated', direction: 'desc' },
+			sort: { field: 'updated', direction: 'asc' },
 		});
 		expect(query.orderby).toBe('modified');
-		expect(query.order).toBe('desc');
+		expect(query.order).toBe('asc');
 	});
 
-	it('maps only-show filters to listing query args', () => {
+	it('no longer sends the removed ONLY SHOW filters', () => {
 		const query = viewToListingQuery({
 			...DEFAULT_LISTING_VIEW,
 			filters: [
 				{ field: 'rowType', operator: 'is', value: 'album' },
 				{ field: 'hasProofing', operator: 'is', value: '1' },
-				{ field: 'hasPassword', operator: 'is', value: '1' },
-				{ field: 'hasVideos', operator: 'is', value: '1' },
 			],
 		});
-		expect(query.type).toBe('album');
-		expect(query.hasProofing).toBe(1);
-		expect(query.hasPassword).toBe(1);
-		expect(query.hasVideos).toBe(1);
+		expect(query).not.toHaveProperty('type');
+		expect(query).not.toHaveProperty('hasProofing');
 	});
 
 	it('maps a list section to the section arg; All sends none', () => {
@@ -140,13 +143,5 @@ describe('viewToListingQuery', () => {
 		expect(
 			viewToListingQuery({ ...DEFAULT_LISTING_VIEW, section: 'presets' })
 		).not.toHaveProperty('section');
-	});
-
-	it('maps gallery type filter', () => {
-		const query = viewToListingQuery({
-			...DEFAULT_LISTING_VIEW,
-			filters: [{ field: 'rowType', operator: 'is', value: 'gallery' }],
-		});
-		expect(query.type).toBe('gallery');
 	});
 });

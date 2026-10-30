@@ -1,42 +1,38 @@
 import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
+import {
+	applyListingSort,
+	getListingColumnFilters,
+	getListingSegment,
+	getListingSortValue,
+} from './listingToolbarView';
 
-/** Legacy field ids removed from the table — strip from persisted views. */
-export const LISTING_LEGACY_FIELD_IDS = ['listingActions'];
-
-/** Field ids used for DataViews filters only — never table columns. */
-export const LISTING_FILTER_ONLY_FIELD_IDS = [
-	'rowType',
-	'hasProofing',
-	'hasPassword',
-	'hasVideos',
-];
+/** Rows per page the footer offers and `/listing/view` accepts. */
+export const LISTING_PER_PAGE_OPTIONS = [10, 20, 30, 50, 100];
 
 /**
- * Keys stored in user meta for the gallery listing view.
+ * Keys stored in user meta for the content page list. Search and page are
+ * per visit.
  *
- * @type {(keyof ListingView)[]}
+ * @type {(keyof import('./viewToListingQuery').ListingView)[]}
  */
 export const PERSISTED_VIEW_KEYS = [
-	'type',
-	'fields',
 	'sort',
 	'perPage',
-	'layout',
-	'titleField',
-	'mediaField',
 	'section',
+	'segment',
+	'columnFilters',
 ];
 
 /**
- * @param {ListingView} view
- * @return {Partial<ListingView>}
+ * @param {import('./viewToListingQuery').ListingView} view
+ * @return {Partial<import('./viewToListingQuery').ListingView>} The keys `/listing/view` stores.
  */
 export function pickPersistedView(view) {
 	if (!view || typeof view !== 'object') {
 		return {};
 	}
 
-	/** @type {Partial<ListingView>} */
+	/** @type {Partial<import('./viewToListingQuery').ListingView>} */
 	const persisted = {};
 	for (const key of PERSISTED_VIEW_KEYS) {
 		if (view[key] !== undefined) {
@@ -47,50 +43,35 @@ export function pickPersistedView(view) {
 }
 
 /**
- * Merge stored preferences into a fresh session view (no search/filters).
+ * Merge stored preferences into a fresh visit's view: no search, page 1.
+ * Values the list no longer offers (a sort field, a page size, a status)
+ * fall back to the defaults; views saved before the status segments open
+ * on All.
  *
- * @param {Partial<ListingView>|null|undefined} persisted
- * @param {ListingView}                         [base]
- * @return {ListingView}
+ * @param {Partial<import('./viewToListingQuery').ListingView>|null|undefined} persisted
+ * @param {import('./viewToListingQuery').ListingView}                         [base]
+ * @return {import('./viewToListingQuery').ListingView} The view the visit opens on.
  */
-/**
- * Drop primary/media fields from visible columns — DataViews renders those separately.
- *
- * @param {ListingView} view
- * @return {string[]}
- */
-export function normalizeListingViewFields(view) {
-	const titleField =
-		typeof view.titleField === 'string' ? view.titleField : 'gallery';
-	const mediaField =
-		typeof view.mediaField === 'string' ? view.mediaField : 'preview';
-	const fields = Array.isArray(view.fields) ? view.fields : [];
-
-	return fields.filter(
-		(id) =>
-			id !== titleField &&
-			id !== mediaField &&
-			!LISTING_FILTER_ONLY_FIELD_IDS.includes(id) &&
-			!LISTING_LEGACY_FIELD_IDS.includes(id)
-	);
-}
-
 export function mergePersistedListingView(
 	persisted,
 	base = DEFAULT_LISTING_VIEW
 ) {
-	const picked = persisted && typeof persisted === 'object' ? persisted : {};
+	const picked = pickPersistedView(
+		persisted && typeof persisted === 'object' ? persisted : {}
+	);
+	const merged = { ...base, ...picked };
 
-	const merged = {
-		...base,
-		...pickPersistedView({ ...base, ...picked }),
-		search: '',
-		filters: [],
-		page: 1,
-	};
-
-	return {
-		...merged,
-		fields: normalizeListingViewFields(merged),
-	};
+	// Re-applying the sort keeps one of the menu's three and sets page 1.
+	return applyListingSort(
+		{
+			...merged,
+			search: '',
+			perPage: LISTING_PER_PAGE_OPTIONS.includes(merged.perPage)
+				? merged.perPage
+				: base.perPage,
+			segment: getListingSegment(merged),
+			columnFilters: getListingColumnFilters(merged),
+		},
+		getListingSortValue(merged)
+	);
 }

@@ -10,8 +10,6 @@ import {
 	getListingSelectionLockedType,
 	getListingSelectionMode,
 	isListingRowSelectable,
-	isListingSelectionCheckboxTarget,
-	isListingSelectionHeaderTarget,
 	listingSelectionItemId,
 	resolveListingSelectionChange,
 	selectListingRowsByChoice,
@@ -31,69 +29,8 @@ function row(overrides = {}) {
 	};
 }
 
-describe('isListingSelectionCheckboxTarget', () => {
-	it('accepts targets inside the DataViews checkbox column', () => {
-		const column = {
-			closest: (selector) =>
-				selector === '.dataviews-view-table__checkbox-column'
-					? column
-					: null,
-		};
-		expect(isListingSelectionCheckboxTarget(column)).toBe(true);
-	});
-
-	it('accepts targets inside the selection checkbox control', () => {
-		const control = {
-			closest: (selector) =>
-				selector === '.dataviews-selection-checkbox' ? control : null,
-		};
-		expect(isListingSelectionCheckboxTarget(control)).toBe(true);
-	});
-
-	it('rejects row body / hover action targets', () => {
-		const cell = {
-			closest: () => null,
-		};
-		expect(isListingSelectionCheckboxTarget(cell)).toBe(false);
-		expect(isListingSelectionCheckboxTarget(null)).toBe(false);
-	});
-});
-
-describe('isListingSelectionHeaderTarget', () => {
-	it('accepts the header checkbox column', () => {
-		const header = {
-			closest: (selector) =>
-				selector === 'th.dataviews-view-table__checkbox-column'
-					? header
-					: null,
-		};
-		expect(isListingSelectionHeaderTarget(header)).toBe(true);
-	});
-
-	it('accepts the DataViews header select-all control', () => {
-		const control = {
-			closest: (selector) =>
-				selector === '.dataviews-view-table-selection-checkbox'
-					? control
-					: null,
-		};
-		expect(isListingSelectionHeaderTarget(control)).toBe(true);
-	});
-
-	it('rejects row checkbox column targets', () => {
-		const rowCell = {
-			closest: (selector) =>
-				selector === '.dataviews-view-table__checkbox-column'
-					? rowCell
-					: null,
-		};
-		expect(isListingSelectionHeaderTarget(rowCell)).toBe(false);
-		expect(isListingSelectionHeaderTarget(null)).toBe(false);
-	});
-});
-
 describe('listingSelectionItemId', () => {
-	it('matches DataViews getItemId for gallery and album rows', () => {
+	it('keys gallery and album rows by type and id', () => {
 		expect(listingSelectionItemId(row({ id: 3, type: 'gallery' }))).toBe(
 			'gallery-3'
 		);

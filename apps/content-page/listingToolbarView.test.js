@@ -1,247 +1,164 @@
 /**
+ * Seam: listing view rules behind the toolbar and column filters.
+ *
  * @jest-environment node
  */
 
+import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
 import {
+	LISTING_LIVE_STATUSES,
+	LISTING_SORT_AZ,
 	LISTING_SORT_NEWEST,
 	LISTING_SORT_OLDEST,
-	LISTING_STATUS_ALL,
-	LISTING_STATUS_FILTER_VALUES,
+	applyListingSegment,
 	applyListingSort,
 	applyListingStatusFilter,
+	applyListingTypeFilter,
 	clearListingSearch,
 	getActiveListingSearch,
+	getListingColumnFilters,
+	getListingSegment,
 	getListingSortValue,
-	getListingStatusTriggerLabel,
-	getListingStatusValue,
-	isListingOnlyShowFilterActive,
-	isListingTrashFilterActive,
-	getListingOnlyShowFields,
-	sanitizeListingOnlyShowFilters,
-	setListingOnlyShowFilter,
-	shouldShowListingSearchSummary,
-	toggleListingTrashFilter,
+	getListingViewStatuses,
+	isListingStatusFilterAvailable,
 } from './listingToolbarView';
-import { DEFAULT_LISTING_VIEW } from './viewToListingQuery';
 
-describe('listingToolbarView', () => {
-	it('reads trash filter active only for SHOW In the trash', () => {
-		expect(isListingTrashFilterActive(DEFAULT_LISTING_VIEW)).toBe(false);
-		expect(
-			isListingTrashFilterActive(
-				applyListingStatusFilter(DEFAULT_LISTING_VIEW, 'draft')
-			)
-		).toBe(false);
-		expect(
-			isListingTrashFilterActive(
-				applyListingStatusFilter(DEFAULT_LISTING_VIEW, 'trash')
-			)
-		).toBe(true);
+describe('status segments', () => {
+	it('defaults to All', () => {
+		expect(getListingSegment(DEFAULT_LISTING_VIEW)).toBe('all');
+		expect(getListingSegment({})).toBe('all');
+		expect(getListingSegment({ segment: 'private' })).toBe('all');
 	});
 
-	it('toggles the Trash filter control between In the trash and Published', () => {
-		const intoTrash = toggleListingTrashFilter(DEFAULT_LISTING_VIEW);
-		expect(getListingStatusValue(intoTrash)).toBe('trash');
-		expect(intoTrash.page).toBe(1);
-
-		const backToPublished = toggleListingTrashFilter(intoTrash);
-		expect(getListingStatusValue(backToPublished)).toBe('publish');
-	});
-
-	it('keeps Only show filters when toggling the Trash filter control', () => {
-		const withAlbums = setListingOnlyShowFilter(
-			DEFAULT_LISTING_VIEW,
-			'rowType',
-			true
+	it('choosing a segment goes to page 1 and clears the Status filter, keeping Type', () => {
+		const next = applyListingSegment(
+			{
+				...DEFAULT_LISTING_VIEW,
+				page: 3,
+				columnFilters: { type: ['gallery:grid'], status: ['draft'] },
+			},
+			'trash'
 		);
-		const intoTrash = toggleListingTrashFilter(withAlbums);
-		expect(intoTrash.filters).toEqual([
-			{ field: 'rowType', operator: 'is', value: 'album' },
-			{ field: 'status', operator: 'isAny', value: ['trash'] },
-		]);
-
-		const backToPublished = toggleListingTrashFilter(intoTrash);
-		expect(backToPublished.filters).toEqual([
-			{ field: 'rowType', operator: 'is', value: 'album' },
-			{ field: 'status', operator: 'isAny', value: ['publish'] },
-		]);
-	});
-
-	it('defaults SHOW to Published when no status filter is set', () => {
-		expect(
-			getListingStatusValue({ ...DEFAULT_LISTING_VIEW, filters: [] })
-		).toBe('publish');
-	});
-
-	it('defaults SHOW to Published on the default listing view', () => {
-		expect(getListingStatusValue(DEFAULT_LISTING_VIEW)).toBe('publish');
-	});
-
-	it('reads single status filter values', () => {
-		expect(
-			getListingStatusValue({
-				...DEFAULT_LISTING_VIEW,
-				filters: [
-					{ field: 'status', operator: 'isAny', value: ['draft'] },
-				],
-			})
-		).toBe('draft');
-		expect(
-			getListingStatusValue({
-				...DEFAULT_LISTING_VIEW,
-				filters: [
-					{ field: 'status', operator: 'isAny', value: ['private'] },
-				],
-			})
-		).toBe('private');
-	});
-
-	it('applies status filter to the view', () => {
-		const next = applyListingStatusFilter(DEFAULT_LISTING_VIEW, 'trash');
-		expect(next.filters).toEqual([
-			{ field: 'status', operator: 'isAny', value: ['trash'] },
-		]);
+		expect(next.segment).toBe('trash');
 		expect(next.page).toBe(1);
+		expect(next.columnFilters).toEqual({
+			type: ['gallery:grid'],
+			status: [],
+		});
 	});
 
-	it('applies Published when clearing the former Everything status', () => {
-		const filtered = applyListingStatusFilter(
-			DEFAULT_LISTING_VIEW,
-			'draft'
+	it('lists every live status on All and one status elsewhere', () => {
+		expect(getListingViewStatuses(DEFAULT_LISTING_VIEW)).toEqual(
+			LISTING_LIVE_STATUSES
 		);
-		const next = applyListingStatusFilter(filtered, LISTING_STATUS_ALL);
-		expect(next.filters).toEqual([
-			{ field: 'status', operator: 'isAny', value: ['publish'] },
-		]);
-		expect(getListingStatusValue(next)).toBe('publish');
+		expect(getListingViewStatuses({ segment: 'draft' })).toEqual(['draft']);
+		expect(getListingViewStatuses({ segment: 'trash' })).toEqual(['trash']);
 	});
+});
 
-	it('defaults sort to newest first', () => {
-		expect(getListingSortValue(DEFAULT_LISTING_VIEW)).toBe(
-			LISTING_SORT_NEWEST
-		);
-	});
-
-	it('applies oldest-first sort', () => {
-		const next = applyListingSort(
-			DEFAULT_LISTING_VIEW,
-			LISTING_SORT_OLDEST
-		);
-		expect(next.sort).toEqual({ field: 'updated', direction: 'asc' });
-	});
-
-	it('applies newest-first sort', () => {
-		const oldest = applyListingSort(
-			DEFAULT_LISTING_VIEW,
-			LISTING_SORT_OLDEST
-		);
-		const next = applyListingSort(oldest, LISTING_SORT_NEWEST);
-		expect(next.sort).toEqual({ field: 'updated', direction: 'desc' });
-	});
-
-	it('detects active search and clears it', () => {
-		const searching = { ...DEFAULT_LISTING_VIEW, search: ' 1975 ' };
-		expect(getActiveListingSearch(searching)).toBe('1975');
-		expect(shouldShowListingSearchSummary(searching)).toBe(true);
-		expect(clearListingSearch(searching).search).toBe('');
-	});
-
-	it('reads only-show filter state', () => {
-		const view = {
-			...DEFAULT_LISTING_VIEW,
-			filters: [
-				{ field: 'hasProofing', operator: 'is', value: '1' },
-				{ field: 'rowType', operator: 'is', value: 'album' },
-			],
-		};
-		expect(isListingOnlyShowFilterActive(view, 'hasProofing')).toBe(true);
-		expect(isListingOnlyShowFilterActive(view, 'hasVideos')).toBe(false);
-		expect(isListingOnlyShowFilterActive(view, 'rowType')).toBe(true);
-	});
-
-	it('toggles only-show filters on the view', () => {
-		const withProofing = setListingOnlyShowFilter(
-			DEFAULT_LISTING_VIEW,
-			'hasProofing',
-			true
-		);
-		expect(withProofing.filters).toEqual([
-			{ field: 'hasProofing', operator: 'is', value: '1' },
-		]);
-
-		const cleared = setListingOnlyShowFilter(
-			withProofing,
-			'hasProofing',
+describe('column filters', () => {
+	it('offers the Status filter only on All', () => {
+		expect(isListingStatusFilterAvailable({ segment: 'all' })).toBe(true);
+		expect(isListingStatusFilterAvailable({ segment: 'publish' })).toBe(
 			false
 		);
-		expect(cleared.filters).toEqual([]);
-	});
-
-	it('maps status trigger labels', () => {
-		expect(getListingStatusTriggerLabel(LISTING_STATUS_ALL)).toBe(
-			'Published'
+		expect(isListingStatusFilterAvailable({ segment: 'trash' })).toBe(
+			false
 		);
-		expect(getListingStatusTriggerLabel('publish')).toBe('Published');
-		expect(getListingStatusTriggerLabel('future')).toBe('Scheduled');
-		expect(getListingStatusTriggerLabel('draft')).toBe('Drafts');
-		expect(getListingStatusTriggerLabel('private')).toBe('Private');
-		expect(getListingStatusTriggerLabel('trash')).toBe('In the trash');
 	});
 
-	it('offers SHOW statuses without Everything', () => {
-		expect(LISTING_STATUS_FILTER_VALUES).toEqual([
-			'publish',
-			'future',
-			'draft',
+	it('narrows All to the checked statuses', () => {
+		const next = applyListingStatusFilter(
+			{ ...DEFAULT_LISTING_VIEW, page: 2 },
+			['private', 'publish', 'trash']
+		);
+		expect(next.page).toBe(1);
+		expect(getListingColumnFilters(next).status).toEqual([
 			'private',
-			'trash',
+			'publish',
 		]);
-		expect(LISTING_STATUS_FILTER_VALUES).not.toContain(LISTING_STATUS_ALL);
+		expect(getListingViewStatuses(next)).toEqual(['private', 'publish']);
 	});
 
-	it('offers no Only show fields on Lite without albums', () => {
+	it('reads no Status filter outside All', () => {
 		expect(
-			getListingOnlyShowFields({ hasAlbums: false, isPro: false })
+			getListingColumnFilters({
+				segment: 'draft',
+				columnFilters: { status: ['private'] },
+			}).status
 		).toEqual([]);
 	});
 
-	it('offers Albums only on Lite when the album CPT exists', () => {
-		expect(
-			getListingOnlyShowFields({ hasAlbums: true, isPro: false })
-		).toEqual(['rowType']);
-	});
-
-	it('keeps proofing, password, and videos on Pro', () => {
-		expect(
-			getListingOnlyShowFields({ hasAlbums: true, isPro: true })
-		).toEqual(['rowType', 'hasProofing', 'hasPassword', 'hasVideos']);
-	});
-
-	it('strips stale Lite Only show filters from the view', () => {
-		const view = {
-			...DEFAULT_LISTING_VIEW,
-			filters: [
-				{ field: 'status', operator: 'isAny', value: ['draft'] },
-				{ field: 'hasProofing', operator: 'is', value: '1' },
-				{ field: 'hasPassword', operator: 'is', value: '1' },
-				{ field: 'hasVideos', operator: 'is', value: '1' },
-				{ field: 'rowType', operator: 'is', value: 'album' },
-			],
-		};
-		expect(
-			sanitizeListingOnlyShowFilters(view, {
-				hasAlbums: false,
-				isPro: false,
-			}).filters
-		).toEqual([{ field: 'status', operator: 'isAny', value: ['draft'] }]);
-		expect(
-			sanitizeListingOnlyShowFilters(view, {
-				hasAlbums: true,
-				isPro: false,
-			}).filters
-		).toEqual([
-			{ field: 'status', operator: 'isAny', value: ['draft'] },
-			{ field: 'rowType', operator: 'is', value: 'album' },
+	it('sets and clears the Type filter on page 1', () => {
+		const filtered = applyListingTypeFilter(
+			{ ...DEFAULT_LISTING_VIEW, page: 5 },
+			['gallery:grid', '', 'gallery:grid', 'album:grid']
+		);
+		expect(filtered.page).toBe(1);
+		expect(getListingColumnFilters(filtered).type).toEqual([
+			'gallery:grid',
+			'album:grid',
 		]);
+		expect(
+			getListingColumnFilters(applyListingTypeFilter(filtered, [])).type
+		).toEqual([]);
+	});
+
+	it('reads malformed column filters as empty', () => {
+		expect(getListingColumnFilters({ columnFilters: 'x' })).toEqual({
+			type: [],
+			status: [],
+		});
+		expect(
+			getListingColumnFilters({ columnFilters: { type: 'gallery:grid' } })
+		).toEqual({ type: [], status: [] });
+	});
+});
+
+describe('sort', () => {
+	it('reads the three menu values from the view sort', () => {
+		expect(getListingSortValue(DEFAULT_LISTING_VIEW)).toBe(
+			LISTING_SORT_NEWEST
+		);
+		expect(
+			getListingSortValue({
+				sort: { field: 'updated', direction: 'asc' },
+			})
+		).toBe(LISTING_SORT_OLDEST);
+		expect(
+			getListingSortValue({ sort: { field: 'title', direction: 'asc' } })
+		).toBe(LISTING_SORT_AZ);
+		expect(
+			getListingSortValue({
+				sort: { field: 'gallery', direction: 'desc' },
+			})
+		).toBe(LISTING_SORT_AZ);
+	});
+
+	it('stores each menu value as a sort on page 1', () => {
+		const view = { ...DEFAULT_LISTING_VIEW, page: 4 };
+		expect(applyListingSort(view, LISTING_SORT_AZ)).toMatchObject({
+			page: 1,
+			sort: { field: 'title', direction: 'asc' },
+		});
+		expect(applyListingSort(view, LISTING_SORT_OLDEST).sort).toEqual({
+			field: 'updated',
+			direction: 'asc',
+		});
+		expect(applyListingSort(view, 'items').sort).toEqual({
+			field: 'updated',
+			direction: 'desc',
+		});
+	});
+});
+
+describe('search', () => {
+	it('reads the trimmed search and clears it on page 1', () => {
+		const view = { ...DEFAULT_LISTING_VIEW, page: 2, search: '  City ' };
+		expect(getActiveListingSearch(view)).toBe('City');
+		expect(clearListingSearch(view)).toMatchObject({
+			page: 1,
+			search: '',
+		});
 	});
 });
