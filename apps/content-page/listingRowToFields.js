@@ -59,6 +59,8 @@ export function decodeListingTitle(title) {
  * @typedef {Object} ListingRowItems
  * @property {number} images
  * @property {number} videos
+ * @property {number} [blocks]     Content blocks.
+ * @property {number} [shortcodes] Shortcode items.
  * @property {number} galleries
  * @property {number} total
  */
@@ -69,6 +71,16 @@ export function decodeListingTitle(title) {
  * @property {string} label
  * @property {string} code
  * @property {string} [description]
+ */
+
+/**
+ * The row's one cover thumbnail. Without one, a gallery with content blocks
+ * carries its layout miniature (drawing data, see listingMiniatureDrawing.js).
+ *
+ * @typedef {Object} ListingRowCover
+ * @property {string}      url
+ * @property {boolean}     isVideo
+ * @property {Object|null} [miniature]
  */
 
 /**
@@ -91,7 +103,7 @@ export function decodeListingTitle(title) {
  * @property {string}                             layoutLabel
  * @property {string}                             [productType]              Type column filter key (`gallery:<type>`, `album:<type>`); empty without a stored type.
  * @property {string}                             [productTypeName]          Type column label.
- * @property {{ url: string, isVideo: boolean }}  [cover]                    The row's one cover thumbnail.
+ * @property {ListingRowCover}                    [cover]                    The row's one cover thumbnail, or its layout miniature.
  * @property {ListingRowItems}                    items
  * @property {string}                             shortcode
  * @property {{ rows?: ListingShortcodeRow[] }}   [shortcodes]
@@ -138,48 +150,79 @@ function countLabel(n, one, many) {
 }
 
 /**
+ * Gallery item kinds in count line order. The msgids stay literal so the
+ * string extractor finds them.
+ *
+ * @type {Array<{ key: keyof ListingRowItems, label: (n: number) => string }>}
+ */
+const ITEM_KIND_LABELS = [
+	{
+		key: 'images',
+		label: (n) =>
+			sprintf(
+				// translators: %d: photo count.
+				_n('%d photo', '%d photos', n, 'modula-best-grid-gallery'),
+				n
+			),
+	},
+	{
+		key: 'videos',
+		label: (n) =>
+			sprintf(
+				// translators: %d: video count.
+				_n('%d video', '%d videos', n, 'modula-best-grid-gallery'),
+				n
+			),
+	},
+	{
+		key: 'blocks',
+		label: (n) =>
+			sprintf(
+				// translators: %d: content block count.
+				_n('%d block', '%d blocks', n, 'modula-best-grid-gallery'),
+				n
+			),
+	},
+	{
+		key: 'shortcodes',
+		label: (n) =>
+			sprintf(
+				// translators: %d: shortcode item count.
+				_n(
+					'%d shortcode',
+					'%d shortcodes',
+					n,
+					'modula-best-grid-gallery'
+				),
+				n
+			),
+	},
+];
+
+/**
  * @param {ListingRowItems}   items
  * @param {'gallery'|'album'} type
  * @return {{ primary: string, secondary: string }}
  */
 function formatItems(items, type) {
-	const images = Number(items?.images) || 0;
-	const videos = Number(items?.videos) || 0;
 	const galleries = Number(items?.galleries) || 0;
-	const total = Number(items?.total) || images + videos + galleries;
+	const parts = ITEM_KIND_LABELS.map(({ key, label }) => {
+		const count = Number(items?.[key]) || 0;
+		return count > 0 ? label(count) : '';
+	}).filter(Boolean);
 
-	if (galleries > 0 && (type === 'album' || images + videos === 0)) {
+	if (galleries > 0 && (type === 'album' || parts.length === 0)) {
 		return {
 			primary: countLabel(galleries, '%d gallery', '%d galleries'),
 			secondary: '',
 		};
 	}
 
-	if (images > 0 && videos === 0) {
-		return {
-			primary: countLabel(images, '%d photo', '%d photos'),
-			secondary: '',
-		};
+	if (parts.length > 0) {
+		return { primary: parts.join(' · '), secondary: '' };
 	}
 
-	if (videos > 0 && images === 0) {
-		return {
-			primary: countLabel(videos, '%d video', '%d videos'),
-			secondary: '',
-		};
-	}
-
-	if (images > 0 && videos > 0) {
-		return {
-			primary: `${countLabel(images, '%d photo', '%d photos')} ${countLabel(
-				videos,
-				'%d video',
-				'%d videos'
-			)}`,
-			secondary: '',
-		};
-	}
-
+	const total = Number(items?.total) || 0;
 	return {
 		primary: countLabel(total, '%d item', '%d items'),
 		secondary: '',

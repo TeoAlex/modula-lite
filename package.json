@@ -33,7 +33,7 @@
 		"build:content-page": "wp-scripts build apps/content-page/index.js --output-path=./assets/js/admin/content-page --config webpack.config.react-apps.js",
 		"test:content-page": "wp-scripts test-unit-js apps/content-page --watchAll=false",
 		"test:content-page-hooks": "php tests/test-content-page-hooks.php",
-		"test:content-page-listing": "php tests/test-listing-type-capabilities.php && php tests/test-content-page-listing-query.php",
+		"test:content-page-listing": "php tests/test-listing-type-capabilities.php && php tests/test-content-page-listing-query.php && php tests/test-listing-gallery-miniature.php",
 		"test:wordpress-browser": "node apps/frontend-gallery/e2e/run.cjs",
 		"test:content-page-browser": "playwright test --config apps/content-page/e2e/playwright.config.cjs",
 		"test:gallery-editor-rail-browser": "playwright test --config apps/gallery-editor/e2e/playwright.config.cjs",

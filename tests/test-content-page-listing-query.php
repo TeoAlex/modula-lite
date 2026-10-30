@@ -402,7 +402,9 @@ namespace {
 		return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $key ) );
 	}
 
+	require dirname( __DIR__ ) . '/includes/v2/images/class-adapter.php';
 	require dirname( __DIR__ ) . '/includes/v2/rest/class-listing-gallery-item-counts.php';
+	require dirname( __DIR__ ) . '/includes/v2/rest/class-listing-gallery-miniature.php';
 	require dirname( __DIR__ ) . '/includes/v2/rest/class-content-page-controller.php';
 
 	/**
@@ -720,24 +722,38 @@ namespace {
 	modula_listing_query_test_assert( 'gallery:grid' === $rows[1]['productType'] && 'Masonry' === $rows[1]['productTypeName'], 'a gallery row carries its product type key and name' );
 	modula_listing_query_test_assert(
 		array(
-			'url'     => 'video-cover.jpg',
-			'isVideo' => true,
+			'url'       => 'video-cover.jpg',
+			'isVideo'   => true,
+			'miniature' => null,
 		) === $rows[1]['cover'],
 		'a gallery cover is its first item, flagged when that item is a video'
 	);
 	modula_listing_query_test_assert(
 		array(
-			'url'     => 'img-12.jpg',
-			'isVideo' => false,
+			'url'       => 'img-12.jpg',
+			'isVideo'   => false,
+			'miniature' => null,
 		) === $rows[2]['cover'],
 		'an image cover is not flagged as video'
 	);
 	modula_listing_query_test_assert(
 		array(
-			'url'     => '',
-			'isVideo' => false,
+			'url'       => '',
+			'isVideo'   => false,
+			'miniature' => null,
 		) === $rows[3]['cover'],
 		'a gallery without items has an empty cover'
+	);
+	modula_listing_query_test_assert(
+		array(
+			'images'     => 1,
+			'videos'     => 1,
+			'blocks'     => 0,
+			'shortcodes' => 0,
+			'galleries'  => 0,
+			'total'      => 2,
+		) === $rows[1]['items'],
+		'the items facet counts each kind'
 	);
 	modula_listing_query_test_assert( '' === $rows[5]['productType'] && '' === $rows[5]['productTypeName'], 'a gallery without a stored type has no product type' );
 	modula_listing_query_test_assert( 'album:custom-grid' === $rows[6]['productType'] && 'Custom grid' === $rows[6]['productTypeName'], 'an album row carries its album type key and name' );

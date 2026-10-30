@@ -1,8 +1,9 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { humanTimeDiff } from '@wordpress/date';
-import { Icon, columns, image } from '@wordpress/icons';
+import { Icon, columns } from '@wordpress/icons';
 import { LockIcon, StatusDot, TableHoverLine } from 'admin-ui';
 import { listingRowToFields } from './listingRowToFields';
+import { ListingCover } from './ListingCover';
 import { shouldShowBetaEditorPrompt } from './listingBetaEditorPrompt';
 import { ListingRowActionsMenu } from './ListingRowActionsMenu';
 import { ListingRowHoverActions } from './ListingRowHoverActions';
@@ -34,56 +35,6 @@ const BADGE_ICONS = {
 	album: columns,
 	proofing: proofingBadgeIcon,
 };
-
-/**
- * The play mark on a video cover.
- */
-function PlayIcon() {
-	return (
-		<svg
-			className="modula-content-page__cover-play"
-			width="16"
-			height="16"
-			viewBox="0 0 24 24"
-			fill="currentColor"
-			aria-hidden="true"
-			focusable="false"
-		>
-			<path d="M8 5.5v13l11-6.5z" />
-		</svg>
-	);
-}
-
-/**
- * The row's one cover thumbnail; a video cover carries the play mark, a row
- * without one shows an empty frame. Quick edit shows it larger.
- *
- * @param {Object}                                    props
- * @param {import('./listingRowToFields').ListingRow} props.item
- */
-export function ListingCover({ item }) {
-	const url = typeof item.cover?.url === 'string' ? item.cover.url : '';
-	const classes = [
-		'modula-content-page__cover',
-		item.cover?.isVideo ? 'is-video' : '',
-		url ? '' : 'is-empty',
-		item.status === 'trash' ? 'is-trash' : '',
-	]
-		.filter(Boolean)
-		.join(' ');
-
-	return (
-		<span className={classes}>
-			{url ? (
-				<img src={url} alt="" loading="lazy" decoding="async" />
-			) : null}
-			{!url && !item.cover?.isVideo ? (
-				<Icon icon={image} size={18} />
-			) : null}
-			{item.cover?.isVideo ? <PlayIcon /> : null}
-		</span>
-	);
-}
 
 /**
  * PRO expired carries admin-ui's lock, as the license expired banner does;

@@ -164,8 +164,40 @@ describe('listingRowToFields', () => {
 				items: { images: 44, videos: 4, galleries: 0, total: 48 },
 			})
 		);
-		expect(fields.itemsPrimary).toBe('44 photos 4 videos');
+		expect(fields.itemsPrimary).toBe('44 photos · 4 videos');
 		expect(fields.itemsSecondary).toBe('');
+	});
+
+	it('names content blocks and shortcodes as their own kinds', () => {
+		const line = (items) =>
+			listingRowToFields(galleryRow({ items })).itemsPrimary;
+
+		expect(
+			line({ images: 0, videos: 0, blocks: 78, galleries: 0, total: 78 })
+		).toBe('78 blocks');
+		expect(
+			line({ images: 12, videos: 0, blocks: 3, galleries: 0, total: 15 })
+		).toBe('12 photos · 3 blocks');
+		expect(
+			line({
+				images: 2,
+				videos: 1,
+				blocks: 1,
+				shortcodes: 2,
+				galleries: 0,
+				total: 6,
+			})
+		).toBe('2 photos · 1 video · 1 block · 2 shortcodes');
+	});
+
+	it('reads an empty gallery as items', () => {
+		expect(
+			listingRowToFields(
+				galleryRow({
+					items: { images: 0, videos: 0, galleries: 0, total: 0 },
+				})
+			).itemsPrimary
+		).toBe('0 items');
 	});
 
 	it('formats album gallery count as primary when galleries > 0', () => {

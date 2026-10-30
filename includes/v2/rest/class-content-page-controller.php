@@ -717,52 +717,33 @@ class Content_Page_Controller {
 		$edit   = get_edit_post_link( $id, 'raw' );
 
 		return array(
-			'type'    => 'gallery',
-			'id'      => $id,
-			'title'   => self::listing_display_title( $post ),
-			'editUrl' => $edit ? $edit : '',
-			'total'   => (int) $counts['total'],
-			'items'   => $items,
+			'type'      => 'gallery',
+			'id'        => $id,
+			'title'     => self::listing_display_title( $post ),
+			'editUrl'   => $edit ? $edit : '',
+			'total'     => (int) $counts['total'],
+			'items'     => $items,
+			// Like the cover: with no thumbnail, the layout miniature shows instead.
+			'miniature' => $items ? null : self::get_gallery_miniature( $id ),
 		);
 	}
 
 	/**
-	 * @param array{images: int, videos: int, galleries: int, total: int} $counts Item counts.
+	 * Item count line: each kind present, joined with " · " ("12 photos · 3 blocks").
+	 *
+	 * @param array{images: int, videos: int, blocks?: int, shortcodes?: int, galleries: int, total: int} $counts Item counts.
 	 * @return string
 	 */
 	private static function format_gallery_items_label( $counts ) {
-		$images = (int) $counts['images'];
-		$videos = (int) $counts['videos'];
-
-		if ( $images > 0 && 0 === $videos ) {
-			return sprintf(
-				/* translators: %d: photo count */
-				_n( '%d photo', '%d photos', $images, 'modula-best-grid-gallery' ),
-				$images
-			);
+		$parts = array();
+		foreach ( array( 'images', 'videos', 'blocks', 'shortcodes' ) as $key ) {
+			$count = isset( $counts[ $key ] ) ? (int) $counts[ $key ] : 0;
+			if ( $count > 0 ) {
+				$parts[] = self::item_count_label( $key, $count );
+			}
 		}
-		if ( $videos > 0 && 0 === $images ) {
-			return sprintf(
-				/* translators: %d: video count */
-				_n( '%d video', '%d videos', $videos, 'modula-best-grid-gallery' ),
-				$videos
-			);
-		}
-		if ( $images > 0 && $videos > 0 ) {
-			return sprintf(
-				/* translators: 1: photo count label, 2: video count label */
-				'%1$s · %2$s',
-				sprintf(
-					/* translators: %d: photo count */
-					_n( '%d photo', '%d photos', $images, 'modula-best-grid-gallery' ),
-					$images
-				),
-				sprintf(
-					/* translators: %d: video count */
-					_n( '%d video', '%d videos', $videos, 'modula-best-grid-gallery' ),
-					$videos
-				)
-			);
+		if ( $parts ) {
+			return implode( ' · ', $parts );
 		}
 
 		$total = (int) $counts['total'];
@@ -771,6 +752,32 @@ class Content_Page_Controller {
 			_n( '%d item', '%d items', $total, 'modula-best-grid-gallery' ),
 			$total
 		);
+	}
+
+	/**
+	 * @param string $key   Item count key: images, videos, blocks or shortcodes.
+	 * @param int    $count Items of that kind.
+	 * @return string
+	 */
+	private static function item_count_label( $key, $count ) {
+		switch ( $key ) {
+			case 'videos':
+				/* translators: %d: video count */
+				$format = _n( '%d video', '%d videos', $count, 'modula-best-grid-gallery' );
+				break;
+			case 'blocks':
+				/* translators: %d: content block count */
+				$format = _n( '%d block', '%d blocks', $count, 'modula-best-grid-gallery' );
+				break;
+			case 'shortcodes':
+				/* translators: %d: shortcode item count */
+				$format = _n( '%d shortcode', '%d shortcodes', $count, 'modula-best-grid-gallery' );
+				break;
+			default:
+				/* translators: %d: photo count */
+				$format = _n( '%d photo', '%d photos', $count, 'modula-best-grid-gallery' );
+		}
+		return sprintf( $format, $count );
 	}
 
 	/**
@@ -821,22 +828,54 @@ class Content_Page_Controller {
 	}
 
 	/**
-	 * Listing row cover for a gallery: its first item with a thumbnail.
+	 * Listing row cover for a gallery: its first item with a thumbnail, else a
+	 * miniature of its layout when it has content blocks.
 	 *
 	 * @param int $gallery_id Gallery ID.
-	 * @return array{url: string, isVideo: bool}
+	 * @return array{url: string, isVideo: bool, miniature: array<string, mixed>|null}
 	 */
 	private static function get_gallery_cover( $gallery_id ) {
 		$first = self::get_gallery_preview_items( $gallery_id, 1 );
 		if ( ! $first ) {
 			return array(
-				'url'     => '',
-				'isVideo' => false,
+				'url'       => '',
+				'isVideo'   => false,
+				'miniature' => self::get_gallery_miniature( $gallery_id ),
 			);
 		}
 		return array(
-			'url'     => $first[0]['thumbnailUrl'],
-			'isVideo' => 'video' === $first[0]['kind'],
+			'url'       => $first[0]['thumbnailUrl'],
+			'isVideo'   => 'video' === $first[0]['kind'],
+			'miniature' => null,
+		);
+	}
+
+	/**
+	 * Drawing data for a gallery's layout miniature (see Listing_Gallery_Miniature).
+	 *
+	 * Reads the stored settings without the filter-list repair: the listing must not write.
+	 *
+	 * @param int $gallery_id Gallery ID.
+	 * @return array<string, mixed>|null Null when the gallery has no content block.
+	 */
+	private static function get_gallery_miniature( $gallery_id ) {
+		$catalog = self::get_gallery_images_catalog( $gallery_id );
+		if ( ! Listing_Gallery_Miniature::has_content_block( $catalog ) ) {
+			return null;
+		}
+
+		$settings   = class_exists( '\Modula\V2\Meta_Sync', false )
+			? \Modula\V2\Meta_Sync::get_settings_v2( $gallery_id, false )
+			: array();
+		$placements = isset( $settings['freeform']['placements'] )
+			? $settings['freeform']['placements']
+			: get_post_meta( $gallery_id, \Modula\V2\Freeform_Catalog::PLACEMENTS_META_KEY, true );
+
+		return Listing_Gallery_Miniature::build(
+			$catalog,
+			self::gallery_type_slug( $gallery_id ),
+			is_array( $placements ) ? $placements : array(),
+			isset( $settings['layout']['gridType'] ) ? $settings['layout']['gridType'] : ''
 		);
 	}
 

@@ -7,7 +7,7 @@ import {
 	listingRowToPostDocumentSeed,
 } from './listingRowPostDocument';
 import { decodeListingTitle } from './listingRowToFields';
-import { ListingCover } from './listingColumns';
+import { ListingCover } from './ListingCover';
 
 const STATUS_OPTIONS = [
 	{ label: __('Published', 'modula-best-grid-gallery'), value: 'publish' },

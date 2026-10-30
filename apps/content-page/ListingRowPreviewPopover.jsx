@@ -5,6 +5,8 @@ import { Popover } from 'admin-ui';
 import { canShowListingRowPreview } from './listingRowPreviewPath';
 import { listingRowFromPreviewMember } from './listingBetaEditorPrompt';
 import { decodeListingTitle } from './listingRowToFields';
+import { readListingMiniature } from './listingMiniatureDrawing';
+import { ListingMiniature } from './ListingMiniature';
 import { useListingRowPreviewQuery } from './query/useListingRowPreviewQuery';
 
 const OPEN_DELAY_MS = 300;
@@ -345,6 +347,9 @@ function AlbumPreviewBody({ data, item, requestGalleryEdit }) {
 function GalleryPreviewBody({ data, item, requestGalleryEdit }) {
 	const items = Array.isArray(data.items) ? data.items : [];
 	const total = Number(data.total) || items.length;
+	// As on the cover: without thumbnails, the layout miniature.
+	const miniature =
+		items.length === 0 ? readListingMiniature(data.miniature) : null;
 	const openGallery = () => {
 		if (typeof requestGalleryEdit === 'function') {
 			requestGalleryEdit(item);
@@ -365,11 +370,17 @@ function GalleryPreviewBody({ data, item, requestGalleryEdit }) {
 					{total}
 				</span>
 			</div>
-			{items.length === 0 ? (
+			{miniature ? (
+				<div className="modula-content-page-row-preview__miniature">
+					<ListingMiniature drawing={miniature} />
+				</div>
+			) : null}
+			{items.length === 0 && !miniature ? (
 				<p className="modula-content-page-row-preview__empty">
 					{__('No items yet.', 'modula-best-grid-gallery')}
 				</p>
-			) : (
+			) : null}
+			{items.length > 0 ? (
 				<div className="modula-content-page-row-preview__thumbs">
 					{items.map((entry, index) =>
 						entry.thumbnailUrl ? (
@@ -393,7 +404,7 @@ function GalleryPreviewBody({ data, item, requestGalleryEdit }) {
 						)
 					)}
 				</div>
-			)}
+			) : null}
 			{item?.editUrl ? (
 				<button
 					type="button"
