@@ -52,6 +52,7 @@ export {
 export { IconNote } from './icon-note/IconNote';
 export { Skeleton, SkeletonCard, NavSkeleton } from './skeleton/Skeleton';
 export { Spinner } from './spinner/Spinner';
+export { BrandLoader } from './brand-loader/BrandLoader';
 export { Tooltip } from './tooltip/Tooltip';
 export { ImagePicker } from './image-picker/ImagePicker';
 export { Range } from './range/Range';

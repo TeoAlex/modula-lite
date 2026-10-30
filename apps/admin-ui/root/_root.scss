@@ -59,6 +59,23 @@
 	}
 }
 
+// Brand loader (brand-loader/_brand-loader.scss): the mark turns one blade
+// per loop, so the loop is seamless. Reduced motion stops both through the
+// root rule above.
+@keyframes modula-admin-brand-loader-turn {
+
+	to {
+		transform: rotate(60deg);
+	}
+}
+
+@keyframes modula-admin-brand-loader-breathe {
+
+	50% {
+		transform: translateY(-7px);
+	}
+}
+
 // Visually hidden text that screen readers still announce.
 .modula-admin-sr-only {
 	position: absolute;

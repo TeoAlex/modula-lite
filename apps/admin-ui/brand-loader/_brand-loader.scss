@@ -1,0 +1,40 @@
+// Loaded under `.modula-admin-ui`; the turn and breathe keyframes live in
+// root. Keep the timing in step with assets/css/admin/takeover-boot.css.
+
+.modula-admin-brand-loader {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+}
+
+.modula-admin-brand-loader__mark {
+	display: block;
+	flex-shrink: 0;
+	overflow: visible;
+	fill: var(--modula-admin-ink);
+}
+
+// The view box is centred on the mark, so `0 0` turns it about its middle.
+.modula-admin-brand-loader__blades {
+	transform-origin: 0 0;
+	animation: modula-admin-brand-loader-turn 2.8s linear infinite;
+}
+
+// Each blade slides along its own axis: its group carries the rotation.
+.modula-admin-brand-loader__blade {
+	animation: modula-admin-brand-loader-breathe 1.4s ease-in-out infinite;
+}
+
+// Blade k of the six (its group's place) starts k × 0.1s late.
+@for $blade from 2 through 6 {
+	.modula-admin-brand-loader__blades > :nth-child(#{$blade}) > * {
+		animation-delay: ($blade - 1) * 0.1s;
+	}
+}
+
+.modula-admin-brand-loader__label {
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--modula-admin-ink-muted);
+}

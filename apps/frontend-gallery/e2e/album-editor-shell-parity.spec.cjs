@@ -183,10 +183,10 @@ async function openBootShell(page, url, bundle, appearance) {
 					'fontSize',
 					'color',
 				]),
-				spinner: pick('.modula-takeover__boot-spinner', [
+				mark: pick('.modula-takeover__boot-mark', [
 					'width',
 					'height',
-					'borderTopColor',
+					'fill',
 				]),
 			};
 		});

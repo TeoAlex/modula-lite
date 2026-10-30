@@ -27,7 +27,7 @@ On slow networks the settings-editor JS chunk can take seconds. Takeover avoids 
 
 1. **`admin_head`** — tiny inline script reads the preference, treats missing/invalid as `system`, resolves with `matchMedia` once, and sets **resolved** `data-modula-se-appearance` on `<html>` ([`Takeover_Boot_Shell::print_appearance_script`](../../../../includes/v2/admin/class-takeover-boot-shell.php), shared with the Albums editor). The catch path resolves the same way.
 2. **`takeover-boot.css`** — paints the fixed mount with stage light/dark tokens (not hardcoded `#fff`).
-3. **Mount HTML** — spinner + “Loading editor…” boot shell inside `#modula-gallery-takeover-root` until React `createRoot` replaces it. A follow-up script copies the resolved html attribute onto the mount’s `data-appearance`.
+3. **Mount HTML** — the Modula mark + “Loading editor…” boot shell inside `#modula-gallery-takeover-root` until React `createRoot` replaces it. A follow-up script copies the resolved html attribute onto the mount’s `data-appearance`.
 
 After mount, React owns appearance via resolved `data-appearance` on `.modula-settings-editor__app` and keeps the document attribute and the mount's `data-appearance` in sync through `syncDocumentAppearance`. Gallery modal and `SettingsEditorApp` keep reading context `appearance` (resolved).
 

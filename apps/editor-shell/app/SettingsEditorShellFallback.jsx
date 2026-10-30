@@ -1,9 +1,10 @@
 /**
  * Shared Suspense fallback while a settings-editor shell chunk loads.
  * Each editor passes its own loading class (default: the gallery editor's).
+ * It shows the same Modula mark as the pre-React boot shell.
  */
 import { __ } from '@wordpress/i18n';
-import { Spinner } from 'admin-ui';
+import { BrandLoader } from 'admin-ui';
 import AdminUiScope from '../appearance/AdminUiScope';
 import { resolveEditorAppearance, readStoredPreference } from '../logic';
 
@@ -25,11 +26,13 @@ export default function SettingsEditorShellFallback({
 			aria-busy="true"
 		>
 			<AdminUiScope>
-				<Spinner />
+				<BrandLoader
+					label={
+						message ||
+						__('Loading editor…', 'modula-best-grid-gallery')
+					}
+				/>
 			</AdminUiScope>
-			<span>
-				{message || __('Loading editor…', 'modula-best-grid-gallery')}
-			</span>
 		</div>
 	);
 }
