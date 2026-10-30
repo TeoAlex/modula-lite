@@ -391,6 +391,20 @@ function do_action() {}
 /**
  * @return bool
  */
+function add_filter() {
+	return true;
+}
+
+/**
+ * @return bool
+ */
+function remove_filter() {
+	return true;
+}
+
+/**
+ * @return bool
+ */
 function delete_post_meta() {
 	return true;
 }

@@ -25,6 +25,52 @@ class Content_Page_Controller {
 	const VIEW_META_KEY = 'modula_gallery_listing_view';
 
 	/**
+	 * Statuses behind the All segment and `status=all`: every status except trash.
+	 */
+	const LIVE_STATUSES = array( 'publish', 'draft', 'private', 'pending', 'future' );
+
+	/**
+	 * Status segments and the statuses each one lists.
+	 */
+	const SEGMENT_STATUSES = array(
+		'all'     => self::LIVE_STATUSES,
+		'publish' => array( 'publish' ),
+		'draft'   => array( 'draft' ),
+		'trash'   => array( 'trash' ),
+	);
+
+	/**
+	 * Content sections and the post types each one lists, before capability filtering.
+	 * Proofing also adds the has-proofing clause (see listing_filters_from_request()).
+	 */
+	const SECTION_POST_TYPES = array(
+		'all'       => array( 'modula-gallery', 'modula-album' ),
+		'galleries' => array( 'modula-gallery' ),
+		'albums'    => array( 'modula-album' ),
+		'proofing'  => array( 'modula-gallery' ),
+	);
+
+	/**
+	 * Statuses the Status column filter can pick.
+	 */
+	const COLUMN_FILTER_STATUSES = array( 'publish', 'draft', 'private' );
+
+	/**
+	 * Rows per page the saved view accepts.
+	 */
+	const PER_PAGE_OPTIONS = array( 10, 20, 30, 50, 100 );
+
+	/**
+	 * Sort fields the saved view accepts (the ones the content page maps to an orderby).
+	 */
+	const VIEW_SORT_FIELDS = array( 'updated', 'modified', 'date', 'created', 'title', 'gallery' );
+
+	/**
+	 * A product type key: the row type, then the gallery type or album type slug.
+	 */
+	const PRODUCT_TYPE_KEY_PATTERN = '/^(gallery|album):[a-z0-9_-]+$/';
+
+	/**
 	 * @return void
 	 */
 	public static function init() {
@@ -100,6 +146,17 @@ class Content_Page_Controller {
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_key',
+					),
+					'section'     => array(
+						'required' => false,
+						'type'     => 'string',
+						'default'  => 'all',
+						'enum'     => array_keys( self::SECTION_POST_TYPES ),
+					),
+					'productType' => array(
+						'required' => false,
+						'type'     => 'array',
+						'items'    => array( 'type' => 'string' ),
 					),
 					'hasProofing' => array(
 						'required' => false,
@@ -764,6 +821,26 @@ class Content_Page_Controller {
 	}
 
 	/**
+	 * Listing row cover for a gallery: its first item with a thumbnail.
+	 *
+	 * @param int $gallery_id Gallery ID.
+	 * @return array{url: string, isVideo: bool}
+	 */
+	private static function get_gallery_cover( $gallery_id ) {
+		$first = self::get_gallery_preview_items( $gallery_id, 1 );
+		if ( ! $first ) {
+			return array(
+				'url'     => '',
+				'isVideo' => false,
+			);
+		}
+		return array(
+			'url'     => $first[0]['thumbnailUrl'],
+			'isVideo' => 'video' === $first[0]['kind'],
+		);
+	}
+
+	/**
 	 * Duplicate a listing row via the existing gallery duplicator.
 	 *
 	 * @param \WP_REST_Request $request Request.
@@ -839,37 +916,46 @@ class Content_Page_Controller {
 	}
 
 	/**
-	 * GET mixed listing document (galleries in ticket 01; albums when CPT exists later).
+	 * GET the content page listing: one page of rows plus the counts its toolbar and column filters show.
+	 *
+	 * Beside `rows`, `pagination`, `totals` and `statusCounts` (unchanged), the response carries
+	 * `segmentCounts` (All / Published / Drafts / Trash for the current section, search and product
+	 * type filter) and `productTypes` (the types present for the current section, search and status,
+	 * with counts; see collect_listing_facets()).
 	 *
 	 * @param \WP_REST_Request $request Request.
 	 * @return \WP_REST_Response
 	 */
 	public static function get_listing( $request ) {
-		$page         = max( 1, (int) $request->get_param( 'page' ) );
-		$per_page     = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
-		$orderby      = (string) $request->get_param( 'orderby' );
-		$order        = strtolower( (string) $request->get_param( 'order' ) ) === 'asc' ? 'ASC' : 'DESC';
-		$search       = (string) $request->get_param( 'search' );
-		$status       = (string) $request->get_param( 'status' );
-		$row_type     = (string) $request->get_param( 'type' );
-		$has_proofing = rest_sanitize_boolean( $request->get_param( 'hasProofing' ) );
-		$has_password = rest_sanitize_boolean( $request->get_param( 'hasPassword' ) );
-		$has_videos   = rest_sanitize_boolean( $request->get_param( 'hasVideos' ) );
+		$page     = max( 1, (int) $request->get_param( 'page' ) );
+		$per_page = min( 100, max( 1, (int) $request->get_param( 'per_page' ) ) );
+		$orderby  = (string) $request->get_param( 'orderby' );
+		$order    = strtolower( (string) $request->get_param( 'order' ) ) === 'asc' ? 'ASC' : 'DESC';
+		$filters  = self::listing_filters_from_request( $request );
 
+		$sections   = self::SECTION_POST_TYPES;
 		$listable   = self::listable_post_types();
-		$post_types = array_values( array_intersect( self::requested_post_types( $row_type ), $listable ) );
+		$post_types = array_values(
+			array_intersect(
+				self::requested_post_types( $filters['row_type'] ),
+				$sections[ $filters['section'] ],
+				$listable
+			)
+		);
 		if ( ! $post_types ) {
 			return rest_ensure_response(
 				array(
-					'rows'         => array(),
-					'pagination'   => array(
+					'rows'          => array(),
+					'pagination'    => array(
 						'total'   => 0,
 						'pages'   => 0,
 						'page'    => $page,
 						'perPage' => $per_page,
 					),
-					'totals'       => self::get_listing_totals( $listable ),
-					'statusCounts' => self::get_listing_status_counts( $listable ),
+					'totals'        => self::get_listing_totals( $listable ),
+					'statusCounts'  => self::get_listing_status_counts( $listable ),
+					'segmentCounts' => array_fill_keys( array_keys( self::SEGMENT_STATUSES ), 0 ),
+					'productTypes'  => array(),
 				)
 			);
 		}
@@ -878,11 +964,10 @@ class Content_Page_Controller {
 			$orderby = 'modified';
 		}
 
-		$post_status = self::resolve_post_status( $status );
-
+		$facets     = self::collect_listing_facets( $post_types, $filters );
 		$query_args = array(
 			'post_type'              => $post_types,
-			'post_status'            => $post_status,
+			'post_status'            => $filters['statuses'],
 			'posts_per_page'         => $per_page,
 			'paged'                  => $page,
 			'orderby'                => $orderby,
@@ -892,58 +977,12 @@ class Content_Page_Controller {
 			'update_post_meta_cache' => true,
 			'update_post_term_cache' => false,
 		);
-
-		if ( $has_password ) {
-			$query_args['modula_listing_has_password'] = true;
-			add_filter( 'posts_where', array( __CLASS__, 'filter_posts_where_has_password' ), 10, 2 );
+		if ( $filters['product_types'] ) {
+			// post__in with no IDs means "no restriction" to WP_Query; 0 matches nothing.
+			$query_args['post__in'] = $facets['matching_ids'] ? $facets['matching_ids'] : array( 0 );
 		}
 
-		if ( $has_videos ) {
-			$query_args['meta_query'][] = array(
-				'key'     => 'modula-images',
-				'value'   => 'video_',
-				'compare' => 'LIKE',
-			);
-		}
-
-		if ( $has_proofing ) {
-			$query_args['modula_listing_has_proofing'] = true;
-			add_filter( 'posts_clauses', array( __CLASS__, 'filter_posts_clauses_has_proofing' ), 10, 2 );
-		}
-
-		if ( '' !== $search ) {
-			$query_args['s'] = $search;
-			if ( ctype_digit( $search ) && (int) $search > 0 ) {
-				$id_search = (int) $search;
-				add_filter(
-					'posts_search',
-					static function ( $search_sql, $wp_query ) use ( $id_search ) {
-						global $wpdb;
-						if ( ! $wp_query->get( 'modula_listing_id_or' ) ) {
-							return $search_sql;
-						}
-						$id_clause = $wpdb->prepare( "{$wpdb->posts}.ID = %d", $id_search );
-						if ( '' === trim( (string) $search_sql ) ) {
-							return " AND ({$id_clause}) ";
-						}
-						$inner = preg_replace( '/^\s*AND\s+/i', '', (string) $search_sql, 1 );
-						return " AND ( ({$id_clause}) OR ({$inner}) ) ";
-					},
-					10,
-					2
-				);
-				$query_args['modula_listing_id_or'] = true;
-			}
-		}
-
-		$query = new \WP_Query( $query_args );
-
-		if ( $has_password ) {
-			remove_filter( 'posts_where', array( __CLASS__, 'filter_posts_where_has_password' ), 10 );
-		}
-		if ( $has_proofing ) {
-			remove_filter( 'posts_clauses', array( __CLASS__, 'filter_posts_clauses_has_proofing' ), 10 );
-		}
+		$query = self::run_listing_query( $query_args, $filters );
 
 		$rows         = array();
 		$in_album_map = array();
@@ -963,17 +1002,203 @@ class Content_Page_Controller {
 
 		return rest_ensure_response(
 			array(
-				'rows'         => $rows,
-				'pagination'   => array(
+				'rows'          => $rows,
+				'pagination'    => array(
 					'total'   => (int) $query->found_posts,
 					'pages'   => (int) $query->max_num_pages,
 					'page'    => $page,
 					'perPage' => $per_page,
 				),
-				'totals'       => self::get_listing_totals( $listable ),
-				'statusCounts' => self::get_listing_status_counts( $listable ),
+				'totals'        => self::get_listing_totals( $listable ),
+				'statusCounts'  => self::get_listing_status_counts( $listable ),
+				'segmentCounts' => $facets['segment_counts'],
+				'productTypes'  => $facets['product_types'],
 			)
 		);
+	}
+
+	/**
+	 * Normalize the listing request's filter parameters once.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array{search: string, row_type: string, section: string, statuses: string[], product_types: string[], has_proofing: bool, has_password: bool, has_videos: bool}
+	 */
+	private static function listing_filters_from_request( $request ) {
+		$section = (string) $request->get_param( 'section' );
+		if ( ! array_key_exists( $section, self::SECTION_POST_TYPES ) ) {
+			$section = 'all';
+		}
+
+		return array(
+			'search'        => (string) $request->get_param( 'search' ),
+			'row_type'      => (string) $request->get_param( 'type' ),
+			'section'       => $section,
+			'statuses'      => self::resolve_post_status( (string) $request->get_param( 'status' ) ),
+			'product_types' => self::sanitize_product_type_keys( $request->get_param( 'productType' ) ),
+			'has_proofing'  => 'proofing' === $section || rest_sanitize_boolean( $request->get_param( 'hasProofing' ) ),
+			'has_password'  => rest_sanitize_boolean( $request->get_param( 'hasPassword' ) ),
+			'has_videos'    => rest_sanitize_boolean( $request->get_param( 'hasVideos' ) ),
+		);
+	}
+
+	/**
+	 * Product type keys from a request or saved view; malformed keys are dropped.
+	 *
+	 * @param mixed $keys List of keys (or a comma-separated string).
+	 * @return string[]
+	 */
+	private static function sanitize_product_type_keys( $keys ) {
+		if ( is_string( $keys ) ) {
+			$keys = explode( ',', $keys );
+		}
+		if ( ! is_array( $keys ) ) {
+			return array();
+		}
+
+		$clean = array();
+		foreach ( $keys as $key ) {
+			if ( is_string( $key ) && preg_match( self::PRODUCT_TYPE_KEY_PATTERN, $key ) ) {
+				$clean[] = $key;
+			}
+		}
+		return array_values( array_unique( $clean ) );
+	}
+
+	/**
+	 * Counts over every row the current section, search and flags match, in any status.
+	 *
+	 * - `segment_counts`: rows per status segment, narrowed by the product type filter.
+	 * - `product_types`: the types present among rows in the requested statuses, with counts
+	 *   (list of {key, rowType, slug, label, count}, by label). Rows without a stored type are left out.
+	 * - `matching_ids`: rows in the requested statuses and product types (used only with a type filter).
+	 *
+	 * @param string[]             $post_types Post types to list.
+	 * @param array<string, mixed> $filters    From listing_filters_from_request().
+	 * @return array{segment_counts: array<string, int>, product_types: array<int, array<string, mixed>>, matching_ids: int[]}
+	 */
+	private static function collect_listing_facets( $post_types, $filters ) {
+		$query = self::run_listing_query(
+			array(
+				'post_type'              => $post_types,
+				'post_status'            => array_merge( self::LIVE_STATUSES, array( 'trash' ) ),
+				'posts_per_page'         => -1,
+				'ignore_sticky_posts'    => true,
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => true,
+				'update_post_term_cache' => false,
+			),
+			$filters
+		);
+
+		$segment_counts = array_fill_keys( array_keys( self::SEGMENT_STATUSES ), 0 );
+		$type_counts    = array();
+		$matching_ids   = array();
+		foreach ( $query->posts as $post ) {
+			$key       = self::product_type_key( $post );
+			$in_status = in_array( $post->post_status, $filters['statuses'], true );
+			$in_type   = ! $filters['product_types'] || in_array( $key, $filters['product_types'], true );
+
+			if ( $in_type ) {
+				self::count_segments( $segment_counts, $post->post_status );
+			}
+			if ( $in_status && '' !== $key ) {
+				$type_counts[ $key ] = isset( $type_counts[ $key ] ) ? $type_counts[ $key ] + 1 : 1;
+			}
+			if ( $in_status && $in_type ) {
+				$matching_ids[] = (int) $post->ID;
+			}
+		}
+
+		return array(
+			'segment_counts' => $segment_counts,
+			'product_types'  => self::product_type_facets( $type_counts ),
+			'matching_ids'   => $matching_ids,
+		);
+	}
+
+	/**
+	 * Add one row to every status segment its status belongs to.
+	 *
+	 * @param array<string, int> $segment_counts Counts by segment, updated in place.
+	 * @param string             $status         Row post status.
+	 * @return void
+	 */
+	private static function count_segments( &$segment_counts, $status ) {
+		foreach ( self::SEGMENT_STATUSES as $segment => $statuses ) {
+			if ( in_array( $status, $statuses, true ) ) {
+				++$segment_counts[ $segment ];
+			}
+		}
+	}
+
+	/**
+	 * @param array<string, int> $type_counts Row count by product type key.
+	 * @return array<int, array{key: string, rowType: string, slug: string, label: string, count: int}>
+	 */
+	private static function product_type_facets( $type_counts ) {
+		$facets = array();
+		foreach ( $type_counts as $key => $count ) {
+			list( $row_type, $slug ) = explode( ':', $key, 2 );
+			$facets[] = array(
+				'key'     => $key,
+				'rowType' => $row_type,
+				'slug'    => $slug,
+				'label'   => 'album' === $row_type ? self::album_type_label( $slug ) : self::gallery_type_label( $slug ),
+				'count'   => $count,
+			);
+		}
+		usort(
+			$facets,
+			static function ( $a, $b ) {
+				$by_label = strnatcasecmp( $a['label'], $b['label'] );
+				return 0 !== $by_label ? $by_label : strcmp( $a['key'], $b['key'] );
+			}
+		);
+		return $facets;
+	}
+
+	/**
+	 * Run a listing WP_Query with the request's search and flag filters applied.
+	 *
+	 * The flag and ID-search clauses are query filters; they are added for this query only.
+	 *
+	 * @param array<string, mixed> $query_args Base query args (post types, statuses, paging, order).
+	 * @param array<string, mixed> $filters    From listing_filters_from_request().
+	 * @return \WP_Query
+	 */
+	private static function run_listing_query( $query_args, $filters ) {
+		$search = $filters['search'];
+		if ( '' !== $search ) {
+			$query_args['s'] = $search;
+			if ( ctype_digit( $search ) && (int) $search > 0 ) {
+				$query_args['modula_listing_id_or'] = (int) $search;
+			}
+		}
+		if ( $filters['has_videos'] ) {
+			$query_args['meta_query'][] = array(
+				'key'     => 'modula-images',
+				'value'   => 'video_',
+				'compare' => 'LIKE',
+			);
+		}
+		if ( $filters['has_password'] ) {
+			$query_args['modula_listing_has_password'] = true;
+		}
+		if ( $filters['has_proofing'] ) {
+			$query_args['modula_listing_has_proofing'] = true;
+		}
+
+		// Each callback checks its own query var, so other queries pass through untouched.
+		add_filter( 'posts_search', array( __CLASS__, 'filter_posts_search_id_or' ), 10, 2 );
+		add_filter( 'posts_where', array( __CLASS__, 'filter_posts_where_has_password' ), 10, 2 );
+		add_filter( 'posts_clauses', array( __CLASS__, 'filter_posts_clauses_has_proofing' ), 10, 2 );
+		try {
+			return new \WP_Query( $query_args );
+		} finally {
+			remove_filter( 'posts_search', array( __CLASS__, 'filter_posts_search_id_or' ), 10 );
+			remove_filter( 'posts_where', array( __CLASS__, 'filter_posts_where_has_password' ), 10 );
+			remove_filter( 'posts_clauses', array( __CLASS__, 'filter_posts_clauses_has_proofing' ), 10 );
+		}
 	}
 
 	/**
@@ -1038,7 +1263,7 @@ class Content_Page_Controller {
 		if ( isset( $view['sort'] ) && is_array( $view['sort'] ) ) {
 			$field = isset( $view['sort']['field'] ) ? sanitize_key( $view['sort']['field'] ) : '';
 			$dir   = isset( $view['sort']['direction'] ) ? strtolower( (string) $view['sort']['direction'] ) : 'desc';
-			if ( '' !== $field ) {
+			if ( in_array( $field, self::VIEW_SORT_FIELDS, true ) ) {
 				$clean['sort'] = array(
 					'field'     => $field,
 					'direction' => 'asc' === $dir ? 'asc' : 'desc',
@@ -1046,8 +1271,20 @@ class Content_Page_Controller {
 			}
 		}
 
-		if ( isset( $view['perPage'] ) ) {
-			$clean['perPage'] = min( 100, max( 1, (int) $view['perPage'] ) );
+		if ( isset( $view['perPage'] ) && in_array( (int) $view['perPage'], self::PER_PAGE_OPTIONS, true ) ) {
+			$clean['perPage'] = (int) $view['perPage'];
+		}
+
+		if ( isset( $view['segment'] ) && is_string( $view['segment'] ) && array_key_exists( $view['segment'], self::SEGMENT_STATUSES ) ) {
+			$clean['segment'] = $view['segment'];
+		}
+
+		if ( isset( $view['section'] ) && is_string( $view['section'] ) && self::is_available_section( $view['section'] ) ) {
+			$clean['section'] = $view['section'];
+		}
+
+		if ( isset( $view['columnFilters'] ) && is_array( $view['columnFilters'] ) ) {
+			$clean['columnFilters'] = self::sanitize_column_filters( $view['columnFilters'] );
 		}
 
 		if ( isset( $view['layout'] ) && is_array( $view['layout'] ) ) {
@@ -1063,6 +1300,59 @@ class Content_Page_Controller {
 		}
 
 		return $clean;
+	}
+
+	/**
+	 * Whether a content section exists on this site (Albums only while the album CPT is registered).
+	 *
+	 * @param string $section Section id.
+	 * @return bool
+	 */
+	private static function is_available_section( $section ) {
+		if ( ! array_key_exists( $section, self::SECTION_POST_TYPES ) ) {
+			return false;
+		}
+		return 'albums' !== $section || post_type_exists( 'modula-album' );
+	}
+
+	/**
+	 * Saved Type and Status column filters; unknown filters and values are dropped.
+	 *
+	 * @param array<string, mixed> $filters Raw `columnFilters`.
+	 * @return array{type?: string[], status?: string[]}
+	 */
+	private static function sanitize_column_filters( $filters ) {
+		$clean = array();
+		if ( isset( $filters['type'] ) ) {
+			$clean['type'] = self::sanitize_product_type_keys( $filters['type'] );
+		}
+		if ( isset( $filters['status'] ) && is_array( $filters['status'] ) ) {
+			$clean['status'] = array_values(
+				array_unique( array_intersect( $filters['status'], self::COLUMN_FILTER_STATUSES ) )
+			);
+		}
+		return $clean;
+	}
+
+	/**
+	 * OR the search with "ID = n" when the search is a number (query var `modula_listing_id_or`).
+	 *
+	 * @param string    $search_sql Search SQL.
+	 * @param \WP_Query $wp_query   Query.
+	 * @return string
+	 */
+	public static function filter_posts_search_id_or( $search_sql, $wp_query ) {
+		$id_search = (int) $wp_query->get( 'modula_listing_id_or' );
+		if ( $id_search < 1 ) {
+			return $search_sql;
+		}
+		global $wpdb;
+		$id_clause = $wpdb->prepare( "{$wpdb->posts}.ID = %d", $id_search );
+		if ( '' === trim( (string) $search_sql ) ) {
+			return " AND ({$id_clause}) ";
+		}
+		$inner = preg_replace( '/^\s*AND\s+/i', '', (string) $search_sql, 1 );
+		return " AND ( ({$id_clause}) OR ({$inner}) ) ";
 	}
 
 	/**
@@ -1095,23 +1385,21 @@ class Content_Page_Controller {
 	}
 
 	/**
+	 * Statuses a listing request lists.
+	 *
+	 * `all` stands for every non-trash status; a comma-separated list (the Status column filter)
+	 * narrows it. Empty or unknown input keeps the former default, Published.
+	 *
 	 * @param string $status Request status (single or comma-separated).
-	 * @return string|string[]
+	 * @return string[]
 	 */
 	private static function resolve_post_status( $status ) {
-		if ( '' === $status ) {
-			return 'publish';
+		$parts = array_filter( array_map( 'sanitize_key', explode( ',', $status ) ) );
+		if ( in_array( 'all', $parts, true ) ) {
+			$parts = array_merge( $parts, self::LIVE_STATUSES );
 		}
-		$parts   = array_filter( array_map( 'sanitize_key', explode( ',', $status ) ) );
-		$allowed = array( 'publish', 'draft', 'private', 'trash', 'pending', 'future' );
-		$parts   = array_values( array_intersect( $parts, $allowed ) );
-		if ( empty( $parts ) ) {
-			return 'publish';
-		}
-		if ( 1 === count( $parts ) ) {
-			return $parts[0];
-		}
-		return $parts;
+		$parts = array_values( array_unique( array_intersect( $parts, array_merge( self::LIVE_STATUSES, array( 'trash' ) ) ) ) );
+		return $parts ? $parts : array( 'publish' );
 	}
 
 	/**
@@ -1400,7 +1688,10 @@ class Content_Page_Controller {
 			'inAlbum'                  => (bool) $in_album,
 			'thumbnailUrl'             => ! empty( $thumbnails[0] ) ? $thumbnails[0] : '',
 			'thumbnailUrls'            => $thumbnails,
+			'cover'                    => self::get_gallery_cover( $id ),
 			'layoutLabel'              => $layout_label,
+			'productType'              => self::product_type_key( $post ),
+			'productTypeName'          => $layout_label,
 			'items'                    => $item_counts,
 			'shortcode'                => $shortcode,
 			'shortcodes'               => array(
@@ -1472,7 +1763,13 @@ class Content_Page_Controller {
 			'inAlbum'                => false,
 			'thumbnailUrl'           => ! empty( $thumbnails[0] ) ? $thumbnails[0] : '',
 			'thumbnailUrls'          => $thumbnails,
+			'cover'                  => array(
+				'url'     => ! empty( $thumbnails[0] ) ? $thumbnails[0] : '',
+				'isVideo' => false,
+			),
 			'layoutLabel'            => $layout_label,
+			'productType'            => self::product_type_key( $post ),
+			'productTypeName'        => $layout_label,
 			'items'                  => $item_counts,
 			'shortcode'              => $shortcode,
 			'shortcodes'             => array(
@@ -1715,20 +2012,32 @@ class Content_Page_Controller {
 	}
 
 	/**
+	 * Stored album type slug (`album_type`, or the older `type`), or ''.
+	 *
 	 * @param int $album_id Album ID.
 	 * @return string
 	 */
-	private static function get_album_layout_label( $album_id ) {
+	private static function album_type_slug( $album_id ) {
 		$settings = get_post_meta( $album_id, 'modula-album-settings', true );
-		$type     = '';
-		if ( is_array( $settings ) ) {
-			if ( ! empty( $settings['album_type'] ) ) {
-				$type = (string) $settings['album_type'];
-			} elseif ( ! empty( $settings['type'] ) ) {
-				$type = (string) $settings['type'];
-			}
+		if ( ! is_array( $settings ) ) {
+			return '';
 		}
+		if ( ! empty( $settings['album_type'] ) ) {
+			return (string) $settings['album_type'];
+		}
+		if ( ! empty( $settings['type'] ) ) {
+			return (string) $settings['type'];
+		}
+		return '';
+	}
 
+	/**
+	 * Product name for an album type slug; unknown slugs pass through, empty is "Album".
+	 *
+	 * @param string $type Album type slug.
+	 * @return string
+	 */
+	private static function album_type_label( $type ) {
 		$labels = array(
 			'grid'        => __( 'Grid', 'modula-best-grid-gallery' ),
 			'custom-grid' => __( 'Custom grid', 'modula-best-grid-gallery' ),
@@ -1740,6 +2049,33 @@ class Content_Page_Controller {
 			return $type;
 		}
 		return __( 'Album', 'modula-best-grid-gallery' );
+	}
+
+	/**
+	 * @param int $album_id Album ID.
+	 * @return string
+	 */
+	private static function get_album_layout_label( $album_id ) {
+		return self::album_type_label( self::album_type_slug( $album_id ) );
+	}
+
+	/**
+	 * Product type key for the Type column filter: `gallery:<gallery type>` or `album:<album type>`.
+	 *
+	 * The row type prefix keeps gallery and album types apart (both have `grid` and `custom-grid`).
+	 * Empty when no type is stored, so the row has no Type filter value.
+	 *
+	 * @param \WP_Post $post Gallery or album post.
+	 * @return string
+	 */
+	private static function product_type_key( $post ) {
+		$is_album = 'modula-album' === $post->post_type;
+		$slug     = $is_album ? self::album_type_slug( (int) $post->ID ) : self::gallery_type_slug( (int) $post->ID );
+		$slug     = sanitize_key( $slug );
+		if ( '' === $slug ) {
+			return '';
+		}
+		return ( $is_album ? 'album:' : 'gallery:' ) . $slug;
 	}
 
 	/**
@@ -1826,27 +2162,47 @@ class Content_Page_Controller {
 	}
 
 	/**
+	 * Stored gallery type slug (v2 `general.type`, else classic `type`), or ''.
+	 *
+	 * Reads without the filter-list repair: the listing reads every gallery for its
+	 * facets and must not write.
+	 *
 	 * @param int $gallery_id Gallery ID.
 	 * @return string
 	 */
-	private static function get_layout_label( $gallery_id ) {
-		$type = '';
+	private static function gallery_type_slug( $gallery_id ) {
 		if ( class_exists( '\Modula\V2\Meta_Sync', false ) ) {
-			$v2 = \Modula\V2\Meta_Sync::get_settings_v2( $gallery_id );
-			if ( is_array( $v2 ) && isset( $v2['general']['type'] ) && is_string( $v2['general']['type'] ) ) {
-				$type = $v2['general']['type'];
+			$v2 = \Modula\V2\Meta_Sync::get_settings_v2( $gallery_id, false );
+			if ( is_array( $v2 ) && isset( $v2['general']['type'] ) && is_string( $v2['general']['type'] ) && '' !== $v2['general']['type'] ) {
+				return $v2['general']['type'];
 			}
 		}
-		if ( '' === $type ) {
-			$flat = get_post_meta( $gallery_id, 'modula-settings', true );
-			if ( is_array( $flat ) && isset( $flat['type'] ) ) {
-				$type = (string) $flat['type'];
-			}
+		$flat = get_post_meta( $gallery_id, 'modula-settings', true );
+		if ( is_array( $flat ) && isset( $flat['type'] ) ) {
+			return (string) $flat['type'];
 		}
+		return '';
+	}
+
+	/**
+	 * Product name for a gallery type slug, or '' for none.
+	 *
+	 * @param string $type Gallery type slug.
+	 * @return string
+	 */
+	private static function gallery_type_label( $type ) {
 		if ( '' === $type ) {
 			return '';
 		}
 		return \Modula\V2\Settings\Gallery_Type_Labels::label_for( $type );
+	}
+
+	/**
+	 * @param int $gallery_id Gallery ID.
+	 * @return string
+	 */
+	private static function get_layout_label( $gallery_id ) {
+		return self::gallery_type_label( self::gallery_type_slug( $gallery_id ) );
 	}
 
 	/**
