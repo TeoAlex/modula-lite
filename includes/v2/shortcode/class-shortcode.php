@@ -822,6 +822,39 @@ class Shortcode {
 		if ( $skip_image_guardian ) {
 			remove_filter( 'modula_apply_image_guardian_item_data', '__return_false' );
 			$items = $this->apply_settings_editor_media_cache_bust( $items, $flat );
+			$items = $this->add_settings_editor_full_size( $items );
+		}
+
+		return $items;
+	}
+
+	/**
+	 * Give each preview item its attachment's Full size (`fullImageSize`).
+	 *
+	 * A preview item carries the file the saved settings serve. The canvas sizes
+	 * a slider slide from the Image file size being edited, so it needs the
+	 * size every WordPress derivative comes from (editor-only, stripped before
+	 * persistence).
+	 *
+	 * @param array<int, mixed> $items Bootstrap items.
+	 * @return array<int, mixed>
+	 */
+	private function add_settings_editor_full_size( array $items ) {
+		foreach ( $items as $index => $item ) {
+			$attachment_id = is_array( $item ) && isset( $item['id'] ) ? absint( $item['id'] ) : 0;
+			if ( $attachment_id < 1 ) {
+				continue;
+			}
+			$meta   = wp_get_attachment_metadata( $attachment_id );
+			$width  = is_array( $meta ) && isset( $meta['width'] ) ? absint( $meta['width'] ) : 0;
+			$height = is_array( $meta ) && isset( $meta['height'] ) ? absint( $meta['height'] ) : 0;
+			if ( $width < 1 || $height < 1 ) {
+				continue;
+			}
+			$items[ $index ]['fullImageSize'] = array(
+				'width'  => $width,
+				'height' => $height,
+			);
 		}
 
 		return $items;

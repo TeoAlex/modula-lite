@@ -78,6 +78,7 @@ class Adapter {
 		'shortcodeHtml',
 		'watermarkApplied',
 		'watermarkSourceSize',
+		'fullImageSize',
 	);
 
 	/**

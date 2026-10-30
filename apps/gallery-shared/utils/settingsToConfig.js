@@ -10,6 +10,7 @@ import {
 	PARALLAX_MOTION_PRESET_IDS,
 } from './parallaxMasonryPresets';
 import { sliderSettingsToCarousel } from './sliderSettingsToCarousel';
+import { resolveSliderSlideFileBox } from './sliderSlideFileSize';
 import { storySettingsToCarousel } from './storySettingsToCarousel';
 import { resolveUniformGridTileAspect } from './uniformGridTileAspect';
 import {
@@ -729,6 +730,11 @@ export function settingsToConfig(settings, opts = {}) {
 			(slider.imageCrop === true ||
 				slider.imageCrop === 1 ||
 				slider.imageCrop === '1'),
+		/** Image file size box; each slide's width follows it (scale-down only). */
+		sliderSlideFileBox:
+			type === 'slider'
+				? resolveSliderSlideFileBox(slider, imageSizeDimensions)
+				: null,
 		borderSize:
 			type === 'story' ? 0 : parseInt(style.borderSize ?? 0, 10) || 0,
 		borderRadius:
