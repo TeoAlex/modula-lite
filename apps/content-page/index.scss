@@ -69,6 +69,11 @@
 	margin-top: 20px;
 }
 
+/* Above the toolbar, in the list's gutter like the notices. */
+.modula-content-page__license-banner {
+	margin-top: 20px;
+}
+
 /* Board: a 76px row; search 340px, the segments, then Sort at the end. */
 .modula-content-page__toolbar {
 	display: flex;
@@ -1065,6 +1070,18 @@
 .modula-content-page__badge--draft {
 	background: var(--modula-admin-plan-surface);
 	color: var(--modula-admin-plan-ink);
+}
+
+/* PRO expired: the license expired banner's warning colours and lock. */
+.modula-content-page__badge--proExpired {
+	padding-inline-start: 7px;
+	border: 1px solid var(--modula-admin-warning-border);
+	background: var(--modula-admin-warning-surface);
+	color: var(--modula-admin-warning-ink);
+
+	.modula-content-page__badge-icon {
+		display: inline-flex;
+	}
 }
 
 .modula-content-page__shortcode-cell {

@@ -106,6 +106,26 @@ describe('listingRowToFields', () => {
 		).toEqual([]);
 	});
 
+	it('puts PRO expired first on a gallery of a lapsed Pro-only type', () => {
+		const options = { proExpiredTypeKeys: ['gallery:video'] };
+		expect(
+			listingRowToFields(
+				galleryRow({ productType: 'gallery:video', isBeta: true }),
+				options
+			).badges
+		).toEqual(['proExpired', 'beta']);
+		expect(
+			listingRowToFields(
+				galleryRow({ productType: 'gallery:grid' }),
+				options
+			).badges
+		).toEqual([]);
+		expect(
+			listingRowToFields(galleryRow({ productType: 'gallery:video' }))
+				.badges
+		).toEqual([]);
+	});
+
 	it('includes proofing and inAlbum badges only when true', () => {
 		expect(
 			listingRowToFields(

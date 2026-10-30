@@ -1548,3 +1548,166 @@ test('07: Lite: Save as preset carries the PRO pill and opens the Presets upsell
 		})
 	).toBeVisible();
 });
+
+// The license expired banner and the PRO expired badge (content-page ticket 09).
+
+const RENEW_HREF =
+	'https://modula.test/pricing?utm_source=modula-pro&utm_medium=gallery-editor-expired-banner&utm_campaign=renew&utm_content=v3';
+
+/**
+ * Compatible Pro with Pro-only Video and Slider galleries; City lights is a
+ * Video gallery.
+ *
+ * @param {string} licenseState The license card's state.
+ * @return {Object} `openListing` options.
+ */
+function proLicenseListing(licenseState) {
+	return {
+		config: {
+			isPro: true,
+			licenseState,
+			proOnlyGalleryTypes: ['video', 'slider'],
+			upgradeUrl: 'https://modula.test/pricing',
+		},
+		firstRow: {
+			productType: 'gallery:video',
+			productTypeName: 'Video gallery',
+		},
+	};
+}
+
+/**
+ * A /listing handler that answers the PRO expired count request (one row per
+ * page over the Pro-only types) with `count`, and records its arguments.
+ *
+ * @param {number}            count    Galleries that use PRO features, on every page.
+ * @param {URLSearchParams[]} requests Count requests, filled in.
+ * @return {Function} An `openListing` listing handler.
+ */
+function proExpiredCountListing(count, requests) {
+	const list = contentListing();
+	return async (route, rows, url) => {
+		if (!url.searchParams.has('productType')) {
+			return list(route, rows, url);
+		}
+		requests.push(url.searchParams);
+		await route.fulfill({
+			json: {
+				rows: [],
+				pagination: { total: count, pages: count, page: 1, perPage: 1 },
+			},
+		});
+		return true;
+	};
+}
+
+/**
+ * @param {import('@playwright/test').Page} page Page.
+ * @return {import('@playwright/test').Locator} The license expired banner.
+ */
+function licenseBanner(page) {
+	return page
+		.getByRole('status')
+		.filter({ hasText: 'Your PRO license expired.' });
+}
+
+/**
+ * @param {import('@playwright/test').Page} page  Page.
+ * @param {string}                          title Row title.
+ * @return {import('@playwright/test').Locator} That row's PRO expired badge.
+ */
+function proExpiredBadge(page, title) {
+	return page
+		.getByRole('row')
+		.filter({ has: page.getByRole('link', { name: title, exact: true }) })
+		.getByText('PRO expired', { exact: true });
+}
+
+test('09: expired: the banner counts PRO galleries on every page, above the toolbar, and renews', async ({
+	page,
+}) => {
+	const requests = [];
+	await openListing(page, {
+		...proLicenseListing('expired'),
+		listing: proExpiredCountListing(7, requests),
+	});
+
+	const banner = licenseBanner(page);
+	await expect(banner).toContainText(
+		'Your PRO license expired. 7 galleries use PRO features. Visitors still see them, but you can’t edit them until you renew.'
+	);
+	expect(requests).toHaveLength(1);
+	expect(Object.fromEntries(requests[0])).toEqual({
+		section: 'galleries',
+		status: 'all',
+		productType: 'gallery:video,gallery:slider',
+		per_page: '1',
+	});
+
+	const renew = banner.getByRole('link', { name: /^Renew PRO/ });
+	await expect(renew).toHaveAttribute('href', RENEW_HREF);
+	await expect(renew).toHaveAttribute('target', '_blank');
+
+	const bannerBox = await banner.boundingBox();
+	const toolbarBox = await page
+		.getByRole('group', { name: 'Status', exact: true })
+		.boundingBox();
+	expect(bannerBox.y + bannerBox.height).toBeLessThanOrEqual(toolbarBox.y);
+	await capture(page, 'content-page-09-license-expired');
+});
+
+test('09: expired: the PRO expired badge marks only Pro-only gallery types', async ({
+	page,
+}) => {
+	await openListing(page, {
+		...proLicenseListing('expired'),
+		listing: proExpiredCountListing(1, []),
+	});
+	await expect(proExpiredBadge(page, 'City lights')).toBeVisible();
+	await expect(proExpiredBadge(page, 'Summer collection')).toHaveCount(0);
+});
+
+test('09: renewal grace: the banner says the galleries can still be edited; the badge shows', async ({
+	page,
+}) => {
+	await openListing(page, {
+		...proLicenseListing('renewal_grace'),
+		listing: proExpiredCountListing(1, []),
+	});
+	await expect(licenseBanner(page)).toContainText(
+		'1 gallery uses PRO features. You can still edit it for a short while. Renew to keep editing it.'
+	);
+	await expect(
+		licenseBanner(page).getByRole('link', { name: /^Renew PRO/ })
+	).toHaveAttribute('href', RENEW_HREF);
+	await expect(proExpiredBadge(page, 'City lights')).toBeVisible();
+});
+
+test('09: a valid license shows no banner, no badge and asks for no count', async ({
+	page,
+}) => {
+	const requests = [];
+	await openListing(page, {
+		...proLicenseListing('active'),
+		listing: proExpiredCountListing(7, requests),
+	});
+	await expect(licenseBanner(page)).toHaveCount(0);
+	await expect(proExpiredBadge(page, 'City lights')).toHaveCount(0);
+	expect(requests).toEqual([]);
+});
+
+test('09: without Pro there is no banner and no badge', async ({ page }) => {
+	const requests = [];
+	await openListing(page, {
+		config: {
+			...liteSectionsConfig,
+			licenseState: 'none',
+			upgradeUrl: 'https://modula.test/pricing',
+		},
+		firstRow: proLicenseListing('none').firstRow,
+		listing: proExpiredCountListing(7, requests),
+	});
+	await expect(licenseBanner(page)).toHaveCount(0);
+	await expect(proExpiredBadge(page, 'City lights')).toHaveCount(0);
+	expect(requests).toEqual([]);
+});

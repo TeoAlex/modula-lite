@@ -334,19 +334,6 @@ export function liteUpsellPopoverText(upsell) {
 }
 
 /**
- * @param {Object} editor Editor config.
- * @return {string} Where the expired license banner's Renew PRO goes.
- */
-export function licenseRenewHref(editor) {
-	return withV3Utm(
-		appendQuery(
-			pricingBase(editor),
-			'utm_source=modula-pro&utm_medium=gallery-editor-expired-banner&utm_campaign=renew'
-		)
-	);
-}
-
-/**
  * @param {Object[]}                                items  Submenu or drill `items`.
  * @param {Record<string, Record<string, unknown>>} values Grouped form values.
  * @return {string[]} Paths of the fields the navigation shows, sections included.

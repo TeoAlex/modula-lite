@@ -90,3 +90,4 @@ export * from './lightbox/lightboxPreviewLivePatch';
 export * from './lightbox/lightboxOpenFacade.session';
 export * from './utils/galleryItemImage';
 export * from './components/social/ModulaSocialIcons';
+export { licenseRenewHref } from './utils/licenseRenewHref';

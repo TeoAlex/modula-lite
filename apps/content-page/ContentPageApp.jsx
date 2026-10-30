@@ -12,11 +12,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
 	AdminUiRoot,
 	Button,
+	LicenseExpiredBanner,
 	Notice,
 	Pagination,
 	Table,
 	Toast,
 } from 'admin-ui';
+import { licenseRenewHref } from 'gallery-shared/utils/licenseRenewHref';
 import { getContentPageConfig } from './config';
 import {
 	getContentSections,
@@ -72,6 +74,8 @@ import {
 import { getListingEmptyMessage, getListingRowNoun } from './listingTable';
 import { useDuplicateListingRowMutation } from './query/useDuplicateListingRowMutation';
 import { useListingQuery } from './query/useListingQuery';
+import { getProExpiredTypeKeys } from './listingProExpired';
+import { useProExpiredCountQuery } from './query/useProExpiredCountQuery';
 import { useListingRowLifecycleMutation } from './query/useListingRowLifecycleMutation';
 import { useListingRowPostDocumentMutation } from './query/useListingRowPostDocumentMutation';
 import { useListingViewMutation } from './query/useListingViewMutation';
@@ -138,6 +142,12 @@ export default function ContentPageApp() {
 	const [convertNotice, setConvertNotice] = useState('');
 	const [applyPresetNotice, setApplyPresetNotice] = useState('');
 	const { data, isLoading, isError, error, refetch } = useListingQuery(view);
+	const proExpiredTypeKeys = useMemo(
+		() => getProExpiredTypeKeys(config),
+		[config]
+	);
+	const { data: proExpiredCount = 0 } =
+		useProExpiredCountQuery(proExpiredTypeKeys);
 	const duplicateMutation = useDuplicateListingRowMutation();
 	const lifecycleMutation = useListingRowLifecycleMutation();
 	const { mutateAsync: savePostDocument } = useListingRowPostDocumentMutation(
@@ -520,6 +530,7 @@ export default function ContentPageApp() {
 		view,
 		onChangeView: handleChangeView,
 		productTypes: data?.productTypes,
+		proExpiredTypeKeys,
 		canUseBulkEditor: config.canUseBulkEditor,
 		albumTakeoverAvailable: config.albumTakeoverAvailable,
 		rowActionHandlers,
@@ -620,6 +631,15 @@ export default function ContentPageApp() {
 					/>
 				) : (
 					<div className="modula-content-page__list">
+						{proExpiredCount > 0 ? (
+							<LicenseExpiredBanner
+								variant="page"
+								licenseState={config.licenseState}
+								count={proExpiredCount}
+								renewHref={licenseRenewHref(config.upgradeUrl)}
+								className="modula-content-page__license-banner"
+							/>
+						) : null}
 						{selectionNotice ? (
 							<Notice
 								className="modula-content-page__notice"

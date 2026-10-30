@@ -3,6 +3,7 @@
  */
 
 import { __, _n, sprintf } from '@wordpress/i18n';
+import { isProExpiredRow } from './listingProExpired';
 
 const NAMED_HTML_ENTITIES = {
 	amp: '&',
@@ -107,7 +108,7 @@ export function decodeListingTitle(title) {
  */
 
 /**
- * @typedef {'beta'|'album'|'proofing'|'inAlbum'|'draft'} ListingBadgeId
+ * @typedef {'proExpired'|'beta'|'album'|'proofing'|'inAlbum'|'draft'} ListingBadgeId
  */
 
 /**
@@ -242,11 +243,16 @@ export function resolveListingShortcodes(row) {
  * Map a listing row to column presentation fields.
  *
  * @param {ListingRow} row
+ * @param {Object}     [options]
+ * @param {string[]}   [options.proExpiredTypeKeys] From getProExpiredTypeKeys(); none shows no PRO expired badge.
  * @return {ListingRowFields}
  */
-export function listingRowToFields(row) {
+export function listingRowToFields(row, { proExpiredTypeKeys = [] } = {}) {
 	/** @type {ListingBadgeId[]} */
 	const badges = [];
+	if (isProExpiredRow(row, proExpiredTypeKeys)) {
+		badges.push('proExpired');
+	}
 	if (row.type === 'album') {
 		badges.push('album');
 	}

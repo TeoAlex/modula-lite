@@ -6,7 +6,7 @@
  */
 import { LicenseExpiredBanner as AdminLicenseExpiredBanner } from 'admin-ui';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
-import { licenseRenewHref } from '../../logic/liteUpsell';
+import { licenseRenewHref } from 'gallery-shared/preview';
 
 export default function LicenseExpiredBanner() {
 	const editor = useModulaSettingsEditorConfig();
@@ -14,7 +14,7 @@ export default function LicenseExpiredBanner() {
 	return (
 		<AdminLicenseExpiredBanner
 			licenseState={editor.licenseState}
-			renewHref={licenseRenewHref(editor)}
+			renewHref={licenseRenewHref(editor.upgradeUrl)}
 			className="modula-takeover__license-expired"
 		/>
 	);

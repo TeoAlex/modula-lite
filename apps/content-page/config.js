@@ -25,6 +25,8 @@
  *   albumTakeoverAvailable: boolean,
  *   extensionEntitlements: Record<string, { available?: boolean, enabled?: boolean }>,
  *   upgradeUrl: string,
+ *   licenseState: string,
+ *   proOnlyGalleryTypes: string[],
  *   standaloneUpsellUrl: string,
  *   extensionsAdminUrl: string,
  *   presetsUrl: string,
@@ -93,6 +95,14 @@ export function getContentPageConfig() {
 				? raw.extensionEntitlements
 				: {},
 		upgradeUrl: typeof raw.upgradeUrl === 'string' ? raw.upgradeUrl : '',
+		licenseState:
+			typeof raw.licenseState === 'string' ? raw.licenseState : 'none',
+		// Filled by Compatible Pro through modula_gallery_listing_config.
+		proOnlyGalleryTypes: Array.isArray(raw.proOnlyGalleryTypes)
+			? raw.proOnlyGalleryTypes.filter(
+					(slug) => typeof slug === 'string' && slug !== ''
+				)
+			: [],
 		standaloneUpsellUrl:
 			typeof raw.standaloneUpsellUrl === 'string'
 				? raw.standaloneUpsellUrl

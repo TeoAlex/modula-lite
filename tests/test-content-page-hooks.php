@@ -230,6 +230,10 @@ namespace {
 		'without Pro post types the Presets and Licenses sections have no screen and count 0'
 	);
 	modula_content_page_hooks_assert( array( array( 'modula-gallery-listing', 'modulaContentPageNotifications' ) ) === Modula_Admin_Assets::$icons, 'the header bell avatar is printed for the content page script' );
+	modula_content_page_hooks_assert(
+		'none' === $filtered_config['licenseState'] && array() === $filtered_config['proOnlyGalleryTypes'],
+		'without the license card there is no license, and Lite lists no Pro-only gallery types'
+	);
 
 	Content_Page_Admin::hide_notification_bubble( 'edit.php' );
 	modula_content_page_hooks_assert( 0 === Modula_Admin_Assets::$bubble_removals, 'other admin screens keep the floating WPChill bubble' );
@@ -247,6 +251,17 @@ namespace {
 		'https://example.test/wp-admin/edit.php?post_type=modula-image-license' === $filtered_config['licensesUrl'] && 3 === $filtered_config['licensesCount'],
 		'the Licenses section links to the image licenses list'
 	);
+
+	// The license card the gallery editor reads; declared here so the first run had none.
+	if ( ! class_exists( 'Modula_License_Card' ) ) {
+		class Modula_License_Card {
+			public static function current_state() {
+				return 'renewal_grace';
+			}
+		}
+	}
+	Content_Page_Admin::enqueue( 'modula-gallery_page_modula-gallery-listing' );
+	modula_content_page_hooks_assert( 'renewal_grace' === $filtered_config['licenseState'], 'the bootstrap carries the license card state, renewal grace included' );
 
 	ob_start();
 	Content_Page_Admin::render_page();

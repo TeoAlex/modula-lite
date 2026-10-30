@@ -22,6 +22,7 @@ import {
 } from './listingToolbarView';
 
 const BADGE_LABELS = {
+	proExpired: __('PRO expired', 'modula-best-grid-gallery'),
 	beta: __('v3', 'modula-best-grid-gallery'),
 	album: __('Album', 'modula-best-grid-gallery'),
 	proofing: __('Proofing', 'modula-best-grid-gallery'),
@@ -85,6 +86,36 @@ export function ListingCover({ item }) {
 }
 
 /**
+ * PRO expired carries admin-ui's lock, as the license expired banner does;
+ * the other icons are WordPress icons.
+ *
+ * @param {Object}                                        props
+ * @param {import('./listingRowToFields').ListingBadgeId} props.id
+ */
+function BadgeIcon({ id }) {
+	if (id === 'proExpired') {
+		return (
+			<span
+				className="modula-content-page__badge-icon"
+				aria-hidden="true"
+			>
+				<LockIcon size={12} />
+			</span>
+		);
+	}
+	if (!BADGE_ICONS[id]) {
+		return null;
+	}
+	return (
+		<Icon
+			className="modula-content-page__badge-icon"
+			icon={BADGE_ICONS[id]}
+			size={12}
+		/>
+	);
+}
+
+/**
  * @param {Object}                                          props
  * @param {import('./listingRowToFields').ListingBadgeId[]} props.badges
  */
@@ -99,13 +130,7 @@ function RowBadges({ badges }) {
 					key={id}
 					className={`modula-content-page__badge modula-content-page__badge--${id}`}
 				>
-					{BADGE_ICONS[id] ? (
-						<Icon
-							className="modula-content-page__badge-icon"
-							icon={BADGE_ICONS[id]}
-							size={12}
-						/>
-					) : null}
+					<BadgeIcon id={id} />
 					{BADGE_LABELS[id] || id}
 				</span>
 			))}
@@ -122,7 +147,9 @@ function RowBadges({ badges }) {
  * @param {Object} props.options From getListingColumns().
  */
 function ListingGalleryCell({ item, options }) {
-	const { badges, title, itemsPrimary } = listingRowToFields(item);
+	const { badges, title, itemsPrimary } = listingRowToFields(item, {
+		proExpiredTypeKeys: options.proExpiredTypeKeys,
+	});
 	const isTrash = item.status === 'trash';
 	const previewable =
 		(item.type === 'gallery' || item.type === 'album') && !isTrash;
@@ -257,6 +284,7 @@ function ListingUpdatedCell({ item }) {
  *   view: import('./viewToListingQuery').ListingView,
  *   onChangeView: (view: import('./viewToListingQuery').ListingView) => void,
  *   productTypes?: import('./listingTable').ListingProductType[]|null,
+ *   proExpiredTypeKeys?: string[],
  *   canUseBulkEditor?: boolean,
  *   albumTakeoverAvailable?: boolean,
  *   rowActionHandlers: Object,

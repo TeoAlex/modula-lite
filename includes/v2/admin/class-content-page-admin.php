@@ -338,6 +338,11 @@ class Content_Page_Admin {
 		 *   e.g. Freeform, has no classic equivalent); missing means true.
 		 * - `defaultGalleryPresetId`: usable Default preset ID, 0 for none.
 		 *
+		 * Filled by Compatible Pro (Lite keeps no list of its own):
+		 * - `proOnlyGalleryTypes`: gallery type slugs that need Pro or a Pro extension. While the
+		 *   license is expired or in renewal grace, those galleries get the PRO expired badge and
+		 *   the license expired banner counts them.
+		 *
 		 * @param array<string, mixed> $config Listing bootstrap.
 		 */
 		wp_localize_script(
@@ -368,6 +373,9 @@ class Content_Page_Admin {
 					'albumTakeoverAvailable' => false,
 					'extensionEntitlements' => Settings_Editor_Metabox::get_extension_entitlements_for_editor(),
 					'upgradeUrl'            => defined( 'MODULA_PRO_STORE_UPGRADE_URL' ) ? MODULA_PRO_STORE_UPGRADE_URL : 'https://wp-modula.com/pricing',
+					// The gallery editor's source: the license card's state, renewal grace included.
+					'licenseState'          => class_exists( 'Modula_License_Card' ) ? \Modula_License_Card::current_state() : 'none',
+					'proOnlyGalleryTypes'   => array(),
 					'standaloneUpsellUrl'   => 'https://wp-modula.com/pricing/?utm_source=modula-lite&utm_medium=listing&utm_campaign=modula-standalone&utm_content=v3',
 					'extensionsAdminUrl'    => admin_url( 'edit.php?post_type=modula-gallery&page=modula-addons' ),
 					'presetsUrl'            => $presets['url'],

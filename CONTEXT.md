@@ -345,7 +345,7 @@ WP-CLI group `wp modula gallery` for galleries only: list classic vs Beta, and r
 _Avoid_: Convert to v3, migrate galleries, wp modula convert-beta
 
 **Listing row badge**:
-A pill beside the gallery or album title on a listing row: Beta, Proofing (green, with icon), In Album, Draft, or PRO expired (a Pro-only gallery type while Pro is installed and its license is expired; with the **license expired banner** above the toolbar). Rendered only when the listing document flag is true. Not a table column. Not a **listing row preview** trigger.
+A pill beside the gallery or album title on a listing row: Beta, Proofing (green, with icon), In Album, Draft, or PRO expired (a non-trash gallery of a Pro-only gallery type while Pro is installed and its license is expired or in **renewal grace**; Pro supplies the types from the settings document's `proEnhancements`; the **license expired banner** above the toolbar counts those galleries on every page). Rendered only when the listing document flag is true. Not a table column. Not a **listing row preview** trigger.
 _Avoid_: Status badge (status is its own column), password badge (password is a hint under Status)
 
 **Password hint**:
