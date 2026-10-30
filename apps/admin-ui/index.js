@@ -71,6 +71,8 @@ export { PositionPad } from './position-pad/PositionPad';
 export { Table, TableHoverLine } from './table/Table';
 export { StatusDot } from './status-dot/StatusDot';
 export { Pagination } from './pagination/Pagination';
+export { UpsellPanel } from './upsell-panel/UpsellPanel';
+export { LicenseExpiredBanner } from './license-expired-banner/LicenseExpiredBanner';
 export { NotificationCenter } from './notification-center/NotificationCenter';
 export {
 	NotificationsBell,

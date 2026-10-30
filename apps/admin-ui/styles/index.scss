@@ -51,4 +51,6 @@
 	@include meta.load-css('../table/table');
 	@include meta.load-css('../status-dot/status-dot');
 	@include meta.load-css('../pagination/pagination');
+	@include meta.load-css('../upsell-panel/upsell-panel');
+	@include meta.load-css('../license-expired-banner/license-expired-banner');
 }

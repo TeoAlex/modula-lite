@@ -76,6 +76,8 @@ $root-class: 'modula-admin-ui';
 	--modula-admin-warning: #b26200;
 	--modula-admin-warning-surface: #fbf3e6;
 	--modula-admin-warning-ink: #5c3b00;
+	// The Content page's license expired banner outline.
+	--modula-admin-warning-border: #e3b98a;
 	--modula-admin-connected: #2e8540;
 	--modula-admin-plan-ink: #6a5a3c;
 	--modula-admin-plan-surface: #f1ece2;
@@ -188,6 +190,7 @@ $root-class: 'modula-admin-ui';
 	--modula-admin-warning: #f0a54a;
 	--modula-admin-warning-surface: #352a1a;
 	--modula-admin-warning-ink: #f2d9b0;
+	--modula-admin-warning-border: #6b5130;
 	// Not in the canvas: connected green lightened like success.
 	--modula-admin-connected: #7cc48a;
 	--modula-admin-plan-ink: #e6dcc6;
