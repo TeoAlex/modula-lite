@@ -2174,6 +2174,13 @@ test("an album's filter bar opens on its default filter, counts a member under e
 		await expectMembers(album, FILTERED_MEMBERS);
 		await filterLink(bar, 'Hills').click();
 		await expectMembers(album, ['Filter hills']);
+		// A click on the current filter keeps it; only All shows every member again.
+		await filterLink(bar, 'Hills').click();
+		await expect(filterLink(bar, 'Hills')).toHaveAttribute(
+			'aria-current',
+			'true'
+		);
+		await expectMembers(album, ['Filter hills']);
 		await evidence.capture(page, 'album-filter-bar-hills');
 
 		// The one member shown opens its own gallery's images, not the hidden members':
