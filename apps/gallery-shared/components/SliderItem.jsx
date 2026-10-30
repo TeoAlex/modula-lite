@@ -10,7 +10,7 @@ import { useContext } from '@wordpress/element';
 import { useSelector } from 'react-redux';
 import { GalleryItemChromeContext } from '../context/GalleryItemChromeContext';
 import { getGalleryItemViewModel } from '../utils/galleryItemViewModel';
-import { resolveGalleryItemIntrinsicDimensions } from '../utils/galleryItemIntrinsicDimensions';
+import { resolveGalleryItemLoadedFileDimensions } from '../utils/galleryItemIntrinsicDimensions';
 import {
 	getSliderSlideFileSize,
 	readSliderSlideFullSize,
@@ -67,7 +67,7 @@ function withFullFile(itemData, fullSize) {
  * @return {{ itemData: Object, style: Object|null }} Item data to draw and the slide style.
  */
 function resolveSliderSlideFile(itemData, config) {
-	const loaded = resolveGalleryItemIntrinsicDimensions(itemData, config);
+	const loaded = resolveGalleryItemLoadedFileDimensions(itemData, config);
 	const fullSize = readSliderSlideFullSize(itemData?.fullImageSize);
 	const file = getSliderSlideFileSize(
 		config.sliderSlideFileBox,

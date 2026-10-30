@@ -19,6 +19,7 @@ import { useContainerWidth } from '../hooks/useContainerWidth';
 import { usePreviewCatalogChunks } from '../hooks/usePreviewCatalogChunks';
 import { isCaptionBelowImage } from '../utils/captionPlacement';
 import { parseItemFocalCrop } from '../utils/galleryItemImage';
+import { resolveGalleryItemIntrinsicDimensions } from '../utils/galleryItemIntrinsicDimensions';
 
 const ROW_DEBUG_COLORS = [
 	'#4a90d9',
@@ -74,20 +75,13 @@ function JustifiedGridChunk({
 	const tileShellOverflow =
 		parseInt(config?.shadowSize ?? 0, 10) > 0 ? 'visible' : 'hidden';
 	const layoutInput = (chunk || []).map((item) => {
+		const intrinsic = resolveGalleryItemIntrinsicDimensions(item, config);
 		const w =
-			Number(
-				item?.imgAttributes?.width ??
-					item?.itemAttributes?.['data-width'] ??
-					item?.width ??
-					0
-			) || 1;
+			intrinsic.width ??
+			(Number(item?.itemAttributes?.['data-width']) || 1);
 		const h =
-			Number(
-				item?.imgAttributes?.height ??
-					item?.itemAttributes?.['data-height'] ??
-					item?.height ??
-					0
-			) || 1;
+			intrinsic.height ??
+			(Number(item?.itemAttributes?.['data-height']) || 1);
 		return {
 			...item,
 			src: item?.src || item?.thumbnail || item?.url,
