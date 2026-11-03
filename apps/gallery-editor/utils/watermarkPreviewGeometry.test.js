@@ -2,7 +2,7 @@ import {
 	imageContentRect,
 	layoutImageWatermark,
 	layoutTextWatermark,
-	normalizeWatermarkColor,
+	parseWatermarkColor,
 	placeWatermarkBox,
 	resolveWatermarkPreviewMark,
 	sourceFrameRect,
@@ -103,11 +103,51 @@ describe('resolveWatermarkPreviewMark', () => {
 	});
 });
 
-describe('normalizeWatermarkColor', () => {
-	it("falls back to white like Pro's parse_hex_color", () => {
-		expect(normalizeWatermarkColor('#abc')).toBe('#AABBCC');
-		expect(normalizeWatermarkColor('123456')).toBe('#123456');
-		expect(normalizeWatermarkColor('rgba(0,0,0,1)')).toBe('#FFFFFF');
+describe('parseWatermarkColor', () => {
+	it("reads the colour picker's rgba() like Pro's parse_text_color", () => {
+		expect(parseWatermarkColor('rgba(194,37,92,1)')).toEqual({
+			hex: '#C2255C',
+			alpha: 1,
+		});
+		expect(parseWatermarkColor('rgba(194, 37, 92, 0.5)')).toEqual({
+			hex: '#C2255C',
+			alpha: 0.5,
+		});
+		expect(parseWatermarkColor('rgb(10 20 30 / 40%)')).toEqual({
+			hex: '#0A141E',
+			alpha: 0.4,
+		});
+	});
+
+	it('reads #RGB, #RRGGBB and #RRGGBBAA', () => {
+		expect(parseWatermarkColor('#abc')).toEqual({
+			hex: '#AABBCC',
+			alpha: 1,
+		});
+		expect(parseWatermarkColor('123456')).toEqual({
+			hex: '#123456',
+			alpha: 1,
+		});
+		expect(parseWatermarkColor('#C2255C80')).toEqual({
+			hex: '#C2255C',
+			alpha: 128 / 255,
+		});
+	});
+
+	it('falls back to opaque white like Pro', () => {
+		const white = { hex: '#FFFFFF', alpha: 1 };
+		expect(parseWatermarkColor('not a colour')).toEqual(white);
+		expect(parseWatermarkColor('')).toEqual(white);
+		expect(parseWatermarkColor(undefined)).toEqual(white);
+	});
+
+	it("multiplies the mark's opacity by the colour's alpha", () => {
+		const mark = resolveWatermarkPreviewMark(
+			{ ...TEXT_GROUP, watermarkTextColor: 'rgba(194,37,92,0.5)' },
+			GLOBAL
+		);
+		expect(mark.color).toBe('#C2255C');
+		expect(mark.opacity).toBeCloseTo(0.4);
 	});
 });
 

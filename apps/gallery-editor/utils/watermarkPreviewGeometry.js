@@ -79,24 +79,58 @@ function absInt(value) {
 	return Number.isNaN(n) ? 0 : Math.abs(Math.trunc(n));
 }
 
+const WHITE = { hex: '#FFFFFF', alpha: 1 };
+
+const RGB_FUNCTION =
+	/^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/i;
+
 /**
- * Pro's `parse_hex_color()`: `#RGB` / `#RRGGBB`, white otherwise.
- *
- * @param {unknown} hex
- * @return {string} `#RRGGBB`.
+ * @param {number} channel 0–255.
+ * @return {string} Two upper-case hex digits.
  */
-export function normalizeWatermarkColor(hex) {
-	const raw = String(hex ?? '').replace(/^#+/, '');
-	if (/^[0-9a-f]{3}$/i.test(raw)) {
-		return `#${raw
-			.split('')
-			.map((c) => c + c)
-			.join('')}`.toUpperCase();
+function hexByte(channel) {
+	return Math.min(255, channel).toString(16).padStart(2, '0').toUpperCase();
+}
+
+/**
+ * Pro's `parse_text_color()`: the colour picker's `rgba(r,g,b,a)` (also
+ * `rgb()`, space-separated), `#RGB`, `#RRGGBB` or `#RRGGBBAA`; white
+ * otherwise. The alpha multiplies the watermark opacity.
+ *
+ * @param {unknown} value Stored colour.
+ * @return {{hex: string, alpha: number}} `#RRGGBB` and alpha 0–1.
+ */
+export function parseWatermarkColor(value) {
+	const raw = String(value ?? '').trim();
+	const rgb = RGB_FUNCTION.exec(raw);
+	if (rgb) {
+		const alpha =
+			rgb[4] === undefined
+				? 1
+				: Number(rgb[4]) / (rgb[5] === '%' ? 100 : 1);
+		return {
+			hex: `#${[rgb[1], rgb[2], rgb[3]].map((c) => hexByte(Number(c))).join('')}`,
+			alpha: Math.max(0, Math.min(1, alpha)),
+		};
 	}
-	if (/^[0-9a-f]{6}$/i.test(raw)) {
-		return `#${raw}`.toUpperCase();
+
+	const hex = raw.replace(/^#+/, '');
+	if (/^[0-9a-f]{3}$/i.test(hex)) {
+		return {
+			hex: `#${hex
+				.split('')
+				.map((c) => c + c)
+				.join('')}`.toUpperCase(),
+			alpha: 1,
+		};
 	}
-	return '#FFFFFF';
+	if (/^([0-9a-f]{6}|[0-9a-f]{8})$/i.test(hex)) {
+		return {
+			hex: `#${hex.slice(0, 6)}`.toUpperCase(),
+			alpha: hex.length === 8 ? parseInt(hex.slice(6), 16) / 255 : 1,
+		};
+	}
+	return WHITE;
 }
 
 /**
@@ -155,11 +189,13 @@ function galleryMark(group) {
 		if (text === '' || !(textSizeShare > 0)) {
 			return null;
 		}
+		const color = parseWatermarkColor(group.watermarkTextColor);
 		return {
 			...common,
 			type: 'text',
 			text,
-			color: normalizeWatermarkColor(group.watermarkTextColor),
+			color: color.hex,
+			opacity: common.opacity * color.alpha,
 			textSizeShare,
 		};
 	}
