@@ -166,6 +166,34 @@ function ShowcaseSlide({
 	) : null;
 
 	/*
+	 * On the visitor page a side photo's link only centres it; the lightbox
+	 * or link opens from the centre photo. The lightbox listens natively on
+	 * the gallery host, inside this React root, so its bubble listener runs
+	 * before React's bubble handlers: the side photo stops the event in the
+	 * capture phase. Its touchend stops too, so the double-tap gate leaves
+	 * the tap's click to centre it. The canvas keeps its own click handling.
+	 */
+	const centresOnActivate = !isPreview && !isActive;
+	const centreFromSide = (e) => {
+		e.preventDefault();
+		e.stopPropagation();
+		onSelect?.();
+	};
+	const sideLinkCaptureHandlers = centresOnActivate
+		? {
+				onClickCapture: centreFromSide,
+				onKeyDownCapture: (e) => {
+					if (e.key === 'Enter' || e.key === ' ') {
+						centreFromSide(e);
+					}
+				},
+				onTouchEndCapture: (e) => {
+					e.stopPropagation();
+				},
+			}
+		: {};
+
+	/*
 	 * Match grid tile stacking: media is a sibling under an empty absolute
 	 * hit target. Putting the opaque <img> inside the link paints above the
 	 * dim overlay (z-index 1) and clips the hover tint to letterbox/gaps.
@@ -174,6 +202,7 @@ function ShowcaseSlide({
 		showLink && linkProps ? (
 			<a
 				{...linkProps}
+				{...sideLinkCaptureHandlers}
 				href={linkHref}
 				aria-label={alt || undefined}
 				onMouseDown={(e) => {
