@@ -38,8 +38,8 @@ const REOPEN_DEBOUNCE_MS = 120;
  *   galleryId: number,
  *   previewViewport: 'desktop'|'tablet'|'mobile',
  *   shareButtons?: Record<string, string>,
- *   exifIcons?: Record<string, string>,
- * }} props `shareButtons`: network → share button HTML, from `Modula_Helper::render_lightbox_share_template()` (the gallery editor config's `lightboxShareButtons`). `exifIcons`: row field → EXIF icon SVG, from Pro (the gallery editor config's `exifIcons`); without it the captions show no EXIF.
+ *   exifCaption?: import('../utils/exifCaption').ExifCaptionConfig,
+ * }} props `shareButtons`: network → share button HTML, from `Modula_Helper::render_lightbox_share_template()` (the gallery editor config's `lightboxShareButtons`). `exifCaption`: the EXIF line's icon and month names, from Pro (the gallery editor config's `exifCaption`); without it the captions show no EXIF.
  */
 export default function LightboxPreviewPanel({
 	items,
@@ -47,7 +47,7 @@ export default function LightboxPreviewPanel({
 	galleryId,
 	previewViewport,
 	shareButtons,
-	exifIcons,
+	exifCaption,
 }) {
 	const hostRef = useRef(null);
 	const slidesRef = useRef([]);
@@ -63,9 +63,9 @@ export default function LightboxPreviewPanel({
 	const slides = useMemo(
 		() =>
 			buildLightboxPreviewSlides(imageRows, groupedSettings, {
-				exifIcons,
+				exifCaption,
 			}),
-		[imageRows, groupedSettings, exifIcons]
+		[imageRows, groupedSettings, exifCaption]
 	);
 	const lightboxOpts = useMemo(
 		() =>

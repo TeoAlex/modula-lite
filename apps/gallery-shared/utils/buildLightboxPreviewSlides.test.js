@@ -53,18 +53,27 @@ describe('buildLightboxPreviewCaption', () => {
 });
 
 /*
- * Seam: the editor's lightbox preview adds the EXIF lines the visitor gets
+ * Seam: the editor's lightbox preview adds the EXIF line the visitor gets
  * from Pro (`modula_build_exif_caption_html()`), from the current settings.
+ * The line's own cases are in exifCaption.test.js.
  */
 describe('buildLightboxPreviewSlides EXIF', () => {
-	const ICONS = {
-		exif_camera: '<svg id="camera"></svg>',
-		exif_lens: '<svg id="lens"></svg>',
-		exif_focal_length: '<svg id="eye"></svg>',
-		exif_shutter_speed: '<svg id="shutter"></svg>',
-		exif_aperture: '<svg id="aperture"></svg>',
-		exif_iso: '<svg id="iso"></svg>',
-		exif_date: '<svg id="calendar"></svg>',
+	const EXIF_CAPTION = {
+		icon: '<svg id="camera"></svg>',
+		months: [
+			'Jan',
+			'Feb',
+			'Mar',
+			'Apr',
+			'May',
+			'Jun',
+			'Jul',
+			'Aug',
+			'Sep',
+			'Oct',
+			'Nov',
+			'Dec',
+		],
 	};
 	const ALL_FIELDS_ON = {
 		enableExif: true,
@@ -86,35 +95,31 @@ describe('buildLightboxPreviewSlides EXIF', () => {
 		exif_shutter_speed: '1/250',
 		exif_aperture: 'f/2.8',
 		exif_iso: '400',
-		exif_date: '12 Mar 2024',
+		exif_date: '2024-03-12 09:15',
 	};
 
 	/**
 	 * @param {Object} item
 	 * @param {Object} exif
-	 * @param {Object} [icons]
+	 * @param {Object} [exifCaption]
 	 * @return {string} The first slide's caption.
 	 */
-	function captionFor(item, exif, icons = ICONS) {
+	function captionFor(item, exif, exifCaption = EXIF_CAPTION) {
 		const rows = collectGalleryImageRowsForLightboxPreview([item]);
 		const slides = buildLightboxPreviewSlides(
 			rows,
 			{ lightbox: { showCaption: '1' }, exif },
-			{ exifIcons: icons }
+			{ exifCaption }
 		);
 		return slides[0].opts.caption;
 	}
 
-	it('appends every EXIF line after the caption, in the visitor order', () => {
+	it('appends the EXIF line after the caption, in the visitor order', () => {
 		expect(captionFor(ITEM, ALL_FIELDS_ON)).toBe(
 			'<span class="modula-caption-description">Bye world</span>' +
-				'<div class="modula-exif"><svg id="camera"></svg><span>Canon EOS R5</span></div>' +
-				'<div class="modula-exif"><svg id="lens"></svg><span>RF 24-70mm</span></div>' +
-				'<div class="modula-exif"><svg id="eye"></svg><span>50mm</span></div>' +
-				'<div class="modula-exif"><svg id="shutter"></svg><span>1/250</span></div>' +
-				'<div class="modula-exif"><svg id="aperture"></svg><span>f/2.8</span></div>' +
-				'<div class="modula-exif"><svg id="iso"></svg><span>400</span></div>' +
-				'<div class="modula-exif"><svg id="calendar"></svg><span>12 Mar 2024</span></div>'
+				'<div class="modula-exif"><svg id="camera"></svg><span>' +
+				'Canon EOS R5 · RF 24-70mm · 1/250s · f/2.8 · 50mm · ISO 400 · 12 Mar 2024' +
+				'</span></div>'
 		);
 	});
 
@@ -124,27 +129,18 @@ describe('buildLightboxPreviewSlides EXIF', () => {
 		);
 	});
 
-	it('shows nothing without the EXIF extension icons', () => {
+	it('shows nothing without the EXIF extension config', () => {
 		expect(captionFor(ITEM, ALL_FIELDS_ON, null)).toBe(
 			'<span class="modula-caption-description">Bye world</span>'
 		);
 	});
 
-	it('leaves out fields that are off or hold no data', () => {
-		const caption = captionFor(
-			{
-				...ITEM,
-				exif_lens: 'N/A',
-				exif_shutter_speed: 'sec',
-				exif_date: '0',
-				exif_iso: '',
-			},
-			{ ...ALL_FIELDS_ON, exifAperture: false }
-		);
-		expect(caption).toBe(
+	it('follows a field toggle', () => {
+		expect(captionFor(ITEM, { ...ALL_FIELDS_ON, exifLens: false })).toBe(
 			'<span class="modula-caption-description">Bye world</span>' +
-				'<div class="modula-exif"><svg id="camera"></svg><span>Canon EOS R5</span></div>' +
-				'<div class="modula-exif"><svg id="eye"></svg><span>50mm</span></div>'
+				'<div class="modula-exif"><svg id="camera"></svg><span>' +
+				'Canon EOS R5 · 1/250s · f/2.8 · 50mm · ISO 400 · 12 Mar 2024' +
+				'</span></div>'
 		);
 	});
 
@@ -158,7 +154,7 @@ describe('buildLightboxPreviewSlides EXIF', () => {
 				lightbox: { showCaption: '0' },
 				exif: { enableExif: true, exifCamera: true },
 			},
-			{ exifIcons: ICONS }
+			{ exifCaption: EXIF_CAPTION }
 		);
 		expect(slides[0].opts.caption).toBe(
 			'<div class="modula-exif"><svg id="camera"></svg><span>&lt;b&gt;Nikon&lt;/b&gt; &amp; &quot;Z&quot;</span></div>'
