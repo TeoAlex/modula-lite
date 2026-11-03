@@ -1,6 +1,7 @@
 /**
  * Canvas watermark preview: draws the mark Apply would burn in on each image
- * tile not yet watermarked, live with the Watermark settings. Editor only:
+ * tile Apply would burn now (not yet watermarked, inside "Applies to", not
+ * just restored by Remove), live with the Watermark settings. Editor only:
  * the overlay is the gallery editor's tile chrome (GalleryItemChromeContext),
  * which visitor galleries never provide.
  *
@@ -15,6 +16,7 @@ import {
 	createContext,
 	useCallback,
 	useContext,
+	useEffect,
 	useLayoutEffect,
 	useMemo,
 	useRef,
@@ -24,8 +26,14 @@ import { GalleryItemChromeContext } from 'gallery-shared/context/GalleryItemChro
 import { isVideoGalleryItem } from 'gallery-shared/video/videoGalleryModel';
 import { useWatermarkRegistration } from '../../hooks/useWatermarkRegistration';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
+import { usePreviewReduxStoreItems } from '../../hooks/usePreviewReduxStoreItems';
 import { useWpMediaAttachmentQuery } from '../../query/useWpMediaAttachmentQuery';
-import { isWpTruthy } from '../../logic/wpTruthy';
+import { useWatermarkPreviewSelection } from '../../context/WatermarkPreviewSelectionContext';
+import {
+	NO_RESTORED_IDS,
+	diffWatermarkApplied,
+	isWatermarkPreviewTarget,
+} from '../../logic/watermarkPreviewTargets';
 import {
 	WATERMARK_PREVIEW_FONT_FAMILY,
 	imageContentRect,
@@ -289,19 +297,74 @@ function WatermarkPreviewOverlay({ itemData }) {
 }
 
 /**
- * Tile chrome renderer: only images Apply has not watermarked yet.
+ * Images Remove restored while the mark stayed the same. They stay clean on
+ * the canvas until a watermark setting changes; drawing the preview right
+ * after Remove reads as a mark that was not removed.
  *
- * @param {Object} itemData The tile's item, as the store holds it.
- * @return {import('react').ReactNode} The overlay; null for a watermarked image or a video.
+ * @param {string}  markKey The mark's settings and Apply's scope, serialized.
+ * @param {boolean} enabled Whether a mark is previewed at all.
+ * @return {ReadonlySet<number>} Restored attachment IDs.
  */
-function renderWatermarkPreview(itemData) {
-	if (
-		isWpTruthy(itemData?.watermarkApplied) ||
-		isVideoGalleryItem(itemData)
-	) {
-		return null;
+function useRestoredIds(markKey, enabled) {
+	const items = usePreviewReduxStoreItems(enabled);
+	const appliedRef = useRef(new Map());
+	const [restored, setRestored] = useState(() => ({
+		markKey,
+		ids: NO_RESTORED_IDS,
+	}));
+
+	// A settings change starts a new preview: adjust the state while rendering.
+	if (restored.markKey !== markKey) {
+		setRestored({ markKey, ids: NO_RESTORED_IDS });
 	}
-	return <WatermarkPreviewOverlay itemData={itemData} />;
+
+	// The preview store is external; follow its watermarkApplied flags.
+	useEffect(() => {
+		const { applied, restoredIds } = diffWatermarkApplied(
+			appliedRef.current,
+			items
+		);
+		appliedRef.current = applied;
+		if (restoredIds.length === 0) {
+			return;
+		}
+		setRestored((current) => ({
+			markKey: current.markKey,
+			ids: new Set([...current.ids, ...restoredIds]),
+		}));
+	}, [items]);
+
+	return restored.markKey === markKey ? restored.ids : NO_RESTORED_IDS;
+}
+
+/**
+ * Tile chrome renderer: only the images Apply would burn now.
+ *
+ * @param {WatermarkPreviewMark|null} mark The mark Apply would burn.
+ * @return {((itemData: Object) => import('react').ReactNode)|null} Null without a mark.
+ */
+function useWatermarkPreviewRenderer(mark) {
+	const selection = useWatermarkPreviewSelection();
+	const scope = selection?.scope ?? 'all';
+	const isSelected = selection?.isSelected;
+	const markKey = useMemo(() => JSON.stringify([mark, scope]), [mark, scope]);
+	const restoredIds = useRestoredIds(markKey, mark !== null);
+
+	return useMemo(() => {
+		if (mark === null) {
+			return null;
+		}
+		const target = {
+			scope,
+			isSelected: isSelected ?? (() => false),
+			restoredIds,
+		};
+		return (itemData) =>
+			isWatermarkPreviewTarget(itemData, target) &&
+			!isVideoGalleryItem(itemData) ? (
+				<WatermarkPreviewOverlay itemData={itemData} />
+			) : null;
+	}, [mark, scope, isSelected, restoredIds]);
 }
 
 /**
@@ -349,12 +412,11 @@ export function WatermarkPreviewProvider({ watermarkSettings, children }) {
 		() => (mark ? { mark, markFile } : null),
 		[mark, markFile]
 	);
+	const renderPreview = useWatermarkPreviewRenderer(mark);
 
 	return (
 		<WatermarkPreviewContext.Provider value={value}>
-			<GalleryItemChromeContext.Provider
-				value={value ? renderWatermarkPreview : null}
-			>
+			<GalleryItemChromeContext.Provider value={renderPreview}>
 				{children}
 			</GalleryItemChromeContext.Provider>
 		</WatermarkPreviewContext.Provider>
