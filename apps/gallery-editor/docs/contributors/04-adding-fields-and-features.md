@@ -40,9 +40,9 @@ Policy lives in PHP on `general.type` (`proEnhancements`, `editorGalleryTypeUpse
 1. On the **host** toggle field in PHP: **`editorSidebarNestedPanel`** with `title` + `groupedPaths` (full dotted paths).
 2. On fields that appear **only** inside: **`editorSidebarNestedOnly` => true** and each path listed in `groupedPaths`.
 3. Do not list the host in its own `groupedPaths`.
-4. Regenerate schema; React uses **`TakeoverSidebarStackContext`**, **`SchemaFieldRowToggleWithNestedGrid`** (flat sections), **`SettingsPanel`** toggle/drill rows (hub in takeover), and **`CategoryPanelContent`** for metabox nested bodies.
+4. Regenerate schema; React uses **`TakeoverSidebarStackContext`**, **`SchemaFieldRowToggleWithNestedGrid`** (flat sections), and **`SettingsPanel`** toggle/drill rows (hub in takeover).
 
-Styles: `editor-shell/styles/_sidebar.scss`, `styles/takeover/_sidebar-settings-dark.scss`, `styles/metabox/_field-rows.scss`.
+Styles: `editor-shell/styles/_sidebar.scss`, `styles/takeover/_settings-panel.scss`, `styles/metabox/_field-rows.scss`.
 
 ## F. Collapsible group (parent + children)
 
@@ -52,31 +52,29 @@ Parent/child mapping comes from the PHP exporter (`collapsible_editor_ui_for_gro
 
 | Piece                                              | Role                                                                                                                        |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **`editorNavigation.categories[].auxiliaryPanel`** | PHP descriptor, e.g. `{ kind: 'formField', groupedPath: 'layout.gutter' }` or `{ kind: 'hoverEffectBuilder' }`              |
+| **`editorNavigation.categories[].auxiliaryPanel`** | PHP descriptor, e.g. `{ kind: 'hoverEffectBuilder' }`                                                                       |
 | **`TakeoverAuxiliaryPanelContext`**                | `openFromChrome(descriptor)`, `openFromCategory(name, descriptor)`, `closePanel()`; `openedFrom: 'chrome' \| 'category'`    |
 | **`GalleryTakeoverShell`**                         | Syncs category auxiliary from structure; if `openedFrom === 'chrome'`, category switch does not replace chrome-opened panel |
-| **`TakeoverAuxiliaryPanelHost`**                   | Routes `kind` → `HoverEffectBuilderAuxiliaryPanel` \| `FormFieldAuxiliaryPanel`                                             |
-| **`FormFieldAuxiliaryPanel`**                      | Large select/control via `getEnrichedFieldByGroupedPath`; same visibility gating as sidebar                                 |
+| **`TakeoverAuxiliaryPanelHost`**                   | Routes `kind` → `HoverEffectBuilderAuxiliaryPanel`; an unknown kind shows "This panel type is not available."               |
 
 For a new **panel kind**: extend **`TakeoverAuxiliaryPanelHost`** + PHP `auxiliaryPanel.kind` without changing shell layout.
 
-**Sort & order** is a **settings-column** takeover (`GalleryReorderSidebarContext`), not aux — see [13-bulk-edit-and-gallery-reorder.md](./13-bulk-edit-and-gallery-reorder.md).
+**Reorder** (opened from the toolbar's Sort popover) is a modal dialog (`GalleryReorderDialog`), not aux — see [13-bulk-edit-and-gallery-reorder.md](./13-bulk-edit-and-gallery-reorder.md).
 
 ## H. New form control kind
 
-1. Extend **`components/field/FieldControl.jsx`** (or extract into `kinds/` when it grows).
-2. Register in **`fieldControlKinds.js`** / **`wiredKinds.jsx`** following existing patterns.
+1. Add the renderer in **`components/field/kinds/`**, built from `admin-ui` controls. It receives the field context (`controlId`, `label`, `value`, `onChange`, `disabled`, `help`); give the native control `id={controlId}` so the row label names it.
+2. Add one row to **`FIELD_CONTROL_RENDERERS`** in **`fieldControlKinds.js`** (or to `SCHEMA_ROW_RENDERERS` in `schema/schemaRowKinds.jsx` for a kind that draws a whole row).
 3. Ensure the PHP exporter can emit a matching `control.kind`, or use `editorControl` + a patch that sets `control`.
+4. Run `npm run test:field-kinds`; it fails while a generated kind has no entry.
 
-## I. Command palette (search / jump)
+## I. Setting search
 
-Index: **`utils/buildSettingsCommandPaletteIndex.js`**, filtering aligned with the sidebar: **`utils/settingsCommandPaletteFilter.js`**. Navigation: **`scrollSettingsEditorTargetIntoView.js`**, hub: **`utils/commandPaletteHubNavigation.js`** (if using hub drill).
-
-Open with **Ctrl/Cmd+K** from the shell; UI: **`SettingsCommandPalette.jsx`**.
+**`logic/settingSearch.js`** (UI: **`components/sidebar/settings-panel/SettingSearch.jsx`**) binds the editor shell's Setting search (`createSettingSearch`, the `SettingSearch` component and `useRevealSettingRow`) to the gallery's schema and panel. Text and query matching are shared with the command palette (`editor-shell/sidebar/settingSearchText.js`).
 
 ## J. Takeover — extension import dialog (Instagram, Content Galleries, Video)
 
-- Host: **`ExtensionImportHostProvider`** in **`GalleryTakeoverPreviewChrome`**.
+- Host: **`ExtensionImportHostProvider`** in **`GalleryPreviewCanvasToolbar`**.
 - Registry + lazy load (Phase B): **`extensionImportRegistry.js`** (`load`, `modalProps`), **`TakeoverExtensionImportModals`**.
 - Phase C runtime API: **`window.modula.extensionImport.register`** (see skill Phase C spec).
 
@@ -98,6 +96,6 @@ Patches are for **runtime-localized catalogs** and **`proEnhancements` → `opti
 - [ ] Schema regenerated if PHP document/registry/exporter changed.
 - [ ] `editorFieldUi` updated if row order or layout changed.
 - [ ] New patch only when runtime data is required, not to duplicate strings from PHP.
-- [ ] Manual test: metabox and/or takeover, save, category visibility (`visibleWhen`).
+- [ ] Manual test: takeover, save, category visibility (`visibleWhen`).
 
 Next: [05-runtime-config-gating-and-shells.md](./05-runtime-config-gating-and-shells.md).

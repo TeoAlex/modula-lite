@@ -1,4 +1,4 @@
-# Runtime config, gating, shells, and palette
+# Runtime config, gating, and shell
 
 ## WordPress config (`modulaSettingsEditor`)
 
@@ -9,9 +9,9 @@ PHP localises the object consumed in JS. Preferred access:
 
 Useful fields (examples; the exact list may evolve in PHP):
 
-- **`galleryId`**, **`takeover`**, **`nonce`**
+- **`galleryId`**, **`takeover`** (always `true`), **`nonce`**
 - **`isPro`**, **`activeExtensionSlugs`**, **`extensionEntitlements`** — licence / plan / active extension checks
-- **`upgradeUrl`**, **`formUi.groupLabels`**, **`showRestDebug`** (metabox)
+- **`upgradeUrl`**, **`formUi.groupLabels`**
 
 Modula Pro can strip Lite upsells via WordPress hooks (see `SKILL.md`).
 
@@ -26,14 +26,13 @@ Full guide: **[07-upsells-and-pro-gating.md](./07-upsells-and-pro-gating.md)**. 
 
 **Gallery type** product rules stay in PHP schema (`proEnhancements`); React receives `control.optionGates` after the `generalGalleryType` patch.
 
-## UI shells
+## UI shell
 
 | Mode     | DOM root                        | Role                                                                                                    |
 | -------- | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Metabox  | `#modula-settings-editor-root`  | `SettingsEditorShell` — WordPress `TabPanel`, `CategoryPanelContent`, save bar                          |
 | Takeover | `#modula-gallery-takeover-root` | Full-screen layout: **`GallerySidebarRail` + `SettingsPanel`**, optional auxiliary column, live preview |
 
-Both reuse the same form core after data is loaded in **`SettingsEditorApp`**.
+`GalleryTakeoverMount` mounts it after data is loaded in **`SettingsEditorApp`**.
 
 ## Important global state
 
@@ -44,22 +43,19 @@ Both reuse the same form core after data is loaded in **`SettingsEditorApp`**.
 
 **`SettingsEditorErrorBoundary`** (`editor-shell`) catches render errors in the editor subtree, shows a friendly message + optional technical details, and actions to reload or retry.
 
-## Command palette
+## Setting search
 
-- Open from header / **Ctrl/Cmd+K** (capture logic in `SettingsEditorShell.jsx` and takeover equivalent where applicable).
-- **`SettingsCommandPalette.jsx`** — portal, semantic modal dialog, keyboard navigation, filtered index; **`modula-cmd-palette--light` / `--dark`** classes (not under `__app` — see [19](./19-appearance-light-dark.md)).
-
-When categories or visibility rules change, keep the palette index aligned with **`buildSettingsCommandPaletteIndex.js`** and **`settingsCommandPaletteFilter.js`**.
+**`logic/settingSearch.js`** binds the editor shell's index and matching (`createSettingSearch` in `apps/editor-shell/sidebar/settingSearchIndex.js`, shared with the Albums editor) to the gallery's schema and panel rules. When categories or visibility rules change, check search results still follow the panel.
 
 ## Feature entry components (takeover)
 
 | Feature                      | Entry component                          | Doc                                                                  |
 | ---------------------------- | ---------------------------------------- | -------------------------------------------------------------------- |
 | Live preview canvas          | `GalleryTakeoverLivePreview.jsx`         | [09-live-preview-and-takeover.md](./09-live-preview-and-takeover.md) |
-| Preview toolbar              | `GalleryTakeoverPreviewChrome.jsx`       | [09](./09-live-preview-and-takeover.md)                              |
+| Preview toolbar              | `GalleryPreviewCanvasToolbar.jsx`        | [09](./09-live-preview-and-takeover.md)                              |
 | Lightbox in-category preview | `LightboxPreviewPanelLazy.jsx`           | [10-lightbox-preview-panel.md](./10-lightbox-preview-panel.md)       |
 | Hover builder                | `HoverEffectBuilderCard.jsx` + aux panel | [18-hover-effect-builder.md](./18-hover-effect-builder.md)           |
-| Proofing mode                | `ProofingTakeoverShell.jsx`              | [14-proofing-takeover.md](./14-proofing-takeover.md)                 |
+| Proofing manager             | `ProofingManagerSlot.jsx` (Pro modal)    | [14-proofing-manager.md](./14-proofing-manager.md)                   |
 
 ## Live preview
 

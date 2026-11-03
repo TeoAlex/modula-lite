@@ -158,13 +158,68 @@ owned by that editor. The spec checks that the editor still edits both albums
 after the migration. A `modula_roles` save through the Settings REST route
 that turns off "Edit Others Albums" then takes away only that access: the
 editor's own album and gallery access stay unchanged.
+Use `--spec album-visitor.spec.cjs` (Compatible Pro only) for Pro's Album
+visitor frontend. The seed adds two galleries and albums of its own: a stored
+Beta Grid album, one with the lightbox off, a classic album, a Beta album with the
+rollout gate off, and an album with no stored flag on a page of its own. Pro's
+`modula_album_visitor_frontend` gate defaults to on (album-frontend ticket 12),
+so every stored Beta album on the site renders with the new frontend; the
+visitor fixture turns it off only for the run's albums that carry
+`_modula_e2e_album_visitor_gate_off`.
+The catalog's Beta albums of the album settings specs (captions, download,
+zoom, EXIF, Guardian, layout, lightbox, slider, presets, …) carry the same
+opt-out: those specs check the classic album visitor.
+The spec checks, as an anonymous
+visitor, which albums render with the new frontend and which keep the classic
+album, the Grid columns, gutter, covers and titles, a gallery member opening its
+own images in the lightbox (its right thumbnail strip docked 10px from the
+lightbox edge, measured by `thumb-strip.cjs`, which `lightbox-on-demand`
+shares), and a nested album, custom URL and standalone page being followed
+(the custom URL's request is answered in the browser). Each
+album-frontend ticket extends this spec. Its nested trees (`albums.visitor.tree`)
+are albums created with their `post_parent`, with Back to album on: a Beta parent
+with a Beta gallery (its title and Download all above and below on, so its page
+shows what its items hooks print next to the mount without doubling them) and a
+Beta, a classic and a Beta child, a classic parent with a Beta and a
+classic child, and a Beta parent whose Beta and classic children have "Merge
+galleries and albums" off; the spec walks them through their standalone pages.
+Its filtered albums (`$album_visitor_filter_album`) share three members tagged
+with album filters, one with two, and differ only in their filter bar settings.
+Use `--spec gallery-sort-popover.spec.cjs` for the canvas toolbar's Sort
+popover (Compatible Pro): "Sort · <mode>", the Sort by radios and their arrow
+keys, Escape back to the button (also with Select multiple on or an image
+panel open, which stay until a second Escape), and "Open drag-and-drop
+reorder" into the Reorder dialog: it is as tall as its grid, and on a short
+window stops at its max height while the grid scrolls; a tile's arrows show on
+hover and on focus; its arrows and a drag change the draft,
+Cancel, Escape and Close drop it, and Save order persists it after a reload.
+With Select multiple and Select all at 1440px, the toolbar stays one 60px
+line that doesn't overflow, Sort's name keeps its whole mode, and no control crosses
+the Add split; at 1200px the controls wrap instead. It chooses no sort
+mode, and the save test saves the order back, so the shared `visible` gallery
+keeps its order; Lite checks that the toolbar has no Sort. The helpers are in
+`gallery-reorder.cjs`.
+Use `--spec gallery-width-unit.spec.cjs` for Gallery width's px / % toggle:
+switching keeps the number, Undo puts the unit back, a px width saves and
+reopens, and an anonymous visitor's gallery takes that width. Its Custom grid
+case (ticket 100) shows the row on the `betaCustomGrid` gallery, narrows the
+canvas live to 50% and checks the visitor's gallery at half its column. Each
+test writes back its gallery's stored width in `finally`.
+Use `--spec custom-grid-save-during-gesture.spec.cjs` for a Custom Grid unlock
+followed by a slow resize while `save-merged-items` is delayed (`page.route`):
+a save already in flight lands without cancelling the resize, a save scheduled
+before the resize waits for its release, and the new size survives a reload.
+It puts back the `betaCustomGrid` gallery's rows after each test.
 Use `--spec slider-thumbnails.spec.cjs` to focus on the Slider journey.
 Use `--spec filter-initial-state.spec.cjs` for default-filter save/reopen and
 first visitor results, server filter pages/load-more, All/unavailable fallbacks (including
 hidden-All dropdowns), independent
-galleries, and classic controls alone or in either mixed classic/Beta order.
-It owns six small filtered galleries in the shared catalog. Compatible Pro
-exercises authoring and classic filters; Lite verifies the unfiltered fallback.
+galleries, classic controls alone or in either mixed classic/Beta order, and
+side bars ("Left", "Right", "Left and right") beside each layout type with
+filters, and above its tiles on a phone (`$filter_sides_fixtures`,
+`filter-bars.cjs`, which `album-visitor` shares). It owns small filtered galleries in the shared catalog. Compatible Pro
+exercises authoring, side bars and classic filters; Lite verifies the
+unfiltered fallback.
 The mixed cases also exercise modern pagination readiness and independent actions.
 Use `--spec responsive-images.spec.cjs` for saved SpeedUp and responsive delivery.
 Use `--spec mobile-crop-delivery.spec.cjs` for custom 600px crops, native encoding,
@@ -186,10 +241,13 @@ a separately authorized upload.
 Use `--spec lightbox-on-demand.spec.cjs` for cold and warm lightbox actions,
 failed-download retry, pending-action cancellation, keyboard focus, the
 lightbox editor save/reopen/visitor journey, and thumbnail-strip geometry
-(Below cold/warm desktop/mobile; Left desktop sidebar + Left mobile layout
-integrity via REST-saved position). Pro also checks Show thumbnail strip
-save/reopen, comments-open/closed strip geometry, and delayed full-catalog
-deeplinks into a paginated gallery, including destruction before the response.
+(Below cold/warm desktop/mobile; Left and Right desktop sidebars docked 10px
+from their edge + mobile layout integrity via REST-saved position). Pro also
+checks the Right strip clearing the open Comments column and returning to the
+edge when Comments closes, both side strips in the editor's Lightbox preview,
+Show thumbnail strip save/reopen, comments-open/closed strip geometry, and
+delayed full-catalog deeplinks into a paginated gallery, including destruction
+before the response.
 Use `--spec lightbox-zoom.spec.cjs` for the visible Pro zoom master Off/On,
 editor save/reopen, the Zoom options "Trigger on hover" save/reopen (hover alone
 then does not magnify), fitted-image mouse/touch gestures, toolbar overflow,
@@ -375,14 +433,22 @@ prefixes) for the owned visible Beta gallery in light and dark, set through
 test-context localStorage only. It also checks the top bar's back link, title
 copy, shortcode copy and status-menu keyboard model without changing status.
 The Albums editor half (album shell, top bar, canvas, member picker, boot shell,
-Sort & order and translated strings against the gallery's) is parked in
-`parked/album-editor-shell-parity.spec.cjs` with the albums takeover; see
-`parked/README.md`. Close any editor tab of your own on the shared site
+translated strings against the gallery's, and the editor choice on a bare Add
+New Album) is
+`album-editor-shell-parity.spec.cjs` (Compatible Pro only); both halves share
+`openEditor`, `expectStatusMenuKeyboard` and `writeCapture` from
+`editor-shell-parity.cjs`. Close any editor tab of your own on the shared site
 during runs: its heartbeat in Lite mode logs a `map_meta_cap` notice for the
 unregistered album post type. Set
 `MODULA_E2E_SHELL_BASELINE=<dir>` to a directory of earlier
 `<mode>-gallery-shell-<appearance>.json` captures (written to each test's
 output directory) to require the gallery shell to be unchanged.
+Use `--spec custom-css.spec.cjs` for the Beta editor's Custom CSS field on the
+owned visible gallery: typing across an autosave whose stored value differs (a
+`<` the server strips) keeps the text and caret, Tab and Shift+Tab indent and
+outdent, Escape then Tab leaves the field, and the multi-line CSS (child
+selector, quotes, a `\` escape) saves, reopens and paints for the anonymous
+visitor unescaped. The case restores the gallery's Custom CSS.
 Use `--spec album-apply-preset.spec.cjs` (Compatible Pro) for listing/REST Apply
 preset overwrite of supported settings, members preserve, omitted protection staying
 gated anonymously, and visitor gutter CSS from the applied preset (opaque flat keys

@@ -7,10 +7,20 @@
 import fs from 'fs';
 import path from 'path';
 
-const panelSrc = fs.readFileSync(
-	path.join(__dirname, 'GalleryItemEditPanel.jsx'),
-	'utf8'
-);
+/** @param {string} file */
+const readPanelFile = (file) =>
+	fs.readFileSync(path.join(__dirname, file), 'utf8');
+
+const IMAGE_PANEL_FILES = [
+	'GalleryItemEditPanel.jsx',
+	'ImageEditFileCard.jsx',
+	'ImageEditTextCard.jsx',
+	'ImageEditLinkCard.jsx',
+	'ImageEditMoreSettings.jsx',
+];
+
+const panelSrc = IMAGE_PANEL_FILES.map(readPanelFile).join('\n');
+const textCardSrc = readPanelFile('ImageEditTextCard.jsx');
 
 describe('Image sidebar align selects', () => {
 	it('does not offer Horizontal or Vertical align dropdowns', () => {
@@ -24,25 +34,25 @@ describe('Image sidebar align selects', () => {
 		expect(panelSrc).not.toMatch(/Focus point/);
 	});
 
-	it('still offers Hide image from lightbox and Hide title', () => {
-		expect(panelSrc).toMatch(/Hide image from lightbox/);
+	it('still offers Hide in lightbox and Hide title', () => {
+		expect(panelSrc).toMatch(/Hide in lightbox/);
 		expect(panelSrc).toMatch(/Hide title/);
 	});
 
 	it('uses the classic WYSIWYG for Caption, not a source-only textarea', () => {
-		expect(panelSrc).toMatch(
+		expect(textCardSrc).toMatch(
 			/import WpClassicCaptionEditor from '\.\.\/field\/WpClassicCaptionEditor'/
 		);
-		expect(panelSrc).toMatch(
+		expect(textCardSrc).toMatch(
 			/<WpClassicCaptionEditor[\s\S]*editorInstanceKey=\{`\$\{storeIndex\}-\$\{attachmentId\}`\}/
 		);
-		expect(panelSrc).toMatch(
+		expect(textCardSrc).toMatch(
 			/name="description"[\s\S]*<WpClassicCaptionEditor/
 		);
-		expect(panelSrc).toMatch(/enableCodeView/);
-		expect(panelSrc).not.toMatch(
+		expect(textCardSrc).toMatch(/enableCodeView/);
+		expect(textCardSrc).not.toMatch(
 			/name="description"[\s\S]*<Textarea[\s\S]*name="title"/
 		);
-		expect(panelSrc).toMatch(/name="title"[\s\S]*<TextInput/);
+		expect(textCardSrc).toMatch(/name="title"[\s\S]*<TextInput/);
 	});
 });

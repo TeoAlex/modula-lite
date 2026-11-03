@@ -20,7 +20,7 @@ jest.mock('gallery-shared/preview', () => ({
 	},
 }));
 
-import { createGalleryEditorHistory } from './galleryEditorHistory';
+import { createEditorHistory } from 'editor-shell/logic';
 import {
 	commitCustomGridLayoutHistoryStep,
 	commitCustomGridLockHistoryStep,
@@ -55,7 +55,7 @@ describe('custom-grid layout history commit → undo → redo', () => {
 	];
 
 	it('pushes one full-catalog layout step and restores cells on undo/redo', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'custom-grid' } },
 		});
 		history.adoptLayoutCheckpoint(
@@ -100,7 +100,7 @@ describe('custom-grid layout history commit → undo → redo', () => {
 	});
 
 	it('interleaves with a prior settings step on the unified stack', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'grid' } },
 		});
 		history.commitSettingsStep({
@@ -196,7 +196,7 @@ describe('custom-grid lock history commit → undo → redo', () => {
 	];
 
 	it('pushes one single-id layout step and restores lock on undo/redo', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'custom-grid' } },
 		});
 		history.adoptLayoutCheckpoint({
@@ -241,7 +241,7 @@ describe('custom-grid lock history commit → undo → redo', () => {
 	});
 
 	it('seeds a second item before-state so unlock undo still restores', () => {
-		const history = createGalleryEditorHistory({
+		const history = createEditorHistory({
 			initialSettings: { general: { type: 'custom-grid' } },
 		});
 		history.adoptLayoutCheckpoint({

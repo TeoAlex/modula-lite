@@ -25,7 +25,7 @@ Many Settings Editor features show an **upsell** or are locked (`proGateLock`) w
 | Import From Folder / ZIP                           | Pro                                   |
 | Bulk edit metadata                                 | Pro                                   |
 | Per-image filters (metadata)                       | Pro                                   |
-| Image proofing (Advanced tab + dedicated takeover) | Pro + proofing setup                  |
+| Image proofing (Proofing tab + proofing manager)   | Pro + proofing setup                  |
 | Slideshow in lightbox                              | Slideshow add-on                      |
 | Deeplink                                           | Pro                                   |
 | Password protect                                   | Pro                                   |
@@ -54,7 +54,7 @@ Logic: `logic/proGateLock.js`, `logic/enrichFormFields/patches/generalGalleryTyp
 1. **"I see the setting but it's greyed out"** — license doesn't include the feature; check Modula → License and installed add-ons.
 2. **"I have Pro but Slider doesn't appear"** — Slider is a separate add-on; `modula-slider` must be installed (or included in bundle).
 3. **"Watermark apply does nothing"** — Apply flushes settings first (auto-sets `enableWatermark`); gallery must already have images. Check watermark image (gallery override or global) is set.
-4. **"Proofing won't open"** — `proofing.imageProofing` enabled + user capabilities; locked mode redirects to `ProofingTakeoverShell`.
+4. **"Proofing won't open"** — `proofing.imageProofing` enabled + user capabilities; "Lock gallery for proofing" / "Open proofing" under Client proofing opens the proofing manager modal (needs images in the gallery).
 
 ## Registered extensions
 
@@ -64,11 +64,11 @@ Other Pro UI slots follow the same pattern:
 
 | Namespace         | Lite host                    | Pro bundle                   |
 | ----------------- | ---------------------------- | ---------------------------- |
-| `imageProofing`   | shell router slot            | `settings-editor-proofing`   |
+| `imageProofing`   | proofing manager modal slot  | `settings-editor-proofing`   |
 | `pagination`      | LivePreview slot             | `settings-editor-pagination` |
 | `watermark`       | field action slot            | `settings-editor-watermark`  |
 | `video`           | Add New media library hook   | `settings-editor-video`      |
-| `proCore`         | filters preview + folder/ZIP | `settings-editor-pro-core`   |
+| `proCore`         | folder/ZIP import            | `settings-editor-pro-core`   |
 | `galleryDefaults` | defaults slot                | `settings-editor-defaults`   |
 
 ## Quick verification (support checklist)

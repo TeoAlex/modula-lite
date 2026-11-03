@@ -27,13 +27,39 @@ async function modal(page) {
 	return page.getByRole('dialog', { name: 'Video Playlist', exact: true });
 }
 const read = (page) => native(page, 'modula/read-gallery', { id: gallery.id });
+// Sets the shared gallery's Preview on hover and returns its previous value.
+async function setHoverPreview(page, previewVideo) {
+	return page.evaluate(
+		async ({ id, on }) => {
+			const settingsPath = `/modula/v2/gallery/${id}/settings`;
+			const previous = (await window.wp.apiFetch({ path: settingsPath }))
+				.video.previewVideo;
+			await window.wp.apiFetch({
+				path: settingsPath,
+				method: 'PATCH',
+				data: { video: { previewVideo: on } },
+			});
+			return previous;
+		},
+		{ id: gallery.id, on: previewVideo }
+	);
+}
 // The import writes video items into the shared `visible` gallery, which later specs
 // (visibility-recovery) expect with its seeded items. afterEach removes them on pass and failure.
 let removeImportedVideos = null;
+// The visitor check turns on the gallery's hover preview; afterEach puts it back.
+let restoreHoverPreview = null;
 test.afterEach(async () => {
-	if (removeImportedVideos) {
-		await removeImportedVideos();
-		removeImportedVideos = null;
+	try {
+		if (removeImportedVideos) {
+			await removeImportedVideos();
+			removeImportedVideos = null;
+		}
+	} finally {
+		if (restoreHoverPreview) {
+			await restoreHoverPreview();
+			restoreHoverPreview = null;
+		}
 	}
 });
 if (process.env.MODULA_E2E_MODE !== 'pro') {
@@ -177,6 +203,10 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			)
 		).toBe(true);
 		await evidence.capture(page, 'showcase-import-reopened');
+		// A grid tile starts playing by itself only while Preview on hover is on
+		// (ticket 70); the seeded galleries have Start playing by itself on.
+		const previewVideo = await setHoverPreview(page, true);
+		restoreHoverPreview = () => setHoverPreview(page, previewVideo);
 		const visitor = await evidence.anonymous();
 		try {
 			// Only prove the Vimeo handoff of the tile's autoplay preview (not a lightbox player);

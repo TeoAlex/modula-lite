@@ -1,6 +1,16 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	chooseMenuSelectOption,
+	menuSelect,
+	menuSelectOption,
+} = require('./menu-select.cjs');
+const {
+	openSettingsSection,
+	settingsPanel,
+	spacingSlider,
+} = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -52,27 +62,32 @@ async function openLayout(page) {
 	await expect(
 		page.getByRole('navigation', { name: 'Settings sections' })
 	).toBeVisible();
-	await page.getByRole('button', { name: 'Masonry', exact: true }).click();
-	const slider = page.getByRole('option', { name: /^Slider/ });
-	if (scenario.sliderEnabled) {
-		await expect(slider).toBeEnabled();
-	} else {
-		await expect(slider).toBeDisabled();
-	}
+	const panel = await openSettingsSection(page, 'Layout');
+	await menuSelect(panel, 'Type').click();
+	const slider = menuSelectOption(panel, 'Type', /^Slider/);
+	// Lite lists Slider under "Needs PRO": choosable, but it opens the upsell.
+	await expect(slider).toHaveAccessibleName(
+		scenario.sliderEnabled ? 'Slider' : /^Slider\s*PRO$/
+	);
 	await page.keyboard.press('Escape');
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
 }
 
 async function columns(page, count) {
-	await page
-		.getByRole('region', { name: 'Gallery layout', exact: true })
-		.getByRole('button', { name: /^\d+ columns?$/ })
-		.click();
-	await page
-		.getByRole('option', { name: `${count} columns`, exact: true })
-		.click();
+	await chooseMenuSelectOption(
+		settingsPanel(page),
+		'Columns',
+		`${count} columns`
+	);
+}
+
+function spacing(page) {
+	return spacingSlider(settingsPanel(page));
+}
+
+async function expectColumns(page, count) {
+	await expect(
+		menuSelect(settingsPanel(page), 'Columns')
+	).toHaveAccessibleName(`Columns: ${count} columns`);
 }
 
 async function expectPaint(root, columnCount) {
@@ -112,6 +127,42 @@ async function expectPaint(root, columnCount) {
 	}
 }
 
+/**
+ * Header history: the History popover lists the saved change, and Undo and
+ * Redo in the header step it back and forth, each saving through autosave.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number}                          savedColumns Columns after the last save.
+ */
+async function expectHeaderHistory(page, savedColumns) {
+	const banner = page.getByRole('banner');
+	const trigger = banner.getByRole('button', { name: /Settings history/ });
+	await trigger.click();
+	const history = page.getByRole('dialog', { name: 'Settings history' });
+	await expect(history.locator('[aria-current="step"]')).toBeFocused();
+	await page.keyboard.press('Escape');
+	await expect(history).toBeHidden();
+	await expect(trigger).toBeFocused();
+
+	const undone = settingsResponse(page);
+	await banner.getByRole('button', { name: /^Undo: / }).click();
+	await undone;
+	await expect(page.locator(saveStatus)).toHaveAttribute(
+		'data-save-status',
+		'saved'
+	);
+	await expectPaint(page.locator('main'), scenario.startingColumns);
+
+	const redone = settingsResponse(page);
+	await banner.getByRole('button', { name: /^Redo: / }).click();
+	await redone;
+	await expect(page.locator(saveStatus)).toHaveAttribute(
+		'data-save-status',
+		'saved'
+	);
+	await expectPaint(page.locator('main'), savedColumns);
+}
+
 async function checkVisitors(evidence, columnCount, gutter) {
 	for (const width of [1440, 390]) {
 		const visitor = await evidence.anonymous({ width, height: 1000 });
@@ -146,28 +197,20 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 	evidence,
 }, testInfo) => {
 	await openLayout(page);
-	await expect(
-		page.getByRole('button', {
-			name: `${scenario.startingColumns} columns`,
-			exact: true,
-		})
-	).toBeVisible();
-	await expect(
-		page.getByRole('spinbutton', { name: 'Value', exact: true })
-	).toHaveValue(String(scenario.startingGutter));
+	await expectColumns(page, scenario.startingColumns);
+	await expect(spacing(page)).toHaveValue(String(scenario.startingGutter));
 	const initialColumns = scenario.savedColumns;
 	const saved = settingsResponse(page);
 	await columns(page, initialColumns);
 	await saved;
-	await expect(page.locator(saveStatus)).toHaveText('Saved');
+	await expect(page.locator(saveStatus)).toHaveAttribute(
+		'data-save-status',
+		'saved'
+	);
 	await expectPaint(page.locator('main'), initialColumns);
+	await expectHeaderHistory(page, initialColumns);
 	await openLayout(page);
-	await expect(
-		page.getByRole('button', {
-			name: `${initialColumns} columns`,
-			exact: true,
-		})
-	).toBeVisible();
+	await expectColumns(page, initialColumns);
 
 	// Reject only this gallery's next PATCH. Every successful response comes from WordPress.
 	const rejectedColumns = scenario.retryColumns;
@@ -192,24 +235,15 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 	await expect(page.locator(saveStatus)).toHaveText(
 		'E2E: save unavailable; your edits are retained.'
 	);
-	await expect(
-		page.getByRole('button', {
-			name: `${rejectedColumns} columns`,
-			exact: true,
-		})
-	).toBeVisible();
+	await expectColumns(page, rejectedColumns);
 	await expectPaint(page.locator('main'), rejectedColumns);
 	await evidence.capture(page, 'retained-edits-after-save-failure');
 	await page.unroute(url);
 	// Takeover retries on the next edit. Retain the failed column change while editing spacing.
 	const gutter = scenario.retryGutter;
 	const retried = settingsResponse(page);
-	await page
-		.getByRole('spinbutton', { name: 'Value', exact: true })
-		.fill(String(gutter));
-	await page
-		.getByRole('spinbutton', { name: 'Value', exact: true })
-		.press('Tab');
+	await spacing(page).fill(String(gutter));
+	await spacing(page).press('Tab');
 	const response = await retried;
 	const persisted = await response.json();
 	expect(persisted.layout.gridType).toBe(String(rejectedColumns));
@@ -218,17 +252,13 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 		body: JSON.stringify(persisted, null, 2),
 		contentType: 'application/json',
 	});
-	await expect(page.locator(saveStatus)).toHaveText('Saved');
+	await expect(page.locator(saveStatus)).toHaveAttribute(
+		'data-save-status',
+		'saved'
+	);
 	await openLayout(page);
-	await expect(
-		page.getByRole('button', {
-			name: `${rejectedColumns} columns`,
-			exact: true,
-		})
-	).toBeVisible();
-	await expect(
-		page.getByRole('spinbutton', { name: 'Value', exact: true })
-	).toHaveValue(String(gutter));
+	await expectColumns(page, rejectedColumns);
+	await expect(spacing(page)).toHaveValue(String(gutter));
 	await expectPaint(page.locator('main'), rejectedColumns);
 	await evidence.capture(page, 'editor-reopened');
 	await checkVisitors(evidence, rejectedColumns, gutter);

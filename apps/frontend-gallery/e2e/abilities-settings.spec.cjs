@@ -2,6 +2,16 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { native, mcp, toolData } = require('./abilities-client.cjs');
+const {
+	chooseMenuSelectOption,
+	menuSelect,
+	menuSelectOption,
+} = require('./menu-select.cjs');
+const {
+	MOTION_HOVER_SETTING,
+	openMotionHover,
+	openSpacingSlider,
+} = require('./settings-panel.cjs');
 const mode = process.env.MODULA_E2E_MODE;
 const runDir = process.env.MODULA_E2E_RUN_DIR;
 const result = JSON.parse(
@@ -57,12 +67,8 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	);
 	expect(nativeOnly.adapter_loaded).toBe(false);
 	await open(page);
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
-	await expect(
-		page.getByRole('spinbutton', { name: 'Value', exact: true })
-	).toHaveValue('23');
+	const gutter = await openSpacingSlider(page);
+	await expect(gutter).toHaveValue('23');
 	const before = await read(page);
 	const savedResponse = page.waitForResponse(
 		(response) =>
@@ -70,42 +76,34 @@ test('native settings persist in the editor and anonymous appearance; real edito
 			response.request().method() !== 'GET' &&
 			response.status() === 200
 	);
-	await page
-		.getByRole('spinbutton', { name: 'Value', exact: true })
-		.fill('29');
-	await page
-		.getByRole('spinbutton', { name: 'Value', exact: true })
-		.press('Tab');
+	await gutter.fill('29');
+	await gutter.press('Tab');
 	await savedResponse;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 	expect(
 		await patch(page, 'editor-stale', before.gallery.revision, {
 			layout: { gutter: 44 },
 		})
 	).toMatchObject({ status: 'conflict', code: 'stale_revision' });
 	await open(page);
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
+	await openSpacingSlider(page);
+	await expect(gutter).toHaveValue('29');
+	const hoverRegion = await openMotionHover(page);
 	await expect(
-		page.getByRole('spinbutton', { name: 'Value', exact: true })
-	).toHaveValue('29');
-	await page
-		.getByRole('button', { name: 'Open Interaction settings', exact: true })
-		.click();
-	await page
-		.getByRole('button', { name: 'Hover effect', exact: true })
-		.click();
-	const hoverSelect = page
-		.getByRole('region', { name: 'Hover effect' })
-		.locator('select');
-	await expect(hoverSelect).toHaveValue('portfolio-lift');
+		menuSelect(hoverRegion, MOTION_HOVER_SETTING)
+	).toHaveAccessibleName(`${MOTION_HOVER_SETTING}: Portfolio lift`);
 	if (mode !== 'pro') {
+		await menuSelect(hoverRegion, MOTION_HOVER_SETTING).click();
 		await expect(
-			hoverSelect.locator('option[value="cinematic-dark"]')
+			menuSelectOption(
+				hoverRegion,
+				MOTION_HOVER_SETTING,
+				/^Cinematic dark/
+			)
 		).toBeDisabled();
+		await page.keyboard.press('Escape');
 	}
 	const hoverSaved = page.waitForResponse(
 		(response) =>
@@ -113,24 +111,23 @@ test('native settings persist in the editor and anonymous appearance; real edito
 			response.request().method() !== 'GET' &&
 			response.status() === 200
 	);
-	await hoverSelect.selectOption('center-hero');
+	await chooseMenuSelectOption(
+		hoverRegion,
+		MOTION_HOVER_SETTING,
+		'Center hero'
+	);
 	await hoverSaved;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 	await open(page);
-	await page
-		.getByRole('button', { name: 'Open Interaction settings', exact: true })
-		.click();
-	await page
-		.getByRole('button', { name: 'Hover effect', exact: true })
-		.click();
+	const reopenedHover = await openMotionHover(page);
 	await expect(
-		page.getByRole('region', { name: 'Hover effect' }).locator('select')
-	).toHaveValue('center-hero');
-	expect(
-		(await read(page)).gallery.settings.hover.builder.sourcePresetId
-	).toBe('center-hero');
+		menuSelect(reopenedHover, MOTION_HOVER_SETTING)
+	).toHaveAccessibleName(`${MOTION_HOVER_SETTING}: Center hero`);
+	const savedHover = (await read(page)).gallery.settings;
+	expect(savedHover.hover.builder.sourcePresetId).toBe('center-hero');
+	expect(savedHover.motion.hover).toBe('center-hero');
 	const visitor = await evidence.anonymous();
 	try {
 		const publicPage = await visitor.newPage();
@@ -478,9 +475,9 @@ test('official MCP preserves settings, Pro gates, publication, recovery and unce
 		}
 		await open(page);
 		if (mode === 'pro') {
-			await expect(
-				page.getByRole('button', { name: 'Parallax', exact: true })
-			).toBeVisible();
+			await expect(menuSelect(page, 'Type')).toHaveAccessibleName(
+				'Type: Parallax'
+			);
 			const visitor = await evidence.anonymous();
 			try {
 				const publicPage = await visitor.newPage();

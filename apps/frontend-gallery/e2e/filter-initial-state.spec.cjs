@@ -1,6 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	expectBarsAboveLayout,
+	expectSideFilterBars,
+} = require('./filter-bars.cjs');
+const { chooseMenuSelectOption, menuSelect } = require('./menu-select.cjs');
+const { openSettingsSection, settingsPanel } = require('./settings-panel.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -39,17 +45,11 @@ if (pro)
 		const gallery = catalog.galleries.filterDefault;
 		const openFilters = async () => {
 			await page.goto(gallery.editor);
-			await page
-				.getByRole('button', {
-					name: 'Open Filters settings',
-					exact: true,
-				})
-				.click();
+			await openSettingsSection(page, 'Filters');
 		};
 		await openFilters();
-		const field = page
-			.getByRole('region', { name: 'Selected by default', exact: true })
-			.locator('select');
+		// The panel names the select; the setting row is not a landmark.
+		const field = settingsPanel(page);
 		const saved = page.waitForResponse(
 			(response) =>
 				response
@@ -60,13 +60,15 @@ if (pro)
 						'PATCH') &&
 				response.ok()
 		);
-		await field.selectOption({ label: 'Red' });
+		await chooseMenuSelectOption(field, 'Selected by default', 'Red');
 		await saved;
 		await expect(
 			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveText('Saved');
+		).toHaveAttribute('data-save-status', 'saved');
 		await openFilters();
-		await expect(field.locator('option:checked')).toHaveText('Red');
+		await expect(
+			menuSelect(field, 'Selected by default')
+		).toHaveAccessibleName('Selected by default: Red');
 		await evidence.capture(page, 'saved-default-reopened');
 		const visitor = await evidence.anonymous();
 		try {
@@ -163,6 +165,43 @@ for (const name of pro
 				await expectImages(classic, [2, 4]);
 			}
 			await evidence.capture(page, name);
+		} finally {
+			await evidence.closeVisitor(visitor);
+		}
+	});
+}
+
+/** The `$filter_sides_fixtures` galleries: one per layout type with filters. */
+const SIDE_BAR_GALLERIES = Object.keys(catalog.galleries).filter((name) =>
+	name.startsWith('filterSides')
+);
+
+// Where the bar sits is a Pro setting.
+if (pro) {
+	test('side filter bars sit beside the tiles on every layout type with filters, the tiles fill the space between, and on a phone every bar sits above the tiles', async ({
+		evidence,
+	}) => {
+		const visitor = await evidence.anonymous();
+		try {
+			const page = await visitor.newPage();
+			await page.goto(catalog.pages.filterSides);
+			expect(SIDE_BAR_GALLERIES.length).toBeGreaterThan(0);
+			for (const name of SIDE_BAR_GALLERIES) {
+				const gallery = root(page, name);
+				await gallery.scrollIntoViewIfNeeded();
+				await expectSideFilterBars(
+					gallery,
+					catalog.galleries[name].settings.filters.filterPositioning
+				);
+				await evidence.capture(page, name);
+			}
+			// Stacked on a phone, every bar sits above the tiles.
+			await page.setViewportSize({ width: 390, height: 900 });
+			for (const name of SIDE_BAR_GALLERIES) {
+				await expectBarsAboveLayout(root(page, name));
+			}
+			await root(page, 'filterSidesGrid').scrollIntoViewIfNeeded();
+			await evidence.capture(page, 'filterSidesGrid-phone');
 		} finally {
 			await evidence.closeVisitor(visitor);
 		}

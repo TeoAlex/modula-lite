@@ -6,8 +6,8 @@
  * album caps (edit_albums…). The stubs model that: no user here holds a post or
  * page cap unless a case grants it.
  *
- * Seams: Listing_Controller::listable_post_types(), check_list_access(),
- * get_listing(); Gallery_Listing_Admin::register_menu(), redirect_cpt_list(),
+ * Seams: Content_Page_Controller::listable_post_types(), check_list_access(),
+ * get_listing(); Content_Page_Admin::register_menu(), redirect_cpt_list(),
  * render_page(); the duplicator's create and admin-action functions.
  *
  * php tests/test-listing-type-capabilities.php
@@ -15,8 +15,8 @@
  * @package Modula
  */
 
-use Modula\V2\Admin\Gallery_Listing_Admin;
-use Modula\V2\Rest\Listing_Controller;
+use Modula\V2\Admin\Content_Page_Admin;
+use Modula\V2\Rest\Content_Page_Controller;
 
 $failures = 0;
 
@@ -391,6 +391,20 @@ function do_action() {}
 /**
  * @return bool
  */
+function add_filter() {
+	return true;
+}
+
+/**
+ * @return bool
+ */
+function remove_filter() {
+	return true;
+}
+
+/**
+ * @return bool
+ */
 function delete_post_meta() {
 	return true;
 }
@@ -402,8 +416,8 @@ function add_post_meta() {
 	return true;
 }
 
-require dirname( __DIR__ ) . '/includes/v2/rest/class-listing-controller.php';
-require dirname( __DIR__ ) . '/includes/v2/admin/class-gallery-listing-admin.php';
+require dirname( __DIR__ ) . '/includes/v2/rest/class-content-page-controller.php';
+require dirname( __DIR__ ) . '/includes/v2/admin/class-content-page-admin.php';
 require dirname( __DIR__ ) . '/includes/features/duplicator/modula-duplicator-functions.php';
 
 /**
@@ -426,37 +440,40 @@ $album_caps   = array( 'edit_albums', 'publish_albums', 'edit_others_albums' );
 
 // Listable types follow each type's own edit cap.
 modula_type_caps_test_reset( array_merge( $gallery_caps, $album_caps ) );
-modula_type_caps_test_assert( array( 'modula-gallery', 'modula-album' ) === Listing_Controller::listable_post_types(), 'gallery and album editor lists both types' );
+modula_type_caps_test_assert( array( 'modula-gallery', 'modula-album' ) === Content_Page_Controller::listable_post_types(), 'gallery and album editor lists both types' );
 modula_type_caps_test_reset( $album_caps );
-modula_type_caps_test_assert( array( 'modula-album' ) === Listing_Controller::listable_post_types(), 'album-only role lists albums only' );
+modula_type_caps_test_assert( array( 'modula-album' ) === Content_Page_Controller::listable_post_types(), 'album-only role lists albums only' );
 modula_type_caps_test_reset( $gallery_caps );
-modula_type_caps_test_assert( array( 'modula-gallery' ) === Listing_Controller::listable_post_types(), 'gallery-only role lists galleries only' );
+modula_type_caps_test_assert( array( 'modula-gallery' ) === Content_Page_Controller::listable_post_types(), 'gallery-only role lists galleries only' );
 modula_type_caps_test_reset( array( 'edit_posts', 'edit_pages' ) );
-modula_type_caps_test_assert( array() === Listing_Controller::listable_post_types(), 'post and page editor without type caps lists nothing' );
+modula_type_caps_test_assert( array() === Content_Page_Controller::listable_post_types(), 'post and page editor without type caps lists nothing' );
 modula_type_caps_test_reset( $album_caps, false );
-modula_type_caps_test_assert( array() === Listing_Controller::listable_post_types(), 'album caps list nothing while albums are not registered' );
+modula_type_caps_test_assert( array() === Content_Page_Controller::listable_post_types(), 'album caps list nothing while albums are not registered' );
 
 // REST gate.
 modula_type_caps_test_reset( array( 'edit_posts' ) );
-$denied = Listing_Controller::check_list_access( null );
+$denied = Content_Page_Controller::check_list_access( null );
 modula_type_caps_test_assert( $denied instanceof WP_Error && 403 === $denied->data['status'], 'REST listing refuses a user who can edit neither type (403)' );
 modula_type_caps_test_reset( $album_caps );
-modula_type_caps_test_assert( true === Listing_Controller::check_list_access( null ), 'REST listing admits an album-only role' );
+modula_type_caps_test_assert( true === Content_Page_Controller::check_list_access( null ), 'REST listing admits an album-only role' );
 
 // Rows: the query asks only for types the user can edit.
 modula_type_caps_test_reset( $gallery_caps );
-$listing = Listing_Controller::get_listing( new Modula_Type_Caps_Test_Request( array() ) );
+$listing = Content_Page_Controller::get_listing( new Modula_Type_Caps_Test_Request( array() ) );
 modula_type_caps_test_assert( array( 'modula-gallery' ) === WP_Query::$last_args['post_type'], 'mixed listing for a gallery-only role queries galleries only' );
 modula_type_caps_test_assert( 4 === $listing['totals']['rows'], 'header totals for a gallery-only role count galleries only' );
 modula_type_caps_test_assert( 3 === $listing['statusCounts']['publish'] && 0 === $listing['statusCounts']['private'], 'status counts for a gallery-only role skip album statuses' );
 
 WP_Query::$last_args = null;
 
-$albums_only = Listing_Controller::get_listing( new Modula_Type_Caps_Test_Request( array( 'type' => 'album' ) ) );
-modula_type_caps_test_assert( null === WP_Query::$last_args && array() === $albums_only['rows'], 'album filter for a gallery-only role returns no rows without querying' );
+$albums_only = Content_Page_Controller::get_listing( new Modula_Type_Caps_Test_Request( array( 'type' => 'album' ) ) );
+// Only the Proofing tab count (galleries) may run.
+$queried_albums = null !== WP_Query::$last_args && in_array( 'modula-album', (array) WP_Query::$last_args['post_type'], true );
+modula_type_caps_test_assert( ! $queried_albums && array() === $albums_only['rows'], 'album filter for a gallery-only role returns no rows without querying albums' );
+modula_type_caps_test_assert( 0 === $albums_only['sectionCounts']['albums'] && 4 === $albums_only['sectionCounts']['galleries'], 'section counts for a gallery-only role count no albums' );
 
 modula_type_caps_test_reset( $album_caps );
-$listing = Listing_Controller::get_listing( new Modula_Type_Caps_Test_Request( array() ) );
+$listing = Content_Page_Controller::get_listing( new Modula_Type_Caps_Test_Request( array() ) );
 modula_type_caps_test_assert( array( 'modula-album' ) === WP_Query::$last_args['post_type'], 'mixed listing for an album-only role queries albums only' );
 modula_type_caps_test_assert( 6 === $listing['totals']['rows'] && 4 === $listing['statusCounts']['private'], 'totals and status counts for an album-only role count albums only' );
 
@@ -465,32 +482,32 @@ $GLOBALS['modula_type_caps_test']['transients']['modula_v2_listing_totals'] = ar
 	'rows'  => 50,
 	'items' => 9,
 );
-$listing = Listing_Controller::get_listing( new Modula_Type_Caps_Test_Request( array() ) );
+$listing = Content_Page_Controller::get_listing( new Modula_Type_Caps_Test_Request( array() ) );
 modula_type_caps_test_assert( array( 'modula-gallery', 'modula-album' ) === WP_Query::$last_args['post_type'], 'mixed listing for a role with both caps queries both types' );
 modula_type_caps_test_assert( 10 === $listing['totals']['rows'], 'a flat totals cache from before per-type caching is rebuilt' );
 
 // Admin entry points.
 modula_type_caps_test_reset( $album_caps );
-Gallery_Listing_Admin::register_menu();
+Content_Page_Admin::register_menu();
 modula_type_caps_test_assert( 'edit_albums' === $GLOBALS['modula_type_caps_test']['submenu_cap'], 'listing submenu opens for an album-only role on edit_albums' );
 modula_type_caps_test_reset( array( 'edit_posts' ) );
-Gallery_Listing_Admin::register_menu();
+Content_Page_Admin::register_menu();
 modula_type_caps_test_assert( 'edit_galleries' === $GLOBALS['modula_type_caps_test']['submenu_cap'], 'listing submenu stays closed on edit_galleries for a user with neither type' );
 
 modula_type_caps_test_reset( $album_caps );
 $_GET = array( 'post_type' => 'modula-album' );
-$halt = modula_type_caps_test_halt( array( Gallery_Listing_Admin::class, 'redirect_cpt_list' ) );
+$halt = modula_type_caps_test_halt( array( Content_Page_Admin::class, 'redirect_cpt_list' ) );
 modula_type_caps_test_assert( $halt && 'redirect' === $halt->getMessage(), 'album CPT list redirects an album-only role to the listing' );
 $_GET = array( 'post_type' => 'modula-gallery' );
-modula_type_caps_test_assert( null === modula_type_caps_test_halt( array( Gallery_Listing_Admin::class, 'redirect_cpt_list' ) ), 'gallery CPT list does not redirect an album-only role' );
+modula_type_caps_test_assert( null === modula_type_caps_test_halt( array( Content_Page_Admin::class, 'redirect_cpt_list' ) ), 'gallery CPT list does not redirect an album-only role' );
 $_GET = array();
 
 ob_start();
-$halt      = modula_type_caps_test_halt( array( Gallery_Listing_Admin::class, 'render_page' ) );
+$halt      = modula_type_caps_test_halt( array( Content_Page_Admin::class, 'render_page' ) );
 $page_html = ob_get_clean();
 modula_type_caps_test_assert( null === $halt && false !== strpos( $page_html, 'modula-gallery-listing-root' ), 'listing page renders for an album-only role' );
 modula_type_caps_test_reset( array( 'edit_posts' ) );
-$halt = modula_type_caps_test_halt( array( Gallery_Listing_Admin::class, 'render_page' ) );
+$halt = modula_type_caps_test_halt( array( Content_Page_Admin::class, 'render_page' ) );
 modula_type_caps_test_assert( $halt && 'die' === $halt->getMessage(), 'listing page dies for a user who can edit neither type' );
 
 // Duplicator: status and author follow the source type's caps.

@@ -2,6 +2,12 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { observeLayout, readLayout } = require('./layout-observer.cjs');
+const { chooseMenuSelectOption, menuSelect } = require('./menu-select.cjs');
+const {
+	openPanelAccordion,
+	openSettingsSection,
+	settingSwitch,
+} = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -48,21 +54,20 @@ async function save(page, action, accepts) {
 	await saved;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 }
 
-async function chooseLayout(page, current, next, type) {
-	await page.getByRole('button', { name: current, exact: true }).click();
+async function chooseLayout(page, next, type) {
 	await save(
 		page,
-		() => page.getByRole('option', { name: next, exact: true }).click(),
+		() => chooseMenuSelectOption(page, 'Type', next),
 		(settings) => settings.general.type === type
 	);
 }
 
 async function withParallax(page, evidence, check) {
 	await page.goto(gallery.editor);
-	await chooseLayout(page, 'Masonry', 'Parallax', 'parallax-masonry');
+	await chooseLayout(page, 'Parallax', 'parallax-masonry');
 	try {
 		await expect(
 			page.locator('main .modula-parallax-masonry')
@@ -71,9 +76,9 @@ async function withParallax(page, evidence, check) {
 			page.locator('main .modula-parallax-masonry-item')
 		).toHaveCount(6);
 		await page.reload();
-		await expect(
-			page.getByRole('button', { name: 'Parallax', exact: true })
-		).toBeVisible();
+		await expect(menuSelect(page, 'Type')).toHaveAccessibleName(
+			'Type: Parallax'
+		);
 		await expect(
 			page.locator('main .modula-parallax-masonry')
 		).toBeVisible();
@@ -81,7 +86,7 @@ async function withParallax(page, evidence, check) {
 		await check();
 	} finally {
 		await page.goto(gallery.editor);
-		await chooseLayout(page, 'Parallax', 'Masonry', 'grid');
+		await chooseLayout(page, 'Masonry', 'grid');
 	}
 }
 
@@ -194,17 +199,11 @@ async function lightboxJourney(page) {
 
 async function setLazy(page, enabled) {
 	await page.goto(gallery.editor);
-	await page
-		.getByRole('button', { name: 'Open Advanced settings', exact: true })
-		.click();
-	await page
-		.getByRole('button', { name: 'Performance', exact: true })
-		.click();
-	const control = page
-		.getByRole('region', { name: 'Performance', exact: true })
-		.locator('.modula-settings-editor__field-row')
-		.filter({ hasText: 'Load images as people scroll' })
-		.getByRole('switch');
+	const panel = await openSettingsSection(page, 'Layout');
+	const control = settingSwitch(
+		await openPanelAccordion(panel, 'Speed Up'),
+		'Load images as people scroll'
+	);
 	if ((await control.isChecked()) !== enabled) {
 		await save(
 			page,
@@ -216,14 +215,10 @@ async function setLazy(page, enabled) {
 
 async function setShuffle(page, enabled) {
 	await page.goto(gallery.editor);
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
-	const control = page
-		.getByRole('region', { name: 'Gallery layout', exact: true })
-		.locator('.modula-settings-editor__field-row')
-		.filter({ hasText: 'Different order on every visit' })
-		.getByRole('switch');
+	const control = settingSwitch(
+		await openSettingsSection(page, 'Layout'),
+		'Randomize images'
+	);
 	if ((await control.isChecked()) !== enabled) {
 		await save(
 			page,

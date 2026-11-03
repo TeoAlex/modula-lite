@@ -2,7 +2,7 @@
 
 *Structure and image sizing*
 
-Control gallery structure, spacing, captions, and responsive behavior.
+Control gallery structure, spacing, captions, responsive behavior, speed, and presets.
 
 ---
 
@@ -10,7 +10,7 @@ Control gallery structure, spacing, captions, and responsive behavior.
 
 Pick the overall layout for this gallery. The options below change depending on what you select here.
 
-### How the gallery is arranged
+### Type
 
 Chooses the overall layout style — masonry grid, uniform tiles, slider, story, video player, and more.
 
@@ -19,41 +19,41 @@ Chooses the overall layout style — masonry grid, uniform tiles, slider, story,
 - **Masonry** — Images flow into columns with natural heights, like Pinterest.
 - **Uniform grid** — Every tile is the same shape — images fill each cell (may crop).
 - **Fit grid** — Equal tiles like uniform grid; each photo is shown in full inside its cell.
-- **Creative gallery** — Mixed tile sizes for a magazine-style layout.
+- **Creative** — Mixed tile sizes for a magazine-style layout.
 - **Custom grid** — Fixed tile size; you can fine-tune scale in the editor preview.
 - **Polaroid** — Photos styled as Polaroid prints with optional tilt.
 - **Slider** — Horizontal carousel. Requires the Slider add-on.
-- **Video** — Video player with playlist. Requires the Video add-on.
-- **BnB** — Airbnb-style “show all photos” layout. Requires Modula Pro.
+- **Showcase** — Portfolio-style horizontal strip: natural aspect ratios, center photo grows, peeks on both sides. Requires Modula Pro.
+- **Template** — Handcrafted editorial layouts with fixed slots. Choose a preset — no grid tuning required.
+- **Freeform** — Position and resize the whole gallery on a fine grid, with intentional overlap. Requires Modula Pro.
+- **Video gallery** — Video player with playlist. Requires the Video add-on.
+- **BnB (hero + grid)** — Airbnb-style “show all photos” layout. Requires Modula Pro.
 - **Justified grid** — Rows share the same height; images crop to fit neatly.
-- **Parallax masonry** — Masonry with a scrolling parallax effect. Requires Modula Pro.
+- **Parallax** — Masonry with a scrolling parallax effect. Requires Modula Pro.
 - **Story** — Fullscreen vertical stories. Requires Modula Pro.
 
 ---
 
-## Gallery layout
+## Template layout
 
-Columns, spacing, image sizes, and layout-specific options for grid-style galleries. When Gallery type is **Video**, Max height sits here next to width.
+Handcrafted editorial layouts. Only the first images that fit the template are shown; extra images are hidden on the front end.
 
-*Hidden when Gallery type is **Slider** or **Story**.*
+**Options:**
 
-### How wide the gallery is
+- **Split Stack** — Use **Split Stack**.
+- **Asymmetric Trio** — Use **Asymmetric Trio**.
+- **Offset Duo** — Use **Offset Duo**.
+- **Minimal Feature** — Use **Minimal Feature**.
+- **Editorial Hero** — Use **Editorial Hero**.
+- **Magazine Spread** — Use **Magazine Spread**.
+- **Lookbook Ladder** — Use **Lookbook Ladder**.
+- **Corner Collage** — Use **Corner Collage**.
+- **Portfolio Statement** — Use **Portfolio Statement**.
+- **Editorial Cluster** — Use **Editorial Cluster**.
 
-How wide the gallery is on the page. Common values are 100% (full width of the content area) or a fixed width such as 1200px.
+---
 
-### Max height
-
-Caps the height of the player and playlist together. Use **vh** (viewport height) or **px**, for example `100vh` or `800px`. Default is `100vh`. With the playlist below, the player shrinks so the thumbs stay in view.
-
-Only when Gallery type is **Video**. Edited here next to width (not on the Video hub).
-
-### Heights by breakpoint
-
-Packery canvas height for creative-gallery (and polaroid when Uniform size is off): desktop, tablet, and mobile. Values of 0 fall back to 800px. Not used when polaroid Uniform size is on.
-
-Enter three values: **desktop**, then **tablet**, then **mobile**.
-
-### Columns
+## Columns
 
 How many columns of images appear side by side.
 
@@ -72,21 +72,9 @@ How many columns of images appear side by side.
 - **11 columns** — Uses 11 columns.
 - **12 columns** — Uses 12 columns.
 
-### Uniform size
+---
 
-Use equal portrait slots in a simple grid instead of variable packery tiles (same print size for every image).
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Uniform columns
-
-Prints per row on desktop when Uniform size is on. On tablet/mobile, Responsive columns are used when Responsive is enabled. Use 0 for Auto (fits by container width) on desktop.
-
-**Range:** from 0 to 12.
-
-### Shape of each image
+## Shape of each image
 
 Shape of each image tile — square, portrait, landscape, or a custom ratio.
 
@@ -97,11 +85,23 @@ Shape of each image tile — square, portrait, landscape, or a custom ratio.
 - **Landscape** — Use **Landscape**.
 - **Custom** — Use **Custom**.
 
-### Custom tile ratio
+---
+
+## Custom tile ratio
 
 Two integers from 1 to 20 (ratio width : height).
 
-### Image alignment
+---
+
+## Row height
+
+Target height of each row in Justified grid, in pixels.
+
+**Range:** from 150 to 350.
+
+---
+
+## Image alignment
 
 Positions the full photo within the letterboxed cell.
 
@@ -113,13 +113,9 @@ Positions the full photo within the letterboxed cell.
 - **Left** — Use **Left**.
 - **Right** — Use **Right**.
 
-### Row height
+---
 
-Target height of each row in Justified grid, in pixels.
-
-**Range:** from 150 to 350.
-
-### Last row
+## Last row
 
 How to align the last row when it is not full.
 
@@ -130,41 +126,85 @@ How to align the last row when it is not full.
 - **Center** — Use **Center**.
 - **Right align** — Use **Right align**.
 
-### Desktop
+---
+
+## Desktop
 
 Space between images on desktop screens, in pixels.
 
 **Range:** from 0 to 100.
 
-### Tablet
+---
+
+## Tablet
 
 Space between images on tablet screens, in pixels.
 
 **Range:** from 0 to 100.
 
-### Mobile
+---
+
+## Mobile
 
 Space between images on phones, in pixels.
 
 **Range:** from 0 to 100.
 
-### Size of the files loaded
+---
 
-Which WordPress image size is loaded for gallery thumbnails. Larger files look sharper but take longer to load.
+## Minimum height
 
-### Custom dimensions
+Packery canvas height for creative-gallery (and polaroid when Uniform size is off): desktop, tablet, and mobile. Values of 0 fall back to 800px. Not used when polaroid Uniform size is on.
 
-Controls polaroid packery tile splits and how strongly prints tilt and scatter (0 = aligned, no tilt).
+Enter three values: **desktop**, then **tablet**, then **mobile**.
 
-### Crop to image size
+---
 
-Crop when using a registered size vs custom gridImageSize + gridImageDimensions (see classic Gallery Images Size flow).
+## Randomness
+
+Adds variety to tile sizes in Creative gallery. Higher values mean more uneven splits; 0 keeps a strict half-and-half look.
+
+**Range:** from 0 to 100.
+
+---
+
+## Randomness factor
+
+Controls packery-style tile splits plus tilt and scatter strength for polaroid prints (0 = no variation).
+
+**Range:** from 0 to 100.
+
+---
+
+## Tilt ratio
+
+Each print tilts left or right up to this amount (stable per image, not random on every refresh).
+
+**Range:** from 0 to 14.
+
+---
+
+## Same size for each
+
+Use equal portrait slots in a simple grid instead of variable packery tiles (same print size for every image).
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-### Enable overlay
+---
+
+## Prints
+
+### Prints per row
+
+Prints per row on desktop when Uniform size is on. On tablet/mobile, Responsive columns are used when Responsive is enabled. Use 0 for Auto (fits by container width) on desktop.
+
+**Range:** from 0 to 12.
+
+---
+
+## Dim images with overlay
 
 Show a dimmed overlay on top of parallax masonry columns.
 
@@ -172,15 +212,17 @@ Show a dimmed overlay on top of parallax masonry columns.
 
 **Off:** This feature is hidden or inactive.
 
-### Overlay background
+---
+
+## Overlay
+
+### Dim color
 
 CSS color or gradient used by the parallax overlay.
 
-### Overlay caption
+---
 
-Optional center caption shown above the parallax masonry overlay.
-
-### Parallax motion
+## Scroll effect
 
 Controls drift intensity and speed profile for parallax columns.
 
@@ -190,155 +232,17 @@ Controls drift intensity and speed profile for parallax columns.
 - **Balanced** — Use **Balanced**.
 - **Dynamic** — Use **Dynamic**.
 
-### Randomness
+---
 
-Adds variety to tile sizes in Creative gallery. Higher values mean more uneven splits; 0 keeps a strict half-and-half look.
+## Visible at once
 
-**Range:** from 0 to 100.
+How many slides are visible at once on desktop.
 
-### Organic variation
-
-Controls packery-style tile splits plus tilt and scatter strength for polaroid prints (0 = no variation).
-
-**Range:** from 0 to 100.
-
-### Max tilt (degrees)
-
-Each print tilts left or right up to this amount (stable per image, not random on every refresh).
-
-**Range:** from 0 to 14.
-
-### Scatter (pixels)
-
-Small horizontal and vertical nudge so tiles feel less grid-like.
-
-**Range:** from 0 to 28.
-
-### Show pushpin
-
-Decorative pin at the top of each print.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Border (px)
-
-White margin around the photo (sides and top).
-
-**Range:** from 4 to 28.
-
-### Bottom strip (px)
-
-Extra white area under the image (classic Polaroid “chin”).
-
-**Range:** from 12 to 80.
-
-### Different order on every visit
-
-Shows images in a random order every time someone loads the page.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
+**Range:** from 1 to 12.
 
 ---
 
-## Slider
-
-Carousel settings when Gallery type is Slider.
-
-*Only when Gallery type is **Slider**.*
-
-### Slide click behavior
-
-Opening an image can launch the lightbox instead of only leaving it in the slider.
-
-### Slider image size
-
-WordPress size used for the slide image file (quality). The slider still spans the gallery width — pick Large or Full for full-width carousels. Thumbnail is only suitable for small previews; Custom sets a display box below.
-
-### Width and height
-
-Used when Slider image size is Custom. “Crop to dimensions” controls hard crop vs preserving aspect ratio.
-
-### Crop to dimensions
-
-When on, images are cropped to the exact width and height. When off, proportions are preserved within that box.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Adaptive height
-
-Slider height grows or shrinks with the current slide.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Thumbnail strip
-
-Show a synced strip of thumbnails with the main slider.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Thumbnail image size
-
-Size of thumbnails in the strip. Choose Custom to set width and height below.
-
-### Width and height
-
-Used when Thumbnail image size is Custom. “Crop to dimensions” applies to the thumbnail strip.
-
-### Crop thumbnails to dimensions
-
-When on, thumbnails are cropped to the exact width and height above.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Visible thumbnails
-
-How many thumbnails show at once (0 uses default).
-
-**Range:** from 0 to 20.
-
-### Thumbnail gutter
-
-Gap between thumbnails in the navigation strip.
-
-**Range:** from 0 to 50.
-
-### Thumbnail border color
-
-Border color around thumbnails in the synced navigation strip.
-
-### Autoplay
-
-Advances slides automatically without a click.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Pause on hover
-
-Pauses autoplay while the pointer is over the carousel.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Autoplay interval (ms)
-
-Delay between autoplay steps in milliseconds.
-
-### Prev/next arrows
+## Show arrows
 
 Shows previous and next arrows on the carousel.
 
@@ -346,7 +250,11 @@ Shows previous and next arrows on the carousel.
 
 **Off:** This feature is hidden or inactive.
 
-### Arrows inside slide
+---
+
+## Arrows
+
+### Arrows over the image
 
 Places arrows over the slide instead of outside the track.
 
@@ -354,106 +262,81 @@ Places arrows over the slide instead of outside the track.
 
 **Off:** This feature is hidden or inactive.
 
-### Dot navigation
+---
 
-Shows dot indicators for the current slide.
+## Show page dots
 
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Drag to slide
-
-Lets visitors drag the track to move slides on pointer devices.
+Shows page dots under the slider so visitors can jump to a slide.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
-
-### Center mode
-
-Keeps the active slide centered with peers visible at the sides (Slick-style layout).
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Center padding
-
-Space on each side of the centered slide when center mode is on.
-
-### Fade transition
-
-Crossfades between slides instead of sliding horizontally.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Infinite loop
-
-Loops from last slide back to first seamlessly.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Slides to show
-
-How many slides are visible at once on desktop.
-
-**Range:** from 1 to 12.
-
-### Slides to scroll
-
-How many slides move when navigating one step.
-
-**Range:** from 1 to 12.
-
-### Animation speed (ms)
-
-Duration of the transition between slides in milliseconds.
-
-**Range:** from 150 to 350.
-
-### Right-to-left
-
-Reverses slide order and controls for right-to-left languages.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### First slide index
-
-### Show title/caption on slide
-
-Shows title or caption over the active slide when available.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Content position
-
-Where the title and caption sit on each slide (inside or outside the image).
-
-**Options:**
-
-- **Top Outside** — Use **Top Outside**.
-- **Top Inside** — Use **Top Inside**.
-- **Bottom Outside** — Use **Bottom Outside**.
-- **Bottom Inside** — Use **Bottom Inside**.
 
 ---
 
-## Story
+## Autoplay
 
-Options for the fullscreen Story layout (similar to social media stories).
+Advances slides automatically without a click.
 
-*Only when Gallery type is **Story**.*
+**On:** Visitors see or can use this feature.
 
-### Infinite loop
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Autoplay
+
+### Pause when hovering
+
+Pauses autoplay while the pointer is over the slider.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Time between slides
+
+Delay between autoplay steps in milliseconds.
+
+**Range:** from 1000 to 15000.
+
+---
+
+## Show thumbnails
+
+Show a synced strip of thumbnails with the main slider.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Thumbnails
+
+### Thumbnail file size
+
+Size of thumbnails in the strip. Choose Custom to set width and height below.
+
+### Visible thumbnails
+
+How many thumbnails show at once (0 uses default).
+
+**Range:** from 0 to 20.
+
+### Space between thumbnails
+
+Space between thumbnails in the strip.
+
+**Range:** from 0 to 50.
+
+### Border color
+
+Color of the border around each thumbnail.
+
+---
+
+## Loop stories
 
 After the last story, playback continues from the first — like Instagram stories.
 
@@ -463,7 +346,503 @@ After the last story, playback continues from the first — like Instagram stori
 
 ---
 
-## Split into pages
+## How many photos show at once
+
+Photos across the gallery width, centre photo included. 3 and 5 show that many whole photos. 2 and 4 show one whole photo fewer plus half a photo at each edge (4 = 3 whole + 2 halves). Phones with Simplify on phones show one.
+
+**Range:** from 2 to 5.
+
+---
+
+## Arrow placement
+
+**Options:**
+
+- **Bottom right** — Use **Bottom right**.
+- **Bottom left** — Use **Bottom left**.
+- **Left and right sides** — Use **Left and right sides**.
+
+---
+
+## Autoplay
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Autoplay
+
+### Autoplay interval
+
+Milliseconds between advances when autoplay is on.
+
+**Range:** from 1500 to 15000.
+
+---
+
+## Gallery width
+
+How wide the gallery is on the page. Common values are 100% (full width of the content area) or a fixed width such as 1200px.
+
+---
+
+## Image file size
+
+Which WordPress image size is loaded for gallery thumbnails. Larger files look sharper but take longer to load.
+
+---
+
+## Custom dimensions
+
+Controls polaroid packery tile splits and how strongly prints tilt and scatter (0 = aligned, no tilt).
+
+---
+
+## Crop images to fit
+
+Crop when using a registered size vs custom gridImageSize + gridImageDimensions (see classic Gallery Images Size flow).
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## How far prints shift
+
+Small horizontal and vertical nudge so tiles feel less grid-like.
+
+**Range:** from 0 to 28.
+
+---
+
+## Show pin
+
+Decorative pin at the top of each print.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## White frame around the photo
+
+White margin around the photo (sides and top).
+
+**Range:** from 4 to 28.
+
+---
+
+## Space under the photo
+
+Extra white area under the image (classic Polaroid “chin”).
+
+**Range:** from 12 to 80.
+
+---
+
+## Caption on the overlay
+
+Optional center caption shown above the parallax masonry overlay.
+
+---
+
+## Image file size
+
+WordPress size used for the slide image file (quality). The slider still spans the gallery width — pick Large or Full for full-width carousels. Thumbnail is only suitable for small previews; Custom sets a display box below.
+
+---
+
+## Width and height
+
+Used when Slider image size is Custom. “Crop to dimensions” controls hard crop vs preserving aspect ratio.
+
+---
+
+## Crop images to fit
+
+When on, images are cropped to the exact width and height. When off, proportions are preserved within that box.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Height follows slide
+
+Slider height grows or shrinks with the current slide.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Advance by
+
+How many slides move when navigating one step.
+
+**Range:** from 1 to 12.
+
+---
+
+## Peek side slides
+
+Keeps the active slide centered so neighbours peek in from the sides.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Peek
+
+### Side peek size
+
+How much of the neighbouring slides shows when peeking is on.
+
+---
+
+## Fade between slides
+
+Fades from one slide to the next instead of sliding sideways.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Loop endlessly
+
+After the last slide, continues from the first.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## How fast slides change
+
+How quickly the slider moves between slides, in milliseconds.
+
+**Range:** from 150 to 350.
+
+---
+
+## Right-to-left
+
+Reverses slide order and controls for right-to-left languages.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Start on slide
+
+---
+
+## Drag to move
+
+Lets visitors drag the track to move slides.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Space between photos
+
+White space between photos, in pixels. Lower values pull photos closer together.
+
+**Range:** from 0 to 160.
+
+---
+
+## How much the center photo grows
+
+Scale of the active (center) photo compared with its neighbors.
+
+**Range:** from 1.1 to 1.75.
+
+---
+
+## Simplify on phones
+
+On small screens, focus one photo with light peeks and skip the large center scale.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Style
+
+Borders, shadows, rounded corners, and optional custom CSS.
+
+### Rounded corners
+
+Applies evenly to all four corners of each tile.
+
+**Range:** from 0 to 100.
+
+### Border thickness
+
+Width of the frame around each tile.
+
+**Range:** from 0 to 10.
+
+### Border color
+
+### Shadow size
+
+How far the shadow spreads under each tile.
+
+**Range:** from 0 to 20.
+
+### Shadow color
+
+---
+
+## Responsive
+
+How many columns (or slides) show on tablets and phones.
+
+Uses different column or slide counts on tablets and phones. For Polaroid with Uniform size on, tablet/mobile columns come from this panel; desktop uses Uniform columns.
+
+**On:** Tablet and mobile column counts below are applied.
+
+**Off:** The desktop layout is used at all screen sizes.
+
+### Tablet
+
+Number of columns on tablet-sized screens.
+
+**Range:** from 1 to 6.
+
+### Mobile
+
+Number of columns on phones.
+
+**Range:** from 1 to 6.
+
+### Treat as a tablet under
+
+Screens narrower than this width (in pixels) use tablet layout. A typical tablet breakpoint is about 1024.
+
+**Range:** from 768 to 1400.
+
+### Treat as a phone under
+
+Screens narrower than this width (in pixels) use phone layout. A typical phone breakpoint is about 600.
+
+**Range:** from 320 to 900.
+
+### Visible at once
+
+How many slides are visible at once on tablets.
+
+**Range:** from 1 to 6.
+
+### Advance by
+
+How many slides move per step on tablets.
+
+**Range:** from 1 to 6.
+
+### Visible at once
+
+How many slides are visible at once on phones.
+
+**Range:** from 1 to 6.
+
+### Advance by
+
+How many slides move per step on phones.
+
+**Range:** from 1 to 6.
+
+---
+
+## On phones and tablets
+
+---
+
+## Captions
+
+### Where it sits
+
+Inside the image, the caption sits on top of the photo. Below, it sits under it.
+
+**Options:**
+
+- **On the image** — Use **On the image**.
+- **Under the image** — Use **Under the image**.
+
+### Show gallery title
+
+Shows the gallery’s own title above or within the gallery block.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Gallery title tag
+
+**Options:**
+
+- **Paragraph** — Use **Paragraph**.
+- **Heading 1** — Use **Heading 1**.
+- **Heading 2** — Use **Heading 2**.
+- **Heading 3** — Use **Heading 3**.
+- **Heading 4** — Use **Heading 4**.
+- **Heading 5** — Use **Heading 5**.
+- **Heading 6** — Use **Heading 6**.
+
+### Show title and caption
+
+Shows title or caption on the active slide when available.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Show image title
+
+Shows the image title in the gallery when one is set in the media library.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Color
+
+Color for title text in the overlay.
+
+### Desktop
+
+**Range:** from 8 to 72.
+
+### Mobile
+
+**Range:** from 8 to 48.
+
+### Boldness
+
+**Options:**
+
+- **Inherit from theme** — Follow your global Modula setting.
+- **Light (300)** — Use **Light (300)**.
+- **Regular (400)** — Use **Regular (400)**.
+- **Bold (700)** — Use **Bold (700)**.
+
+### Show image caption
+
+Shows the image caption in the gallery when one is set in the media library.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Color
+
+Color for caption text over the image or overlay region.
+
+### Desktop
+
+**Range:** from 8 to 72.
+
+### Mobile
+
+**Range:** from 8 to 48.
+
+### Boldness
+
+**Options:**
+
+- **Inherit from theme** — Use **Inherit from theme**.
+- **Light (300)** — Use **Light (300)**.
+- **Regular (400)** — Use **Regular (400)**.
+- **Bold (700)** — Use **Bold (700)**.
+
+### Caption placement
+
+Where the title and caption sit on each slide.
+
+**Options:**
+
+- **Above the slide** — Use **Above the slide**.
+- **Top of the slide** — Use **Top of the slide**.
+- **Below the slide** — Use **Below the slide**.
+- **Bottom of the slide** — Use **Bottom of the slide**.
+
+### Bubble on small images
+
+When thumbnails are too small, show title and caption in a popover (hover on desktop, long-press on mobile) instead of crowding the image.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### When smaller than
+
+Tiles shorter than this size (shortest side, in pixels) use the caption popover. Lower the value to keep inline captions on denser grids.
+
+**Range:** from 80 to 480.
+
+### Text alignment
+
+Horizontal alignment for title and caption when they are shown below the image.
+
+**Options:**
+
+- **Left** — Use **Left**.
+- **Center** — Use **Center**.
+- **Right** — Use **Right**.
+
+### Space under the image
+
+Gap in pixels between the image and the text block below it.
+
+**Range:** from 0 to 48.
+
+### Padding around text
+
+Padding around the title and caption text when they are shown below the image.
+
+**Range:** from 0 to 48.
+
+---
+
+## Randomize images
+
+Shows images in a random order every time someone loads the page.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Pagination
+
+Split large galleries into pages, or load more images as visitors scroll.
+
+*Hidden for Slider, Story, Parallax masonry, and Video galleries.*
+
+Part of a premium plan or add-on.
 
 Splits the gallery into pages instead of showing every image at once.
 
@@ -497,7 +876,7 @@ Loads the next page automatically when the visitor scrolls down. Not available f
 
 **Off:** This feature is hidden or inactive.
 
-### Load more
+### Show a Load more button
 
 Part of a premium plan or add-on.
 
@@ -507,7 +886,7 @@ Shows a Load more button to reveal the next set of images.
 
 **Off:** This feature is hidden or inactive.
 
-### Page links shown
+### How many page links to show
 
 Part of a premium plan or add-on.
 
@@ -519,15 +898,11 @@ How wide the numbered page window is (more links → more page numbers around th
 
 Part of a premium plan or add-on.
 
-Color for inactive pagination controls.
-
 ### Active
 
 Part of a premium plan or add-on.
 
-Highlight color for the current page in numbered pagination.
-
-### Where controls sit
+### Controls position
 
 Part of a premium plan or add-on.
 
@@ -541,72 +916,11 @@ Where pagination controls appear relative to the gallery.
 
 ---
 
-## Captions & titles
+## General
 
-Control titles and captions on images and the gallery heading.
+### Alignment
 
-### Show gallery title
-
-Shows the gallery’s own title above or within the gallery block.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Gallery title markup
-
-**Options:**
-
-- **Paragraph** — Use **Paragraph**.
-- **Heading 1** — Use **Heading 1**.
-- **Heading 2** — Use **Heading 2**.
-- **Heading 3** — Use **Heading 3**.
-- **Heading 4** — Use **Heading 4**.
-- **Heading 5** — Use **Heading 5**.
-- **Heading 6** — Use **Heading 6**.
-
-### Show image title
-
-Shows the image title in the gallery when one is set in the media library.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Show image caption
-
-Shows the image caption in the gallery when one is set in the media library.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Caption position
-
-Inside the image, the caption sits on top of the photo. Below, it sits under it.
-
-**Options:**
-
-- **Inside image** — Use **Inside image**.
-- **Below image** — Use **Below image**.
-
-### Show the caption in a bubble when the image is small
-
-When thumbnails are too small, show title and caption in a popover (hover on desktop, long-press on mobile) instead of crowding the image.
-
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Popover below tile size (px)
-
-Tiles shorter than this size (shortest side, in pixels) use the caption popover. Lower the value to keep inline captions on denser grids.
-
-**Range:** from 80 to 480.
-
-### Text alignment
-
-Horizontal alignment for title and caption when they are shown below the image.
+Where the gallery sits when it is narrower than the content area: Left, Center, or Right. Gutenberg or shortcode alignment overrides this when set.
 
 **Options:**
 
@@ -614,59 +928,33 @@ Horizontal alignment for title and caption when they are shown below the image.
 - **Center** — Use **Center**.
 - **Right** — Use **Right**.
 
-### Spacing below image (px)
+### Max height
 
-Gap in pixels between the image and the text block below it.
+Caps player and playlist height together. Prefer vh for viewport fit, or px for a fixed cap. With playlist below, the player shrinks so thumbs stay visible. Edited under Layout → Gallery layout when Gallery type is **Video** (not on the Video hub).
 
-**Range:** from 0 to 48.
+### What happens when a slide is clicked
 
-### Text block padding (px)
+Opening a slide can launch the lightbox instead of staying in the slider.
 
-Padding around the title and caption text when they are shown below the image.
-
-**Range:** from 0 to 48.
-
-### Color
-
-Color for title text in the overlay.
-
-### Desktop
-
-**Range:** from 8 to 72.
-
-### Mobile
-
-**Range:** from 8 to 48.
-
-### Boldness
+### When a photo is clicked
 
 **Options:**
 
-- **Inherit from theme** — Follow your global Modula setting.
-- **Light (300)** — Use **Light (300)**.
-- **Regular (400)** — Use **Regular (400)**.
-- **Bold (700)** — Use **Bold (700)**.
+- **Open its link** — Use **Open its link**.
+- **Open lightbox** — Use **Open lightbox**.
+- **Do nothing** — Use **Do nothing**.
 
-### Color
+### Width and height
 
-Color for caption text over the image or overlay region.
+Used when Thumbnail image size is Custom. “Crop to dimensions” applies to the thumbnail strip.
 
-### Desktop
+### Crop thumbnails to fit
 
-**Range:** from 8 to 72.
+When on, thumbnails are cropped to the exact width and height above.
 
-### Mobile
+**On:** Visitors see or can use this feature.
 
-**Range:** from 8 to 48.
-
-### Boldness
-
-**Options:**
-
-- **Inherit from theme** — Use **Inherit from theme**.
-- **Light (300)** — Use **Light (300)**.
-- **Regular (400)** — Use **Regular (400)**.
-- **Bold (700)** — Use **Bold (700)**.
+**Off:** This feature is hidden or inactive.
 
 ### Copy caption on double-tap
 
@@ -676,100 +964,80 @@ When the lightbox shows the image caption, visitors on phones and tablets can co
 
 **Off:** This feature is hidden or inactive.
 
----
+### Let the theme style pagination and filters
 
-## Captions & titles
+When on, Modula skips its own button/select skins so the active theme can style pagination and filter-bar controls. Your pagination and filter colors still apply.
 
-Control titles and captions on images and the gallery heading.
+**On:** Visitors see or can use this feature.
 
----
-
-## Style
-
-Borders, shadows, rounded corners, and optional custom CSS.
-
-### Border width
-
-Thickness of the border around each tile.
-
-**Range:** from 0 to 10.
-
-### Corner radius
-
-Corner rounding for gallery tiles.
-
-**Range:** from 0 to 100.
-
-### Border color
-
-Color of the frame around each tile.
-
-### Shadow size
-
-How far the shadow spreads; larger values feel more lifted.
-
-**Range:** from 0 to 20.
-
-### Shadow color
-
-Color of the drop shadow under tiles.
-
-### Custom CSS
-
-Optional CSS scoped to this gallery wrapper (advanced).
+**Off:** This feature is hidden or inactive.
 
 ---
 
-## Adapt to screen size
+## Speed Up
 
-Uses different column or slide counts on tablets and phones. For Polaroid with Uniform size on, tablet/mobile columns come from this panel; desktop uses Uniform columns.
+### Loading
 
-**On:** Tablet and mobile column counts below are applied.
+### Load images as people scroll
 
-**Off:** The desktop layout is used at all screen sizes.
+Loads each image only when the visitor scrolls near it, so the page opens faster.
 
-### Columns (mobile)
+**On:** Visitors see or can use this feature.
 
-Number of columns (or slides) on phones.
+**Off:** This feature is hidden or inactive.
 
-**Range:** from 1 to 6.
+### Files
 
-### Columns (tablet)
+Requires the **Modula Speed add-on**.
 
-Number of columns (or slides) on tablet-sized screens.
+### Use smaller modern image files
 
-**Range:** from 1 to 6.
+Requires the **Modula Speed add-on**.
 
-### Slides to show (tablet)
+Turns Modula Speed optimization on or off for this gallery. When enabled, images can be resized and compressed automatically.
 
-How many slides show at once on tablets.
+**Options:**
 
-**Range:** from 1 to 6.
+- **Site default** — Follow your global Modula setting.
+- **On** — Turned on for this gallery.
+- **Off** — Turned off for this gallery.
 
-### Slides to scroll (tablet)
+### Thumbnail compression
 
-How many slides move per navigation step on tablets.
+Requires the **Modula Speed add-on**.
 
-**Range:** from 1 to 6.
+How much Modula compresses the small images in the gallery grid. Smaller files load faster.
 
-### Slides to show (mobile)
+**Options:**
 
-How many slides are visible at once on phones.
+- **Site default** — Follow your global Modula setting.
+- **Lossless** — Smaller files with no visible quality loss.
+- **Lossy** — Balanced compression — good for most galleries.
+- **Glossy** — Smallest files; best when speed matters more than fine detail.
+- **Off** — No extra compression on grid thumbnails.
 
-**Range:** from 1 to 6.
+### Lightbox compression
 
-### Slides to scroll (mobile)
+Requires the **Modula Speed add-on**.
 
-How many slides move per navigation step on phones.
+How much Modula compresses the large images shown in the lightbox. You can use higher quality here than for thumbnails.
 
-**Range:** from 1 to 6.
+**Options:**
+
+- **Site default** — Follow your global Modula setting.
+- **Lossless** — Smaller files with no visible quality loss.
+- **Lossy** — Balanced compression for faster loading.
+- **Glossy** — Strongest compression; smallest file size.
+- **Off** — No extra compression on lightbox images.
+
+### Speedup global note
+
+Site-wide Speedup options live under Modula → Settings. There is no per-gallery cache rebuild here.
 
 ---
 
-## On phones and tablets
+## Presets
 
----
-
-## Settings
+Requires the **modula-defaults**.
 
 ---

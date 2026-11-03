@@ -1,8 +1,8 @@
 # Lightbox
 
-_Image viewing experience_
+*Image viewing experience*
 
-Control how images open and behave in the lightbox experience.
+Control how images open and behave in the lightbox, including EXIF and links to one photo.
 
 > **When you see this tab:** Hidden when Gallery type is **Slider**, **Story**, or **Video**.
 
@@ -12,7 +12,9 @@ Control how images open and behave in the lightbox experience.
 
 Choose what happens when someone clicks a gallery image.
 
-Per-image **Redirect to URL** (Link & display → Opens this address) skips the lightbox on that tile even when this gallery setting is Open in lightbox. An empty address follows the gallery setting (no dead click).
+### On click
+
+Per-image Redirect to URL skips the lightbox on that tile even when Open in lightbox is selected. An empty address follows the gallery setting.
 
 **Options:**
 
@@ -21,13 +23,9 @@ Per-image **Redirect to URL** (Link & display → Opens this address) skips the 
 - **Open in lightbox** — Opens the Modula lightbox viewer. If an image uses Redirect to URL (a custom address), clicking the tile goes to that URL instead of opening the lightbox.
 - **Lightbox, or link when set** — Opens the lightbox when an image has no custom URL. If an image has a custom URL, clicking the tile goes to that URL (like older Modula Pro).
 
-When click is **not** Open in lightbox or Lightbox, or link when set, Opening / Controls / Appearance stay hidden. An info callout explains that Go to URL links are set per photo with **Edit** on that image.
-
 ---
 
-## Behavior
-
-How the lightbox opens, closes, and responds to keyboard and mouse.
+## Lightbox
 
 ### Open lightbox on
 
@@ -35,54 +33,39 @@ Part of a premium plan or add-on.
 
 **Options:**
 
-- **Desktop and mobile** — Desktop and mobile.
+- **All devices** — Desktop and mobile.
 - **Desktop only** — Desktop only.
 - **Mobile only** — Phones and tablets only.
 
-### Double-click / double-tap to open
+### Loop images
 
 Part of a premium plan or add-on.
 
-On desktop, use a double-click to open the lightbox; on phones and tablets, use a double-tap. Helps prevent accidental opens.
+Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-### Loop slides
+### Prev and next arrows
 
-Part of a premium plan or add-on.
-
-After the last image, the lightbox continues from the first (and vice versa).
+Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-### Close when clicking the image
+### Background color
 
 Part of a premium plan or add-on.
 
-Closes the lightbox when clicking the image or the dark area around it. When off, clicking the image zooms instead.
+Solid color behind the image in the lightbox. Use transparency to control how much of the page shows through.
 
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Open and close animation
+### How one image becomes the next
 
 Part of a premium plan or add-on.
 
-**Options:**
-
-- **None** — Use **None**.
-- **Fade** — Use **Fade**.
-- **Zoom** — Use **Zoom**.
-- **Zoom in and out** — Use **Zoom in and out**.
-
-### Transition effect
-
-Part of a premium plan or add-on.
+How the lightbox moves from one image to the next.
 
 **Options:**
 
@@ -91,47 +74,171 @@ Part of a premium plan or add-on.
 - **Slide** — Use **Slide**.
 - **Classic** — Use **Classic**.
 
-### Show all images in lightbox
+### Show title
 
 Part of a premium plan or add-on.
 
-Include every gallery image in the lightbox even when pagination limits the grid.
+Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-### Background Color
+### Show caption
 
 Part of a premium plan or add-on.
 
-Solid color behind the image in the lightbox. Helps when photos do not fill the viewport.
-
-### Start lightbox in fullscreen
-
-Part of a premium plan or add-on.
-
-Starts the lightbox already in browser fullscreen. Requires the Fullscreen button (Lightbox → Toolbar → Toolbar options) to be enabled.
+Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
----
+### Position
 
-## Navigation
+Part of a premium plan or add-on.
 
-Arrows and thumbnail strip inside the lightbox.
+Applies when the lightbox shows the title, the caption, or both.
 
-### Prev/next arrows
+**Options:**
 
-Shows previous/next arrows to move between images.
+- **Left** — Use **Left**.
+- **Right** — Use **Right**.
+- **Center** — Use **Center**.
+
+### Enable lightbox zoom
+
+Part of a premium plan or add-on.
+
+Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-### Open with thumbnail strip
+### Kind
+
+Part of a premium plan or add-on.
+
+In place, the image itself magnifies. The other two put the magnified view in a separate window.
+
+**Options:**
+
+- **Magnify in place** — Use **Magnify in place**.
+- **Inner** — Use **Inner**.
+- **Lens** — Use **Lens**.
+
+### How it appears
+
+Part of a premium plan or add-on.
+
+**Options:**
+
+- **No effect** — Use **No effect**.
+- **Fade in** — Use **Fade in**.
+- **Fade out** — Use **Fade out**.
+- **Fade in/out** — Use **Fade in/out**.
+- **Easing** — Use **Easing**.
+
+### Magnified window
+
+Magnify in place uses no separate window, so these do nothing.
+
+### Window position
+
+Part of a premium plan or add-on.
+
+**Options:**
+
+- **Upper left** — Use **Upper left**.
+- **Upper right** — Use **Upper right**.
+- **Lower left** — Use **Lower left**.
+- **Lower right** — Use **Lower right**.
+
+### Window size
+
+Part of a premium plan or add-on.
+
+**Options:**
+
+- **S** — Use **S**.
+- **M** — Use **M**.
+- **L** — Use **L**.
+- **XL** — Use **XL**.
+
+### Lens size
+
+Part of a premium plan or add-on.
+
+**Options:**
+
+- **S** — Use **S**.
+- **M** — Use **M**.
+- **L** — Use **L**.
+- **XL** — Use **XL**.
+
+### Lens shape
+
+Part of a premium plan or add-on.
+
+**Options:**
+
+- **Round** — Use **Round**.
+- **Square** — Use **Square**.
+
+### Strength
+
+Part of a premium plan or add-on.
+
+Dims the rest of the image while the lens is over it. 0 leaves it untouched.
+
+**Range:** from 0 to 100.
+
+### Color
+
+Part of a premium plan or add-on.
+
+Color of the tint outside the lens while zooming.
+
+### Enable slideshow
+
+Part of a premium plan or add-on.
+
+Turns the lightbox into a slideshow so images advance in place.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Autoplay
+
+Requires the **modula-slideshow**.
+
+Automatically moves to the next image after each interval while the lightbox is open.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Pause when hovering
+
+Requires the **modula-slideshow**.
+
+Stops autoplay while the pointer is over the current image so visitors can read or zoom.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Time between slides
+
+Requires the **modula-slideshow**.
+
+Milliseconds between automatic slide changes during autoplay (for example 5000 = 5 seconds).
+
+**Range:** from 1000 to 15000.
+
+### Show thumbnail strip
 
 Part of a premium plan or add-on.
 
@@ -141,7 +248,7 @@ Show the thumbnail strip when the lightbox opens (legacy key: thumbsAutoStart).
 
 **Off:** This feature is hidden or inactive.
 
-### Thumbnail strip position
+### Position
 
 Part of a premium plan or add-on.
 
@@ -155,19 +262,56 @@ Thumbnail strip position when thumbnails are visible.
 
 ---
 
-## Toolbar
+## Click behavior hint
 
-Buttons at the top of the lightbox (close, download, share, zoom, and more).
+Opening and lightbox controls only apply when click opens the lightbox (including Lightbox, or link when set). For Go to URL, set each photo’s link with Edit on that image.
+
+---
+
+## Lightbox & Links
+
+### Animation
 
 Part of a premium plan or add-on.
 
-Master toggle for the lightbox toolbar; open the panel to choose which buttons appear. When Off, the button list stays visible but grayed out (same pattern as Link to one image).
+**Options:**
+
+- **None** — Use **None**.
+- **Fade** — Use **Fade**.
+- **Zoom** — Use **Zoom**.
+- **Zoom in and out** — Use **Zoom in and out**.
+
+### Show all images in lightbox
+
+Part of a premium plan or add-on.
+
+Include every gallery image in the lightbox even when pagination limits the grid.
 
 **On:** Visitors see or can use this feature.
 
-**Off:** This feature is hidden or inactive. The Buttons section stays on screen, disabled.
+**Off:** This feature is hidden or inactive.
 
-### Show close control
+### Start in fullscreen
+
+Part of a premium plan or add-on.
+
+Starts the lightbox already in browser fullscreen. Requires the Fullscreen button (Buttons in the viewer) to be enabled.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Show toolbar
+
+Part of a premium plan or add-on.
+
+When off, the lightbox hides the top bar and its buttons.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Show close button
 
 Part of a premium plan or add-on.
 
@@ -177,7 +321,7 @@ Shows the close (X) control so visitors can leave the lightbox.
 
 **Off:** This feature is hidden or inactive.
 
-### Thumbnails toggle in toolbar
+### Thumbnails button
 
 Part of a premium plan or add-on.
 
@@ -187,7 +331,7 @@ Shows a thumbnail strip so visitors can jump to any image.
 
 **Off:** This feature is hidden or inactive.
 
-### Single-image download
+### Download button
 
 Part of a premium plan or add-on.
 
@@ -197,7 +341,7 @@ Shows a per-image download action when you allow downloads for this gallery.
 
 **Off:** This feature is hidden or inactive.
 
-### Zoom button in toolbar
+### Zoom button
 
 Part of a premium plan or add-on.
 
@@ -207,17 +351,17 @@ Shows a zoom button in the toolbar for pinch/zoom style viewing.
 
 **Off:** This feature is hidden or inactive.
 
-### Share button in toolbar
+### Share button
 
 Part of a premium plan or add-on.
 
-Shows the share button in the lightbox toolbar. Social networks are configured under Interaction → Social.
+Shows the share button in the lightbox toolbar. Networks are configured under Interaction → Sharing.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-### Image counter (infobar)
+### Image counter
 
 Part of a premium plan or add-on.
 
@@ -237,7 +381,7 @@ Allows true full-screen mode in supported browsers so the lightbox uses the enti
 
 **Off:** This feature is hidden or inactive.
 
-### Download all in lightbox
+### Download all button
 
 Requires the **Download add-on**.
 
@@ -247,80 +391,168 @@ Shows a control that lets visitors download every image in the gallery from the 
 
 **Off:** This feature is hidden or inactive.
 
+### Comments
+
+Part of a premium plan or add-on.
+
+Shows a control to expand or collapse comments.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Toolbar off hint
+
+Part of a premium plan or add-on.
+
+Show toolbar is off, so these buttons do not appear in the lightbox.
+
+### Open on double-click or double-tap
+
+Part of a premium plan or add-on.
+
+On desktop, use a double-click to open the lightbox; on phones and tablets, use a double-tap. Helps prevent accidental opens.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Close when the image is clicked
+
+Part of a premium plan or add-on.
+
+Closes the lightbox when clicking the image or the dark area around it. When off, clicking the image zooms instead.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Trigger on hover
+
+Part of a premium plan or add-on.
+
+Magnifies when the pointer rests on the image. When off, zoom still needs enable, but hover does not trigger it.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
 ---
 
-## Captions
+## EXIF
 
-Title and caption text inside the lightbox.
-
-### Show title in lightbox
+### Show shooting data
 
 Part of a premium plan or add-on.
 
-Displays the image title in the lightbox when one is set.
+Shows camera metadata in the lightbox for supported images.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-### Show caption in lightbox
+### Camera
 
 Part of a premium plan or add-on.
 
-Displays the image caption in the lightbox when one is set.
+Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-### Title and caption position
+### Lens
 
 Part of a premium plan or add-on.
 
-Applies when the lightbox shows the title, the caption, or both.
+Turns this on or off for your gallery.
 
-**Options:**
+**On:** Visitors see or can use this feature.
 
-- **Left** — Use **Left**.
-- **Right** — Use **Right**.
-- **Center** — Use **Center**.
+**Off:** This feature is hidden or inactive.
+
+### Shutter speed
+
+Part of a premium plan or add-on.
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Aperture
+
+Part of a premium plan or add-on.
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Focal length
+
+Part of a premium plan or add-on.
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### ISO
+
+Part of a premium plan or add-on.
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Date & time
+
+Part of a premium plan or add-on.
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Shooting data off hint
+
+Show shooting data is off, so nothing here is shown in the lightbox.
+
+### Result
+
+### Result preview
 
 ---
 
-## Slideshow
+## Photo links
 
-Automatically move to the next image while the lightbox is open.
+### Give each photo its own link
 
-Turns the lightbox into a slideshow so images advance in place (Slideshow add-on).
+Part of a premium plan or add-on.
 
-**On:** Visitors see or can use this feature.
-
-**Off:** This feature is hidden or inactive.
-
-### Autoplay
-
-Requires the **modula-slideshow**.
-
-Automatically moves to the next image after each interval while the lightbox is open.
+Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-### Pause on hover
+### Link slug
 
-Requires the **modula-slideshow**.
+Part of a premium plan or add-on.
 
-Stops autoplay while the pointer is over the current image so visitors can read or zoom.
+Lowercase letters, digits and dashes. Changing it breaks links you have already shared.
 
-**On:** Visitors see or can use this feature.
+### URL preview
 
-**Off:** This feature is hidden or inactive.
+### Deeplink off hint
 
-### Time between slides
-
-Requires the **modula-slideshow**.
-
-Milliseconds between automatic slide changes during autoplay (for example 5000 = 5 seconds).
+Link to one image is off, so deep links are not generated.
 
 ---

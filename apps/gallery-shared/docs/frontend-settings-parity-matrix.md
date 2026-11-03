@@ -55,7 +55,7 @@ Legend:
 | enableSocial + networks      | tile + LB share       | yes | prepareItemData / lightbox          | done   |
 | Pro tile download (one image)| modula_extra_socials  | —   | prepareItemData + item download     | done   |
 | emailSubject / emailMessage  | share templates       | yes | socialShareUrls                     | done   |
-| socialDesktopCollapsed       | hide on desktop       | yes | prepareItemData                     | done   |
+| socialDesktopCollapsed       | hide on desktop       | yes | prepareItemData (not for an `inlineSocial` hover: Social strip) | done   |
 | socialIconColor/Size/Padding | dynamic CSS           | yes | GalleryDynamicStyle                 | done   |
 | tile share URLs              | jQuery click handlers | —   | socialShareUrls + GalleryItemMarkup | done   |
 
@@ -65,6 +65,19 @@ Legend:
 | -------------------------------------------------------- | -------------- | --- | ---------------------------------- | ------ |
 | inView                                                   | lazy reveal    | yes | useGalleryInView                   | done   |
 | loadedScale / loadedRotate / loadedHSlide / loadedVSlide | CSS animations | yes | GalleryDynamicStyle + root classes | done   |
+
+The loading effects play only while `motion.entrance` resolves to `custom` (`playsLoadingEffects`, `config.playsLoadingEffects`).
+
+## motion
+
+| Field    | Legacy | STC | React                                                        | Status                  |
+| -------- | ------ | --- | ------------------------------------------------------------ | ----------------------- |
+| entrance | —      | —   | useGalleryEntrance (catalog tracks, `motion/playEntrance.js`) | done                    |
+| speed    | —      | —   | useGalleryEntrance (entrance durations and delays); hover preset timings (`resolveGalleryHoverBuilder`) | done                    |
+| phones   | —      | —   | `useGalleryMotionAllowed` ("Treat as a phone under", re-read on resize): no entrance, `.modula-motion-held` (hover moves and loading effects still), no pointer moves, no This layout motion | done |
+| hover    | PHP item classes (`Motion_Settings::played_hover_builder`) | —   | preview tiles: `resolveGalleryHoverBuilder`; Tilt / Pan: `useHoverPointer` | done |
+| widen    | —      | —   | Justified only (`playsLayoutMotion`): `JustifiedGridLayout` (`--modula-widen` widths, images cover) + `motion/widenOnHover.js` | done |
+| movePrints | —    | —   | Polaroid only (`playsLayoutMotion`): `.modula-polaroid-gallery--movable` + `motion/movePrints.js` (mouse / pen) | done |
 
 ## hover
 

@@ -26,8 +26,8 @@ Sidebar settings control the gallery globally. **Each image** has its own metada
 
 | Action                | Description                                            | Requirements             |
 | --------------------- | ------------------------------------------------------ | ------------------------ |
-| **Upload**            | Upload new files from computer                         | Lite                     |
-| **From Library**      | Pick from WP Media Library                             | Lite                     |
+| **Upload files**      | Add media dialog, Upload files tab                     | Lite                     |
+| **Media library**     | Add media dialog, Media library tab (REST, filters)    | Lite                     |
 | **Content block**     | Insert HTML/text block in grid                         | Lite                     |
 | **Video**             | Insert video item                                      | Video add-on             |
 | **Video Playlist**    | Video playlist                                         | Video add-on             |
@@ -38,11 +38,13 @@ Sidebar settings control the gallery globally. **Each image** has its own metada
 
 New upload position: `general.uploadPosition` (`start` / `end`) — hidden from sidebar, controlled from preview chrome.
 
+The primary Add opens the **Add media dialog** (`components/add-media/`) on its Media library tab; `openAddMedia(tab)` from `context/addMediaDialogStore.js` is the one entry point (the empty canvas uses it too). The library tab lists images with `GET /wp/v2/media` (40 per page, "Load more"), filtered by search and month. The Video link tab shows a PRO pill and the upsell when the Video extension is not available.
+
 ## Gallery reorder
 
-`GalleryReorderPanel` — settings-column takeover via `GalleryReorderSidebarContext` (canvas toolbar **Sort**). Does not open the auxiliary middle column.
+`GalleryReorderDialog` — a modal thumbnail grid opened from the canvas toolbar's **Sort** popover ("Open drag-and-drop reorder").
 
-- Drag-and-drop for item order.
+- Drag-and-drop, or the arrows on each tile, for item order; Save order persists it, Cancel drops it.
 - Reflects order saved in gallery meta, not preview-only.
 
 ## Content block

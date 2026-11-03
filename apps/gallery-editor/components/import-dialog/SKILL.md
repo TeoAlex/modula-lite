@@ -17,7 +17,7 @@ Use when working on:
 - `apps/gallery-editor/components/instagram/InstagramImportModal.jsx`
 - `apps/gallery-editor/components/content-galleries/ContentGalleriesImportModal.jsx`
 - `apps/gallery-editor/components/video/VideoImportModal.jsx`
-- `apps/gallery-editor/components/GalleryTakeoverPreviewChrome.jsx`
+- `apps/gallery-editor/components/preview/GalleryPreviewCanvasToolbar.jsx`
 - `apps/gallery-editor/utils/takeoverAddNewMenuModel.js`
 
 Pair with [modula-settings-editor skill](../../SKILL.md) and [06-extension-import-dialogs.md](../../docs/contributors/06-extension-import-dialogs.md).
@@ -25,7 +25,7 @@ Pair with [modula-settings-editor skill](../../SKILL.md) and [06-extension-impor
 ## Non-negotiables
 
 1. **Shell ≠ workflow** — `TakeoverImportDialogShell` is presentational only.
-2. **Host context for shared services** — workflows use `useExtensionImportHost()`; never import `GalleryTakeoverPreviewChrome`.
+2. **Host context for shared services** — workflows use `useExtensionImportHost()`; never import `GalleryPreviewCanvasToolbar`.
 3. **Factory for modal wrapper** — `createTakeoverImportModal({ Workflow, getRemountKey? })`.
 4. **Bootstrap refresh** — `invalidateBootstrap()` from host after successful import.
 5. **REST stays in Pro** — PHP routes in modula-pro; Lite keeps thin `api/*` + hooks until Phase C moves them.
@@ -207,7 +207,7 @@ Stay in Lite using `resolveProGateLock` + PHP `extensionEntitlements`. Pro bundl
 | Risk | Mitigation |
 |------|------------|
 | Pro bundle loads before `window.modula.extensionImport` | Enqueue dependency on settings-editor; guard with retry or `DOMContentLoaded` |
-| Circular deps Pro ↔ Lite | Platform barrel; no workflow imports from GalleryTakeoverPreviewChrome |
+| Circular deps Pro ↔ Lite | Platform barrel; no workflow imports from GalleryPreviewCanvasToolbar |
 | Webpack can't split Pro `import()` | Static string in `load`; one entry file per extension |
 | Stale Lite chunks after migration | Remove Lite `load` registrations; verify dist output |
 
@@ -226,7 +226,7 @@ Stay in Lite using `resolveProGateLock` + PHP `extensionEntitlements`. Pro bundl
 ## Layer diagram
 
 ```
-GalleryTakeoverPreviewChrome
+GalleryPreviewCanvasToolbar
   └── ExtensionImportHostProvider
         └── TakeoverExtensionImportModals (openFlow → registry.load → lazy chunk)
               └── createTakeoverImportModal export

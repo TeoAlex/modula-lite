@@ -50,11 +50,11 @@ proposing it.
 
 | Change area | Specs to consider |
 | --- | --- |
-| `includes/v2/abilities/` | The matching `abilities-<family>.spec.cjs`. Albums, media and storage/offload specs are parked (see the albums row). |
+| `includes/v2/abilities/` | The matching `abilities-<family>.spec.cjs` (albums: `abilities-albums`). Media and storage/offload specs are parked in `apps/frontend-gallery/e2e/parked/` (they need `wpchill-folders`); see its README. |
 | Gallery settings REST, the legacy `modulaSettings` field, credential redaction | `legacy-rest-credentials`, `gallery-business-operations` |
 | Gallery editor (`apps/gallery-editor/`, `apps/editor-shell/`) save/reopen | `journey`, `editor-shell-parity` |
 | Visitor rendering, layouts, lightbox, filters (`apps/frontend-gallery/`, `apps/gallery-shared/`) | `journey` plus the matching feature spec (`lightbox-*`, `filter-initial-state`, `slider-thumbnails`, `responsive-images`, `layout-stability`, …) |
-| Albums (Compatible Pro) | Parked: the `album-*.spec.cjs` (including the Albums half of `editor-shell-parity`) and `abilities-albums` specs are kept as backup in `apps/frontend-gallery/e2e/parked/` and do not run (new albums editor is internal only). See its README to restore them. |
+| Albums (Compatible Pro) | The matching `album-*.spec.cjs` (the Albums editor half of `editor-shell-parity` is `album-editor-shell-parity`), `abilities-albums` for album abilities, and `album-visitor` for the Album visitor frontend. Their albums store `_modula_beta`, which opens the Albums editor. |
 | E2E runner and shared fixtures | `evidence-lifecycle`, `fixture-isolation`, then level 3 |
 
 ## 1. Select the checks
@@ -68,7 +68,7 @@ browser suite follows the proposal rule above.
 | Behavior under change | Starting point |
 | --- | --- |
 | Editor settings, persistence, PHP hooks, image delivery, visitor rendering or Lite/Pro integration | Real WordPress editor-to-visitor E2E in `apps/frontend-gallery/e2e/` in Lite |
-| Listing interactions, keyboard/focus or editor sidebar geometry | Existing isolated browser suites in `apps/gallery-listing/e2e/` or `apps/gallery-editor/e2e/` in Lite |
+| Content page (listing) interactions, keyboard/focus or editor sidebar geometry | Existing isolated browser suites in `apps/content-page/e2e/` or `apps/gallery-editor/e2e/` in Lite |
 | A calculation, mapping or isolated PHP/JavaScript rule | Existing focused unit/PHP checks; add E2E when integration behavior is part of acceptance |
 | Documentation, copy or a small reversible presentation change | Consistency or visual verification; add automated coverage only for meaningful behavior or regression risk |
 | Performance or resource loading | Relevant browser/network assertions; use the documented lab workflow when comparable timing or budget evidence is required |
@@ -84,7 +84,7 @@ optimization.
 Read the [real WordPress suite guide](../../apps/frontend-gallery/e2e/README.md)
 before using or extending that suite. It owns setup, supported environment,
 commands, available scenarios, fixtures, evidence and recovery instructions.
-Use the [listing suite guide](../../apps/gallery-listing/e2e/README.md) and the
+Use the [content page suite guide](../../apps/content-page/e2e/README.md) and the
 editor suite's configuration/specs for isolated UI checks.
 
 - Reuse an existing scenario when its assertions already demonstrate the changed

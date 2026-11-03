@@ -8,6 +8,7 @@ Visitor interactions layered on top of layouts.
 | ----------------------------------------- | --------------------------------------------------- |
 | `lightbox/useModulaGalleryLightbox.js`    | Hook: bind click handlers on gallery host           |
 | `lightbox/modulaGalleryLightbox.js`       | Host binding and selected-slide resolution          |
+| `lightbox/bindModulaLightboxActivation.js` | Click, tap and key activation with the double-tap gate (`doubleClick`); the gallery's binding and Pro album members use it |
 | `lightbox/lightboxSessionLifecycle.js`   | First pending action, cancellation, retry and teardown |
 | `lightbox/openModulaLightbox.js`         | Lazy Fancybox session and active instance            |
 | `lightbox/prepareModulaLightboxV6.js`     | Slide preparation from DOM rows                     |

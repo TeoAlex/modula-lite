@@ -42,6 +42,10 @@ jest.mock('gallery-shared/preview', () => {
 	return { getLayoutPolicy };
 });
 
+import {
+	HOVER_BUILDER_PRESETS,
+	applyHoverPreset,
+} from '../components/hover-effect-builder/hoverBuilderPresets';
 import { applyGalleryTypeSideEffects } from './applyGalleryTypeSideEffects';
 import {
 	applyGroupedFieldWrite,
@@ -167,7 +171,7 @@ describe('applyGroupedFieldWrite', () => {
 		expect(form.state.values.loadingEffects.loadedScale).toBe(100);
 	});
 
-	it('syncs enableSocial when a network toggle is written', () => {
+	it('leaves Enable sharing alone when a network toggle is written', () => {
 		const form = createForm({
 			social: {
 				enableSocial: false,
@@ -183,7 +187,61 @@ describe('applyGroupedFieldWrite', () => {
 		});
 
 		expect(form.state.values.social.enableTwitter).toBe(true);
-		expect(form.state.values.social.enableSocial).toBe(true);
+		expect(form.state.values.social.enableSocial).toBe(false);
+	});
+
+	it('selects no network when sharing turns on with none chosen', () => {
+		const form = createForm({
+			social: {
+				enableSocial: false,
+				enableTwitter: false,
+				enableFacebook: false,
+			},
+		});
+
+		applyGroupedFieldWrite(form, {
+			fieldName: 'social.enableSocial',
+			groupedPath: 'social.enableSocial',
+			value: true,
+		});
+
+		expect(form.state.values.social).toEqual({
+			enableSocial: true,
+			enableTwitter: false,
+			enableFacebook: false,
+		});
+	});
+
+	it('keeps the chosen networks when sharing turns on or off', () => {
+		const form = createForm({
+			social: {
+				enableSocial: true,
+				enableTwitter: false,
+				enableLinkedin: true,
+			},
+		});
+
+		applyGroupedFieldWrite(form, {
+			fieldName: 'social.enableSocial',
+			groupedPath: 'social.enableSocial',
+			value: false,
+		});
+		expect(form.state.values.social).toEqual({
+			enableSocial: false,
+			enableTwitter: false,
+			enableLinkedin: true,
+		});
+
+		applyGroupedFieldWrite(form, {
+			fieldName: 'social.enableSocial',
+			groupedPath: 'social.enableSocial',
+			value: true,
+		});
+		expect(form.state.values.social).toEqual({
+			enableSocial: true,
+			enableTwitter: false,
+			enableLinkedin: true,
+		});
 	});
 
 	it('clamps width percent before set for any gallery type; leaves px alone', () => {
@@ -219,6 +277,67 @@ describe('applyGroupedFieldWrite', () => {
 			value: '140%',
 		});
 		expect(form.state.values.general.width).toBe('100%');
+	});
+});
+
+describe('Slider Show title and caption writes', () => {
+	/**
+	 * @param {Record<string, unknown>} captions
+	 */
+	function turnImageInfoOn(captions) {
+		const form = createForm({
+			general: { type: 'slider' },
+			slider: { imageInfo: false },
+			captions,
+		});
+		applyGroupedFieldWrite(form, {
+			fieldName: 'slider.imageInfo',
+			groupedPath: 'slider.imageInfo',
+			value: true,
+		});
+		return form.state.values;
+	}
+
+	it('turns Show image title on when title and caption are both hidden', () => {
+		const values = turnImageInfoOn({
+			hideTitle: true,
+			hideDescription: true,
+		});
+		expect(values.slider.imageInfo).toBe(true);
+		expect(values.captions.hideTitle).toBe(false);
+		expect(values.captions.hideDescription).toBe(true);
+	});
+
+	it('reads missing toggles as their defaults (title hidden, caption shown)', () => {
+		expect(turnImageInfoOn({}).captions.hideTitle).toBeUndefined();
+		expect(
+			turnImageInfoOn({ hideDescription: '1' }).captions.hideTitle
+		).toBe(false);
+	});
+
+	it('leaves the toggles alone when one of them is already on', () => {
+		expect(
+			turnImageInfoOn({ hideTitle: true, hideDescription: false })
+				.captions
+		).toEqual({ hideTitle: true, hideDescription: false });
+		expect(
+			turnImageInfoOn({ hideTitle: false, hideDescription: true })
+				.captions
+		).toEqual({ hideTitle: false, hideDescription: true });
+	});
+
+	it('leaves the toggles alone when Show title and caption turns off', () => {
+		const form = createForm({
+			general: { type: 'slider' },
+			slider: { imageInfo: true },
+			captions: { hideTitle: true, hideDescription: true },
+		});
+		applyGroupedFieldWrite(form, {
+			fieldName: 'slider.imageInfo',
+			groupedPath: 'slider.imageInfo',
+			value: false,
+		});
+		expect(form.state.values.captions.hideTitle).toBe(true);
 	});
 });
 
@@ -308,5 +427,109 @@ describe('resetGroupedFieldWrite', () => {
 		);
 
 		expect(form.state.values.general.width).toBe('130%');
+	});
+});
+
+describe('Motion Hover menu writes', () => {
+	/**
+	 * @param {string} id Catalog hover preset id.
+	 * @return {Object} The `HOVER_BUILDER_PRESETS` entry.
+	 */
+	const presetOf = (id) =>
+		HOVER_BUILDER_PRESETS.find((preset) => preset.id === id);
+	const ownEffect = {
+		...presetOf('center-hero').builder,
+		titleEnter: 'none',
+		sourcePresetId: 'center-hero',
+	};
+
+	it('plays the chosen preset through the hover builder', () => {
+		const form = createForm({
+			general: { type: 'grid' },
+			motion: { hover: 'auto' },
+			hover: { builder: ownEffect, dimOverlay: false },
+		});
+
+		applyGroupedFieldWrite(form, {
+			fieldName: 'motion.hover',
+			groupedPath: 'motion.hover',
+			value: 'cinematic-dark',
+		});
+
+		const preset = presetOf('cinematic-dark');
+		expect(form.state.values.motion.hover).toBe('cinematic-dark');
+		expect(form.state.values.hover.builder).toEqual(
+			applyHoverPreset(ownEffect, preset)
+		);
+		expect(form.state.values.hover.dimOverlay).toBe(
+			Boolean(preset.builder.dimOverlay)
+		);
+		expect(form.state.values.hover.hoverColor).toBe(
+			preset.hover.hoverColor
+		);
+		expect(form.state.values.hover.hoverOpacity).toBe(
+			preset.hover.hoverOpacity
+		);
+	});
+
+	it('writes the recommended simple move for auto', () => {
+		const form = createForm({
+			general: { type: 'grid' },
+			motion: { hover: 'custom' },
+			hover: { builder: ownEffect },
+		});
+
+		applyGroupedFieldWrite(form, {
+			fieldName: 'motion.hover',
+			groupedPath: 'motion.hover',
+			value: 'auto',
+		});
+
+		expect(form.state.values.motion.hover).toBe('auto');
+		expect(form.state.values.hover.builder).toEqual(
+			expect.objectContaining({
+				cardTreatment: 'zoom',
+				sourcePresetId: 'zoom',
+			})
+		);
+	});
+
+	it('leaves a builder that already plays the choice, with its Darken on hover', () => {
+		const builder = {
+			...presetOf('center-hero').builder,
+			dimOverlay: false,
+		};
+		const form = createForm({
+			general: { type: 'grid' },
+			motion: { hover: 'custom' },
+			hover: { builder, dimOverlay: false },
+		});
+
+		applyGroupedFieldWrite(form, {
+			fieldName: 'motion.hover',
+			groupedPath: 'motion.hover',
+			value: 'center-hero',
+		});
+
+		expect(form.state.values.hover.builder).toEqual(builder);
+		expect(form.state.values.hover.dimOverlay).toBe(false);
+	});
+
+	it('plays the recommendation again on reset', () => {
+		const form = createForm({
+			general: { type: 'polaroid' },
+			motion: { hover: 'cinematic-dark' },
+			hover: { builder: presetOf('cinematic-dark').builder },
+		});
+
+		resetGroupedFieldWrite(
+			form,
+			'motion.hover',
+			{ type: 'string', default: 'auto' },
+			'motion.hover'
+		);
+
+		expect(form.state.values.motion.hover).toBe('auto');
+		expect(form.state.values.hover.builder.sourcePresetId).toBe('none');
 	});
 });

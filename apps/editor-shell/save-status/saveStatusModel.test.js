@@ -27,12 +27,25 @@ function runWrite(state, owner, outcome) {
 }
 
 describe('saveStatusModel', () => {
-	it('starts saved', () => {
+	it('starts saved, with no save time yet', () => {
 		expect(deriveSaveStatus(createSaveStatusState())).toEqual({
 			status: 'saved',
 			errorMessage: '',
 			saveErrorMessage: '',
+			savedAt: null,
 		});
+	});
+
+	it('records when the latest write succeeded, and keeps it on failure', () => {
+		const state = createSaveStatusState();
+		queueWrite(state);
+		startWrite(state);
+		writeSucceeded(state, 'settings', 1000);
+		finishWrite(state);
+		expect(deriveSaveStatus(state).savedAt).toBe(1000);
+
+		runWrite(state, 'title', new Error('Title failed'));
+		expect(deriveSaveStatus(state).savedAt).toBe(1000);
 	});
 
 	it('reports unsaved while an owner is dirty and saving while a write runs', () => {
@@ -61,6 +74,7 @@ describe('saveStatusModel', () => {
 			status: 'error',
 			errorMessage: 'Members failed',
 			saveErrorMessage: 'Members failed',
+			savedAt: null,
 		});
 	});
 
@@ -99,6 +113,7 @@ describe('saveStatusModel', () => {
 			status: 'error',
 			errorMessage: '',
 			saveErrorMessage: 'Members failed',
+			savedAt: null,
 		});
 		runWrite(state, 'members');
 		expect(deriveSaveStatus(state).status).toBe('saved');

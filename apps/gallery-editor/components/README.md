@@ -4,10 +4,10 @@ Domain folders (prefer these over dumping new files at `components/` root):
 
 | Folder                                                | Role                                                             |
 | ----------------------------------------------------- | ---------------------------------------------------------------- |
-| `shell/`                                              | App/takeover shells, top bar, router, autosave, error boundaries |
+| `shell/`                                              | App/takeover shells, top bar, mount, autosave, error boundaries  |
 | `preview/`                                            | Live preview, chrome, add-new / viewport / upload controls       |
-| `schema/`                                             | Schema field rows, group cards, command palette                  |
-| `sidebar/`                                            | Category rail, nav, `settings-panel/*`, metabox hub panels       |
+| `schema/`                                             | Schema field rows and row kinds                                  |
+| `sidebar/`                                            | Category rail, nav, `settings-panel/*`                           |
 | `gallery-item-edit-panel/`                            | Image / content-block / focus settings-column panels             |
 | `modals/`                                             | Shared editor confirm/edit modals (focus point, type change, …)  |
 | `upsell/`                                             | Upsell / help blurbs                                             |

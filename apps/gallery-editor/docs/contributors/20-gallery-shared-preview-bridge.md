@@ -47,6 +47,7 @@ Takeover preview is not a separate gallery implementation. It reuses `gallery-sh
 | `gallery-shared/context/GalleryPreviewEagerLayoutsContext.js`    | Provider for eager layouts                               |
 | `gallery-shared/context/GalleryPreviewCustomGridScaleContext.js` | Custom-grid zoom in preview chrome                       |
 | `gallery-shared/context/GalleryPreviewAdminActionsContext.js`    | Item toolbar → metadata/focus/content-block modals       |
+| `gallery-shared/context/GalleryPreviewHoverTileContext.js`       | Live hover classes + tile vars for the preview tiles     |
 | `gallery-shared/utils/resolvePreviewViewport.js`                 | Desktop/tablet/mobile width simulation                   |
 | `gallery-shared/utils/previewCatalogPages.js`                    | Page groups for preview pagination (render-time only)    |
 | `gallery-shared/hooks/usePreviewCatalogChunks.js`                | Layout hook: catalog → page chunks                       |
@@ -93,6 +94,8 @@ The preview shell uses `modula-gallery-initialized` so bootstrap rules that hide
 | Fancybox lightbox                      | `useModulaGalleryLightbox`   | Disabled in preview                                                               |
 | Image Guardian / deeplink / zoom attrs | `useGalleryProRuntime`       | Partial (zoom attrs may apply; guardian off)                                      |
 | Admin item toolbar                     | —                            | `GalleryPreviewItemAdminToolbar`                                                  |
+| Tile hover effect                      | PHP `item_classes` + vars    | Live from the form: `buildPreviewHoverTile` → `GalleryPreviewHoverTileContext`    |
+| Tile hover cursor                      | Tile link cursor             | `--modula-preview-tile-cursor` on the select hit (`buildPreviewTileCursorCss`)    |
 | Viewport width                         | Real container               | `resolvePreviewViewport` + chrome dropdown                                        |
 | Page-break dividers                    | —                            | Render-time chunks via `previewCatalogPages.js` + `EditorPreviewPageBreakDivider` |
 
@@ -102,14 +105,14 @@ Category lightbox preview ([10-lightbox-preview-panel.md](./10-lightbox-preview-
 
 - `layouts/VideoLayout.jsx` + `video/*` — playlist player, YouTube/Vimeo APIs
 - `components/EmbeddedGalleryItem.jsx` — non-image rows (content blocks, imports)
-- Settings-editor upload/import: `TakeoverImageUploader`, extension import modals → `previewItemsCommit`
+- Settings-editor upload/import: Add media dialog (`uploadBrowserImageFilesToGallery`), extension import modals → `previewItemsCommit`
 
 ## Parity with frontend
 
 When changing how settings affect the gallery UI:
 
 1. Update `settingsToConfig.js` (and parity matrix: [`frontend-settings-parity-matrix.md`](../../../gallery-shared/docs/frontend-settings-parity-matrix.md)).
-2. Verify **metabox/takeover preview** and **frontend** with the same gallery post.
+2. Verify **takeover preview** and **frontend** with the same gallery post.
 3. If the change is layout-specific, check the layout file under `gallery-shared/layouts/`.
 
 Frontend docs: [`.cursor/docs/frontend-gallery/README.md`](../../../frontend-gallery/docs/contributors/README.md).

@@ -4,13 +4,16 @@ Documentation grouped the same way as the **sidebar in the gallery editor**.
 
 Open a gallery → pick a sidebar tab (Layout, Interaction, …) → open a section (Story, Captions & titles, …) → find the option by its **exact label**.
 
-- [Layout](./layout.md) — 101 options
-- [Lightbox](./lightbox.md) — 29 options
-- [Filters](./filters.md) — 12 options
-- [Interaction](./interaction.md) — 39 options
-- [Protection](./protection.md) — 20 options
-- [Advanced](./advanced.md) — 34 options
-- [Video](./video.md) — 14 options
+- [Layout](./layout.md) — 121 options
+- [Lightbox](./lightbox.md) — 58 options
+- [Filters](./filters.md) — 14 options
+- [Motion](./motion.md) — 11 options
+- [Interact](./interaction.md) — 28 options
+- [Protect](./protection.md) — 33 options
+- [Instagram](./instagram.md) — 4 options
+- [Proofing](./proofing.md) — 10 options
+- [Video](./video.md) — 12 options
+- [CSS](./css.md) — 1 options
 
 ---
 

@@ -8,21 +8,33 @@ Gallery items have data beyond grouped settings (title, caption, alt, video URL,
 
 ## Image edit sidebar
 
-| File                                                          | Role                                                           |
-| ------------------------------------------------------------- | -------------------------------------------------------------- |
-| `context/GalleryItemEditSidebarContext.js`                    | `storeIndex` open/close; clears settings drill stack on open   |
-| `components/gallery-item-edit-panel/GalleryItemEditPanel.jsx` | TEXT / LINK / FOCUS POINT / FILTERS / VIDEO / EXIF / THIS FILE |
-| `hooks/useGalleryItemMetadataAutosave.js`                     | Debounced `galleryPatchImageByIndex` via preview store ref     |
-| `form/useImageMetadataForm.js`                                | TanStack Form + WP media hydration                             |
-| `hooks/takeover-live-preview/usePreviewItemAdminActions.js`   | `openEditMetadata` → sidebar; tile click + selection ring      |
+| File                                                            | Role                                                                     |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `context/GalleryItemEditSidebarContext.js`                      | `storeIndex` open/close; clears settings drill stack on open             |
+| `components/gallery-item-edit-panel/GalleryItemEditPanel.jsx`   | Form, autosave and the cards below; flushes before Back and Remove       |
+| `components/gallery-item-edit-panel/ImageEditFileCard.jsx`      | Thumbnail, Replace / Remove, Image focus, position lock, page move       |
+| `components/gallery-item-edit-panel/ImageEditTextCard.jsx`      | AI suggestions, Alt text, Title, Caption (classic editor)                |
+| `components/gallery-item-edit-panel/ImageEditLinkCard.jsx`      | On click (Gallery setting / Custom link), new tab, hide toggles          |
+| `components/gallery-item-edit-panel/ImageEditMoreSettings.jsx`  | "More settings" accordion: Video, EXIF, Watermark (collapsed by default) |
+| `components/gallery-item-edit-panel/useItemEditPager.js`        | "Image X of N" and previous/next (`getGalleryItemEditPager`)             |
+| `hooks/useGalleryItemMetadataAutosave.js`                       | Debounced `galleryPatchImageByIndex` via preview store ref               |
+| `form/useImageMetadataForm.js`                                  | TanStack Form + WP media hydration                                       |
+| `hooks/takeover-live-preview/usePreviewItemAdminActions.js`     | `selectItem` (tile click), `openEditMetadata` (toolbar Edit), `openItem` (double-click: the toolbar's Edit) → sidebar |
+| `gallery-shared/utils/tilePresses.js`                           | Double-click opens only when neither press dragged or resized the tile   |
+| `context/itemSelectionState.js`                                 | Selection and panel rules (select, open, back, Escape), unit-tested      |
 
-Shared-ui primitives: `FieldStack`, `TextInput`, `Textarea`, `Select`, `Switch`, `Chip`, `StatePill`, `ActionRow`, `MetaSummary`, `SettingsRow`, `Button`.
+The panels are on admin-ui (`ItemEditCard`, `ItemEditField`, admin-ui `SettingsRow`, `Toggle`, `Segmented`, `Accordion`). The header is editor-shell's `ItemEditPanelHeader`: "Back to settings", the item's place and previous/next arrows.
+
+- **Previous / next** follow gallery order over images and content blocks and wrap around. Opening another item remounts the panel (keyed by store index); its unmount flush saves edits still waiting for the autosave, as selecting another tile does while the panel is open. Paging moves the tile selection too.
+- **Back to settings** (and the first Escape) leaves the panel and keeps the tile selected.
+- **Remove** acts at once: the panel flushes pending edits, then `removeItem` records an `items` history step and shows the canvas toast with Undo (no confirm).
+- **More settings** open state lives in `SettingsPanelSectionsContext` under `item-edit/…` keys, so it survives previous/next.
 
 ## Content block sidebar
 
 | File                                                                    | Role                                                               |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `components/gallery-item-edit-panel/GalleryItemContentBlockPanel.jsx`   | Content / Spacing & font / Colors (stacked `SettingsPanelSection`) |
+| `components/gallery-item-edit-panel/GalleryItemContentBlockPanel.jsx`   | Item header and Remove, then Content / Spacing & font / Colors cards |
 | `hooks/useGalleryItemContentBlockAutosave.js`                           | Debounced `saveMergedGalleryItems`                                 |
 | `components/gallery-item-edit-modal/ContentBlockEditSectionContent.jsx` | Shared field bodies for the content-block **panel**                |
 | `hooks/takeover-live-preview/usePreviewItemAdminActions.js`             | `openEditContentBlock` → same `itemEditSidebar.open(idx)`          |
@@ -40,7 +52,9 @@ Shared-ui primitives: `FieldStack`, `TextInput`, `Textarea`, `Select`, `Switch`,
 ## Data flow (image)
 
 ```text
-tile click / Edit image
+tile click → GalleryItemEditSidebarContext.select(storeIndex)
+  → outline + toolbar on the tile (SelectedTileToolbar / Freeform's beside it)
+toolbar "Edit image"
   → GalleryItemEditSidebarContext.open(storeIndex)
   → SettingsPanel swaps hub for GalleryItemEditPanel
   → form change → autosave → galleryPatchImageByIndex
@@ -50,20 +64,20 @@ tile click / Edit image
 ## Data flow (content block)
 
 ```text
-tile click / Edit content block
+tile click → select(storeIndex); toolbar "Edit content block"
   → GalleryItemEditSidebarContext.open(storeIndex)
   → SettingsPanel → GalleryItemContentBlockPanel
   → field change → autosave → saveMergedGalleryItems
 ```
 
-From Sort & order list: pencil on a content block closes Sort and opens the same sidebar panel.
+From the Reorder dialog: pencil on a content block closes the dialog and opens the same sidebar panel.
 
 ## How to extend
 
 ### New image field
 
 1. Extend item schema / PHP REST if persisted.
-2. Add default in `useImageMetadataForm` + field in `GalleryItemEditPanel` (compose `FieldStack` + shared-ui control).
+2. Add default in `useImageMetadataForm` + field in `GalleryItemEditPanel` (compose an `admin-ui` row + control).
 3. Include key in `useGalleryItemMetadataAutosave` patch builder.
 
 ### New content-block field
@@ -77,7 +91,7 @@ From Sort & order list: pencil on a content block closes Sort and opens the same
 - [09-live-preview-and-takeover.md](./09-live-preview-and-takeover.md)
 - [13-bulk-edit-and-gallery-reorder.md](./13-bulk-edit-and-gallery-reorder.md)
 - [15-rest-query-and-cache.md](./15-rest-query-and-cache.md)
-- [23-style-guide.md](./23-style-guide.md) — shared-ui contracts
+- [23-style-guide.md](./23-style-guide.md) — component contracts
 
 ## Manual test checklist
 

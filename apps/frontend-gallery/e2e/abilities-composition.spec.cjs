@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { native, mcp, toolData } = require('./abilities-client.cjs');
+const { openSpacingSlider } = require('./settings-panel.cjs');
 const mode = process.env.MODULA_E2E_MODE;
 const runDir = process.env.MODULA_E2E_RUN_DIR;
 const result = JSON.parse(
@@ -59,22 +60,19 @@ test('native image add survives editor reopen and is visible anonymously', async
 	await expect(
 		page.getByText('Retained shortcode', { exact: true })
 	).toBeVisible();
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
+	const gutter = await openSpacingSlider(page);
 	const saveResponse = page.waitForResponse(
 		(response) =>
 			response.url().includes(`/modula/v2/gallery/${id}/settings`) &&
 			response.request().method() !== 'GET' &&
 			response.status() === 200
 	);
-	const gutter = page.getByRole('spinbutton', { name: 'Value', exact: true });
 	await gutter.fill('12');
 	await gutter.press('Tab');
 	await saveResponse;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 	await open(page);
 	await expect(editorTiles).toHaveCount(5);
 	const editorRows = await page.evaluate(

@@ -1,6 +1,11 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	openSettingsSection,
+	settingSwitch,
+	settingsPanel,
+} = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -172,19 +177,14 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		const gallery = catalog.galleries.farOffscreen;
 		async function openEditor() {
 			await page.goto(gallery.editor);
-			await page
-				.getByRole('button', {
-					name: 'Open Interaction settings',
-					exact: true,
-				})
-				.click();
+			await openSettingsSection(page, 'Interact');
 		}
 		await openEditor();
 		for (const enabled of [false, true]) {
-			const toggle = page.getByRole('switch', {
-				name: 'Enable comments',
-				exact: true,
-			});
+			const toggle = settingSwitch(
+				settingsPanel(page),
+				'Enable comments'
+			);
 			const saved = page.waitForResponse(
 				async (response) =>
 					response
@@ -205,7 +205,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			await saved;
 			await expect(
 				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveText('Saved');
+			).toHaveAttribute('data-save-status', 'saved');
 			await openEditor();
 			await expect(toggle).toHaveAttribute(
 				'aria-checked',

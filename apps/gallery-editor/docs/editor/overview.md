@@ -12,33 +12,24 @@ Users configure:
 
 ## Operating modes
 
-### 1. Tab mode (classic metabox)
+### 1. Takeover (full-screen editor)
 
-`GallerySettingsShellRouter` loads `SettingsEditorShell` when `takeover` is disabled in config.
-
-- WordPress `TabPanel` tabs by category: Layout, Lightbox, Filters, etc.
-- No integrated full-screen preview on the same screen.
-- Command Palette available (`Cmd/Ctrl+K`).
-
-### 2. Takeover mode (full-screen editor)
-
-Active when `takeover: true` in `useModulaSettingsEditorConfig()`.
+The only React editor: `GalleryTakeoverMount` loads `GalleryTakeoverShell`. The old metabox mode (`modula_gallery_takeover_ui` = false) was removed; the filter is ignored.
 
 Key components:
 
 | Component                    | Role                                                         |
 | ---------------------------- | ------------------------------------------------------------ |
 | `GalleryTakeoverShell`       | Main layout: top bar + sidebar + preview                     |
-| `GalleryTakeoverTopBar`      | Back to WP, gallery title, shortcodes, search                |
+| `GalleryTakeoverTopBar`      | Back, save state + history, undo/redo, title, status, embed  |
 | `GallerySidebarRail`         | Category rail + settings column (`SettingsPanel`)            |
 | `GalleryTakeoverLivePreview` | React gallery preview using the same runtime as the frontend |
 | `TakeoverAuxiliaryPanelHost` | Middle panel for Hover Builder, reorder, etc.                |
 | `TakeoverSettingsAutosave`   | Settings autosave                                            |
-| `SettingsUndoRedoControls`   | Undo/redo on form state                                      |
 
-### 3. Proofing takeover
+### 2. Proofing manager
 
-When client proofing is active and the gallery is locked, `ProofingTakeoverShell` loads instead of the normal editor — a separate flow for invites, min/max selections, and rejection messages.
+When client proofing is on and the gallery is locked, Pro's proofing manager opens as a modal over the normal editor: Summary (client selections) and Invitations. The proofing settings (min/max selections, messages) stay in the settings panel.
 
 ## Editor features (not JSON settings)
 
@@ -47,17 +38,13 @@ When client proofing is active and the gallery is locked, `ProofingTakeoverShell
 - Renders the gallery with `gallery-shared` (same layouts as on the site).
 - **Viewport switcher:** desktop / tablet / mobile — affects preview only, not a saved setting.
 - **Editor appearance:** Light / Dark / System menu for editor chrome around the preview (not a gallery setting). See [19](../contributors/19-appearance-light-dark.md).
-- Drag-and-drop upload on the preview area (`GalleryTakeoverPreviewUploadDropZone`).
-
-### Command Palette
-
-- Shortcut: `Cmd+K` / `Ctrl+K`.
-- Search categories, groups, and individual fields.
-- Navigate directly to a setting and scroll to the corresponding row.
+- Each tile has a "Remove from gallery" trash button (hover or keyboard focus); an Undo toast and the editor history can put the image back.
+- **Selection mode:** Select multiple shows a grid of checkbox thumbnails instead of the preview; Bulk edit acts on the selection.
+- An empty gallery shows "No images yet" with an Add images button.
 
 ### Sidebar hub
 
-Hierarchical navigation via `SettingsPanel` (takeover) / `CategoryHubPanel` (metabox):
+Hierarchical navigation via `SettingsPanel`:
 
 - **Embedded field** — large inline control (e.g. gallery type, filter list).
 - **Drill** — sub-menu with multiple settings from a group.
@@ -67,7 +54,7 @@ Hierarchical navigation via `SettingsPanel` (takeover) / `CategoryHubPanel` (met
 
 ### Hover Effect Builder
 
-Dedicated auxiliary panel (`kind: hoverEffectBuilder`, opened via Customize on the Hover effect panel).
+Dedicated auxiliary panel (`kind: hoverEffectBuilder`, opened via Customize under the Motion tab's Hover menu).
 
 Visual configuration of the `hover.builder` object:
 
@@ -101,9 +88,8 @@ See [image-management.md](./image-management.md).
 
 | File                                            | Purpose                        |
 | ----------------------------------------------- | ------------------------------ |
-| `components/GallerySettingsShellRouter.jsx`     | Editor mode routing            |
+| `components/shell/GalleryTakeoverMount.jsx`     | Takeover providers + lazy shell |
 | `components/GalleryTakeoverShell.jsx`           | Takeover shell                 |
-| `components/SettingsEditorShell.jsx`            | Tab shell                      |
 | `form/GallerySettingsFormContext.js`            | TanStack Form context          |
 | `constants/editorStructure.js`                  | Navigation structure re-export |
 | `generated/modula-settings-editor-structure.js` | Categories + hub items         |

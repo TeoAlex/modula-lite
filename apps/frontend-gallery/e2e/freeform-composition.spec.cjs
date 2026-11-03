@@ -2,6 +2,16 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { wordpress } = require('./wordpress-driver.cjs');
+const {
+	chooseMenuSelectOption,
+	menuSelect,
+	menuSelectOption,
+} = require('./menu-select.cjs');
+const {
+	openSettingsSection,
+	openSpacingSlider,
+} = require('./settings-panel.cjs');
+const { openItemEditor, selectedItemToolbar } = require('./item-editor.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -25,6 +35,22 @@ async function openEditor(page) {
 	await expect(
 		page.getByRole('navigation', { name: 'Settings sections' })
 	).toBeVisible();
+}
+/**
+ * Opens the gallery type menu and checks the Freeform option. Lite lists it
+ * under "Needs PRO": choosable, but choosing it opens the upsell.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {boolean}                         available Pro can choose Freeform.
+ */
+async function expectFreeformOption(page, available) {
+	await menuSelect(page, 'Type').click();
+	const option = menuSelectOption(page, 'Type', /^Freeform/);
+	await expect(option).toBeEnabled();
+	await expect(option).toHaveAccessibleName(
+		available ? 'Freeform' : /^Freeform\s*PRO$/
+	);
+	await page.keyboard.press('Escape');
 }
 async function readSettings(page) {
 	return page.evaluate(
@@ -140,10 +166,7 @@ test('Gallery save indicator retains pending settings, item changes and failures
 	}));
 	await catalogRows(page, rows);
 	await page.reload();
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
-	const gutter = page.getByRole('spinbutton', { name: 'Value', exact: true });
+	const gutter = await openSpacingSlider(page);
 	const indicator = page.locator('.modula-takeover__topbar-save-status');
 	const tiles = page.locator(
 		'.modula-custom-grid__rgl .react-grid-item:not(.react-grid-placeholder)'
@@ -182,13 +205,11 @@ test('Gallery save indicator retains pending settings, item changes and failures
 		expect(latest[1].x).toBeGreaterThan(beforeItems[1].x);
 		await heldItems.release();
 		await expect(indicator).toHaveText('Unsaved changes', { timeout: 350 });
-		await expect(indicator).toHaveText('Saved');
+		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
 		expect((await readSettings(page)).layout.gutter).toBe(24);
 		await page.reload();
 		await expect.poll(() => rects(tiles)).toEqual(latest);
-		await page
-			.getByRole('button', { name: 'Gallery layout', exact: true })
-			.click();
+		await openSettingsSection(page, 'Layout');
 		const failureUrl = `**/modula/v2/gallery/${gallery.id}/settings*`;
 		const failure = 'E2E: save unavailable; your edits are retained.';
 		let failed = false;
@@ -231,23 +252,17 @@ test('Gallery save indicator retains pending settings, item changes and failures
 		await page.mouse.up();
 		await itemSave;
 		await expect(indicator).toHaveText(failure);
-		await page
-			.getByRole('button', { name: 'Back to Gallery', exact: true })
-			.click();
-		await page
-			.getByRole('button', { name: 'Gallery layout', exact: true })
-			.click();
+		// The drag only selects the tile (ticket 51); the settings panel stays.
+		await openSettingsSection(page, 'Layout');
 		await gutter.fill('48');
 		await gutter.press('Tab');
-		await expect(indicator).toHaveText('Saved');
+		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
 		expect((await readSettings(page)).layout.gutter).toBe(48);
 		const recovered = await rects(tiles);
 		await evidence.capture(page, 'save-status-recovered-current-document');
 		await page.reload();
 		await expect.poll(() => rects(tiles)).toEqual(recovered);
-		await page
-			.getByRole('button', { name: 'Gallery layout', exact: true })
-			.click();
+		await openSettingsSection(page, 'Layout');
 		await expect(gutter).toHaveValue('48');
 	} finally {
 		await heldA.close();
@@ -298,7 +313,7 @@ test('Freeform autosave acknowledgement preserves an active resize and the lates
 		await page.mouse.up();
 		await held.received;
 		const afterA = await rects(tiles);
-		const handle = tiles.first().locator('[data-freeform-resize="se"]');
+		const handle = await selectedTileHandle(page, tiles.first(), 'se');
 		await handle.scrollIntoViewIfNeeded();
 		const box = await handle.boundingBox();
 		const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -331,7 +346,7 @@ test('Freeform autosave acknowledgement preserves an active resize and the lates
 			});
 		await expect(
 			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveText('Saved');
+		).toHaveAttribute('data-save-status', 'saved');
 		await page.getByRole('button', { name: /^Undo: Resize tile/ }).click();
 		await expect.poll(() => rects(tiles)).toEqual(afterA);
 		await expect(
@@ -357,14 +372,14 @@ test('Freeform autosave acknowledgement preserves an active resize and the lates
 			completed = await rects(tiles);
 			await expect(
 				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveText('Saved');
+			).toHaveAttribute('data-save-status', 'saved');
 		} finally {
 			await dragAck.close();
 		}
 		await holdDrag(page, tiles.first(), 0, 65);
 		await expect(
 			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveText('Saved');
+		).toHaveAttribute('data-save-status', 'saved');
 		await page.keyboard.press('Escape');
 		await page.mouse.up();
 		await expect.poll(() => rects(tiles)).toEqual(completed);
@@ -445,7 +460,7 @@ test('Freeform prompt release survives capture loss exactly once through history
 	await expect(tiles).toHaveCount(3);
 	const indicator = page.locator('.modula-takeover__topbar-save-status');
 	const guide = page.locator('[data-modula-grid-guide]');
-	await expect(indicator).toHaveText('Saved');
+	await expect(indicator).toHaveAttribute('data-save-status', 'saved');
 	const held = await holdNextSave(page);
 	let completed;
 	try {
@@ -459,9 +474,7 @@ test('Freeform prompt release survives capture loss exactly once through history
 			const before = await rects(tiles);
 			const pitch = ((await surface.boundingBox()).width + 10) / 24;
 			const target = release.handle
-				? tiles
-						.first()
-						.locator(`[data-freeform-resize="${release.handle}"]`)
+				? await selectedTileHandle(page, tiles.first(), release.handle)
 				: tiles.first();
 			const pointer = await beginReleaseGesture(
 				page,
@@ -498,7 +511,10 @@ test('Freeform prompt release survives capture loss exactly once through history
 				await expect(guide).toBeVisible();
 			}
 			if (index === 0) {
-				await expect(indicator).toHaveText('Saved');
+				await expect(indicator).toHaveAttribute(
+					'data-save-status',
+					'saved'
+				);
 				expect((await readSettings(page)).freeform.placements).toEqual(
 					placements
 				);
@@ -543,7 +559,7 @@ test('Freeform prompt release survives capture loss exactly once through history
 				await expect(indicator).toHaveText('Saving…');
 			}
 		}
-		await expect(indicator).toHaveText('Saved');
+		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
 		const saved = await readSettings(page);
 		expect(saved.freeform.placements[0]).toEqual({
 			...placements[0],
@@ -584,13 +600,16 @@ test('Freeform prompt release survives capture loss exactly once through history
 			await page.mouse.up();
 			await expect(guide).toHaveCount(0);
 			await expect.poll(() => rects(tiles)).toEqual(completed);
-			await expect(indicator).toHaveText('Saved');
+			await expect(indicator).toHaveAttribute(
+				'data-save-status',
+				'saved'
+			);
 		}
 		await page.getByRole('button', { name: /^Undo: Resize tile/ }).click();
 		expect((await rects(tiles))[0].w).toBeLessThan(completed[0].w);
 		await page.getByRole('button', { name: /^Redo: Resize tile/ }).click();
 		await expect.poll(() => rects(tiles)).toEqual(completed);
-		await expect(indicator).toHaveText('Saved');
+		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
 		await tiles.last().click();
 		await expect(
 			tiles
@@ -639,24 +658,22 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 	});
 	await catalogRows(page, [original[0], { ...original[0] }, original[1]]);
 	await page.reload();
-	await page.getByRole('button', { name: 'Masonry', exact: true }).click();
-	await page.getByRole('option', { name: /^Freeform/ }).click();
+	await chooseMenuSelectOption(page, 'Type', 'Freeform');
 	await expect
 		.poll(async () => (await readSettings(page)).freeform.placements.length)
 		.toBe(3);
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 	const firstSession = (await readSettings(page)).freeform.placements;
-	const undoBeforeRemoval = await page
-		.getByRole('button', { name: /^Undo:/ })
-		.getAttribute('aria-label');
-	await page.locator('[data-modula-freeform-item]').first().click();
 	await page
-		.getByRole('button', { name: 'Delete image', exact: true })
+		.locator('[data-modula-freeform-item]')
+		.first()
+		.locator('.modula-gallery-preview-item-admin__select-hit')
 		.click();
-	await page
-		.getByRole('button', { name: 'Confirm remove?', exact: true })
+	// Removal is immediate and one history step (tickets 10 and 12).
+	await selectedItemToolbar(page)
+		.getByRole('button', { name: 'Remove from gallery', exact: true })
 		.click();
 	await expect(page.locator('[data-modula-freeform-item]')).toHaveCount(2);
 	await expect
@@ -664,10 +681,11 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 		.toEqual(firstSession.slice(1));
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
+	// The pruned placement adds no settings step of its own.
 	await expect(page.getByRole('button', { name: /^Undo:/ })).toHaveAttribute(
 		'aria-label',
-		undoBeforeRemoval
+		'Undo: Remove image'
 	);
 	await settings(page, {
 		general: { type: 'grid' },
@@ -721,7 +739,8 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 	expect(lifecycle.classicType).toBe('custom-grid');
 	expect(lifecycle.classic).toEqual(saved.freeform.placements);
 	expect(lifecycle.reconverted).toEqual(saved.freeform.placements);
-	expect(lifecycle.freshPreset).toEqual([]);
+	// The duplicate's reset arrangement takes the preset's slots too (ADR 0051).
+	expect(lifecycle.freshPreset).toEqual(saved.freeform.placements);
 	expect(lifecycle.sourceFabricated).toEqual({
 		status: 'rejected',
 		recommendation: false,
@@ -798,13 +817,7 @@ test('Freeform availability restores composition after a controlled Pro off and 
 			page.locator('.modula-masonry-react .modula-item')
 		).toHaveCount(placements.length);
 		await expect(page.locator('[data-freeform-resize]')).toHaveCount(0);
-		await page
-			.getByRole('button', { name: 'Freeform', exact: true })
-			.click();
-		await expect(
-			page.getByRole('option', { name: /^Freeform/ })
-		).toBeDisabled();
-		await page.keyboard.press('Escape');
+		await expectFreeformOption(page, false);
 		await publicPage.goto(catalog.pages.freeform);
 		await expect(
 			publicPage.locator(
@@ -847,6 +860,31 @@ test('Freeform availability restores composition after a controlled Pro off and 
 		await evidence.closeVisitor(restoredVisitor);
 	}
 });
+// Freeform resize handles live on the selected tile's frame only, so select the tile first.
+// The default press point stays near the top-left corner, clear of overlapping tiles.
+async function selectedTileHandle(
+	page,
+	tile,
+	handle,
+	position = { x: 12, y: 12 }
+) {
+	const select = tile.locator(
+		'.modula-gallery-preview-item-admin__select-hit'
+	);
+	if ((await select.getAttribute('aria-pressed')) !== 'true') {
+		await select.click({ position });
+	}
+	await expect(select).toHaveAttribute('aria-pressed', 'true');
+	return page.locator(
+		`.modula-freeform-selection [data-freeform-resize="${handle}"]`
+	);
+}
+// The selected tile's canvas toolbar repeats the stacking steps; this is the panel's box.
+function stackingCard(page) {
+	return page.locator('.modula-gallery-item-edit-panel__card', {
+		has: page.getByRole('heading', { name: 'Stacking', exact: true }),
+	});
+}
 async function rects(tiles) {
 	return tiles.evaluateAll((nodes) =>
 		nodes.map((node) => {
@@ -1015,7 +1053,7 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 	// An empty-row drop compacts back to the original position without history.
 	await expect.poll(() => rects(tiles)).toEqual(before);
 	const indicator = page.locator('.modula-takeover__topbar-save-status');
-	await expect(indicator).toHaveText('Saved');
+	await expect(indicator).toHaveAttribute('data-save-status', 'saved');
 	const originalRows = await catalogRows(page);
 	await holdDrag(page, tiles.first(), before[1].x - before[0].x, 0);
 	await expect(guide).toBeVisible();
@@ -1070,7 +1108,7 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 	await page.getByRole('button', { name: /^Redo: Move tile/ }).click();
 	await page.getByRole('button', { name: /^Redo: Resize tile/ }).click();
 	await expect.poll(() => rects(tiles)).toEqual(resized);
-	await expect(indicator).toHaveText('Saved');
+	await expect(indicator).toHaveAttribute('data-save-status', 'saved');
 	const savedRows = await catalogRows(page);
 	for (const cancellation of ['pointercancel', 'blur']) {
 		await holdDrag(page, tiles.first(), 80, 0);
@@ -1085,7 +1123,7 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 		await expect(guide).toHaveCount(0);
 		await expect.poll(() => rects(tiles)).toEqual(resized);
 		expect(await catalogRows(page)).toEqual(savedRows);
-		await expect(indicator).toHaveText('Saved');
+		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
 	}
 	await page.reload();
 	await expect.poll(() => rects(tiles)).toEqual(resized);
@@ -1144,17 +1182,11 @@ test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same 
 	evidence,
 }) => {
 	await openEditor(page);
-	await page
-		.getByRole('button', { name: 'Custom grid', exact: true })
-		.click();
-	const option = page.getByRole('option', { name: /^Freeform/ });
-	if (process.env.MODULA_E2E_MODE !== 'pro') {
-		await expect(option).toBeDisabled();
-		await page.keyboard.press('Escape');
+	const pro = process.env.MODULA_E2E_MODE === 'pro';
+	await expectFreeformOption(page, pro);
+	if (!pro) {
 		return;
 	}
-	await expect(option).toBeEnabled();
-	await page.keyboard.press('Escape');
 	const rowsBefore = await page.evaluate(
 		async ({ id, videoId }) => {
 			const rows = await window.wp.apiFetch({
@@ -1202,8 +1234,7 @@ test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same 
 		freeform: { placements: [] },
 	});
 	await page.reload();
-	await page.getByRole('button', { name: 'Masonry', exact: true }).click();
-	await page.getByRole('option', { name: /^Freeform/ }).click();
+	await chooseMenuSelectOption(page, 'Type', 'Freeform');
 	const tiles = page.locator('[data-modula-freeform-item]');
 	await expect(tiles).toHaveCount(6);
 	const surface = page.locator('.modula-freeform');
@@ -1254,8 +1285,8 @@ test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same 
 	await page.keyboard.press('Escape');
 	await page.mouse.up();
 	await expect.poll(() => rects(tiles)).toEqual(during);
-	// The overlapping duplicate covers the first tile's south-east handle.
-	const handle = tiles.first().locator('[data-freeform-resize="ne"]');
+	// The overlapping duplicate covers the first tile's south-east corner.
+	const handle = await selectedTileHandle(page, tiles.first(), 'ne');
 	const handleBox = await handle.boundingBox();
 	await page.mouse.move(
 		handleBox.x + handleBox.width / 2,
@@ -1394,12 +1425,7 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 	if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await settings(page, { general: { type: 'custom-grid' } });
 		await page.reload();
-		await page
-			.getByRole('button', { name: 'Custom grid', exact: true })
-			.click();
-		await expect(
-			page.getByRole('option', { name: /^Freeform/ })
-		).toBeDisabled();
+		await expectFreeformOption(page, false);
 		return;
 	}
 	const ids = await page.evaluate(
@@ -1473,12 +1499,15 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 	const tiles = surface.locator('[data-modula-freeform-item]');
 	await expect(tiles).toHaveCount(6);
 	const before = await rects(tiles);
-	await tiles
-		.first()
-		.getByRole('button', { name: 'Select image to edit', exact: true })
-		.click({ position: { x: 30, y: 10 } });
-	await page
-		.getByRole('button', { name: 'Bring forward', exact: true })
+	await openItemEditor(
+		page,
+		tiles
+			.first()
+			.getByRole('button', { name: 'Select image to edit', exact: true }),
+		{ position: { x: 30, y: 10 } }
+	);
+	await stackingCard(page)
+		.getByRole('button', { name: 'Move forward', exact: true })
 		.click();
 	await expect
 		.poll(() =>
@@ -1496,14 +1525,14 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 		)
 		.toEqual([1, 2, 3, 4, 5, 6]);
 	await page.getByRole('button', { name: /^Redo: Change stacking/ }).click();
-	await page
+	await stackingCard(page)
 		.getByRole('button', { name: 'Bring to front', exact: true })
 		.click();
-	await page
-		.getByRole('button', { name: 'Send backward', exact: true })
+	await stackingCard(page)
+		.getByRole('button', { name: 'Move backward', exact: true })
 		.click();
 	await page.getByRole('button', { name: /^Undo: Change stacking/ }).click();
-	await page
+	await stackingCard(page)
 		.getByRole('button', { name: 'Send to back', exact: true })
 		.click();
 	await page.getByRole('button', { name: /^Undo: Change stacking/ }).click();
@@ -1539,7 +1568,7 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 	await page.mouse.up();
 	await expect(guide).toHaveCount(0);
 	await expect.poll(() => rects(tiles)).toEqual(before);
-	const resize = tiles.last().locator('[data-freeform-resize="nw"]');
+	const resize = await selectedTileHandle(page, tiles.last(), 'nw');
 	const handle = await resize.boundingBox();
 	await page.mouse.move(
 		handle.x + handle.width / 2,
@@ -1570,26 +1599,36 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 		.nth(1)
 		.getByRole('button', { name: 'Select image to edit', exact: true })
 		.click({ position: { x: before[1].w - 30, y: before[1].h - 8 } });
-	await page
+	// The selected tile's canvas toolbar runs the same stacking step.
+	await selectedItemToolbar(page)
 		.getByRole('button', { name: 'Bring to front', exact: true })
 		.click();
 	await expect
 		.poll(() => tiles.nth(1).evaluate((n) => Number(n.style.zIndex)))
 		.toBe(6);
 	await page.getByRole('button', { name: /^Undo: Change stacking/ }).click();
-	await tiles
-		.nth(4)
-		.getByRole('button', { name: 'Select shortcode to edit' })
-		.click();
+	await openItemEditor(
+		page,
+		tiles.nth(4).getByRole('button', { name: 'Select shortcode to edit' })
+	);
+	// The shortcode tile only shares edges with its neighbours, so a step has no overlapping image to pass.
 	await expect(
-		page.getByRole('button', { name: 'Send backward', exact: true })
-	).toBeEnabled();
-	await page
-		.getByRole('button', { name: 'Send backward', exact: true })
+		stackingCard(page).getByRole('button', {
+			name: 'Move backward',
+			exact: true,
+		})
+	).toBeDisabled();
+	const sendToBack = stackingCard(page).getByRole('button', {
+		name: 'Send to back',
+		exact: true,
+	});
+	await expect(sendToBack).toBeEnabled();
+	await selectedItemToolbar(page)
+		.getByRole('button', { name: 'Send to back', exact: true })
 		.click();
 	await expect
 		.poll(() => tiles.nth(4).evaluate((n) => Number(n.style.zIndex)))
-		.toBe(3);
+		.toBe(1);
 	await page.getByRole('button', { name: /^Undo: Change stacking/ }).click();
 	await expect
 		.poll(async () => (await readSettings(page)).freeform)
@@ -1613,8 +1652,9 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 				exact: true,
 			})
 			.click();
+		// The selected shortcode tile's frame carries the only handles, desktop only.
 		await expect(page.locator('[data-freeform-resize]')).toHaveCount(
-			device === 'desktop' ? 48 : 0
+			device === 'desktop' ? 8 : 0
 		);
 		previewWidths[device] = await assertDevicePaint(
 			surface,
@@ -1623,9 +1663,7 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 		);
 		await expect(undo).toHaveAttribute('aria-label', undoLabel);
 		if (device !== 'desktop') {
-			await expect(
-				page.getByRole('button', { name: 'Send backward', exact: true })
-			).toBeDisabled();
+			await expect(sendToBack).toBeDisabled();
 		}
 		await evidence.capture(page, `freeform-${device}-preview`);
 	}

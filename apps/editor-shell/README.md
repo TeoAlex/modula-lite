@@ -7,36 +7,51 @@ checkout through the same alias in `webpack.config.albums-editor.js`. There is
 no runtime dependency on the gallery editor bundle.
 
 The shell never inspects the document kind. Each editor passes its own copy,
-URLs, shortcodes, statuses, save state, toolbar actions, Add split menu, canvas
-body, status-bar facts and history wording as inputs.
+URLs, embed rows, statuses, save state, undo stack and history wording, toolbar
+actions, Add split menu, canvas body and preview viewport as inputs. There is no
+status bar.
 
 ## Entry points
 
 | Import                | Contents                                                                                  |
 | --------------------- | ----------------------------------------------------------------------------------------- |
 | `editor-shell`        | Components, the appearance provider/hook, `useModalEscapeKey`, plus everything in `logic` |
-| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, post status contract, appearance storage, desktop breakpoint |
+| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, setting homes, the panel row layout, headless and single-row dependents, section keys, Setting search (index, matching, row anchors, control ids), the item edit pager, the editor history stack, the Embed rows (`buildEmbedRows`, `isPhpEmbedRow`), post status contract, appearance storage, desktop breakpoint |
 | `editor-shell/styles` | SCSS partials (import individually, see below)                                            |
 
-Deep paths are internal.
+Deep paths are internal. JSDoc may name a component's typedefs by its file
+(`import('editor-shell/fields/SelectMenuControl').SelectMenuGroup`); code imports
+only the entries above.
 
 ## Components and their inputs
 
 | Component                   | Document-specific inputs                                                                 |
 | --------------------------- | ---------------------------------------------------------------------------------------- |
-| `TakeoverLayout`            | top bar, sidebar, toolbar, optional auxiliary panel, canvas body, status bar, viewport, editor root classes |
-| `TakeoverTopBar`            | labels, listing URL, title + commit, save state, extras after the save status, shortcodes, status menu |
+| `TakeoverLayout`            | top bar, sidebar, toolbar, optional auxiliary panel, canvas body, viewport and its change handler (shows the device pill), editor root classes; it also hosts the toast below and the primary Add action (`AddSplit` registers it, `CanvasEmptyState` runs it) |
+| `useTakeoverToast`          | `show({ message, action?, tone? })` returns an id, `dismiss(id)`; one admin-ui Toast at the canvas's bottom right (an Undo toast passes `action`); null outside `TakeoverLayout` || `TakeoverTopBar`            | labels (incl. the Rename button name), listing URL, title + commit, save state, undo stack (`history`) + `historyLabels`, `embed` (heading + rows of label, code, copy label), status menu, `addNew` (href + label of the "+" link; omitted without the create capability) |
 | `TakeoverSidebar`           | rail and settings panel                                                                  |
-| `SidebarRailNav`            | visible categories, icons, rail labels, Help URL                                         |
-| `SettingsPanelHeader`, `SettingsPanelExitRow`, `HubDrillRow` | titles, actions, unavailable copy                   |
-| `CanvasToolbar`             | actions, busy message, error notice, Add split (optional; its divider renders only with it), non-visual helpers |
-| `CanvasToolbarActionButton` | icon, label, handler                                                                     |
-| `AddSplit`                  | primary label/action, caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu |
-| `CanvasEmptyState`          | message + hint (centered text column), or a custom body (for example an upload drop zone) |
+| `SidebarRailNav`            | visible categories, rail labels (the footer is the appearance menu)                      |
+| `SettingsPanelHeader`       | titles, optional help (nested screens, Sort panel), actions, unavailable copy |
+| `ItemEditPanelHeader` | item edit panels (image, content block, album member): "Back to settings", the item's place, previous/next; `getItemEditPager(items, open)` gives the place and the wrapping neighbours in canvas order |
+| `ItemEditCard`              | one bordered card of an item edit panel: optional title, rows; styled by `_item-edit-panel.scss` with the file card (thumbnail, name, meta, button grid) and the stacked field |
+| `CanvasToolbar`             | actions, busy message, error notice, Add split (optional), non-visual helpers; `focusCanvasToolbarFirstAction(control)` moves focus to the first action (Done selecting) before a control that goes with the selection disappears or turns disabled; short of room, Sort narrows to "Sort ⌄" first, then the actions wrap to a second line, and the Add split keeps its width |
+| `CanvasToolbarActionButton` | icon, label, handler; other props go to the button (a `Popover` trigger's props)         |
+| `AddSplit`                  | primary label/action (registered as the canvas's primary Add), caret label, menu groups, row handler; without a primary action, one trigger that always opens the menu. The menu is admin-ui's `Menu`; a disabled row's `pro` badge is the PRO pill |
+| `CanvasToolbarSelectionCount` | Selection mode's "N … selected · Clear": the count line in the editor's words, clear handler; Clear moves focus to Done selecting first |
+| `SelectionGrid`             | Selection mode's checkbox thumbnails in place of the canvas body: thumbs (`key`, `src`, accessible `name`), group label, `isSelected(key)`, `onToggle(key, { shiftKey })`; styled by `_selection-grid.scss` (4 columns, tablet 3, mobile 2) |
+| `CanvasEmptyState`          | message + hint (centered text column) and an optional `actionLabel` that runs the primary Add ("Add images"), or `onAction` where the Add split is menu-only ("Add galleries"); or a custom body |
+| `MediaPickerToolbar`, `MediaPickerSearch`, `MediaPickerGrid`, `MediaPickerFooter` | the Add media dialog's picker, composed in an admin-ui `Dialog`: count + search (+ filters), items (`id`, `thumbUrl`, `name`, optional `note` "· In gallery", `detail`, `disabled`) with the selected ids and toggle, the status line, "Load more", and "N selected · Clear" + the Add label; styled by `_media-picker.scss` (imported by the component) |
+| `useDebouncedValue`         | value + delay; the pickers' search                                                        |
 | `InsertPositionSegment`     | value + change handler, caption, group name (Start/End labels are shared)                 |
-| `StatusBar`                 | facts, history stack, save state, history wording                                        |
+| `CanvasSortPopover`, `useCanvasSortPopover` | the toolbar's "Sort · <order> ⌄" and its popover: sort modes (`id`, `label` in Sort by, `toolbarLabel` after "Sort ·"), current mode, choose handler, the editor's Start/End row, whether "Open drag-and-drop reorder" shows, the save's error, the reorder view as children; `useCanvasSortPopover(onOpenReorder)` holds the open state and closes it, returning focus to Sort, before the reorder view opens (`openReorderIfStillOpen` after a manual sort's save); styled by `_sort-popover.scss` |
+| `CanvasReorderDialog`       | the Reorder dialog ("Reorder · <title>"): title, subtitle and empty message in the editor's words, items in draft order (`id`, `label` as tooltip and arrow names, `thumb`, optional `blockBg`, optional `edit: { label, onClick }` for a pencil), drop and arrow handlers, save and close handlers; Cancel, Close ("Close reorder") and Escape drop the draft, Save order saves then closes; styled by `_reorder-dialog.scss` (imported by the component) |
+| `useReorderDraft`           | the editor's rows (`sortKey` each, in document order): the rows in draft order, `onDragEnd` and `moveOrderKey(sortKey, -1\|1)`; the draft restarts from the document when an item comes or goes |
+| `SelectMenuControl`         | the settings panel's menu select: setting label, value, option groups (icon, lock badge, description), change handler, help id; `classBlock` (default `modula-settings-editor`) names its classes, styled by the `select-menu` mixin |
+| `SettingSearch`             | "Find a setting…" over the settings panel: query + change handler, choose handler, `listShown` (the settings the panel shows now, from the editor's `createSettingSearch` binding), the category's settings as children; styled by `_setting-search.scss` |
+| `useRevealSettingRow`       | the panel's scroll area and the chosen result's anchor: scrolls to the row, highlights it and focuses its control (`fieldControlId`) |
+| `DependentRowIcon`, `DependentRowContext` | the panel provides the context around a host's single dependent row; the row's label line draws the ↳ icon (nothing outside the context) |
 | `DesktopOnlyNotice`         | listing URL, message                                                                     |
-| `AppearanceToggle`          | variant                                                                                  |
+| `AdminUiScope`, `AdminUiScopeBoundary` | children; see "admin-ui scopes" below                                         |
 | `GalleryModal` (+ `GalleryModalHeader`/`Body`/`Footer`) | open state, close handler, size, title, header/footer slots; portals to `document.body` with the current appearance (light/dark tokens) |
 | `SettingsEditorErrorBoundary` | `classBlock` (the editor's content class block; default `modula-settings-editor`)     |
 | `SettingsEditorShellFallback`  | loading `className`, message                                                          |
@@ -51,6 +66,44 @@ same owner succeeds with no newer edits for it, other owners never clear it, and
 
 `createHubSectionVisibility` binds the shared hub rules to an editor schema
 (`evaluateWhen`, `isFieldVisible`, `getFieldByGroupedPath`, `getDrillPaths`).
+`collectSettingHomes` maps each stored setting to where the structure places it
+(`getDrillPaths`, `isStoredPath`, optional `storedPathsOf`); each editor's
+structure test checks that every stored key has one home.
+
+`fieldRowLayout` is the settings panel's one row rule: each control kind is a
+row (label left, control right), a slider (label, device switch and value box
+on one line, slider under them) or a column (label above). `DEVICE_ROW_LAYOUT`
+is the per-device row's. Each editor's kind mapping test checks that its
+control kinds all name a layout. `findHeadlessDependents` and `hostRowReset`
+draw a `headless` dependents drill (no header) under its host field, whose
+row reset covers the box; `isDependentsSection` tells a `nestedUnder` drill.
+Dependents that come down to one row draw as that row, with no box
+(`isSingleRowDependents`, canvas `buildFields`): each editor counts what a drill
+shows with `countShownBlocks` (its blocks, and its own rows per field run),
+wraps the row in `.modula-settings-panel__dependent-row` under
+`DependentRowContext`, and its row's label line draws `DependentRowIcon` (↳).
+The `dependent-row($block)` mixin insets that row to 28px and styles the icon.
+A locked section keeps its box.
+
+`buildSectionKey` and `isMoreSettingsSubmenu` key the panel's sections; the
+panel's open state and Setting search share them. `createSettingSearch` binds
+Setting search to an editor's schema and panel rules (field lookups and labels,
+section titles, category, section and field gates, locks, whether a locked
+section draws its upsell row, and rows without a schema field). It returns
+`buildSettingSearchIndex` (build it once per structure; a per-device row is
+indexed under its `editorUi.compositeStackTitle`) and `listShownSettings` (the
+form state applied). `matchSettings` ranks label matches before description
+matches and lists each row once. Panel rows carry their grouped paths through
+`settingAnchorProps`, where `useRevealSettingRow` finds them. Each editor's
+Setting search test checks that every row its panel renders is findable.
+
+`createEditorHistory` is the editors' one undo stack: settings and layout steps
+are snapshots, an item step (images removed from a gallery, members removed
+from an album) is a change the editor applies itself, in the direction undo,
+redo or a History jump hands back. Each editor wraps it in its own undo hook.
+A removal shows its toast through `useUndoToastOffer({ undo, currentStepId })`,
+called once inside `TakeoverLayout`: the toast's Undo undoes that step only,
+and the toast goes once another step is current.
 
 ## Styles
 
@@ -60,7 +113,63 @@ stay with the owning editor. The gallery editor imports each partial where its
 predecessor sat in `styles/takeover.scss` and `styles/takeover/_preview-critical.scss`,
 so cascade order is unchanged. `_variables.scss` forwards spacing, radii and
 `_theme.scss` tokens. The Albums editor uses these partials, tokens and mixins
-directly and keeps no copies.
+directly and keeps no copies. Mixin-only partials (`_settings-panel-rows.scss`,
+`_select-menu.scss`, `_takeover-segmented.scss`, `_tile-trash.scss`) emit no
+CSS; each editor includes them under its own class block. `takeover-segmented`
+makes a settings segmented control fill its row in equal columns, except the
+editor's device switch. `dependent-row` insets a host's single dependent row
+and draws its ↳. `text-row` lets a text row's 150px box give up the room of
+the ⓘ and the reset dot (down to 96px) before its label wraps, holding the
+dot's room while the value is at its default; it applies to the rows whose
+control is a plain `TextInput` (text and number kinds). `tile-trash` is a
+canvas tile's "Remove from …" button; each editor shows it on tile hover or
+focus. The button is `gallery-shared/preview`'s
+`TileTrashButton`: the gallery's tile chrome lives in `gallery-shared`, which
+the visitor bundle builds without this package.
+`_setting-search.scss` styles the `modula-setting-search*` classes of
+`SettingSearch` and the row highlight (`[data-setting-search-hit]`) in both
+editors. `_media-picker.scss` styles the `modula-media-picker*` classes of the
+media picker parts; `MediaPicker.jsx` imports it (as `GalleryModal` imports
+`_gallery-modal.scss`), so its rules may load before admin-ui's and must not
+rely on outranking them by order. `_selection-grid.scss` styles `SelectionGrid`
+on the canvas stage, outside the admin-ui scope, so its colours are the
+stage's own values, the same in both appearances; each editor imports it with
+its preview chrome. `_item-edit-panel.scss` styles the item edit panels
+(`ItemEditCard`, the file card, the stacked field, the panel's 3px buttons)
+under the gallery's `modula-gallery-item-edit-panel` block, where the classes
+started; the Albums member panel adds that class to its root. Its side column
+rows are `column-admin-rows` (`_settings-panel-rows.scss`).
+`_sort-popover.scss` styles `CanvasSortPopover` (`modula-takeover__sort*`) on
+admin-ui tokens; each editor imports it with its preview chrome. The popover
+closes on the key's bubble phase, after window capture handlers, so a window
+Escape handler of a panel behind it must skip events from inside it
+(`isEventInPopover`), as it does for a dialog (`isEventInOpenDialog`). Both
+editors' handlers do (gallery: Select multiple and the image panel).
+`_reorder-dialog.scss` styles `CanvasReorderDialog` (`modula-takeover__reorder*`)
+under `.modula-admin-ui`, on admin-ui tokens; the component imports it.
+
+The top bar is built on `admin-ui` (ADR 0050). `TakeoverTopBar` renders inside
+`AdminUiRoot` with the resolved editor appearance, and `_topbar.scss` loads the
+`admin-ui` styles, so any editor that uses the partial gets the primitives and
+dark tokens it needs (the bundle needs the `admin-ui` webpack alias). Its grid
+uses `--mod-se-rail-w` and `--mod-se-panel-w`, so the header columns stay over
+the rail and the settings panel.
+
+The rail, the settings panel chrome, the canvas toolbar and the device pill
+are on `admin-ui` tokens too. The stage behind the artboard is the canvas's
+dark background in both appearances (`$mod-takeover-stage-*` in `_theme.scss`,
+exposed as `--modula-takeover-stage-*` on the stage for text drawn on it).
+
+### admin-ui scopes
+
+admin-ui tokens exist only under `AdminUiRoot`. `AdminUiScope` adds one root in
+the editor appearance unless it is already inside one; its root has
+`display: contents`, so it never changes layout. `TakeoverLayout` scopes the
+sidebar, the toolbar and the device pill, so fields inside the settings panel
+add no DOM. The artboard is not scoped: the frontend gallery render inherits
+nothing from admin-ui. `GalleryModal` portals to `document.body`, outside those
+roots, so it opens an `AdminUiScopeBoundary`: scopes inside it add their own
+root again.
 
 Mixins that style editor field content take that content's class block as
 `$block` (default `modula-settings-editor`; the Albums editor passes
@@ -75,8 +184,14 @@ class on its app root next to its own (`modula-settings-editor__app`,
 ## Pre-React boot shell
 
 `Modula\V2\Admin\Takeover_Boot_Shell` (PHP) and `assets/css/admin/takeover-boot.css`
-paint the same mount, loading spinner and desktop-only notice for both editors
-before their bundles load. The appearance script resolves the shared preference
+paint the same mount, loader and desktop-only notice for both editors
+before their bundles load. The loader is the Modula logo: the mark animated
+as an aperture and the wordmark filling in beside it, with "Loading editor…"
+kept for screen readers only. It is the same one admin-ui's `BrandLoader`
+draws in `SettingsEditorShellFallback` and while each editor's settings load;
+PHP cannot render the component, so
+`apps/admin-ui/brand-loader/BrandLoader.test.js` checks that the two share
+geometry, wordmark and timing. The appearance script resolves the shared preference
 (including the one-time copy of the former albums key) to `data-modula-se-appearance`
 on `<html>`. Each editor passes its root id and classes, listing URL and notice copy.
 

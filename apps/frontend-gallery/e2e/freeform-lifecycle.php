@@ -118,10 +118,13 @@ if ( is_wp_error( $source_synced ) ) {
 	WP_CLI::error( $source_synced );
 }
 
-// A preset deliberately carries foreign tile IDs: applying it must retain target geometry.
+// A preset deliberately carries foreign tile IDs. Its layout maps by catalog order
+// (ADR 0051), so slots holding the saved geometry give each target item its own.
 $preset  = modula_e2e_insert( array( 'post_type' => Preset_Storage::PRESET_POST_TYPE, 'post_status' => 'publish', 'post_title' => 'Freeform preset' ) );
 $foreign = $settings;
-$foreign['freeform']['placements'] = array( array( 'id' => 'foreign:0', 'x' => 2, 'y' => 4, 'w' => 8, 'h' => 6, 'z' => 0 ) );
+foreach ( $foreign['freeform']['placements'] as $slot => $placement ) {
+	$foreign['freeform']['placements'][ $slot ]['id'] = 'foreign:' . $slot;
+}
 $saved = Preset_Storage::save_preset_grouped( $preset, $foreign );
 if ( is_wp_error( $saved ) ) {
 	WP_CLI::error( $saved );

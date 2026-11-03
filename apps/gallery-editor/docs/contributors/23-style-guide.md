@@ -15,11 +15,10 @@ Runtime editor appearance preference: [19-appearance-light-dark.md](./19-appeara
 ## Locked decisions
 
 - **Prefix:** only `--mod-se-*` on `.modula-settings-editor__app`. Never publish bare `--stage` / `--ink` on `:root` or `body`.
-- **Accent:** fixed style-kit blue — **not** `--wp-admin-theme-color`.
-    - Light fill: `#2E4FE8` → `--mod-se-accent`
-    - Dark fill: `#6B85FF` → `--mod-se-accent`
-    - Accent as text: `--mod-se-accent-ink` (light `#2E4FE8`, dark `#93A6FF`)
-    - Accent ground: `--mod-se-accent-soft` (light `#EDF0FE`, dark `#21243A`)
+- **Accent: retired.** The style-kit blue accent (`--mod-se-accent`, `--mod-se-accent-ink`, `--mod-se-accent-soft`, `--modula-takeover-accent*`) is no longer defined in the gallery editor. admin-ui (`--modula-admin-*`, inside `AdminUiScope`) uses ink instead ([ADR 0050](../../../../docs/adr/0050-admin-ui-is-the-one-design-system.md)); still **not** `--wp-admin-theme-color`. Historical values, for reference only:
+    - Light fill `#2E4FE8`, dark fill `#6B85FF`
+    - Accent as text: light `#2E4FE8`, dark `#93A6FF`
+    - Accent ground: light `#EDF0FE`, dark `#21243A`
 - **Radius:** `0` everywhere except switch track/knob and slider thumb (round affordances).
 - **Borders:** `1px` structural, `2px` only for small 16px boxes, selection ring, focus outline.
 
@@ -56,11 +55,10 @@ Every number in new or redesigned UI comes from one of these lists. If a value i
 | ------ | ----------------------------------------------------------------- |
 | 50px   | Top bar                                                           |
 | 52px   | Settings row (min)                                                |
-| 48px   | Canvas toolbar, selection bar                                     |
-| 40px   | Status bar                                                        |
+| 60px   | Canvas toolbar row (plus its 1px border)                          |
 | 34px   | Input, select, number box                                         |
-| 32px   | Buttons, icon buttons, segmented buttons, colour picker           |
-| 28px   | Chips, tokens, mini buttons, selection-bar actions                |
+| 32px   | Buttons, icon buttons, segmented buttons, colour picker, tile trash |
+| 28px   | Chips, tokens, mini buttons                                       |
 | 24px   | Undo/redo                                                         |
 | 20px   | Switch height (40×20), pills, pins, selection tick, colour swatch |
 
@@ -92,18 +90,26 @@ Nineteen semantic colours. Components reference **only** `--mod-se-*`. Style-kit
 | `--ink-3` | `--mod-se-ink-3` | `#8B8B93` | `#74747E` | Section headings, help, off, chevrons    |
 | `--off`   | `--mod-se-off`   | `#C8C8CD` | `#45464E` | Off switch track, slider rail, empty box |
 
-### Accent (fixed — not WP admin)
+### Accent (retired — historical table)
 
-| Style kit       | `--mod-se-*`           | Light     | Dark      | Where                                               |
+These tokens are no longer defined; admin-ui uses ink (ADR 0050). Kept to read older tickets and mockups.
+
+| Style kit       | `--mod-se-*` (retired) | Light     | Dark      | Where                                               |
 | --------------- | ---------------------- | --------- | --------- | --------------------------------------------------- |
 | `--accent`      | `--mod-se-accent`      | `#2E4FE8` | `#6B85FF` | Primary button, switch on, slider bead, selection   |
 | `--accent-ink`  | `--mod-se-accent-ink`  | `#2E4FE8` | `#93A6FF` | Accent as text                                      |
 | `--accent-soft` | `--mod-se-accent-soft` | `#EDF0FE` | `#21243A` | Current rail item, selection bar, focus ring ground |
 
-Legacy aliases (keep working during migration):
+### Canvas selection (drawn on photos — same in both themes)
 
-- `--modula-takeover-accent` → `var(--mod-se-accent)`
-- `--modula-takeover-accent-strong` / `--modula-takeover-accent-hover` → darker mix of `--mod-se-accent` (or same accent until refined)
+| Token                    | Light     | Dark      | Where                                                         |
+| ------------------------ | --------- | --------- | ------------------------------------------------------------- |
+| `--mod-se-selection`     | `#14937C` | `#14937C` | Selection outline, resize handle border, size badge fill, grid guide, lock badge, locked/hover rings, watermark pick |
+| `--mod-se-selection-ink` | `#FFFFFF` | `#FFFFFF` | Resize handle fill, size badge and lock badge text            |
+
+`--mod-se-selection-outline` (`2px solid var(--mod-se-selection)`) is the one "selected" look: the tile open in the Image panel in every gallery type (drawn inside the tile, `outline-offset: -2px`), and the Freeform selection frame (outside it). No dim. Selection mode keeps its own ink ring, as on the canvas.
+
+Retired legacy aliases (the `_app-accent-vars.scss` file that defined them is deleted): `--modula-takeover-accent`, `--modula-takeover-accent-strong`, `--modula-takeover-accent-hover`. The Sass `$modula-takeover-accent*` variables in `editor-shell/styles/_variables.scss` remain only for the Pro Albums editor.
 
 ### Meaning (never decorative)
 
@@ -154,7 +160,7 @@ Use mono for shortcodes, file names, tokens, resolved URLs.
 | 16px | Gallery name in top bar; compact pane title                            | 600 · `-0.01em`             |
 | 14px | Row label / field label outside compact panel                          | 400 or 500 · 1.5            |
 | 13px | Values, buttons, inputs, chips, menu items; compact panel field labels | 500 · tabular on numbers    |
-| 12px | Help, status bar, second lines; compact pane description               | 400 · 1.5                   |
+| 12px | Help, second lines; compact pane description                           | 400 · 1.5                   |
 | 11px | Section headings and counts                                            | 600 · `0.1em` · uppercase   |
 
 ### Letter spacing
@@ -173,9 +179,9 @@ Use mono for shortcodes, file names, tokens, resolved URLs.
 | Token / value                     | What it sets                                                                                                                                                                        |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--mod-se-gut: 16px`              | Panel horizontal gutter                                                                                                                                                             |
-| `--mod-se-rail-w: 72px`           | Fixed icon-only sidebar rail width                                                                                                                                                  |
-| `--mod-se-panel-w: 300px`         | Settings panel width (fixed)                                                                                                                                                        |
-| `--mod-se-canvas-gap: 12px`       | Stage horizontal inset (both sides) and gap between aux + preview                                                                                                                   |
+| `--mod-se-rail-w: 112px`          | Fixed sidebar rail width; also the header's first column                                                                                                                            |
+| `--mod-se-panel-w: 400px`         | Settings panel width (fixed); also the header's second column                                                                                                                       |
+| `--mod-se-canvas-gap: 12px`       | Gap between aux + preview. The stage itself has a `32px` inset and the canvas's dark background (`#1c1b19`) in both appearances; the device pill floats `20px` above its foot      |
 | `RAIL_LAYOUT_FALLBACKS.railWidth` | Measurement fallback for the fixed rail (`apps/gallery-editor/utils/resolveRailDensity.js`). Not a CSS var.                                                                         |
 | `min-width: 1060px`               | App scrolls sideways below this instead of crushing the canvas                                                                                                                      |
 | Artboard max-width                | Redesign: full stage width + `18px` inset. Device frames (`960` / `768` / `390`) are for viewport preview modes only — not `general.width` (gallery width sits inside the artboard) |
@@ -200,7 +206,7 @@ Use mono for shortcodes, file names, tokens, resolved URLs.
 - Motion: `0.16s cubic-bezier(0.32, 0.72, 0, 1)`.
 - Phrasing: **on means the thing happens** (no double negatives).
 - Round shape allowed (one of two exceptions).
-- Implementation: [`apps/shared-ui/switch`](../../../shared-ui/switch/) (`modula-ui-switch`); legacy WP FormToggle sized via `modula-takeover-toggle-appearance`.
+- Implementation: admin-ui [`Toggle`](../../../admin-ui/toggle/) (`modula-admin-toggle`); legacy WP FormToggle sized via `modula-takeover-toggle-appearance`.
 
 ### Slider
 
@@ -222,28 +228,16 @@ Use mono for shortcodes, file names, tokens, resolved URLs.
 
 ### Auxiliary panel (middle column)
 
-Tool column between settings and preview (hover builder, form-field pickers). Same story as the settings panel; differentiate by **placement + elevation**, not by a second visual language.
+Tool column between settings and preview (the hover builder). Same story as the settings panel, on admin-ui tokens; differentiate by **placement + elevation**, not by a second visual language. Its body uses the image panel's `ItemEditCard` cards and admin-ui rows.
 
-**Sort & order** uses the **settings column** takeover (`GalleryReorderSidebar` + `SettingsPanelHeader`), not this middle column — so the live preview does not shrink.
+**Sort** is an admin-ui `Popover` under the canvas toolbar button: `ChoiceList` (sort by), admin-ui `Segmented` (new images) and a primary `Button` (editor-shell's `CanvasSortPopover`, `editor-shell/styles/_sort-popover.scss`, shared with the Albums editor). **Reorder** is an admin-ui `Dialog` (editor-shell's `CanvasReorderDialog`, shared with the Albums editor), not this middle column: a thumbnail grid on the sunken surface, then Cancel (link) and Save order (primary) in its footer (`editor-shell/styles/_reorder-dialog.scss`).
 
-| Concern            | Spec                                                                                                    |
-| ------------------ | ------------------------------------------------------------------------------------------------------- |
-| Shell background   | `--mod-se-chrome-2` (same furniture as settings panel)                                                  |
-| Elevation          | `--mod-se-shadow-md` + `1px` `--mod-se-line` on stage (like artboard float)                             |
-| Radius             | **0** (no card rounding)                                                                                |
-| Head               | Padding **16×20**, title **16 / 600 / −0.01em**, hint **12 / ink-3**                                    |
-| Section titles     | **11 / 600 / 0.1em** uppercase, `--mod-se-ink-3` (same as settings section headings)                    |
-| Option / list rows | Inside surface body: stacked list with `--mod-se-line-soft` dividers; selected = `--mod-se-accent-soft` |
-| Section structure  | Heading strip on chrome-2 + `.reorder-setup-body` surface chenar (same as settings `__section-body`)    |
-| Captions / help    | **12 / 400 / ink-3**, never uppercase — not section titles                                              |
-| Accent             | Fixed `--mod-se-accent` — never WP admin `#2271b1`                                                      |
-
-Implementation: [`shared-ui/auxiliary-panel`](../../../shared-ui/auxiliary-panel/) + domain SCSS under `styles/takeover/preview/_reorder-*.scss` (shared shell classes still used by hover builder / select catalog), `_aux-form-field.scss`, `_hover-effect-builder.scss`. Sort sidebar: `styles/takeover/_gallery-reorder-sidebar.scss`.
+Implementation: editor-shell [`AuxiliaryPanel`](../../../editor-shell/layout/AuxiliaryPanel.jsx) (`styles/_auxiliary-panel.scss`), `styles/takeover/preview/_reorder-panel.scss` (the tools-column body), `_hover-effect-builder.scss`.
 
 ### Text / select / number
 
 - Height **34px** (select / text / number fields).
-- Focus: accent border + **3px** `--mod-se-accent-soft` ring.
+- Focus: border + **3px** ring (style kit: accent and `--mod-se-accent-soft`; both retired, admin-ui draws it in ink).
 
 ### Chips / tokens
 
@@ -252,7 +246,7 @@ Implementation: [`shared-ui/auxiliary-panel`](../../../shared-ui/auxiliary-panel
 ### State pills
 
 - Height **20px**. Accent ground when true; neutral when not. Semantic colour never decorates.
-- Primitive: `StatePill` in [`shared-ui`](../../../shared-ui/README.md) — do not reuse `Chip` (28px) for status.
+- Primitive: admin-ui `PlanBadge` for the PRO pill — do not reuse `Chip` (28px) for status.
 
 ### Field stack
 
@@ -276,7 +270,7 @@ Implementation: [`shared-ui/auxiliary-panel`](../../../shared-ui/auxiliary-panel
 - Min height **52px**.
 - Columns: **label · value · end cell**.
 - End cell is **32px** for chevron-only rows. In the compact 300px panel, status toggles use an **auto** end track so Off/On + switch never collide with the label.
-- Dirty/default-diff **square**: **6×6px**, radius **0**, `--mod-se-accent` (`DirtyMark`), in the **20px** gutter — layout must not shift when it appears.
+- Dirty/default-diff **square**: **6×6px**, radius **0**, accent in the style kit (retired; ink in admin-ui) (`DirtyMark`), in the **20px** gutter — layout must not shift when it appears.
 - When the value is off default, a reset-to-default icon (`ResetToDefaultButton`) sits beside the label. On interactive drill rows the reset is a **sibling** of the row hit target (never a nested button) and must not navigate.
 - **One target per row:** chevron = navigate; switch = toggle here. Never both.
 - Value column on hub drill rows is currently hidden (`shouldShowDrillRowValueSummary`); summary resolvers remain available. Other settings rows still show the current value when present.
@@ -335,8 +329,8 @@ Respect `prefers-reduced-motion: reduce` — disable motion.
 ### Do
 
 - Read this file before any visual change to settings-editor UI.
-- Use `shared-ui` primitives for buttons, switches, sliders, segmented, text, select, chips, settings rows.
-- Use `var(--mod-se-*)` for colour, gut, rail, panel, accent, shadows (bridged to `--mod-ui-*` for primitives).
+- Use `admin-ui` primitives for buttons, toggles, ranges, segmented, text, chips, settings rows, and the menu select for selects.
+- Inside `AdminUiScope` use `var(--modula-admin-*)`; use `var(--mod-se-*)` for colour, gut, rail, panel, shadows only where the UI renders outside a scope (canvas/artboard, stage, shell chrome). There is no `--mod-ui-*` bridge any more.
 - Round unknown sizes to the nearest scale step.
 - Verify light and dark (`data-appearance`).
 - Keep radius at 0 except switch and slider thumb (round).
@@ -350,7 +344,7 @@ Respect `prefers-reduced-motion: reduce` — disable motion.
 - Add ⓘ info tips for copy that should be a clearer label.
 - Use shared-scale leftovers (`$mod-space-5` … `$mod-space-14`) in new UI.
 - Publish unprefixed CSS variables outside `.modula-settings-editor__app`.
-- Add new style-kit controls via `@wordpress/components` when a `shared-ui` primitive exists.
+- Add new style-kit controls via `@wordpress/components` when an `admin-ui` primitive exists.
 
 ---
 
@@ -363,11 +357,12 @@ Respect `prefers-reduced-motion: reduce` — disable motion.
 | 2     | Shell                     | Stage, top bar, rail, settings panel chrome     |
 | 3     | Settings row              | Value summaries, one target, eyebrow            |
 | 4     | Controls                  | Button, switch, slider, segmented, input, chips |
-| 5     | Canvas chrome             | Toolbar, status, selection bar                  |
+| 5     | Canvas chrome             | Toolbar, selection grid, tile trash, toast      |
 | 6     | Category panels           | IA/copy from redesign mockup, incremental       |
-| 7     | Metabox                   | Same tokens; layout may stay distinct           |
 
-**Shared UI:** import primitives from [`shared-ui`](../../../shared-ui/README.md) (`Button`, `Switch`, `Slider`, `Segmented`, `Tabs`, `TextInput`, `Textarea`, `Select`, `Chip`, `StatePill`, `DirtyMark`, `ResetToDefaultButton`, `FieldStack`, `ActionRow`, `MetaSummary`, `SettingsRow`, …). Settings-editor mirrors `--mod-se-*` → `--mod-ui-*` via [`_mod-ui-bridge.scss`](../../styles/shared/_mod-ui-bridge.scss). Do not use `@wordpress/components` ToggleControl / RangeControl / SelectControl / TextControl / Button for new style-kit controls.
+**admin-ui (ADR 0050):** settings field controls and their row chrome (`components/field/`, `components/schema/`, the hub rows in `components/sidebar/settings-panel/`) are on [`admin-ui`](../../../admin-ui/README.md), mapped by kind in `fieldControlKinds.js` ([03](./03-form-pipeline-and-rendering.md) §6). The rest of the editor (Sort, the hover effect builder, the canvas toolbar, the modals) uses the same `admin-ui` primitives inside `AdminUiScope`; `shared-ui` was removed in editor redesign ticket 17. The control specs above (switch, slider, …) predate the redesign; where they differ, admin-ui and the canvas win.
+
+The former `--mod-se-*` → `--mod-ui-*` bridge (`_mod-ui-bridge.scss`) is deleted: inside `AdminUiScope` read `--modula-admin-*`. Do not use `@wordpress/components` ToggleControl / RangeControl / SelectControl / TextControl / Button for new style-kit controls.
 
 When migrating a zone: match this guide first; then behaviour from the redesign mockup for that zone.
 
@@ -382,7 +377,7 @@ Structural moves still to do in follow-up PRs (do not invent UI; follow the rede
 - Visitor-facing labels (“Space between images”, not “Gutter”) in PHP docs / enrichment.
 - **Lightbox hub:** always starts with **What happens when an image is clicked**. Opening / Controls / Appearance / Text bands are gated on **Open in lightbox** (`lightbox.lightbox === fancybox`). Redesign mockups that skip the master select are incorrect for product. **Enable slideshow** hub toggle + gated **Slideshow options** drill (Pagination / Zoom pattern).
 - **Filters hub:** Filter Bar (Filters drill + alignment + position) / Behavior / Appearance / Mobile. No Order section yet. Level-2 tagging is a static callout until the canvas selection bar ships.
-- **Interaction hub:** On Hover — Hover effect opens **aux column** builder (shared-ui shell); nested = Overlay → Cursor; **Zoom on hover** hub toggle + gated **Zoom options** drill (Pagination pattern); Change the cursor. On Load unchanged. What visitors can do — **Enable download** hub toggle + gated **Download options** drill; **Sharing** drill (networks + style, no master toggle; `enableSocial` synced from ≥1 network); **Enable comments** hub toggle + gated **Comments options** drill; Motion unchanged. Click open rules stay on Lightbox.
+- **Interaction hub:** On Hover — Hover effect opens **aux column** builder (editor-shell column); nested = Overlay → Cursor; **Zoom on hover** hub toggle + gated **Zoom options** drill (Pagination pattern); Change the cursor. On Load unchanged. What visitors can do — **Enable download** hub toggle + gated **Download options** drill; Share submenu: **Enable sharing** (`social.enableSocial`, stored) hub toggle + gated headless **Sharing** box (networks + style; Email options in More settings, also gated). Off keeps the network choices; on selects no network by itself (the no-network hint asks for one); **Enable comments** hub toggle + gated **Comments options** drill; Motion unchanged. Click open rules stay on Lightbox.
 - **Protection hub:** Access (Password hub toggle + gated Password drill) / The image files (Image Guardian + Watermark drills) / Credit (License drill: visual license picker + gallery author/company + Where it shows — no aux panel; `summaryKind: imageLicensing`) / Honesty (`type: note`). Watermark nested = settings + Apply/Remove actions (no master toggle; `enableWatermark` auto-set on Apply); drill summary Applied / Not applied from attachment meta.
 
 Rail one-line helpers, panel intros, and hub/drill help live in [`settings-v2-editor-sidebar-copy.php`](../../../../includes/v2/settings/data/settings-v2-editor-sidebar-copy.php) (codegen → structure JS). [`sidebarV2Meta.js`](../../constants/sidebarV2Meta.js) is resolvers only — see [11-category-hubs-and-visibility.md](./11-category-hubs-and-visibility.md) § Sidebar V2 copy.
@@ -394,7 +389,6 @@ Rail one-line helpers, panel intros, and hub/drill help live in [`settings-v2-ed
 | File                                                                               | Role                             |
 | ---------------------------------------------------------------------------------- | -------------------------------- |
 | [`editor-shell/styles/_appearance-vars.scss`](../../../editor-shell/styles/_appearance-vars.scss) | Light/dark CSS custom properties |
-| [`styles/shared/_app-accent-vars.scss`](../../styles/shared/_app-accent-vars.scss) | Fixed accent aliases             |
 | [`editor-shell/styles/_theme.scss`](../../../editor-shell/styles/_theme.scss)                 | Sass fallbacks                   |
 | [`19-appearance-light-dark.md`](./19-appearance-light-dark.md)                     | Appearance runtime               |
 | [`SKILL.md`](../../SKILL.md)                                                       | Cursor skill index               |

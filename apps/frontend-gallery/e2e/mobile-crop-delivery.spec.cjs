@@ -1,6 +1,16 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	chooseMenuSelectOption,
+	menuSelectValue,
+} = require('./menu-select.cjs');
+const {
+	dimensionInput,
+	openPanelAccordion,
+	openSettingsSection,
+	settingSwitch,
+} = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -22,7 +32,7 @@ async function save(page, action, matches) {
 	await saved;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 }
 
 async function state(root) {
@@ -75,73 +85,40 @@ for (const lazyEnabled of [false, true]) {
 		evidence,
 	}, testInfo) => {
 		await page.goto(gallery.editor);
-		await page
-			.getByRole('button', { name: 'Gallery layout', exact: true })
-			.click();
-		const layout = page.getByRole('region', {
-			name: 'Gallery layout',
-			exact: true,
-		});
-		const medium = layout.getByRole('button', {
-			name: 'Medium',
-			exact: true,
-		});
-		if (await medium.count()) {
+		const layout = await openSettingsSection(page, 'Layout');
+		if ((await menuSelectValue(layout, 'Image file size')) === 'Medium') {
 			await save(
 				page,
-				async () => {
-					await medium.click();
-					await layout
-						.getByRole('option', { name: 'Custom', exact: true })
-						.click();
-				},
+				() =>
+					chooseMenuSelectOption(layout, 'Image file size', 'Custom'),
 				(s) => s.layout.gridImageSize === 'custom'
 			);
 		}
-		const customWidth = layout.getByRole('spinbutton', {
-			name: 'Width',
-			exact: true,
-		});
+		const customWidth = dimensionInput(layout, 'Width');
 		if ((await customWidth.inputValue()) !== '600')
 			await save(
 				page,
 				() => customWidth.fill('600'),
 				(s) => s.layout.gridImageDimensions.width === 600
 			);
-		const height = layout.getByRole('spinbutton', {
-			name: 'Height',
-			exact: true,
-		});
+		const height = dimensionInput(layout, 'Height');
 		if ((await height.inputValue()) !== '600')
 			await save(
 				page,
 				() => height.fill('600'),
 				(s) => s.layout.gridImageDimensions.height === 600
 			);
-		const crop = layout
-			.locator('.modula-settings-editor__field-row')
-			.filter({ hasText: 'Crop images to fit' })
-			.getByRole('switch');
+		const crop = settingSwitch(layout, 'Crop images to fit');
 		if (!(await crop.isChecked()))
 			await save(
 				page,
 				() => crop.click(),
 				(s) => s.layout.gridImageCrop === true
 			);
-		await page
-			.getByRole('button', {
-				name: 'Open Advanced settings',
-				exact: true,
-			})
-			.click();
-		await page
-			.getByRole('button', { name: 'Performance', exact: true })
-			.click();
-		const lazy = page
-			.getByRole('region', { name: 'Performance', exact: true })
-			.locator('.modula-settings-editor__field-row')
-			.filter({ hasText: 'Load images as people scroll' })
-			.getByRole('switch');
+		const lazy = settingSwitch(
+			await openPanelAccordion(layout, 'Speed Up'),
+			'Load images as people scroll'
+		);
 		if ((await lazy.isChecked()) !== lazyEnabled)
 			await save(
 				page,
@@ -325,36 +302,22 @@ for (const scenario of pro
 	}, testInfo) => {
 		await cdn(context, scenario.delivery);
 		await page.goto(gallery.editor);
-		await page
-			.getByRole('button', {
-				name: 'Open Advanced settings',
-				exact: true,
-			})
-			.click();
-		await page
-			.getByRole('button', { name: 'Performance', exact: true })
-			.click();
-		const panel = page.getByRole('region', {
-			name: 'Performance',
-			exact: true,
-		});
-		const row = (label) =>
-			panel
-				.locator('.modula-settings-editor__field-row')
-				.filter({ has: page.getByText(label, { exact: true }) });
+		const panel = await openPanelAccordion(
+			await openSettingsSection(page, 'Layout'),
+			'Speed Up'
+		);
 		if (pro) {
 			const value = scenario.optimized ? 'enabled' : 'disabled';
-			const select = row('Use smaller modern image files').getByRole(
-				'combobox'
-			);
-			if ((await select.inputValue()) !== value)
+			const option = scenario.optimized ? 'On' : 'Off';
+			const setting = 'Use smaller modern image files';
+			if ((await menuSelectValue(panel, setting)) !== option)
 				await save(
 					page,
-					() => select.selectOption(value),
+					() => chooseMenuSelectOption(panel, setting, option),
 					(s) => s.performance.enableOptimization === value
 				);
 		}
-		const lazy = row('Load images as people scroll').getByRole('switch');
+		const lazy = settingSwitch(panel, 'Load images as people scroll');
 		if ((await lazy.isChecked()) !== scenario.lazy)
 			await save(
 				page,

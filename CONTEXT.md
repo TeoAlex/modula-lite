@@ -109,8 +109,8 @@ Dual classes on visitor/preview item chrome so Justified Grid Gallery–era sele
 _Avoid_: Full JTG markup restore, jtg-only class names on new item chrome (dual-class), forcing `#modula-{id}` on classic roots, silent rename of item hooks to modula-\* alone
 
 **Gallery item**:
-A real tile in a gallery: image, video, content block, or shortcode.
-_Avoid_: Photo (too narrow), row (ambiguous with store index)
+A real tile in a gallery: image, video, content block, or shortcode. An image can carry its own **hover effect** (`hover_preset`: a Hover Effect Builder preset id; empty follows the gallery's hover) and **CSS class** (`css_class`: space-separated class names added to the item's element on the frontend). Both are edited in the image edit panel and in Bulk edit. A preset the site may not use (a premium preset without Compatible Pro) falls back to the gallery's hover. The keys are named in `Item_Fields` (PHP) and `galleryItemFields.js` (editor).
+_Avoid_: Photo (too narrow), row (ambiguous with store index), item hover "override" stored as a full builder (the item stores only the preset id)
 
 **Content block**:
 A gallery item that holds authored title, body, and optional background — not an attachment. It is a first-class slide/tile in every layout (including Slider peek, visible-at-once, and advance-by), same catalog as images.
@@ -133,11 +133,19 @@ A gallery opted into the modern stack for itself only: gallery editor in wp-admi
 _Avoid_: v2 gallery (that is grouped settings), modern beta option (removed site-wide toggle), touched gallery (one-time migration probe, not the runtime gate), Beta album (album uses the same meta key with different meaning)
 
 **Beta album**:
-An album opted into the Albums editor takeover for itself only (`_modula_beta` on `modula-album`). Visitor shortcode stays the classic PHP/JS album. Not a site-wide setting. Not a React visitor album. Until albums beta launch, takeover also requires the existing Pro filters (`modula_enable_modern_settings_editor` and `modula_album_takeover_ui`) so the React UI can be force-OFF site-wide without clearing `_modula_beta`. While `modula_album_takeover_ui` is true, every album is a Beta album: the edit screen opens the takeover with no editor-choice prompt and no manual `_modula_beta`.
+An album opted into the Albums editor takeover for itself only (`_modula_beta` on `modula-album`). Only a stored `_modula_beta` also switches the visitor to the **Album visitor frontend**, as a Beta gallery does. Try the beta, Convert, the editor choice and a new Beta album store it, and so does a save in the Albums editor (save or autosave; ADR 0053). Opening the editor stores nothing. Only a stored `_modula_beta` makes an album Beta, in the editor as for visitors; no filter does (ADR 0054). A classic album opens the Open gallery editor choice, as a classic gallery does. Not a site-wide setting. Albums editor takeover is available by default wherever Pro albums run: the New album editor choice, the Open album editor choice, Try the beta and Convert are offered. `modula_enable_modern_settings_editor` false is the site-wide force-OFF, as for galleries; albums have no filter of their own. It hides those entry points and keeps Beta albums on the classic edit screen without clearing `_modula_beta`.
 _Avoid_: Beta gallery (that also flips the visitor stack), v3 album, modern album
 
+**Album filter**:
+A named filter an album defines for itself, used to show only some of its members on the album page. Any member, a gallery or a nested album, can carry several album filters. Album filters work like a gallery's image filters, but on members, and are independent of the filters inside the member galleries.
+_Avoid_: Gallery filter (that filters a gallery's images), category, tag
+
+**Album visitor frontend**:
+The new visitor rendering of an album, built like the visitor gallery on the shared gallery runtime, which replaces the classic PHP/JS album for Beta albums. A member click keeps today's behaviour: a gallery opens in the lightbox or follows its link, and a nested album opens its own page.
+_Avoid_: React album (implementation detail), album v3, unfurl album (a separate future album type that expands a member's images in place)
+
 **Try the beta**:
-A listing action that duplicates a classic gallery or classic album as a **draft**, marks the copy with `_modula_beta`, and opens the gallery editor or Albums editor on the copy. The original stays classic with its status unchanged. For albums, offered only when Albums editor takeover is available. Distinct from Duplicate, which keeps the source status.
+A listing action that duplicates a classic gallery or classic album as a **draft**, marks the copy with `_modula_beta`, and opens the gallery editor or Albums editor on the copy. The original stays classic with its status unchanged. For albums, offered only when Albums editor takeover is available (the default unless forced off). Distinct from Duplicate, which keeps the source status.
 _Avoid_: Convert to beta (that is in-place), migrate, touch
 
 **Convert to beta**:
@@ -148,9 +156,17 @@ _Avoid_: Try the beta (that is a duplicate), migrate (the one-shot last-writer p
 The React app that loads in wp-admin when you open a Beta gallery (`gallery-editor`).
 _Avoid_: Backend, WP backend (wp-admin is the host; this is the editor app)
 
+**Add media dialog**:
+Modula's own dialog for adding items in the gallery editor (takeover), opened by Add, the Add split's Upload files and Media library rows, and the empty canvas. Tabs: Upload files, Media library (search and date filters, multi-select, over REST) and Video link (hands over to the Video extension's import flow). Items go to the gallery's insert position. It replaces the WordPress media frame there; the Add split's import rows keep their own flows.
+_Avoid_: Media frame, wp.media modal (the WordPress picker it replaces), media modal
+
 **Gallery editor history**:
-The client-side undo/redo stack in the gallery editor for the current session: grouped settings steps and custom-grid layout steps on one stack. Not WordPress revisions. Chrome may still say “Settings history”.
+The client-side undo/redo stack in the gallery editor for the current session: grouped settings steps, custom-grid layout steps and item steps (an item removed from the gallery; undo puts it back at its position) on one stack. Not WordPress revisions. Chrome may still say “Settings history”.
 _Avoid_: Settings history (chrome label only), WP revisions, undo stack (too generic), albums editor history (that is the album's own stack)
+
+**Selection mode**:
+Gallery editor multi-select (Pro): Select multiple in the canvas toolbar replaces the preview with a grid of checkbox thumbnails, one per image. The toolbar then shows Done selecting, Select all, "N selected · Clear" and Bulk edit (N). Bulk edit opens on the selection and holds the actions on it (filters, remove, watermark). Escape or Done selecting leaves the mode. The Albums editor has the same mode over its members (editor-shell's grid and count), with Remove from album (N) in place of Bulk edit (N): one removal step with an Undo toast, disabled while nothing is selected; there, Shift+click on a canvas tile starts the mode with that member.
+_Avoid_: Selection bar (removed in both editors), tile selection (gallery preview tiles do not select), listing selection (that is the gallery listing)
 
 **Albums editor history**:
 The client-side undo/redo stack in the Albums editor for the current session: album settings steps and custom-grid member layout steps on one stack, with the same history jump and history clear as the gallery editor. Separate from gallery editor history. Chrome labels it “Editor history”. Not WordPress revisions.
@@ -171,6 +187,14 @@ _Avoid_: Album member cell, Packery position, RGL layout row (implementation)
 **Freeform**:
 A standalone gallery type for positioning and resizing the whole gallery catalog on a fine snapping grid, allowing overlap and control of stacking order. It has one composition surface and does not require Canvas areas.
 _Avoid_: Custom grid (which displaces and compacts neighboring items), Canvas (which composes areas), image crop
+
+**Tile selection**:
+In the editor preview, a click (or Enter/Space on the tile's select button) selects one tile without opening anything: the selection outline (`--mod-se-selection-outline`) and a toolbar inside the tile ("Edit image"/"Edit video"/"Edit shortcode"/"Edit content block", which opens the item's panel; Remove). A double-click on a tile selects it and opens its panel directly, through the same action as Edit; a double-click whose press dragged or resized the tile (Custom grid, Freeform), or one with Shift/Ctrl/Cmd/Alt held, does nothing extra. The keyboard path has no shortcut to open: Enter/Space selects, then Tab reaches Edit. While the panel is open it follows the selected tile, and paging the panel moves the selection. Escape steps back (Image focus, then the panel, then the selection); a click on the empty canvas deselects. The Albums editor canvas has its own rule (a click opens the member's panel) and ignores double-clicks.
+_Avoid_: Selection mode (multi-select grid), "editing" a tile on a single click (a click only selects; Edit or a double-click opens the panel)
+
+**Freeform selection**:
+The tile selection on an arrangeable Freeform (Pro, desktop preview): the outline is drawn outside the tile on a frame with eight resize handles (Freeform's only ones: an unselected tile only moves), the size badge while resizing, and the toolbar sits beside the tile with the stacking steps (Bring to front, Move forward, Move backward) between Edit and Remove. Every control runs an existing item action.
+_Avoid_: Selection mode (multi-select grid), Canvas area frame
 
 **Grid helper**:
 Temporary editor guides shown during an editable drag or resize in Custom Grid or Freeform: the layout's actual cell grid, proposed snapped item outline and dimensions in cells. These guides do not change the layout's placement rules or appear in the visitor gallery.
@@ -221,7 +245,7 @@ The live members authoring surface in the Albums editor. It follows `general.alb
 _Avoid_: Settings-editor preview, live preview, placeholder canvas, Packery canvas (that is visitor / classic admin), previewer
 
 **Takeover shell**:
-The editor chrome shared by the gallery editor and the Albums editor (`apps/editor-shell`): top bar, takeover sidebar chrome, canvas toolbar frame and artboard, empty state, status bar with history jump, desktop-only notice and pre-React boot shell. Each editor supplies only its document content: copy, shortcode, listing and help destinations, canvas body, toolbar actions, status-bar facts and history scope. Lite owns it; the Albums editor compiles it into its Pro bundle, so both editors look and behave the same except for deliberate album exceptions (no Bulk edit, no upload drop zone, no Public result).
+The editor chrome shared by the gallery editor and the Albums editor (`apps/editor-shell`): top bar, takeover sidebar chrome, canvas toolbar frame, the dark stage with the artboard and the floating device pill ("Preview on": Desktop, Tablet, Mobile), empty state (a message, optionally with the Add split's primary action as a button), the editor toast (bottom right of the canvas; a removal toast offers Undo), desktop-only notice and pre-React boot shell. There is no status bar. The top bar's columns line up with the rail, the settings panel and the canvas: the back link; the save state with its History popover (history jump), Undo and Redo; then the title with Rename, the status menu and the Embed popover. The rail footer holds only the appearance menu. Each editor supplies only its document content: copy, embed rows, listing destination, canvas body, toolbar actions, its preview viewport, and its undo stack and history scope. Lite owns it; the Albums editor compiles it into its Pro bundle, so both editors look and behave the same except for deliberate album exceptions (no Bulk edit, no Public result).
 _Avoid_: Album shell / gallery shell (there is one shell), settings-editor host (that is the runtime extension host), forked takeover
 
 **Takeover sidebar**:
@@ -233,12 +257,16 @@ The left column of the takeover sidebar — the category list (Layout, Lightbox,
 _Avoid_: First sidebar, nav view, section rail (that is the CSS token nickname)
 
 **Settings panel**:
-The right column of the takeover sidebar — the fields for the active category.
-_Avoid_: Second sidebar, settings column (when you mean this chrome)
+The right column of the takeover sidebar — the fields for the active category. The category's hub comes first: its main fields, with each field's dependent settings in a box under it. When the box would only repeat the field's name (Enable download → Download), it has no header and stays open while the field is on, and the field's reset covers the box too. A labelled hub group (Interact › Share) is a heading inside the hub. A "More settings" heading follows, over **sections** that expand in place as accordions, nested where the navigation nests them. A section's header carries its reset (a dot while any of its settings differs from the default; it resets them all) and a PRO pill while the section is locked. Sections the user opens or closes stay that way when switching tabs. There are no drill-down sub-screens and no Back header (the gallery editor; the Albums editor follows in ticket 16). The hub and its boxes hold the settings the canvas draws there; the others live under More settings. Each setting is a **row** (label left, control right), a **slider** (label, device switch and value box on one line, the slider under them) or a **column** (label above the control), by its control kind; its help sits behind the ⓘ beside the label, never under the field.
+_Avoid_: Second sidebar, settings column (when you mean this chrome), drill, sub-screen (for a section)
 
 **Setting search**:
-The "Find a setting…" field at the top of the settings panel. It matches setting labels and descriptions across every category, locked PRO settings included (shown with their PRO pill). Choosing a result opens that category and section, scrolls to the setting and highlights it.
+The "Find a setting…" field at the top of the settings panel. It matches setting labels and descriptions across every category, locked PRO settings included (shown with their PRO pill). It lists only settings the panel would show for the current gallery (type, toggles, plan), so every result has a row to land on. Choosing a result opens that category and section, scrolls to the setting and highlights it. Esc or switching the rail tab clears it.
 _Avoid_: Filter (that is a gallery image filter), settings filter, field finder
+
+**Proofing manager**:
+The Pro modal for a gallery locked for client proofing, opened from "Lock gallery for proofing" / "Open proofing" under Client proofing in the Proofing category. Its Summary tab shows each client's selection (download, unlock, delete) and its Invitations tab creates and manages invites (copy URL, send email, expire or activate, delete); Stop proofing unlocks the gallery. The proofing settings stay in the settings panel. The editor keeps its takeover shell while a gallery is in proofing; a gallery that opens locked opens with the manager on top. Pro owns the modal and its data; Lite owns when it shows.
+_Avoid_: Proofing shell, proofing takeover (the editor no longer swaps its shell), proofing mode (the lock, not the screen)
 
 **Rail density**:
 How much copy the sidebar rail shows: comfortable (title + helper) or compact (title only). Chosen automatically so the settings-editor preview or albums editor canvas keeps leftover space.
@@ -265,23 +293,31 @@ The plugin's own starting values for gallery settings, used for a new gallery wh
 _Avoid_: Default preset, Defaults (old product name)
 
 **Editor appearance preference**:
-The stored choice for gallery editor and albums editor chrome: light, dark, or system. One preference, shared by both editors. System is the OS color scheme at load. Not a gallery setting, not the visitor gallery, not a WordPress admin color scheme.
+The stored choice for gallery editor and albums editor chrome: light, dark, or system. One preference, shared by both editors. System is the OS color scheme at load, or when a preference is chosen. Not a gallery setting, not the visitor gallery, not a WordPress admin color scheme.
 _Avoid_: Mode, theme, color scheme (that is WP admin), dark mode (that is resolved editor appearance)
 
 **Resolved editor appearance**:
-Light or dark — what the gallery editor and albums editor paint. Derived from the editor appearance preference; system becomes the OS scheme at load. If the OS changes while the editor is open, the next load picks it up.
+Light or dark — what the gallery editor and albums editor paint. Derived from the editor appearance preference; system becomes the OS scheme at load, or when a preference is chosen. If the OS changes while the editor is open, the next load or the next choice picks it up.
 _Avoid_: Preference (that is the stored choice), system (system is never painted), mode
 
-**Gallery listing**:
-The React app that replaces the wp-admin posts list for Modula. Lite owns all of it: mount, REST index, DataViews UI. It is not a Pro-gated product. A listing row is a gallery or an album; **listing row badges** on the title (Beta, proofing, in an album) and a **password hint** under Status are visual of data that already exists, not listing features to unlock. Classic and Beta galleries both appear. The WordPress list table is not kept as a fallback.
-_Avoid_: WP list table, All galleries screen, dashboard, library, gallery editor (that is the edit takeover), gallery-listing-ai (that is the AI column widget on the old list), Pro listing app (there is none)
+**Content page**:
+The React app that replaces the wp-admin posts list for Modula, titled “Content”. Lite owns all of it: mount, REST index, table UI built from admin-ui. It is not a Pro-gated product. Its **content sections** are tabs over the same list. A listing row is a gallery or an album; **listing row badges** on the title (Beta, proofing, in an album) and a **password hint** under Status are visual of data that already exists, not listing features to unlock. Classic and Beta galleries both appear. The WordPress list table is not kept as a fallback.
+_Avoid_: Gallery listing (former name; the code is `apps/content-page`, `Content_Page_Admin` and `Content_Page_Controller`, while the page slug `modula-gallery-listing`, the `/listing` REST routes, the `modula_gallery_listing_config` / `modula_gallery_listing_enqueue` hooks, the `modula-gallery-listing` script handle, the `modulaGalleryListing` global and the `modula-gallery-listing-root` mount keep the old name for saved URLs and Pro; older docs and listing modules still say listing), WP list table, All galleries screen, dashboard, library, gallery editor (that is the edit takeover), gallery-listing-ai (that is the AI column widget on the old list), Pro listing app (there is none)
+
+**Content section**:
+A tab of the content page: All (galleries and albums), Galleries, Albums, Proofing (galleries with Image Proofing on), Presets, Licenses. Without Pro, Albums, Proofing, Presets and Licenses carry the PRO pill and show a **section upsell** instead of rows. Presets and Licenses lead to their existing Pro screens until those are redesigned.
+_Avoid_: Filter (Proofing is a section, not an ONLY SHOW filter), page, view
+
+**Section upsell**:
+What a Pro-only content section shows without Pro: title, short text, four benefits, three example images, the plan name and an upgrade button. No prices.
+_Avoid_: Upsell modal (that is the legacy menu-entry modal), LockedCard (that is a settings card)
 
 **New gallery editor choice**:
 The modal on the gallery listing when you click New gallery. It introduces the Beta 3.0 gallery editor and asks whether to create in the gallery editor (Try the new editor) or the classic gallery editor (Not now). Dismiss without choosing does not create a gallery. Shown every time; no remembered preference.
 _Avoid_: Beta editor announcement (that is marketing copy inside the modal, not the feature name), Choose an editor (legacy modal title on edit.php), Convert to beta, Try the beta, New album editor choice
 
 **New album editor choice**:
-The modal on the gallery listing when you click New album, only when Albums editor takeover is available site-wide. Same shape as New gallery editor choice: create a Beta album (Albums editor) or a classic album (Not now). Dismiss without choosing does not create an album. When takeover is force-OFF, New album creates a classic album with no modal and must not enter awaiting-editor-choice on album `post-new` (a blank Add New Album screen is a bug). No remembered preference.
+The modal on the gallery listing when you click New album, only when Albums editor takeover is available site-wide (the default; see **Beta album**). Same shape as New gallery editor choice: create a Beta album (Albums editor) or a classic album (Not now). Dismiss without choosing does not create an album. When takeover is force-OFF, New album creates a classic album with no modal and must not enter awaiting-editor-choice on album `post-new` (a blank Add New Album screen is a bug). No remembered preference.
 _Avoid_: New gallery editor choice, Open gallery editor choice, Choose an editor (legacy gallery-only create modal)
 
 **Open gallery editor choice**:
@@ -309,7 +345,7 @@ WP-CLI group `wp modula gallery` for galleries only: list classic vs Beta, and r
 _Avoid_: Convert to v3, migrate galleries, wp modula convert-beta
 
 **Listing row badge**:
-A pill beside the gallery or album title on a listing row: Beta, Proofing (green, with icon), or In Album. Rendered only when the listing document flag is true. Not a table column. Not a **listing row preview** trigger.
+A pill beside the gallery or album title on a listing row: Beta, Proofing (green, with icon), In Album, Draft, or PRO expired (a non-trash gallery of a Pro-only gallery type while Pro is installed and its license is expired or in **renewal grace**; Pro supplies the types from the settings document's `proEnhancements`; the **license expired banner** above the toolbar counts those galleries on every page). Rendered only when the listing document flag is true. Not a table column. Not a **listing row preview** trigger.
 _Avoid_: Status badge (status is its own column), password badge (password is a hint under Status)
 
 **Password hint**:
@@ -317,11 +353,11 @@ The second line under Status on a listing row when the post has a password: lock
 _Avoid_: Password protected (UI copy), password badge, Password protected column
 
 **Listing row**:
-One gallery or one album as it appears on the gallery listing. Under the title, a gallery shows the **gallery type** product name and an album shows the **album type** product name — not a table column, and not the **Type** column (that is Galleries vs Albums). The **Items** column shows photo, video, or nested-gallery counts (`12 photos`, `12 photos 2 videos`, `3 galleries`) — not a separate Videos column. For albums, the gallery count is live **album members** only (trashed and missing galleries omitted).
+One gallery or one album as it appears on the content page: one cover thumbnail (play icon for a video cover; a gallery with no thumbnail but with content blocks shows a **layout miniature**, its layout drawn small with each content block in its background colour and image), title with listing row badges, and the **item count** under the title, one part per item kind joined with " · " (`12 photos`, `12 photos · 2 videos`, `78 blocks`, `12 photos · 3 blocks`, `3 galleries`; content blocks and shortcodes are their own kinds, never photos); on hover or focus the listing row hover actions take that line's place without moving the row. For albums, the gallery count is live **album members** only (trashed and missing galleries omitted). The **Type** column shows the **gallery type** or **album type** product name (Masonry, Custom grid…); clicking it filters the list to that type. Columns: Gallery, Type, Shortcode, Status, Updated. No Items column.
 _Avoid_: Collection, library item, photo (a row is not a gallery item)
 
 **Listing row preview**:
-A hover (or tap) popover opened only from the listing row’s stacked thumbnails (not the title, badges, or the rest of the row). Shows contextual content, not actions. Album: live **album members** (galleries only in v1) with edit chevrons and an “Open album” footer. Gallery: **gallery item previews** as thumbnails. Open gallery / Open album use Open gallery editor choice (same as title / Edit), not a raw edit URL. Closes or stays closed when the pointer moves onto **listing row hover actions**. Trash rows have no preview. Not the listing dropdown (that is filters / row actions).
+A hover (or tap) popover opened only from the listing row’s cover thumbnail (not the title, badges, or the rest of the row). Shows contextual content, not actions. Album: live **album members** (galleries only in v1) with edit chevrons and an “Open album” footer. Gallery: **gallery item previews** as thumbnails, or the **layout miniature** when no item has a thumbnail. Open gallery / Open album use Open gallery editor choice (same as title / Edit), not a raw edit URL. Closes or stays closed when the pointer moves onto **listing row hover actions**. Trash rows have no preview. Not the listing dropdown (that is filters / row actions).
 _Avoid_: Similar items, hover menu, row actions, listing dropdown
 
 **Album member**:
@@ -341,16 +377,20 @@ A small set of gallery items (photos / videos) shown as thumbnails inside a gall
 _Avoid_: Similar items, related galleries, media strip
 
 **Listing header**:
-The page chrome above the listing toolbar: title “Galleries”, library counts, and New gallery / New album. Uses WordPress `@wordpress/components` buttons (primary + secondary), not shared-ui chrome on wp-admin links.
+The page chrome above the content sections: title “Content”, New album (PRO pill without Pro), New gallery (primary), each keeping its New from preset menu, and the notifications bell. Built from admin-ui.
 _Avoid_: Table header (that is thead), DataViews toolbar
 
 **Listing toolbar**:
-The search, status, and sort controls above the table (custom chrome over DataViews). Not the table column header row. Includes a **Trash filter control** (icon) that sets SHOW to In the trash. When SHOW is In the trash and the trash count is greater than zero, Clear trash sits beside search. When listing selection is non-empty, the listing bulk bar appears here too — not the DataViews bulk-actions footer.
-_Avoid_: Table header, listing header (that is title + New buttons), DataViews bulk footer
+The controls above the table: search, the **status segments**, and Sort (menu select: Newest first, Oldest first, A–Z; no item-count sort, counts are not stored). When the Trash segment is on and the trash count is greater than zero, Clear trash sits beside search. When listing selection is non-empty, the listing bulk bar appears here too. Not the table column header row.
+_Avoid_: Table header, listing header (that is title + New buttons), DataViews bulk footer, Trash filter control (removed; Trash is a segment)
 
-**Trash filter control**:
-A listing toolbar icon that applies the SHOW filter **In the trash** (same state as choosing that radio in the listing filter menu). When SHOW is already In the trash, the control is active (`aria-pressed`); clicking again toggles SHOW back to **Published**. Not Move to trash / soft-trash on a row. Not Clear trash.
-_Avoid_: Listing row hover Trash, Move to trash (⋮), Clear trash (listing)
+**Status segments**:
+The segmented control All / Published / Drafts / Trash, each with its row count. All is the default and means every status except trash (published, drafts, private). Private has no segment; the Status column filter reaches it.
+_Avoid_: SHOW filter (removed), listing filter menu (removed), Everything
+
+**Column filter**:
+A menu select with checkboxes in the Type or Status column header. Type lists the product types present in the current section and status segment. Status (Published, Draft, Private) narrows the current status segment and is hidden on Trash. Both persist with the saved view, as do sort and rows per page.
+_Avoid_: ONLY SHOW filter (removed), DataViews filter chips
 
 **Listing selection**:
 Checkbox multi-select of listing rows on the current page. Always available (not Defaults-gated). Selection changes only from the row checkbox or header select-all — not from clicking the rest of the row, listing row hover actions, or their confirm dialogs. Row checks accumulate: galleries and albums may both be selected (mixed). Header select-all is unchanged — always available; with an empty selection on a mixed page it opens a chooser (Galleries / Albums / All — only types that have selectable rows, plus All when both exist); on a homogeneous page it selects that type directly; with a non-empty selection it clears. **All** still yields a mixed selection for the whole page. Does not replace listing row actions or listing row hover actions.
@@ -361,23 +401,11 @@ Custom actions in the listing toolbar for the current listing selection. Live ho
 _Avoid_: DataViews bulk-actions footer, Bulk Editor (listing) (that is per-gallery images), classic CPT bulk dropdown
 
 **Clear trash (listing)**:
-A listing toolbar action that permanently deletes every trashed gallery and album the current user can delete. Shown only when SHOW is In the trash and the trash count is greater than zero. Sits immediately after search as a destructive secondary control labeled Clear trash. ConfirmDialog uses the deletable count (“Permanently delete N items from the trash? This cannot be undone.”) and the verb Clear trash; busy until finished. Ignores search and ONLY SHOW — those only change what the table lists. After success, SHOW stays In the trash (survivors remain if any; button hides when the trash count is zero). Not listing selection. Not soft trash.
+A listing toolbar action that permanently deletes every trashed gallery and album the current user can delete. Shown only when the Trash status segment is on and the trash count is greater than zero. Sits immediately after search as a destructive secondary control labeled Clear trash. ConfirmDialog uses the deletable count (“Permanently delete N items from the trash? This cannot be undone.”) and the verb Clear trash; busy until finished. Ignores search and column filters — those only change what the table lists. After success, the Trash segment stays on (survivors remain if any; button hides when the trash count is zero). Not listing selection. Not soft trash.
 _Avoid_: Delete permanently (that is one row or listing selection), Empty Trash (WP core posts list label), listing bulk bar
 
-**Listing filter menu**:
-The status dropdown on the listing toolbar. Two sections: **SHOW filter** (radio: Published, Drafts, Private, In the trash, with row counts) and **ONLY SHOW filter** when any checkbox applies. Default SHOW is **Published**. Trigger label follows the selected status.
-_Avoid_: DataViews filter chips, WordPress list-table views, MenuSelect (legacy toolbar control), Everything (removed; was non-trash combined)
-
-**SHOW filter**:
-The radio section inside the listing filter menu — one post status at a time: Published, Drafts, Private, or In the trash. Default is Published. There is no combined “Everything” / all-live option.
-_Avoid_: ONLY SHOW filter, status column, Everything
-
-**ONLY SHOW filter**:
-The checkbox section inside the listing filter menu — narrows the listing without changing the SHOW status selection. Filters combine with AND. Lite: Albums only, and only when the album CPT exists. Proofing, password protect, and videos are omitted on Lite. If no checkbox applies, the section is omitted.
-_Avoid_: SHOW filter, table column filters, Password protected (that is Pro; not a Lite filter)
-
 **Listing dropdown**:
-Shared popover menu shell for listing row actions and toolbar filters (trigger, panel, radio/checkbox/action items).
+Retired name for the popover shell the listing row actions and New from preset used. Every menu on the Content page is now an admin-ui Menu: the ⋮ row actions, New from preset, Sort, the column filters, rows per page.
 _Avoid_: MenuSelect, DataViews default row menu, `@wordpress/components` SelectControl
 
 **Shortcode cell**:
@@ -385,8 +413,8 @@ The Shortcodes column control on a listing row: the primary embed shortcode with
 _Avoid_: Shortcode picker, ways to show this gallery, takeover shortcodes chrome (that is the gallery editor top bar)
 
 **Listing row hover actions**:
-The shortcuts in a permanently reserved space under a listing row title and layout, revealed on hover or keyboard focus without moving the row. Live galleries: Edit / Quick Edit / Duplicate / Bulk Editor / Trash. Live albums: Edit / Quick Edit / Duplicate / Trash (no Bulk Editor). Trash rows: Restore / Delete permanently. No Apply preset here. Edit is the same path as listing row actions Edit (including Open gallery editor choice). Duplicate is the same action as in the ⋮ menu (same status, stay on listing); the hover label is the short verb Duplicate. Clicks and their confirm dialogs do not change **listing selection**. Hover and the ⋮ menu both stay beside listing selection; they are not mutually exclusive.
-_Avoid_: Listing row preview (that is content, not actions), listing row actions (that is the ⋮ menu), Rename (title changes only via Quick edit), Quick edit (listing) (that is the modal), Apply preset (listing)
+The shortcuts in the reserved line under a listing row title, where they take the item count's place on hover or keyboard focus without moving the row. Live galleries: Edit / Quick Edit / Duplicate / Bulk Editor / Trash. Live albums: Edit / Quick Edit / Duplicate / Trash (no Bulk Editor). Without Pro, Save as preset (PRO pill) sits before Trash and opens the Presets section upsell. Trash rows: Restore / Delete permanently. No Apply preset here. Edit is the same path as listing row actions Edit (including Open gallery editor choice). Duplicate is the same action as in the ⋮ menu (same status, stay on listing); the hover label is the short verb Duplicate. Clicks and their confirm dialogs do not change **listing selection**. Hover and the ⋮ menu both stay beside listing selection; they are not mutually exclusive.
+_Avoid_: Listing row preview (that is content, not actions), listing row actions (that is the ⋮ menu), Rename (title changes only via Quick edit), Quick edit (listing) (that is the inline panel), Apply preset (listing)
 
 **Listing row actions**:
 The ⋮ menu on a listing row. Live rows: Edit / Try the new editor / Convert to new editor (classic galleries always; classic albums only when Albums editor takeover is available) / Restore classic editor (Beta galleries with a classic settings backup only) / View on site, then Copy shortcode / Duplicate, then Apply preset when Defaults-entitled (not on trash), then Move to trash (destructive). Try the new editor runs Try the beta. Convert to new editor switches the same post in place (shortcode unchanged) and writes classic settings backup for galleries. Restore classic editor confirms, restores the backup into flat settings, clears `_modula_beta`, and deletes `modula_settings_v2`. Duplicate creates a copy with the same status as the source and stays on the listing. Trash rows: Restore and Delete permanently only. Move to trash and Delete permanently each require a ConfirmDialog before the request; trash Restore does not. Restore classic editor requires a ConfirmDialog. Listing selection is separate (checkboxes). No Export.
@@ -405,11 +433,11 @@ A listing row action (eye icon) for a published gallery or album. When Standalon
 _Avoid_: Standalone (that is the Pro product), preview Open gallery (that is Open gallery editor choice), editor permalink (that is the editable slug under the title)
 
 **Quick edit (listing)**:
-Modal editor opened from a listing row for title, status (`publish` | `draft` | `private`), and slug, using the listing's visual language. Galleries and albums; the listing row stays intact behind it. Not password. Not WordPress core Quick Edit on `edit.php`. Not a separate Rename action — title is edited here.
+Inline panel that opens under a listing row for title, status (`publish` | `draft` | `private`), and slug. One at a time. Escape or Cancel closes it without asking and returns focus to Quick Edit; a save in flight keeps it open. No publication date. Galleries and albums. Not password. Not WordPress core Quick Edit on `edit.php`. Not a separate Rename action — title is edited here.
 _Avoid_: Core Quick Edit, listing row actions, listing row hover actions, password hint (display-only under Status)
 
 **Bulk Editor (listing)**:
-A per-gallery hover (and entitled) action that opens the Pro classic Bulk Editor for that gallery’s images only (title, caption, alt, filters, delete). Classic and Beta galleries. Hidden when Pro Bulk Editor is not entitled. Never on albums. Not multi-select of listing rows. Distinct from gallery-editor bulk edit inside the takeover.
+A per-gallery hover (and entitled) action that opens the Pro classic Bulk Editor for that gallery’s images only (title, caption, alt, filters, delete). Classic and Beta galleries. Hidden when Pro Bulk Editor is not entitled. Never on albums. Not multi-select of listing rows. Distinct from gallery-editor bulk edit inside the takeover. The Bulk Editor is one admin-ui Dialog in its own `AdminUiRoot` on every screen that opens it (this action, the classic edit screen, the classic list row action): the images as an admin-ui Table with selection, filters as chips with “+ Add”, the caption in the classic editor only while edited, deletes behind a ConfirmDialog and results as a Toast.
 _Avoid_: Bulk edit (gallery editor), multi-row listing bulk, Quick edit (listing), album Bulk Editor (there is none)
 
 **Editor permalink**:

@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { native, mcp, toolData } = require('./abilities-client.cjs');
+const { openSpacingSlider } = require('./settings-panel.cjs');
 const mode = process.env.MODULA_E2E_MODE;
 const runDir = process.env.MODULA_E2E_RUN_DIR;
 const result = JSON.parse(
@@ -66,22 +67,19 @@ test('native mixed content survives editor save and reopen with anonymous order 
 	).toBeVisible();
 	const tiles = page.locator('.modula-custom-grid__rgl .react-grid-item');
 	await expect(tiles).toHaveCount(3);
-	await page
-		.getByRole('button', { name: 'Gallery layout', exact: true })
-		.click();
+	const gutter = await openSpacingSlider(page);
 	const save = page.waitForResponse(
 		(response) =>
 			response.url().includes(`/modula/v2/gallery/${id}/settings`) &&
 			response.request().method() !== 'GET' &&
 			response.status() === 200
 	);
-	const gutter = page.getByRole('spinbutton', { name: 'Value', exact: true });
 	await gutter.fill('12');
 	await gutter.press('Tab');
 	await save;
 	await expect(
 		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveText('Saved');
+	).toHaveAttribute('data-save-status', 'saved');
 	await open(page);
 	const saved = await native(page, 'modula/read-gallery', { id });
 	expect(saved.items).toEqual(result.final.items);

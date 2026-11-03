@@ -1,6 +1,6 @@
 # Settings editor (Modula v2)
 
-React admin UI for gallery settings (metabox and takeover modes).
+React admin UI for gallery settings (the takeover editor).
 
 This folder contains **contributor guides** (numbered `.md` files) for humans and LLM agents. [modula-settings-editor skill](../../SKILL.md) is the thin **Cursor skill entry** — start with this README for the full map.
 
@@ -14,7 +14,7 @@ This folder contains **contributor guides** (numbered `.md` files) for humans an
 | [02-schema-and-generated-artifacts.md](./02-schema-and-generated-artifacts.md)     | PHP source of truth, generated files, regen                  |
 | [03-form-pipeline-and-rendering.md](./03-form-pipeline-and-rendering.md)           | `formSchema`, enrichField, rows, nested sidebar, collapsible |
 | [04-adding-fields-and-features.md](./04-adding-fields-and-features.md)             | New fields, layout, patches, auxiliary panel, anti-patterns  |
-| [05-runtime-config-gating-and-shells.md](./05-runtime-config-gating-and-shells.md) | PHP config, shells, command palette, feature entry points    |
+| [05-runtime-config-gating-and-shells.md](./05-runtime-config-gating-and-shells.md) | PHP config, shell, setting search, feature entry points      |
 | [06-extension-import-dialogs.md](./06-extension-import-dialogs.md)                 | Extension import shell, registry, Phase B/C                  |
 
 ### Product rules and form
@@ -32,8 +32,8 @@ This folder contains **contributor guides** (numbered `.md` files) for humans an
 | [10-lightbox-preview-panel.md](./10-lightbox-preview-panel.md)               | In-category Fancybox preview                                         |
 | [11-category-hubs-and-visibility.md](./11-category-hubs-and-visibility.md)   | Hub sections, rail + SettingsPanel, `form-rules.json`, `visibleWhen` |
 | [12-preview-item-modals.md](./12-preview-item-modals.md)                     | Image / content-block / focus **sidebar panels**                     |
-| [13-bulk-edit-and-gallery-reorder.md](./13-bulk-edit-and-gallery-reorder.md) | Bulk edit modal, reorder auxiliary panel                             |
-| [14-proofing-takeover.md](./14-proofing-takeover.md)                         | Proofing shell, invitations, REST                                    |
+| [13-bulk-edit-and-gallery-reorder.md](./13-bulk-edit-and-gallery-reorder.md) | Bulk edit modal, reorder dialog                                      |
+| [14-proofing-manager.md](./14-proofing-manager.md)                           | Proofing manager modal, invitations, REST                            |
 | [15-rest-query-and-cache.md](./15-rest-query-and-cache.md)                   | Query keys, routes, invalidation                                     |
 | [16-folder-and-zip-import.md](./16-folder-and-zip-import.md)                 | Non-extension Add New imports                                        |
 
@@ -43,10 +43,11 @@ This folder contains **contributor guides** (numbered `.md` files) for humans an
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | [17-llm-feature-playbook.md](./17-llm-feature-playbook.md)                   | **Decision tree, recipes, PR checklist**                            |
 | [18-hover-effect-builder.md](./18-hover-effect-builder.md)                   | Hover builder overview → hover skill                                |
-| [19-appearance-light-dark.md](./19-appearance-light-dark.md)                 | Editor appearance preference, CSS tokens, command palette portal    |
+| [19-appearance-light-dark.md](./19-appearance-light-dark.md)                 | Editor appearance preference, CSS tokens                            |
 | [20-gallery-shared-preview-bridge.md](./20-gallery-shared-preview-bridge.md) | Preview ↔ `gallery-shared` parity, eager layouts, `displayContext` |
 | [23-style-guide.md](./23-style-guide.md)                                     | **Design system** — scales, `--mod-se-*`, components, UX rules      |
-| [shared-ui README](../../../shared-ui/README.md)                             | Shared primitives (`Button`, `Switch`, …) for settings + albums     |
+| [24-adding-an-animation.md](./24-adding-an-animation.md)                     | Motion entrances and hover presets: the animation catalog           |
+| [admin-ui README](../../../admin-ui/README.md)                               | UI primitives (`Button`, `Toggle`, …) for both editors (ADR 0050)   |
 
 ### PHP / backend reference
 
@@ -82,7 +83,7 @@ Some Pro features ship UI in this bundle while REST and business logic stay in *
 
 | Feature             | UI (Lite bundle)                                                          | API (Pro)                        |
 | ------------------- | ------------------------------------------------------------------------- | -------------------------------- |
-| Image proofing      | `components/proofing-takeover/`                                           | `modula-image-proofing/v1`       |
+| Image proofing      | `components/proofing/` (Pro owns the modal)                               | `modula-image-proofing/v1`       |
 | Content Galleries   | `components/content-galleries/`                                           | `modula-content-galleries/v1`    |
 | Instagram           | `components/instagram/`                                                   | `modula-instagram/v1`            |
 | Video               | `components/video/`                                                       | admin-ajax + Pro routes          |

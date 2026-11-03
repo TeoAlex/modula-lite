@@ -6,9 +6,9 @@ This document summarizes how the **React settings editor**, **shared admin UI**,
 
 | Path                                                     | Role                                                                                                                                                                             |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/gallery-editor/`                                   | Main v2 gallery editor (metabox or full-screen takeover): TanStack Form + Query, schema-driven fields, live preview.                                                             |
-| `apps/shared-ui/`                                        | Design-system primitives plus WP admin page chrome (`PageHeader`, `PageNav`) used by extensions / insights / general settings.                                                   |
-| `apps/shared-styles/`                                    | SCSS tokens re-export (`_tokens.scss` forwards spacing + radii) for apps that should **not** pull in settings-editor-only variables.                                             |
+| `apps/gallery-editor/`                                   | Main v2 gallery editor (full-screen takeover):            TanStack Form + Query, schema-driven fields, live preview.                                                             |
+| `apps/admin-ui/`                                         | The one design system (ADR 0050): primitives and WP admin page chrome (`AdminPage`, `PageHeader`, `PageTabs`) for the admin screens and both editors.                          |
+| `apps/editor-shell/`                                     | Takeover shell shared by the gallery and Albums editors; its `styles/_spacing.scss` / `_radii.scss` are the editors' SCSS tokens.                                               |
 | **`apps/gallery-shared/`** (related, not in folder name) | Large shared library used by **live preview** and **front-end gallery** (layouts, items, `data-loader`, helpers). Prefer keeping editor preview logic aligned with this package. |
 
 ---
@@ -17,8 +17,7 @@ This document summarizes how the **React settings editor**, **shared admin UI**,
 
 - **WordPress**: CPT edit screen, `wp_localize_script`, nonces, `@wordpress/api-fetch`, `@wordpress/element`, `@wordpress/components`, `@wordpress/i18n`.
 - **Data**: REST (`modula/v2/...`, `wp/v2/media/...`, etc.). Server remains source of truth; client does optimistic cache updates where implemented.
-- **Two admin shells**: classic **metabox** mount (`#modula-settings-editor-root`) vs **takeover** (`#modula-gallery-takeover-root`), chosen in `apps/gallery-editor/index.js` from `getModulaSettingsEditorConfig().takeover`.
-- **Disabling takeover without ripping the plugin**: `modula_gallery_takeover_ui` filter (`includes/v2/admin/class-gallery-takeover-admin.php`) — important for “do not break existing sites” Rollouts.
+- **One admin shell**: the **takeover** (`#modula-gallery-takeover-root`), mounted by `apps/gallery-editor/index.js`. Galleries without the React editor keep the classic (non-React) edit screen.
 
 **Front-end / existing galleries:** Shortcode and adapter layers use **v2 JSON meta with legacy fallback** (`includes/v2/shortcode/class-shortcode.php`, `Meta_Sync`). New editor work must not assume v2-only storage on the public site until data migration is guaranteed.
 
@@ -64,13 +63,13 @@ This document summarizes how the **React settings editor**, **shared admin UI**,
 
 ### 5) Styling
 
-- Settings editor SCSS lives under `apps/gallery-editor/styles/` (metabox vs takeover partials).
-- **`apps/shared-styles/`** is for **cross-app tokens** (spacing, radii) without coupling to editor-only variables; prefer importing shared tokens when building new admin surfaces that must look consistent.
+- Settings editor SCSS lives under `apps/gallery-editor/styles/` (`core.scss` + takeover partials).
+- Editor SCSS tokens (spacing, radii) live in `apps/editor-shell/styles/`; the public gallery keeps its own copies in `apps/frontend-gallery/` and depends on no admin package.
 
-### 6) `apps/shared-ui/`
+### 6) `apps/admin-ui/`
 
-- Design-system primitives (`Button`, `Switch`, …) for the settings editor (`--mod-ui-*`).
-- WP admin page chrome (`PageHeader`, `PageNav`, `adminPageTabs`) for extensions / insights / general settings. Gallery-specific pieces belong in `gallery-shared` or `settings-editor`.
+- Design-system primitives (`Button`, `Toggle`, `Range`, …) for the admin screens and both editors; editors render them inside `AdminUiScope` (ADR 0050).
+- WP admin page chrome (`AdminPage`, `PageHeader`, `PageTabs`) for extensions / insights / getting started / general settings. Gallery-specific pieces belong in `gallery-shared` or `gallery-editor`.
 
 ---
 
@@ -104,7 +103,7 @@ This document summarizes how the **React settings editor**, **shared admin UI**,
 
 | Location                                      | Pattern                      | Recommendation                                                                                                           |
 | --------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `components/GalleryTakeoverPreviewChrome.jsx` | `document.querySelector`     | Isolated in `utils/firstPresentDomSelector.js` (used from `takeoverAddNewMenuModel.js` for legacy metabox targets only). |
+| `components/GalleryTakeoverPreviewChrome.jsx` (deleted in ticket 59; now `components/preview/GalleryPreviewCanvasToolbar.jsx`) | `document.querySelector`     | Isolated in `utils/firstPresentDomSelector.js` (used from `takeoverAddNewMenuModel.js` for legacy metabox targets only). |
 | `components/GalleryReorderPanel.jsx`          | ~~`document.querySelector`~~ | **Done:** drag-handle focus uses a ref `Map` on the handle buttons (no DOM queries).                                     |
 
 ### `apps/gallery-shared/` (front + preview)
@@ -125,7 +124,7 @@ Sizes are approximate line counts from audit (`.jsx` / `.js` only; generated sch
 
 | File                                          | ~Lines                   | Concern                                                                                                                                                                                                 |
 | --------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `components/GalleryTakeoverPreviewChrome.jsx` | **~570** (after extract) | Add-new menu model + `openTakeoverMediaLibrary` live in `utils/takeoverAddNewMenuModel.js` and `utils/openTakeoverMediaLibrary.js`; further splits possible (e.g. `PreviewAddNewSplit` component file). |
+| `components/GalleryTakeoverPreviewChrome.jsx` (deleted in ticket 59; replaced by `components/preview/GalleryPreviewCanvasToolbar.jsx` + `PreviewAddNewSplit.jsx`) | **~570** (after extract) | Add-new menu model + `openTakeoverMediaLibrary` live in `utils/takeoverAddNewMenuModel.js` and `utils/openTakeoverMediaLibrary.js`; further splits possible (e.g. `PreviewAddNewSplit` component file). |
 | `components/GalleryReorderPanel.jsx`          | **~792**                 | Reorder UI + Query cache updates + form field coupling — extract hooks (`useReorderCommit`, drag handlers) and presentational subcomponents.                                                            |
 | `components/FocusPointModal.jsx`              | **~681**                 | Modal + canvas + mutations — split visual vs persistence.                                                                                                                                               |
 | `components/GalleryTakeoverLivePreview.jsx`   | **~556**                 | Live preview wiring — split bootstrap vs layout vs event bridges.                                                                                                                                       |
@@ -153,10 +152,9 @@ Largest files are **layouts** (`StoryLayout`, `SliderLayout`, `JustifiedGridLayo
 ## Backward compatibility checklist (before shipping UI changes)
 
 1. **Public shortcode / front:** Still supports **legacy meta** when v2 empty — do not remove fallbacks in PHP when changing editor-only assumptions.
-2. **Takeover:** Sites can disable via **`modula_gallery_takeover_ui`**; metabox path must remain viable.
-3. **REST contracts:** Prefer **additive** JSON fields; use feature detection or defaults server-side for old stored documents.
-4. **Built assets:** Changing `apps/*` requires rebuild so `assets/js/admin/gallery-editor/*` (and maps) match — avoid shipping half-updated bundles.
-5. **Preview vs front:** `displayContext` and related metadata in shortcode bootstrap distinguish **settings-editor-preview** from live site — test both.
+2. **REST contracts:** Prefer **additive** JSON fields; use feature detection or defaults server-side for old stored documents.
+3. **Built assets:** Changing `apps/*` requires rebuild so `assets/js/admin/gallery-editor/*` (and maps) match — avoid shipping half-updated bundles.
+4. **Preview vs front:** `displayContext` and related metadata in shortcode bootstrap distinguish **settings-editor-preview** from live site — test both.
 
 ---
 
@@ -168,8 +166,8 @@ Largest files are **layouts** (`StoryLayout`, `SliderLayout`, `JustifiedGridLayo
 4. **Server IO:** Add **`useQuery` / `useMutation`** in `query/` or `api/` + **invalidate** `useGalleryBootstrapQuery` / bootstrap key used in preview when items change.
 5. **Config:** Surface new toggles or URLs via **`modulaSettingsEditor`** localization in PHP, read via **`getModulaSettingsEditorConfig()`**.
 6. **Preview:** Touch **`gallery-shared`** only if layout/item behavior changes for both admin preview and front; keep **legacy** `data-loader` contract in mind for public pages.
-7. **Styles:** Shared tokens → `shared-styles`; editor-specific → `settings-editor/styles`.
-8. **Verify:** Metabox + takeover (if enabled), Lite vs Pro gates, and a page with **only** legacy meta if applicable.
+7. **Styles:** Editor tokens → `editor-shell/styles`; editor-specific → `gallery-editor/styles`; frontend → `frontend-gallery`.
+8. **Verify:** Takeover, Lite vs Pro gates, and a page with **only** legacy meta if applicable.
 
 ---
 
@@ -178,7 +176,7 @@ Largest files are **layouts** (`StoryLayout`, `SliderLayout`, `JustifiedGridLayo
 | Topic                           | Path                                                                                  |
 | ------------------------------- | ------------------------------------------------------------------------------------- |
 | App entry + Query provider      | `apps/gallery-editor/index.js`                                                        |
-| Editor shell / routing          | `SettingsEditorApp.jsx`, `GalleryTakeoverShell.jsx`, `SettingsEditorShell.jsx`        |
+| Editor shell / mount            | `SettingsEditorApp.jsx`, `GalleryTakeoverMount.jsx`, `GalleryTakeoverShell.jsx`       |
 | Form context                    | `apps/gallery-editor/form/GallerySettingsFormContext.js`, `useGallerySettingsForm.js` |
 | Bootstrap query                 | `apps/gallery-editor/query/useGalleryBootstrapQuery.js`                               |
 | Human-oriented architecture doc | `.cursor/skills/modula-gallery-editor/SKILL.md`                                       |

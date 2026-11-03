@@ -247,7 +247,9 @@ module.exports = async (context) => {
 		);
 		assert.deepEqual(await read(id), reactivated);
 
-		// A Preset carries settings, never another gallery's occurrence placements.
+		// A Preset's layout carries another gallery's occurrence ids and maps by
+		// catalog order (ADR 0051): slots holding the composition's geometry give
+		// each item its own placement back.
 		// The request-scoped baseline policy enables the included Presets extension.
 		setPolicy('baseline');
 		const preset = await succeed('modula/create-gallery-preset', {
@@ -261,9 +263,10 @@ module.exports = async (context) => {
 				layout: { gutter: 10 },
 				captions: { titleColor: '#123456' },
 				freeform: {
-					placements: [
-						{ id: 'foreign:0', x: 2, y: 4, w: 8, h: 6, z: 0 },
-					],
+					placements: composition.map((placement, slot) => ({
+						...placement,
+						id: `foreign:${slot}`,
+					})),
 				},
 			},
 		});

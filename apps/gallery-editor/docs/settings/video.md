@@ -1,16 +1,14 @@
 # Video
 
-_Playback and in-gallery preview_
+*Playback and in-gallery preview*
 
 Video playback, play icons, and in-gallery preview settings.
 
-> **When you see this tab:** For galleries that can include videos (hidden when Gallery type is **Story** or **Slider**).
+> **When you see this tab:** Shown for galleries that can include videos (hidden for **Story** and **Slider**).
 
 ---
 
-## In the lightbox
-
-### Playlist position
+## Playlist position
 
 Where the video list appears relative to the main player.
 
@@ -21,51 +19,66 @@ Whether the playlist sits beside or under the main player.
 - **Right** — Use **Right**.
 - **Bottom** — Use **Bottom**.
 
-Only when Gallery type is **Video**.
-
 ---
 
-### Start playing on open
+## Autoplay in lightbox
 
-On iOS, autoplay is limited: self-hosted video and muted playback per Apple/Web policy.
+Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-Hidden when Gallery type is **Video** (playlist player uses its own controls).
-
 ---
 
-### Repeat when it ends
+## Repeat when it ends
 
-Restarts each video from the beginning when it ends.
+Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-Hidden when Gallery type is **Video**.
-
 ---
 
-## In the grid
+## Show the play icon
 
-### Show the play icon
-
-Displays a play icon on items detected as video.
+Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
 
 **Off:** This feature is hidden or inactive.
 
-On **Video** galleries these controls sit flat on the Video sidebar surface (when the play icon is on). On other gallery types they live inside the Play icon drill.
+---
+
+## Play icon
+
+The mark that tells a visitor a tile is a video, not a photo. On non-Video galleries the full play-icon set lives in this drill. On Video galleries show, colour, size, icon, and custom image sit flat on the hub.
+
+*Hidden when Gallery type is **Video** (those controls sit flat on the Video hub). On other types: full play-icon set (show, icon, image, colour, size).*
+
+### Icon
+
+**Options:**
+
+- **Default** — Follow your global Modula setting.
+- **Play** — Use **Play**.
+- **Google Play 1** — Use **Google Play 1**.
+- **Google Play 2** — Use **Google Play 2**.
+- **Google Play 3** — Use **Google Play 3**.
+- **Google Play 4** — Use **Google Play 4**.
+- **Google Play 5** — Use **Google Play 5**.
+- **Simple Solid** — Use **Simple Solid**.
+- **Solid Circle Break** — Use **Solid Circle Break**.
+- **Solid Circle** — Use **Solid Circle**.
+- **Solid Circle Fill** — Use **Solid Circle Fill**.
+- **Simple Solid Reverse** — Use **Simple Solid Reverse**.
+
+### Image file
+
+A square PNG with transparency works best.
 
 ### Colour
-
-Colour of the built-in play icon.
-
-On **Video** galleries this sits on the Video sidebar surface (when the play icon is on). On other gallery types it lives inside the Play icon drill.
 
 ### Size
 
@@ -73,54 +86,48 @@ On **Video** galleries this sits on the Video sidebar surface (when the play ico
 
 Enter three values: **desktop**, then **tablet**, then **mobile**.
 
-On **Video** galleries this sits on the Video sidebar surface (when the play icon is on). On other gallery types it lives inside the Play icon drill.
-
-### Icon
-
-Built-in play icon style when not using a custom image.
-
-On **Video** galleries this sits on the Video sidebar surface (when the play icon is on). On other gallery types it lives inside the Play icon drill.
-
-### Image file
-
-A square PNG with transparency works best. When set, this image is used instead of the Icon preset.
-
-On **Video** galleries this sits on the Video sidebar surface (when the play icon is on). On other gallery types it lives inside the Play icon drill.
-
-### Play icon
-
-The mark that tells a visitor a tile is a video, not a photo.
-
-Hidden when Gallery type is **Video** (show, colour, size, icon, and custom image sit flat on the hub). On other gallery types the full play-icon set lives in this drill.
-
 ---
 
-### Hover preview
+## Preview on hover
 
-A short silent clip that plays in the tile while the pointer is on it.
-
-Hidden when Gallery type is **Video**.
-
-#### Preview on hover
-
-Shows a short preview clip on hover before opening full playback.
+Turns this on or off for your gallery.
 
 **On:** Visitors see or can use this feature.
 
-**Off:** This feature is hidden or inactive. Child options stay visible but inactive, with a short note.
+**Off:** This feature is hidden or inactive.
 
-#### Start playing by itself
+---
 
-Starts muted motion on the thumbnail where the browser allows it.
+## Preview
 
-Disabled while Preview on hover is off.
+### Start playing by itself
 
-#### Stop after
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Preview length
 
 Seconds. The tile goes back to its poster image afterwards.
 
 **Range:** from 1 to 30.
 
-Disabled while Preview on hover is off.
+---
+
+## Start playing by itself
+
+---
+
+## Playlist
+
+### Show playlist scrollbar
+
+When off, the scrollbar stays hidden and visitors can drag the thumb strip to scroll.
+
+**On:** The native playlist scrollbar is visible; drag-to-scroll is off.
+
+**Off:** The scrollbar is hidden; visitors can drag the thumb strip to scroll.
 
 ---

@@ -1,6 +1,6 @@
 # Form state, save, and undo
 
-TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Takeover uses **debounced autosave**; metabox uses **explicit Save**.
+TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. The takeover uses **debounced autosave**.
 
 ## Purpose
 
@@ -12,8 +12,9 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `form/useGallerySettingsForm.js`                         | TanStack `useForm`, baseline ref, submit → PATCH                                                                      |
 | `form/GallerySettingsFormContext.js`                     | Provider exposing form bundle                                                                                         |
-| `form/useGallerySettingsUndoRedo.js`                     | Debounced settings commits into gallery editor history (400ms); layout steps via `commitLayoutStep` / preview applier |
-| `utils/galleryEditorHistory.js`                          | Typed client-side stack (`settings` \| `layout`), max 50 steps, drop layout, history jump, history clear               |
+| `form/useGallerySettingsUndoRedo.js`                     | Debounced settings commits into gallery editor history (400ms); layout steps via `commitLayoutStep` / preview applier; item steps via `commitItemsStep` / `registerItemsApplier` |
+| `editor-shell` `createEditorHistory`                     | Typed client-side stack (`settings` \| `layout` \| `items`), max 50 steps, drop layout, history jump, history clear; shared with the Albums editor |
+| `utils/galleryItemRemovalHistory.js`                     | Item removal as an item step: build the change, apply its undo (re-insert at its position) or redo, history/toast copy |
 | `utils/galleryEditorHistoryPresentation.js`              | Timeline helpers: settings from→to diffs, relative time, JUST NOW / EARLIER groups                                    |
 | `utils/customGridItemCells.js`                           | Snapshot/merge custom-grid item cells by gallery item id                                                              |
 | `utils/customGridLayoutHistory.js`                       | Drag/resize/lock step labels + commit/restore helpers for layout history                                              |
@@ -25,10 +26,8 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 | `query/usePatchGallerySettingsV2Mutation.js`             | `PATCH modula/v2/gallery/{id}/settings`                                                                               |
 | `query/useGallerySettingsV2Query.js`                     | `GET` same route for initial load                                                                                     |
 | `components/TakeoverSettingsAutosave.jsx`                | 700ms debounced autosave in takeover                                                                                  |
-| `components/EditorSaveBar.jsx`                           | Manual save + undo/redo in metabox                                                                                    |
 | `editor-shell` `TakeoverSaveStatusProvider`              | Serializes persist tasks; owner-keyed save status shared with the Albums editor (`constants/gallerySaveOwners.js`)    |
-| `components/SettingsUndoRedoControls.jsx`                | Undo/redo UI                                                                                                          |
-| `editor-shell/status-bar/HistoryJumpControl.jsx` | Status-bar last-step → Settings history timeline popover (jump truncate + clear)                                      |
+| `editor-shell/top-bar/TopBarHistory.jsx`        | Header save state → History popover: timeline, jump (truncates redo), Clear history, Undo/Redo                        |
 | `hooks/useGallerySettingsUndoRedoShortcuts.js`           | Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z                                                                                          |
 
 ## Data flow
@@ -42,22 +41,19 @@ GET settings → useGallerySettingsForm(initial)
   → onSuccess: update query cache, baselineRef = response, optional form.reset + undoRedo.adoptCheckpointFromForm()
 ```
 
-### Dirty tracking (two mechanisms)
+### Dirty tracking
 
-| Mechanism                       | Used for                                       |
-| ------------------------------- | ---------------------------------------------- |
-| TanStack `isDirty`              | Metabox Save button enablement                 |
-| `buildPatchPayload` vs baseline | Takeover autosave (does not rely on `isDirty`) |
+`buildPatchPayload` vs baseline drives takeover autosave (it does not rely on TanStack `isDirty`).
 
-### Save paths
-
-**Metabox:** `EditorSaveBar` → `form.handleSubmit()` → PATCH.
+### Save path
 
 **Takeover:** `TakeoverSettingsAutosave` subscribes to `form.values`, debounces 700ms, runs PATCH via `runPersistTask` when patch non-empty and valid.
 
 **Undo/redo:** Client-only **gallery editor history** stack (settings + custom-grid layout steps on one stack). Does not PATCH until the next autosave or manual save. History jump restores a snapshot and truncates everything after it — status-bar last-step label opens the Settings history timeline popover (`HistoryJumpControl` in the editor shell). History clear empties the stack to the current checkpoint (ConfirmDialog) without changing form/preview content.
 
 Layout steps (custom-grid drag, resize, lock) share that stack. They are dropped — settings steps stay — when leaving custom-grid, or when a settings/effect repack mutates custom-grid item cells while type stays custom-grid (pagination on/off). Settings undo never restores cell coords: there are no coupled settings+layout entries.
+
+Item steps share it too. Removing an item (the tile trash, the Image panel) commits one after the removal is saved; it is a change, not a snapshot. Undo re-inserts the row at its old catalog position, Redo removes it again (found by identity if it moved), and both persist through the debounced item save. A jump applies the item changes it crosses, newest first going back. The removal toast's Undo undoes that step only while it is the current one; once another step is current, the toast goes.
 
 ## Server (PHP)
 
@@ -78,10 +74,9 @@ Layout steps (custom-grid drag, resize, lock) share that stack. They are dropped
 
 ## Manual test checklist
 
-- [ ] Metabox: Save disabled when clean; enabled after edit; errors show in save bar
 - [ ] Takeover: autosave after edit; "Saving… / Saved" status; no lost edits on rapid changes
 - [ ] Undo/redo restores form; autosave persists undone state when debounce fires
-- [ ] Status-bar last-step opens history timeline; jump restores that snapshot and drops redo future
+- [ ] The header save state opens the History popover; jump restores that snapshot and drops redo future
 - [ ] Popover Undo/Redo keep the panel open; Clear history confirms then empties the stack
 - [ ] Light and dark resolved appearance both paint the timeline via flyout tokens
 - [ ] Invalid value blocks PATCH with client error message

@@ -1,6 +1,11 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	openPanelAccordion,
+	openSettingsSection,
+	settingSwitch,
+} = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -314,29 +319,16 @@ test('saved lazy-loading choices survive preview and reopening and govern offscr
 	evidence,
 }) => {
 	const gallery = catalog.galleries.farOffscreen;
-	async function openPerformance() {
+	async function openLazyLoadSwitch() {
 		await page.goto(gallery.editor);
-		await page
-			.getByRole('button', {
-				name: 'Open Advanced settings',
-				exact: true,
-			})
-			.click();
-		await page
-			.getByRole('button', { name: 'Performance', exact: true })
-			.click();
-		return page
-			.getByRole('region', { name: 'Performance', exact: true })
-			.locator('.modula-settings-editor__field-row')
-			.filter({
-				has: page.getByText('Load images as people scroll', {
-					exact: true,
-				}),
-			})
-			.getByRole('switch');
+		const speedUp = await openPanelAccordion(
+			await openSettingsSection(page, 'Layout'),
+			'Speed Up'
+		);
+		return settingSwitch(speedUp, 'Load images as people scroll');
 	}
 	for (const lazy of [false, true]) {
-		const toggle = await openPerformance();
+		const toggle = await openLazyLoadSwitch();
 		const saved = page.waitForResponse(
 			async (response) =>
 				response
@@ -352,9 +344,11 @@ test('saved lazy-loading choices survive preview and reopening and govern offscr
 		await saved;
 		await expect(
 			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveText('Saved');
+		).toHaveAttribute('data-save-status', 'saved');
 		await expect(page.locator('main .modula-item')).toHaveCount(6);
-		await expect(await openPerformance()).toBeChecked({ checked: lazy });
+		await expect(await openLazyLoadSwitch()).toBeChecked({
+			checked: lazy,
+		});
 		await expect(page.locator('main .modula-item').first()).toBeVisible();
 		await evidence.capture(page, `lazy-${lazy}-editor-reopened`);
 		const visitor = await evidence.anonymous();

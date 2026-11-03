@@ -78,7 +78,7 @@ module.exports = {
 							{
 								name: 'gallery-shared',
 								message:
-									'Import from gallery-shared/loader (detection), gallery-shared/runtime (visitor) or gallery-shared/preview (settings-editor).',
+									'Import from gallery-shared/loader (detection), gallery-shared/runtime (visitor), gallery-shared/preview (settings-editor) or gallery-shared/motionRules (Motion choices).',
 							},
 						],
 						patterns: [
@@ -94,9 +94,10 @@ module.exports = {
 									'gallery-shared/video/**',
 									'gallery-shared/hooks/**',
 									'gallery-shared/api/**',
+									'gallery-shared/motion/**',
 								],
 								message:
-									'Import from gallery-shared/loader, gallery-shared/runtime or gallery-shared/preview instead of deep paths.',
+									'Import from gallery-shared/loader, gallery-shared/runtime, gallery-shared/preview or gallery-shared/motionRules instead of deep paths.',
 							},
 						],
 					},
@@ -118,44 +119,6 @@ module.exports = {
 								],
 								message:
 									'The detector must use gallery-shared/loader; load the mounting runtime through the asynchronous bootstrap.',
-							},
-						],
-					},
-				],
-			},
-		},
-		{
-			// ADR 0046: the two design systems never import each other.
-			files: [
-				'apps/admin-ui/**/*.{js,jsx}',
-				'apps/admin-ui-demo/**/*.{js,jsx}',
-			],
-			rules: {
-				'no-restricted-imports': [
-					'error',
-					{
-						patterns: [
-							{
-								group: ['shared-ui', 'shared-ui/**'],
-								message:
-									'admin-ui is separate from Shared UI (ADR 0046). Add the control to admin-ui instead.',
-							},
-						],
-					},
-				],
-			},
-		},
-		{
-			files: ['apps/shared-ui/**/*.{js,jsx}'],
-			rules: {
-				'no-restricted-imports': [
-					'error',
-					{
-						patterns: [
-							{
-								group: ['admin-ui', 'admin-ui/**'],
-								message:
-									'Shared UI is separate from admin-ui (ADR 0046).',
 							},
 						],
 					},

@@ -1,6 +1,6 @@
 # Editor appearance preference is stored; only resolved appearance is painted
 
-Gallery editor and albums editor share one **editor appearance preference** (`light` | `dark` | `system`) in `modula-settings-editor-appearance`. CSS and DOM paint only the **resolved editor appearance**. `system` follows the OS at load.
+Gallery editor and albums editor share one **editor appearance preference** (`light` | `dark` | `system`) in `modula-settings-editor-appearance`. CSS and DOM paint only the **resolved editor appearance**. `system` follows the OS at load, and again when a preference is chosen (choosing System again repaints from the OS scheme of that moment).
 
 Paint attributes stay resolved (`data-appearance` on the app root and takeover mount, `data-modula-se-appearance` on `<html>` for the shared pre-React boot shell of both editors) because tokens and selectors are light/dark only. Albums formerly used their own `data-modula-ae-appearance`; it was folded into the shared attribute when both editors moved onto the shared shell.
 

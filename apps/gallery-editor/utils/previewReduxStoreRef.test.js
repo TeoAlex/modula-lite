@@ -1,5 +1,5 @@
 /**
- * Seam: status bar / shell consumers learn when the preview Redux store is registered.
+ * Seam: shell consumers learn when the preview Redux store is registered.
  *
  * @jest-environment node
  */

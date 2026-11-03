@@ -2,19 +2,17 @@
 
 ## What this app is
 
-`apps/gallery-editor` is the React UI for **gallery settings v2**: a form bound to grouped REST-shaped values (nested objects), with two presentation modes — **metabox** (sidebar on the gallery post edit screen) and **takeover** (full-screen layout with live preview).
+`apps/gallery-editor` is the React UI for **gallery settings v2**: a form bound to grouped REST-shaped values (nested objects), presented as the **takeover** (full-screen layout with live preview).
 
 ## Browser bootstrap (`index.js`)
 
 1. Read WordPress-localised config via **`getModulaSettingsEditorConfig()`** (`config/modulaSettingsEditorConfig.js`) instead of scattering `window.modulaSettingsEditor` access.
 2. If a **nonce** is present, register `@wordpress/api-fetch` middleware for authenticated requests.
-3. Import **`styles/core.scss`** statically (shared form field layout, command palette, hub icons, error boundary).
+3. Import **`styles/core.scss`** statically (shared form field layout, hub icons, error boundary).
 4. On **`DOMContentLoaded`**:
-    - resolve the mount node: **`#modula-gallery-takeover-root`** when `cfg.takeover` is true, otherwise **`#modula-settings-editor-root`**;
-    - **`await import('./styles/takeover.scss')`** or **`metabox.scss`** according to `cfg.takeover` (shell CSS before first paint);
+    - resolve the mount node **`#modula-gallery-takeover-root`**;
+    - **`await import('./styles/takeover.scss')`** (shell CSS before first paint);
     - render **`QueryClientProvider`** (TanStack Query) and **`SettingsEditorApp`**.
-
-The same app runs in both layout modes; only the mount node and config flags differ.
 
 ## Component tree (after settings load)
 
@@ -22,8 +20,7 @@ The same app runs in both layout modes; only the mount node and config flags dif
 SettingsEditorApp
 └─ GallerySettingsEditorLoaded
    └─ GallerySettingsFormProvider          (TanStack Form + PATCH + undo)
-      └─ GallerySettingsShellRouter        (lazy: metabox / takeover / proofing)
-         ├─ SettingsEditorShell            (metabox chunk)
+      └─ GalleryTakeoverMount
          └─ GalleryTakeoverShell           (takeover chunk)
             ├─ TakeoverSidebarStackProvider (nested drill-in stack)
             ├─ GallerySidebarRail             (nav rail + SettingsPanel column)
@@ -34,23 +31,23 @@ SettingsEditorApp
             └─ GalleryTakeoverLivePreviewLazy (Redux + gallery-shared Gallery)
 ```
 
-When proofing is active, **`ProofingTakeoverShell`** replaces the normal takeover shell (see [14-proofing-takeover.md](./14-proofing-takeover.md)).
+When the gallery is locked for proofing, the takeover shell stays and **`ProofingManagerSlot`** (next to it in `GalleryTakeoverMount`) mounts Pro's proofing manager modal over it (see [14-proofing-manager.md](./14-proofing-manager.md)).
 
 ## Layers (top to bottom)
 
 | Layer                     | Role                                                                                                                                                                                                                 |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **React root + Query**    | `index.js` — shared HTTP client, cache for GET/PATCH settings                                                                                                                                                        |
-| **`SettingsEditorApp`**   | Gallery settings load states (gallery ID, pending/error/success), error boundary, optional REST debug block in metabox                                                                                               |
-| **After successful load** | `GallerySettingsEditorLoaded` — form, shell (tabs / takeover), preview                                                                                                                                               |
+| **`SettingsEditorApp`**   | Gallery settings load states (gallery ID, pending/error/success), error boundary                                                                                                                                             |
+| **After successful load** | `GallerySettingsEditorLoaded` — form, takeover shell, preview                                                                                                                                                        |
 | **Form**                  | TanStack Form via `GallerySettingsFormProvider` — grouped values, dirty state, validation, submit → PATCH `modula/v2/gallery/{id}/settings` (see [08-form-state-save-and-undo.md](./08-form-state-save-and-undo.md)) |
-| **Field rendering**       | Schema from `generated/modula-settings-form-schema.js` processed through `data/formSchema.js` (`enrichField`, sort, row buckets) → `SettingsGroupCard`, `SchemaFieldRow`, `FieldControl`                             |
+| **Field rendering**       | Schema from `generated/modula-settings-form-schema.js` processed through `data/formSchema.js` (`enrichField`, sort, row buckets) → `SchemaFieldRow`, `FieldControl`                                                 |
 
 ## Useful folders (quick map)
 
 | Folder                                | Contents                                                                                        |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `components/`                         | UI: field rows, shell, takeover, modals, command palette                                        |
+| `components/`                         | UI: field rows, shell, takeover, modals                                                         |
 | `components/sidebar/`                 | Takeover rail (`GallerySidebarRail`, `TakeoverSidebarNavV2`, `settings-panel/*`)                |
 | `components/gallery-item-edit-panel/` | Image / content-block / focus settings-column panels                                            |
 | `legacy/`                             | Quarantined unused code after refactors — review then delete ([README](../../legacy/README.md)) |
@@ -64,7 +61,7 @@ When proofing is active, **`ProofingTakeoverShell`** replaces the normal takeove
 | `hooks/`, `context/`, `utils/`        | Shared behaviour                                                                                |
 | `platform/`                           | Extension import registry + host context                                                        |
 | `components/lightbox-preview/`        | In-category Fancybox preview ([10-lightbox-preview-panel.md](./10-lightbox-preview-panel.md))   |
-| `components/proofing-takeover/`       | Proofing shell when gallery is locked ([14-proofing-takeover.md](./14-proofing-takeover.md))    |
+| `components/proofing/`                | Proofing manager entry button and modal slot ([14-proofing-manager.md](./14-proofing-manager.md)) |
 | `components/hover-effect-builder/`    | Hover builder aux + preview card ([18-hover-effect-builder.md](./18-hover-effect-builder.md))   |
 
 ## Context providers (quick reference)
@@ -77,7 +74,7 @@ When proofing is active, **`ProofingTakeoverShell`** replaces the normal takeove
 | `HoverEffectBuilderContext`        | `context/HoverEffectBuilderContext.js`       | Selected preview item + builder mode for hover                                                             |
 | `BulkEditContext`                  | `context/BulkEditContext.js`                 | Bulk edit modal open/close from preview chrome                                                             |
 | `ExtensionImportHostProvider`      | `platform/ExtensionImportHostContext.js`     | Import workflows: galleryId, persist, bootstrap invalidation                                               |
-| `ProofingModeContext`              | `context/ProofingModeContext.js`             | Switch between settings takeover and proofing takeover                                                     |
+| `ProofingModeContext`              | `context/ProofingModeContext.js`             | Proofing lock state and whether the proofing manager modal is open                                         |
 | `TakeoverSaveStatusProvider`       | `editor-shell/save-status/TakeoverSaveStatusContext.jsx` | Serializes persist tasks; owner-keyed saving/saved/error UI shared with the Albums editor             |
 | `SettingsEditorAppearanceProvider` | `editor-shell/appearance/SettingsEditorAppearanceContext.js` | Editor appearance preference + resolved `data-appearance` on `__app` ([19](./19-appearance-light-dark.md)) |
 
@@ -85,7 +82,7 @@ When proofing is active, **`ProofingTakeoverShell`** replaces the normal takeove
 
 1. **`useGallerySettingsV2Query(galleryId)`** — GET grouped settings.
 2. On success, data becomes the form provider’s initial values + baseline for “dirty”.
-3. The shell reads categories from **`constants/editorStructure.js`** (re-export of PHP-driven generated editor structure) and renders tabs / takeover according to **`visibleWhen`** (e.g. categories only for certain gallery types).
+3. The shell reads categories from **`constants/editorStructure.js`** (re-export of PHP-driven generated editor structure) and renders the takeover according to **`visibleWhen`** (e.g. categories only for certain gallery types).
 
 ## Code-split chunks (lazy boundaries)
 
@@ -93,9 +90,7 @@ Webpack async chunks load on demand; PHP enqueue stays a single `index.js` entry
 
 | Boundary                  | Loader / wrapper                                                             | When loaded                                   |
 | ------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------- |
-| Metabox shell             | `GallerySettingsShellRouter` → `SettingsEditorShell`                         | `takeover: false`                             |
-| Takeover shell            | `GallerySettingsShellRouter` → `GalleryTakeoverShell`                        | `takeover: true`, gallery not proofing-locked |
-| Proofing shell            | `ProofingTakeoverShell`                                                      | Takeover + locked + image proofing entitled   |
+| Takeover shell            | `GalleryTakeoverMount` → `GalleryTakeoverShell`                              | Editor mount                                  |
 | Live preview              | `GalleryTakeoverLivePreviewLazy`                                             | Takeover canvas mount                         |
 | Gallery layouts           | `gallery-shared/layouts` → `getLayoutLoader` + `React.lazy` in `Gallery.jsx` | Per active `config.type`                      |
 | Lightbox category preview | `LightboxPreviewPanelLazy`                                                   | Lightbox settings category                    |
@@ -104,7 +99,6 @@ Webpack async chunks load on demand; PHP enqueue stays a single `index.js` entry
 | Auxiliary panels          | `TakeoverAuxiliaryPanelHost` per descriptor kind                             | Reorder, hover builder, form-field aux        |
 | Bulk edit                 | `BulkEditModalLazy`                                                          | Preview chrome → bulk edit                    |
 | Preview item modals       | `GalleryTakeoverLivePreview` lazy imports                                    | Metadata, focus point, content block          |
-| Command palette           | `SettingsCommandPaletteLazy`                                                 | Cmd/Ctrl+K or header button                   |
 
 Shared fallback UI: **`SettingsEditorShellFallback`** from `editor-shell` (shell chunks).
 
@@ -112,10 +106,9 @@ Shared fallback UI: **`SettingsEditorShellFallback`** from `editor-shell` (shell
 
 | Layer            | File / mechanism                                          | When loaded                                                                                                                                                                             |
 | ---------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core             | `styles/core.scss` (static in `index.js`)                 | Every request — **appearance CSS vars** (`shared/appearance-vars`), hub icons, command palette, error boundary, **shared form rows**, **WP accent CSS vars** (`shared/app-accent-vars`) |
-| Metabox shell    | dynamic `import('./styles/metabox.scss')`                 | `takeover: false`, before React mount                                                                                                                                                   |
-| Takeover shell   | dynamic `import('./styles/takeover.scss')`                | `takeover: true`, before React mount — includes **`preview-critical`** only                                                                                                             |
-| Preview critical | `takeover/_preview-critical.scss` (via takeover shell)    | Takeover — toolbar, dropzones, hidden file input (`upload-surface`), **aux panel shell** (hover / form-field; reorder list chrome shared)                                               |
+| Core             | `styles/core.scss` (static in `index.js`)                 | Every request — **appearance CSS vars** (`editor-shell/styles/_appearance-vars.scss`), hub icons, error boundary, **shared form rows**, admin-ui styles |
+| Takeover shell   | dynamic `import('./styles/takeover.scss')`                | Before React mount — includes **`preview-critical`** only                                                                                                             |
+| Preview critical | `takeover/_preview-critical.scss` (via takeover shell)    | Takeover — canvas toolbar, **aux panel shell** (hover / form-field; reorder list chrome shared)                                               |
 | Feature UI       | `import '../styles/takeover/preview/_*.scss'` in lazy JSX | With matching JS chunk (bulk edit, modals, reorder, imports, hover builder, etc.)                                                                                                       |
 
 PHP still enqueues only **`index.css`** (core). Shell and feature CSS inject at runtime via webpack (same as async JS chunks).
@@ -124,10 +117,9 @@ PHP still enqueues only **`index.css`** (core). Shell and feature CSS inject at 
 
 If a component is **mounted on first paint** (not behind `React.lazy`), its styles must **not** live only in a lazy feature partial. Examples:
 
-- **`TakeoverImageUploader`** — hidden `<input type="file">`; styles in **`preview/_upload-surface.scss`** (eager via `preview-critical`), not in the ZIP modal chunk.
-- **Add New / accent buttons** — `--modula-takeover-accent*` on **`.modula-settings-editor__app`** in **`shared/_app-accent-vars.scss`** (eager via `core.scss`); do not define only in `metabox/_layout.scss`.
-- **Aux middle column (hover builder, select catalog)** — base **`.modula-gallery-takeover__reorder-panel`** shell in **`preview-critical`**, not only in the reorder lazy chunk. **Sort & order** lives in the settings column (`_gallery-reorder-sidebar.scss`).
-- **Toggle hub rows (Pagination)** — base grid in **`metabox/_field-rows.scss`**, included in **`core.scss`**, not only in metabox shell.
+- **Add New / buttons** — admin-ui controls inside `AdminUiScope` use `--modula-admin-*` (ink, no blue accent; [ADR 0050](../../../../docs/adr/0050-admin-ui-is-the-one-design-system.md)); `--mod-se-*` from `appearance-vars` (eager via `core.scss`) covers only what renders outside the scope.
+- **Aux middle column (hover builder, select catalog)** — base **`.modula-gallery-takeover__reorder-panel`** shell in **`preview-critical`**, not only in the reorder lazy chunk. **Sort** is a toolbar popover (editor-shell's `CanvasSortPopover`, `_sort-popover.scss`); **Reorder** is an admin-ui `Dialog` (editor-shell's `CanvasReorderDialog`, which imports `_reorder-dialog.scss`).
+- **Toggle hub rows (Pagination)** — base grid in **`metabox/_field-rows.scss`**, included in **`core.scss`**.
 
 When adding preview chrome or sidebar controls, ask: _is this CSS in core, shell, or preview-critical?_ Modals and auxiliary panels → lazy import in the matching JSX file.
 

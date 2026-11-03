@@ -1,7 +1,7 @@
 /**
  * Seam: lightbox slide list from gallery rows (hide-from-lightbox).
  *
- * @jest-environment node
+ * @jest-environment jsdom
  */
 
 describe('buildModulaLightboxSlidesFromItems', () => {

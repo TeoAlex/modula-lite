@@ -8,13 +8,13 @@ Non-extension imports (folder browser, ZIP upload) are documented in **[16-folde
 
 | Layer        | Location                                                                                                         | Responsibility                                                                           |
 | ------------ | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **Host**     | `platform/ExtensionImportHostContext.js`, `GalleryTakeoverPreviewChrome.jsx`, `window.modula.settingsEditorHost` | `galleryId`, `uploadPosition`, `invalidateBootstrap`, `runPersistTask`, `form`, `config` |
+| **Host**     | `platform/ExtensionImportHostContext.js`, `GalleryPreviewCanvasToolbar.jsx`, `window.modula.settingsEditorHost` | `galleryId`, `uploadPosition`, `invalidateBootstrap`, `runPersistTask`, `form`, `config` |
 | **Shell**    | `components/import-dialog/TakeoverImportDialogShell.jsx`                                                         | WP `Modal`, compact/fullscreen frame, `busy` dismiss guard, toolbar/footer slots         |
 | **Workflow** | Pro per-extension `settings-editor-*` apps                                                                       | Queries, mutations, feature UI (registered via `extensionImport.register`)               |
 
 **Do not** unify workflows into one mega-component. They share infrastructure, not business logic.
 
-**Cross-bundle rule:** Pro must not import Lite React modules. Use `window.modula.settingsEditorHost` for shared hooks/components.
+**Cross-bundle rule:** Pro must not import Lite React modules. Use `window.modula.settingsEditorHost` for shared hooks/components. The host does not hand out controls: Pro builds its UI from `admin-ui` (aliased to the Lite checkout by Pro's `webpack.config.settings-editor.js`) and wraps content portalled into a host modal in the host's `AdminUiScope`.
 
 ## Phase C (implemented): Pro runtime registration
 
@@ -42,7 +42,7 @@ Workflows read services via `useExtensionImportHost()`:
 - `form` — TanStack Form (e.g. Instagram sync toggle)
 - `config` — localized `modulaSettingsEditor` object
 
-Provider wraps modals in `GalleryTakeoverPreviewChrome` (inside `form.Subscribe`).
+Provider wraps modals in `GalleryPreviewCanvasToolbar` (inside `form.Subscribe`).
 
 Open state: **`useTakeoverPreviewImportFlows()`** (folder, zip, and extension flows share one `openFlow`). Mount: **`TakeoverPreviewImportModals`** (folder/ZIP + delegates extensions to **`TakeoverExtensionImportModals`**). Add New: **`onOpenPreviewImport(reactFlow)`**.
 

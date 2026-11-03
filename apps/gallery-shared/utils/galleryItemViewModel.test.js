@@ -143,6 +143,42 @@ describe('item-tile view model', () => {
 		expect(vm.stripHoverBuilderClasses).toBe(true);
 	});
 
+	it('hoverTile replaces the saved hover classes and vars with the live ones', async () => {
+		const { getItemTileViewModel } = await import('./galleryItemViewModel');
+
+		const vm = getItemTileViewModel(
+			rawItem({
+				itemClasses: [
+					'modula-item',
+					'modula-hover-v2',
+					'modula-hover-card--zoom',
+				],
+			}),
+			baseConfig(),
+			{
+				style: { width: '120px' },
+				stripHoverBuilderClasses: true,
+				hoverTile: {
+					className:
+						'modula-item modula-hover-v2 modula-hover-card--dim-addon',
+					style: { '--modula-hover-dim-active-opacity': '0.5' },
+				},
+			}
+		);
+
+		expect(vm.itemClasses.filter((c) => c === 'modula-item')).toHaveLength(
+			1
+		);
+		expect(vm.itemClasses).toContain('modula-hover-v2');
+		expect(vm.itemClasses).toContain('modula-hover-card--dim-addon');
+		expect(vm.itemClasses).not.toContain('modula-hover-card--zoom');
+		expect(vm.style).toEqual({
+			width: '120px',
+			'--modula-hover-dim-active-opacity': '0.5',
+		});
+		expect(vm.hasLiveHoverTile).toBe(true);
+	});
+
 	it('returns null for unusable rows', async () => {
 		const { getItemTileViewModel } = await import('./galleryItemViewModel');
 		expect(getItemTileViewModel(null, baseConfig())).toBeNull();

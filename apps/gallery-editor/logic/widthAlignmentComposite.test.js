@@ -1,33 +1,25 @@
 /**
- * Seam: Width & alignment composite — stacked full-width rows (not equal pair).
+ * Seam: Gallery width and Alignment are plain rows, no "Width & alignment"
+ * composite (canvas fidelity, editor redesign ticket 20). Alignment is not
+ * on the canvas and lives under Layout › More settings.
  *
  * @jest-environment node
  */
 
 import { EDITOR_UI_BY_PATH } from '../data/editorFieldUi';
 
-describe('Width & alignment composite IA', () => {
+describe('Gallery width and Alignment rows', () => {
 	const widthUi = EDITOR_UI_BY_PATH['general.width'];
 	const alignUi = EDITOR_UI_BY_PATH['general.alignment'];
 	const maxHeightUi = EDITOR_UI_BY_PATH['video.maxHeight'];
 
-	it('keeps Width and Alignment in one Width & alignment composite', () => {
-		expect(widthUi.row).toBe('gen-width-align');
-		expect(alignUi.row).toBe('gen-width-align');
-		expect(widthUi.slot).toBe(0);
-		expect(alignUi.slot).toBe(1);
-		expect(widthUi.compositeHeading).toBe(true);
-		expect(widthUi.compositeStackTitle).toBe('Width & alignment');
+	it('draws Gallery width and Alignment as their own rows', () => {
+		expect(widthUi.row).toBeUndefined();
+		expect(alignUi.row).toBeUndefined();
+		expect(widthUi.compositeStackTitle).toBeUndefined();
 	});
 
-	it('stacks the fields as full-width rows (not a side-by-side equal pair)', () => {
-		expect(widthUi.compositeStackColumns).toBe(true);
-		expect(alignUi.compositeStackColumns).toBe(true);
-		expect(widthUi.compositeEqualColumns).toBeUndefined();
-		expect(alignUi.compositeEqualColumns).toBeUndefined();
-	});
-
-	it('keeps Video max-height outside the Width & alignment composite', () => {
+	it('keeps Video max-height after Gallery width', () => {
 		expect(maxHeightUi.row).toBeUndefined();
 		expect(maxHeightUi.sortIndex).toBeGreaterThan(widthUi.sortIndex);
 	});

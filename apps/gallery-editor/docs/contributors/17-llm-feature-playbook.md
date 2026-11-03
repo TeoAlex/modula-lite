@@ -24,7 +24,7 @@ Does it persist in gallery settings (REST v2 grouped)?
           ├─ Preview item field? → 12-preview-item-modals.md
           ├─ Many items? → 13-bulk-edit-and-gallery-reorder.md
           ├─ Import? → 06 extension OR 16 folder/zip
-          ├─ Proofing? → 14-proofing-takeover.md
+          ├─ Proofing? → 14-proofing-manager.md
           └─ New REST read? → 15-rest-query-and-cache.md
 ```
 
@@ -37,7 +37,7 @@ Does it persist in gallery settings (REST v2 grouped)?
 3. `php scripts/generate-modula-settings-schemas.php` + `npm run build:gallery-editor`.
 4. Optional: `editorFieldUi.js` for `sortIndex`.
 5. Optional: `form-rules.json` if visibility depends on other fields.
-6. Test save in metabox and takeover; verify sanitizer accepts value.
+6. Test save in the takeover; verify sanitizer accepts value.
 
 ### Add enum select with Pro-only options
 
@@ -50,7 +50,7 @@ Does it persist in gallery settings (REST v2 grouped)?
 1. Edit `settings-v2-editor-navigation.php` → `hubSections` entry `type: 'drill'`, `groupedPaths`.
 2. Regenerate structure JS.
 3. Optional: helper line in `includes/v2/settings/data/settings-v2-editor-sidebar-copy.php` (`hubHelpByDrillLabel` / `hubHelpByGroupedPath`), then regen structure.
-4. Test drill Back stack in takeover V2 context header + command palette jump ([11](./11-category-hubs-and-visibility.md)).
+4. Test drill Back stack in takeover V2 context header + setting search jump ([11](./11-category-hubs-and-visibility.md)).
 
 ### Add takeover auxiliary panel kind
 
@@ -60,7 +60,7 @@ Does it persist in gallery settings (REST v2 grouped)?
 
 ### Add preview chrome button
 
-1. `GalleryTakeoverPreviewChrome.jsx` — wire click handler.
+1. `GalleryPreviewCanvasToolbar.jsx` — wire click handler.
 2. Use existing context or controller hook from [09](./09-live-preview-and-takeover.md).
 3. Item mutations → `galleryUploadApi` + `previewItemsCommit`.
 
@@ -72,22 +72,22 @@ Follow [06-extension-import-dialogs.md](./06-extension-import-dialogs.md) regist
 
 1. Single dependency: `visibleWhen` on field in PHP document.
 2. Pattern across paths: new entry in `data/form-rules.json`.
-3. Verify `isFieldVisible` and command palette filter ([11](./11-category-hubs-and-visibility.md)).
+3. Verify `isFieldVisible` and setting search results ([11](./11-category-hubs-and-visibility.md)).
 
 ### Add new control kind
 
-1. `components/field/kinds/` + register in `fieldControlKinds.js` / `wiredKinds.jsx`.
+1. `components/field/kinds/` (admin-ui controls) + one row in `FIELD_CONTROL_RENDERERS` (`fieldControlKinds.js`).
 2. PHP exporter emits matching `control.kind` or patch sets `control`.
-3. Handle in `FieldControl.jsx` ([04](./04-adding-fields-and-features.md) §H).
+3. `npm run test:field-kinds` ([04](./04-adding-fields-and-features.md) §H).
 
-### Style a new takeover or metabox surface for both appearances
+### Style a new takeover surface for both appearances
 
 1. Read [23-style-guide.md](./23-style-guide.md) for scales, semantic `--mod-se-*` roles, radius, and component contracts.
-2. For style-kit controls (button, switch, slider, segmented, text, select, row): `import { … } from 'shared-ui'` — see [`apps/shared-ui/README.md`](../../../shared-ui/README.md). Do not add new `@wordpress/components` ToggleControl/RangeControl/Button for those roles.
-3. Prefer `var(--mod-se-*)` / bridged `var(--mod-ui-*)` from [19-appearance-light-dark.md](./19-appearance-light-dark.md) / `_appearance-vars.scss`. Use fixed `--mod-se-accent*`, not WP admin theme colour.
+2. For controls (button, toggle, range, segmented, text, row): `import { … } from 'admin-ui'` inside `AdminUiScope` — see [`apps/admin-ui/README.md`](../../../admin-ui/README.md). Selects are the panel's menu select (`SelectMenuControl` from `editor-shell`). Do not add new `@wordpress/components` ToggleControl/RangeControl/Button for those roles.
+3. Inside `AdminUiScope` use `var(--modula-admin-*)`; use `var(--mod-se-*)` only for what renders outside a scope (canvas, stage, shell chrome) — see [19-appearance-light-dark.md](./19-appearance-light-dark.md) / `editor-shell/styles/_appearance-vars.scss`. There is no blue accent (ink instead, [ADR 0050](../../../../docs/adr/0050-admin-ui-is-the-one-design-system.md)); never use WP admin theme colour.
 4. If WP `@wordpress/components` need overrides (legacy), scope dark rules under `[data-appearance='dark']` and add light rules under `[data-appearance='light']`.
-5. Portaled UI (modals/palette): modifier class + duplicate token block on the portal root, not descendant selectors from `__app`.
-6. Verify in takeover top bar and metabox appearance menus; run `npm run build:gallery-editor`.
+5. Portaled UI (modals): modifier class + duplicate token block on the portal root, not descendant selectors from `__app`.
+6. Verify with the takeover appearance menu; run `npm run build:gallery-editor`.
 
 ## Grep hints
 
@@ -104,7 +104,7 @@ Follow [06-extension-import-dialogs.md](./06-extension-import-dialogs.md) regist
 
 - [ ] PHP schema/regenerated artifacts in sync
 - [ ] No duplicated product rules only in React
-- [ ] Metabox + takeover smoke-tested
+- [ ] Takeover smoke-tested
 - [ ] Category/field visibility correct for relevant gallery types
 - [ ] Save/autosave works; undo if settings changed
 - [ ] Preview/bootstrap refresh after item-level changes
@@ -128,7 +128,7 @@ Follow [06-extension-import-dialogs.md](./06-extension-import-dialogs.md) regist
 | 11  | [Category hubs and visibility](./11-category-hubs-and-visibility.md)       |
 | 12  | [Preview item modals](./12-preview-item-modals.md)                         |
 | 13  | [Bulk edit and gallery reorder](./13-bulk-edit-and-gallery-reorder.md)     |
-| 14  | [Proofing takeover](./14-proofing-takeover.md)                             |
+| 14  | [Proofing manager](./14-proofing-manager.md)                               |
 | 15  | [REST, query, and cache](./15-rest-query-and-cache.md)                     |
 | 16  | [Folder and ZIP import](./16-folder-and-zip-import.md)                     |
 | 17  | This playbook                                                              |

@@ -1,6 +1,6 @@
 # Bulk edit and gallery reorder
 
-Two takeover workflows for **many items at once**: bulk metadata editing (fullscreen modal) and **gallery Sort & order** (settings-column takeover with DnD).
+Two takeover workflows for **many items at once**: bulk metadata editing (fullscreen modal) and **gallery Sort** (a canvas-toolbar popover, plus the Reorder dialog: an admin-ui `Dialog` with a DnD thumbnail grid).
 
 ## Purpose
 
@@ -16,22 +16,18 @@ Bulk edit edits title/caption/alt/etc. across filtered rows. Reorder changes ite
 | `components/bulk-edit/BulkEditRow.jsx`                | Single editable row                             |
 | `components/bulk-edit/useBulkEditDraft.js`            | Draft state per item                            |
 | `components/bulk-edit/bulkEditSave.js`                | Persist drafts → upload API → bootstrap refresh |
-| `components/bulk-edit/bulkEditUtils.js`               | Filters, column visibility, AI alt helpers      |
-| `components/preview/GalleryTakeoverPreviewChrome.jsx` | Opens bulk edit from toolbar                    |
+| `components/bulk-edit/bulkEditUtils.js`               | Filters, column visibility, AI alt helpers, watermark targets |
+| `components/preview/GalleryPreviewCanvasToolbar.jsx`  | Opens bulk edit from toolbar                    |
 
 ## Key files — reorder
 
 | File                                                     | Role                                          |
 | -------------------------------------------------------- | --------------------------------------------- |
-| `context/GalleryReorderSidebarContext.js`                | Settings-column open/close (like image edit)  |
-| `hooks/useGalleryReorderController.js`                   | Sort modes, DnD order, apply-sorting REST     |
-| `components/gallery-reorder/GalleryReorderPanel.jsx`     | Setup vs list steps                           |
-| `components/gallery-reorder/GalleryReorderSetupStep.jsx` | Sort-by options + new-image position          |
-| `components/gallery-reorder/GalleryReorderListStep.jsx`  | `@dnd-kit` sortable list                      |
+| `components/preview/GallerySortPopover.jsx`              | Toolbar "Sort · <mode>" popover (editor-shell's `CanvasSortPopover`) with the gallery's modes, new-image position and Open drag-and-drop reorder; owns the Reorder dialog's open state |
+| `hooks/useGalleryReorderController.js`                   | `useGallerySortMode` (sort modes, apply-sorting REST); `useGalleryReorderController` (rows, editor-shell's `useReorderDraft` for the draft, save) |
+| `components/gallery-reorder/GalleryReorderDialog.jsx`    | Reorder dialog: editor-shell's `CanvasReorderDialog` (`@dnd-kit` grid of tiles with place, arrows and the content-block pencil; Cancel and Save order) with the gallery's copy |
 | `components/gallery-reorder/buildGalleryReorderRows.js`  | Row view models from bootstrap                |
 | `utils/gallerySortingApply.js`                           | Attachment metadata + apply-sorting payload   |
-| `components/sidebar/settings-panel/SettingsPanel.jsx`    | Early-returns `GalleryReorderPanel` when open |
-| `components/preview/GalleryPreviewCanvasToolbar.jsx`     | Sort → `reorderSidebar.open()`                |
 
 ## Data flow — bulk edit
 
@@ -45,15 +41,17 @@ chrome → BulkEditModal
 ## Data flow — reorder
 
 ```text
-canvas toolbar Sort → GalleryReorderSidebar.open()
-  → SettingsPanel swaps hub for GalleryReorderPanel
-  → setup: choose sort field / new-image position
-  → list: manual DnD order
-  → galleryApplySortingAndOrder / galleryReorderImages
-  → invalidateBootstrap
+canvas toolbar Sort → GallerySortPopover
+  → choose sort mode (galleryApplySortingAndOrder / saveMergedGalleryItems)
+     or new-image position (settings form)
+  → Drag and drop reorder, or Open drag-and-drop reorder → GalleryReorderDialog
+     → draft order (drag or arrows) → Save order
+     → saveMergedGalleryItems → invalidateBootstrap on failure
 ```
 
-Preview width is unchanged (no auxiliary column). Opening Sort closes image edit (and vice versa); rail category click closes Sort.
+The dialog is modal and mounted only while open, so Cancel, Close and Escape drop the draft. Opening it closes image edit: a saved order moves the items under an open image panel. Keyboard reordering is the arrows on each tile; the tiles drag with the pointer only.
+
+Albums (Pro) open the same `CanvasReorderDialog` over their members since album 1:1 ticket 08.
 
 ## How to extend
 
@@ -64,7 +62,7 @@ Preview width is unchanged (no auxiliary column). Opening Sort closes image edit
 
 ### Reorder row actions
 
-Pencil on a content-block row closes Sort and opens `GalleryItemContentBlockPanel` in the settings column (`openContentBlockEdit`).
+Pencil on a content-block tile closes the Reorder dialog (dropping its draft) and opens `GalleryItemContentBlockPanel` in the settings column (`openContentBlockEdit`).
 
 ## Related docs
 
@@ -78,6 +76,7 @@ Pencil on a content-block row closes Sort and opens `GalleryItemContentBlockPane
 - [ ] Bulk edit: cancel discards drafts
 - [ ] Bulk edit: preview selection (Select multiple) scopes the table to those images
 - [ ] Bulk edit: no preview selection lists every image
+- [ ] Bulk edit (Pro + Watermark extension): Apply / Remove watermark act on the ticked rows, or on every row in the dialog when none is ticked
 - [ ] Sort: settings column swaps; preview width unchanged
 - [ ] Reorder: DnD order persists after refresh
 - [ ] Reorder: apply sort by date/title works

@@ -23,7 +23,7 @@ Customer-friendly documentation for the Modula gallery editor, organized **the s
 
 ## Other guides
 
-- [Editor features](./editor/overview.md) — preview, upload, bulk edit, command palette
+- [Editor features](./editor/overview.md) — preview, upload, bulk edit, setting search
 - [Gallery types](./gallery-types/overview.md) — which settings apply to each layout type
 - [Pro & add-ons](./addons/pro-and-extensions.md) — license requirements
 

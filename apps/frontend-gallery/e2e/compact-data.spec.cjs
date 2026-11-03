@@ -1,6 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	openPanelAccordion,
+	openSettingsSection,
+	settingsPanel,
+	settingSwitch,
+} = require('./settings-panel.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -195,59 +201,46 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 						] === 'PATCH') &&
 					response.ok()
 			);
-		const openPages = async () => {
+		// The canvas shows the pagination preview while this section is open,
+		// so the page breaks are checked after closing it.
+		const pagesTitle = 'Page size & navigation';
+		// Returns a fresh locator: the section's panel id is per page load.
+		const openPageCount = async () => {
 			await page.goto(gallery.editor);
-			await page
-				.getByRole('button', {
-					name: 'Open Layout settings',
-					exact: true,
-				})
-				.click();
-			await page
-				.getByRole('button', { name: /Page size & navigation/ })
-				.click();
+			const layout = await openSettingsSection(page, 'Layout');
+			return (await openPanelAccordion(layout, pagesTitle))
+				.getByRole('spinbutton')
+				.first();
 		};
-		await openPages();
-		const count = page
-			.getByRole('region', {
-				name: 'Page size & navigation',
-				exact: true,
-			})
-			.getByRole('spinbutton')
-			.first();
+		let count = await openPageCount();
 		await expect(count).toHaveValue('2');
 		const saved = save();
 		await count.fill('3');
 		await count.press('Tab');
 		await saved;
-		await expect(saveStatus).toHaveText('Saved');
-		await page
-			.getByRole('button', { name: 'Open Layout settings', exact: true })
-			.click();
-		await page
-			.getByRole('button', { name: 'Gallery layout', exact: true })
-			.click();
+		await expect(saveStatus).toHaveAttribute('data-save-status', 'saved');
+		const pagesToggle = settingsPanel(page).getByRole('button', {
+			name: pagesTitle,
+			exact: true,
+		});
+		await pagesToggle.click();
+		await expect(pagesToggle).toHaveAttribute('aria-expanded', 'false');
 		await expect(page.locator('main .modula-item')).toHaveCount(6);
 		await expect(
 			page.locator('main .modula-editor-page-break')
 		).toHaveCount(1);
-		await page
-			.getByRole('button', { name: 'Open Filters settings', exact: true })
-			.click();
-		const showCount = page.getByRole('switch', {
-			name: 'Show image count on each filter',
-			exact: true,
-		});
+		const showCount = settingSwitch(
+			await openSettingsSection(page, 'Filters'),
+			'Show image count on each filter'
+		);
 		await expect(showCount).toBeChecked();
 		const filteredSave = save();
 		await showCount.click();
 		await filteredSave;
-		await expect(saveStatus).toHaveText('Saved');
-		await openPages();
+		await expect(saveStatus).toHaveAttribute('data-save-status', 'saved');
+		count = await openPageCount();
 		await expect(count).toHaveValue('3');
-		await page
-			.getByRole('button', { name: 'Open Filters settings', exact: true })
-			.click();
+		await openSettingsSection(page, 'Filters');
 		await expect(showCount).not.toBeChecked();
 		await evidence.capture(page, 'reopened-pagination-and-filters');
 		const visitor = await evidence.anonymous();

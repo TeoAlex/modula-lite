@@ -1,6 +1,6 @@
 ---
 name: modula-settings-editor-upsell
-description: Adds or adjusts Pro, extension, and subscription upsells in the Modula v2 React settings editor (metabox/takeover). Use when gating fields, groups, or select options; wiring entitlements; or adding blurbs. Documents the takeover **toggle + upsell** two-row grid (`SchemaFieldRow` + `styles/takeover/_sidebar-settings-dark.scss`). Pair with modula-settings-editor skill for general editor architecture.
+description: Adds or adjusts Pro, extension, and subscription upsells in the Modula v2 React settings editor (metabox/takeover). Use when gating fields, groups, or select options; wiring entitlements; or adding blurbs. Documents the takeover **toggle + upsell** two-row grid (`SchemaFieldRow` + `styles/takeover/_settings-panel.scss`). Pair with modula-settings-editor skill for general editor architecture.
 ---
 
 # Modula — upsell & gating in the v2 settings editor
@@ -15,7 +15,7 @@ Use for **global gallery settings UI** built from the generated form schema (`ap
 
 **Out of scope here:** legacy `includes/admin/settings/class-modula-settings.php` admin page (`badge` / `locked` subtabs); classic CPT metabox fields — unless you are **mirroring** the same product rules into v2.
 
-**Companion:** [modula-settings-editor skill](../../SKILL.md) — schema generation, `editorNavigation`, patches, build commands, and **nested sidebar stack** (`toggleWithNested` / `editorSidebarNestedPanel`, single-card nested field list in `CategoryPanelContent`). That pattern is **not** Lite upsell layout; do not conflate with toggle + **`editorLightboxLiteUpsell`** two-row grid below.
+**Companion:** [modula-settings-editor skill](../../SKILL.md) — schema generation, `editorNavigation`, patches, build commands, and **nested sidebar stack** (`toggleWithNested` / `editorSidebarNestedPanel`, nested field list in `settings-panel/*`). That pattern is **not** Lite upsell layout; do not conflate with toggle + **`editorLightboxLiteUpsell`** two-row grid below.
 
 ---
 
@@ -44,7 +44,7 @@ Resolution logic lives in **`apps/gallery-editor/logic/proGateLock.js`** (`resol
 
 - **`editorDisabledInLite: true`** (when `!isPro`) → control stays visible but **disabled**; the row does **not** get `--locked` from this flag alone. Use for read-only stubs still shown in Lite.
 - **`editorOmitControlInLite: true`** (when `!isPro`) → **do not render** `FieldControl`; only **`EditorUpsellBlurb`** (and a `form.Field` shell for form state). Use for **upsell-only** Lite rows (e.g. `filters.filters` — no textarea / list).
-- **`--locked`** (dim + `pointer-events: none` on the **row**) comes only when **`SchemaFieldRow`** receives **`disabled={true}`** (e.g. composite/hierarchy children). **`SettingsGroupCard`** does not set this for Lite. **`editorDisabledInLite` / `editorOmitControlInLite`** do not add `--locked` by themselves.
+- **`--locked`** (dim + `pointer-events: none` on the **row**) comes only when **`SchemaFieldRow`** receives **`disabled={true}`** (e.g. composite/hierarchy children). **`editorDisabledInLite` / `editorOmitControlInLite`** do not add `--locked` by themselves.
 
 Strip **`editorShowInLite`**, **`editorDisabledInLite`**, and **`editorOmitControlInLite`** in **`Settings_Schema_Document::strip_editor_presentation_keys_from_settings()`** so they never leak into lean REST payloads.
 
@@ -83,13 +83,13 @@ In the **takeover** shell, a toggle row is a **2-column** grid: label (left) and
 2. Wrapper **`modula-settings-editor__field-toggle-grid-bridge`** with **`display: contents`** so both regions participate in the **parent** `.modula-settings-editor__field-row--toggle` grid (TanStack `Field` wraps the render in a fragment).
 3. **`showFoot`** — render the foot only if **`!isPro && schema.editorLightboxLiteUpsell`** **or** there is a **validation error** (avoids an empty second row on Pro).
 
-**Styles:** `apps/gallery-editor/styles/takeover/_sidebar-settings-dark.scss` (nested under `.modula-gallery-takeover__sidebar-settings-inner`) — `.modula-settings-editor__field-row--toggle` uses **`grid-template-rows: auto auto`**, label column **`minmax(200px, 1fr)`**, label **`white-space: normal`** and full width on the label line so copy is readable.
+**Styles:** `apps/gallery-editor/styles/takeover/_settings-panel.scss` (nested under `.modula-settings-panel`) — `.modula-settings-editor__field-row--stacked.modula-settings-editor__field-row--toggle` is a two-column grid (**`minmax(0, 1fr) auto`**: label, switch) that gains **`grid-template-rows: auto auto`** when the row has help or a `field-toggle-foot`, which then spans both columns on row 2; labels wrap (`overflow-wrap: anywhere`) so copy is readable.
 
 ### Agent checklist (toggle + upsell)
 
 - [ ] Attach **`editorLightboxLiteUpsell`** on the intended schema field; regenerate form schema + rebuild settings editor.
 - [ ] If foot overlap or label clipping appears, **confirm** `SchemaFieldRow` still uses the toggle split + `display: contents` bridge; **do not** fix by only tweaking `align-items` on a single control column that still contains switch + upsell.
-- [ ] Confirm **`takeover/_sidebar-settings-dark.scss`** grid rules still target **`.field-control-col--toggle-inline`** and **`.field-toggle-foot`** (not a single `.field-control-col` for both).
+- [ ] Confirm **`takeover/_settings-panel.scss`** grid rules still target **`.field-control-col--toggle-inline`** and **`.field-toggle-foot`** (not a single `.field-control-col` for both).
 
 ---
 
@@ -148,7 +148,7 @@ Reference: **`EditorUpsellBlurb.js`** (mounted from **`SchemaFieldRow.js`** for 
 | User state | Expected |
 |------------|----------|
 | Lite | `needs_pro` hints on gated selects; hub fields show upsell blurbs; `isPro === false`. |
-| Lite, hub group (e.g. Filters, Proofing) | Upsell-only row may use `editorOmitControlInLite` (no input, clickable CTAs); no whole-section `--locked` from `SettingsGroupCard`. |
+| Lite, hub group (e.g. Filters, Proofing) | Upsell-only row may use `editorOmitControlInLite` (no input, clickable CTAs); no whole-section `--locked`. |
 | Pro, full entitlements | No upgrade hint unless field still gated incorrectly. |
 | Pro, extension `available: false` | `needs_plan_upgrade` on gated options; plan blurb if you wired `hasExtensionPlanUpgradeBarrier`. |
 | Pro, extension `available: true`, `enabled: false` | `needs_enable` only (not plan blurb for gallery type upsell). |
@@ -177,7 +177,7 @@ Reference: **`EditorUpsellBlurb.js`** (mounted from **`SchemaFieldRow.js`** for 
 | `apps/gallery-editor/logic/fieldVisibility.js` | `editorShowInLite` Lite visibility |
 | `apps/gallery-editor/logic/proGateLock.js` | Lock resolution |
 | `apps/gallery-editor/components/SchemaFieldRow.js` | `editorOmitControlInLite`, `editorDisabledInLite`, mounts `EditorUpsellBlurb`; **toggle + upsell:** `toggleRowControlBlock`, `field-toggle-grid-bridge` (`display: contents`); row `--locked` only when group is lite-locked |
-| `apps/gallery-editor/styles/takeover/_sidebar-settings-dark.scss` | **Toggle rows (dark sidebar):** two-row grid, full-width `field-toggle-foot` for upsell/errors; label column width + wrapping |
+| `apps/gallery-editor/styles/takeover/_settings-panel.scss` | **Toggle rows (settings panel):** two-row grid when help/foot is present, full-width `field-toggle-foot` for upsell/errors; label wrapping |
 | `apps/gallery-editor/data/editorFieldUi.js` | **`sortIndex`** — order fields within a group (e.g. put Lite controls before upsell anchor) |
 | `apps/gallery-editor/logic/enrichFormFields/patches/generalGalleryType.js` | **Example** `proEnhancements` → `optionGates` |
 | `apps/gallery-editor/components/field/FieldControl.js` | Select hints |

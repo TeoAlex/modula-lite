@@ -18,6 +18,7 @@ assets/js/admin/getting-started/*
 assets/js/admin/insights/*
 assets/js/admin/gallery-editor/*
 assets/js/admin/admin-ui-demo/*
+assets/js/admin/content-page/*
 # Leftover local webpack output from before the Albums editor moved to Pro.
 assets/js/admin/albums-editor/*
 

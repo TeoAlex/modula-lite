@@ -254,6 +254,41 @@ modula_catalog_test_assert(
 	'Abilities read plan membership from the catalog'
 );
 
+// The Lite paywall: plan names, each extension's plan, Pro core's plan, the guarantee; no prices.
+$modula_catalog_paywall = Modula_Extension_Catalog::paywall();
+modula_catalog_test_assert(
+	array( 'plans', 'extensionPlans', 'extensionNames', 'corePlan', 'guarantee' ) === array_keys( $modula_catalog_paywall ),
+	'paywall: plans, extension plans and names, core plan, guarantee'
+);
+modula_catalog_test_assert(
+	array(
+		'starter'  => 'Starter',
+		'trio'     => 'Trio',
+		'business' => 'Business',
+	) === $modula_catalog_paywall['plans'],
+	'paywall: plan names, from the cheapest'
+);
+modula_catalog_test_assert(
+	'starter' === $modula_catalog_paywall['extensionPlans']['modula-video']
+		&& 'trio' === $modula_catalog_paywall['extensionPlans']['modula-password-protect']
+		&& 'business' === $modula_catalog_paywall['extensionPlans']['modula-watermark']
+		&& 24 === count( $modula_catalog_paywall['extensionPlans'] ),
+	'paywall: each extension\'s cheapest plan'
+);
+modula_catalog_test_assert(
+	'Image Guardian' === $modula_catalog_paywall['extensionNames']['modula-image-guardian']
+		&& 24 === count( $modula_catalog_paywall['extensionNames'] ),
+	'paywall: extension names from the catalog copy'
+);
+modula_catalog_test_assert(
+	'starter' === $modula_catalog_paywall['corePlan'] && 'starter' === Modula_Extension_Catalog::CORE_PLAN,
+	'paywall: Pro features outside an extension come with Starter'
+);
+modula_catalog_test_assert(
+	'14-day money-back guarantee' === $modula_catalog_paywall['guarantee'],
+	'paywall: the money-back guarantee line'
+);
+
 // Lite alone: every extension unavailable and inactive, every group locked.
 modula_catalog_test_assert(
 	array() === Modula_Extension_States::for_site(),

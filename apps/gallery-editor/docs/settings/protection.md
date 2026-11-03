@@ -1,24 +1,70 @@
-# Protection
+# Protect
 
-_Right-click, copy and security_
+*Right-click, copy and security*
 
 Watermark, password protection, licensing, and image guardian.
 
 ---
 
+## Password protect
+
+Hide the gallery until the correct password is entered.
+
+Part of a premium plan or add-on.
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Pass Protect
+
+### Set password
+
+Part of a premium plan or add-on.
+
+The password visitors must enter.
+
+### Protect text
+
+Part of a premium plan or add-on.
+
+Message shown above the password form.
+
+---
+
 ## Watermark
 
-Burn text or a logo into gallery image files. Configure the mark (Type → Text or Image), placement, and **Applies to**, then **Watermark images** / **Remove watermark**. There is no On/Off toggle in the takeover editor — turning settings off does not undo burned-in pixels.
+Burn text or a logo into gallery image files.
 
-Uses global Modula watermark settings unless **Override global watermark** is on.
+Part of a premium plan or add-on.
 
-Hub drill summary: **Not applied** / **Applied** / **N of M applied** from attachment meta (`modula_watermark_applied`), not from a settings flag.
+Turns watermarking on for this gallery. Images can be watermarked only while it is on.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Watermark
+
+Burn text or a logo into gallery image files.
 
 ### Type
 
 Part of a premium plan or add-on.
 
-**None** / **Text** / **Image**. Choose Text or Image before applying.
+None, text, or image mark to burn into files.
+
+**Options:**
+
+- **None** — Use **None**.
+- **Text** — Use **Text**.
+- **Image** — Use **Image**.
 
 ### Override global watermark
 
@@ -26,45 +72,82 @@ Part of a premium plan or add-on.
 
 Overrides global watermark options for this gallery only. When off, Apply uses the site-wide Modula watermark settings.
 
-**On:** This gallery uses its own watermark type, text/image, and placement.
+**On:** Visitors see or can use this feature.
 
-**Off:** Apply uses the global Modula watermark settings.
+**Off:** This feature is hidden or inactive.
 
-### Words / Size / Colour
-
-Part of a premium plan or add-on.
-
-Text watermark content. Uses a system font on the server (no bundled typefaces).
-
-### File / Width
+### Words
 
 Part of a premium plan or add-on.
 
-Media attachment ID for the watermark graphic, and max width in pixels (0 = automatic). Height remains available in the classic metabox.
+### Size
+
+Part of a premium plan or add-on.
+
+Text size as a share of the image width, so the words keep their proportion on every photo and thumbnail.
+
+**Range:** from 0.5 to 12.
+
+### Colour
+
+Part of a premium plan or add-on.
+
+### Text type hint
+
+Words, Size and Colour work only with the Text type.
+
+### File
+
+Part of a premium plan or add-on.
+
+Media attachment ID for the watermark graphic.
+
+### Width
+
+Part of a premium plan or add-on.
+
+Max width in pixels (0 = automatic).
+
+**Range:** from 0 to 2000.
+
+### Image type hint
+
+File and Width work only with the Image type.
 
 ### Position
 
 Part of a premium plan or add-on.
 
-Nine-point grid: corners, mid-edges, and center.
+Where the watermark sits on the image file.
 
-### Distance from the edge
+**Options:**
 
-Part of a premium plan or add-on.
-
-Space from the edge of the image (px).
+- **Top left** — Use **Top left**.
+- **Top center** — Use **Top center**.
+- **Top right** — Use **Top right**.
+- **Middle left** — Use **Middle left**.
+- **Center** — Use **Center**.
+- **Middle right** — Use **Middle right**.
+- **Bottom left** — Use **Bottom left**.
+- **Bottom center** — Use **Bottom center**.
+- **Bottom right** — Use **Bottom right**.
 
 ### Opacity
 
 Part of a premium plan or add-on.
 
-0–100 strength of the burned-in mark.
+**Range:** from 0 to 100.
 
 ### Applies to
 
 Part of a premium plan or add-on.
 
-**All N images** or **Selected only** (click tiles in the live preview while Selected only is active).
+Apply to all gallery images or only those selected on the preview canvas (Select multiple).
+
+**Options:**
+
+- **All images** — Use **All images**.
+- **Selected only** — Use **Selected only**.
 
 ### Keep originals without watermark
 
@@ -72,52 +155,155 @@ Part of a premium plan or add-on.
 
 Keeps unwatermarked files so you can restore them later.
 
-**On:** Backups are kept for Remove watermark.
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Watermark burn-in
+
+Watermark writes into the image files. Changing settings and clicking Watermark images again restores originals from backup (when enabled) and applies the new watermark. Remove watermark also needs backups.
 
 ### Watermark images
 
 Part of a premium plan or add-on.
 
-Burns the configured mark into the chosen images via Apply (not on save).
+UI-only placeholder; Pro applies watermark via AJAX (save gallery first).
 
-### Remove watermark
+---
+
+## Remove watermark
 
 Part of a premium plan or add-on.
 
-Restores from backups when available.
+UI-only placeholder; Pro removes watermark via AJAX (save gallery first).
 
 ---
 
 ## Image Guardian
 
-Per-gallery deterrents (right-click, drag, blur, optional URL protection). Site-wide protection is configured under **Modula → Settings → Protection → Image Guardian** (Pro).
+Discourage right-click save, copying image URLs, and viewing when another tab is active.
 
 ### Block right-click on images
 
-Part of a premium plan or add-on (`modula-image-guardian`).
+Requires the **Image Guardian add-on**.
 
-Prevents the browser context menu on gallery images (and lightbox when open).
+Turns this on or off for your gallery.
 
-### Message shown instead
+**On:** Visitors see or can use this feature.
 
-Part of a premium plan or add-on.
+**Off:** This feature is hidden or inactive.
 
-Small on-screen notice when right-click is blocked. Leave empty for the default: “This content is protected.” Editable and translatable (set your copyright line; translate via your multilingual plugin).
+### Blocked message
+
+Requires the **Image Guardian add-on**.
+
+Small notice when someone tries to right-click. Leave empty for the default: “This content is protected.”.
 
 ### Block dragging images out
 
-Part of a premium plan or add-on.
+Requires the **Image Guardian add-on**.
 
-Blocks drag-and-drop of gallery images.
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
 
 ### Blur images when leaving the tab
 
+Requires the **Image Guardian add-on**.
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### Hide the real file address
+
+Requires the **Image Guardian add-on**.
+
+Turns this on or off for your gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### URL protection cost
+
+Hiding the address serves every image through PHP, which is slower and skips your CDN.
+
+---
+
+## Image licensing
+
+### License
+
 Part of a premium plan or add-on.
 
-Blurs gallery tiles when the browser tab loses focus.
+Creative Commons or all-rights-reserved for this gallery.
 
-### Hide image URLs
+**Options:**
+
+- **All rights reserved** — Use **All rights reserved**.
+- **CC BY 4.0** — Use **CC BY 4.0**.
+- **CC BY-SA 4.0** — Use **CC BY-SA 4.0**.
+- **CC BY-NC 4.0** — Use **CC BY-NC 4.0**.
+- **CC BY-NC-SA 4.0** — Use **CC BY-NC-SA 4.0**.
+- **CC BY-NC-ND 4.0** — Use **CC BY-NC-ND 4.0**.
+- **CC BY-ND 4.0** — Use **CC BY-ND 4.0**.
+- **CC0** — Use **CC0**.
+
+### Credit line
 
 Part of a premium plan or add-on.
 
-Rewrites gallery image URLs through a protected endpoint (gallery-only; not used by site-wide protection).
+Author name for attribution on this gallery.
+
+### Company
+
+Part of a premium plan or add-on.
+
+Company or copyright notice for this gallery.
+
+### Under the gallery
+
+Part of a premium plan or add-on.
+
+Shows the license badge and credit under the gallery.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+### In the lightbox
+
+Part of a premium plan or add-on.
+
+Shows the license badge and credit inside the lightbox.
+
+**On:** Visitors see or can use this feature.
+
+**Off:** This feature is hidden or inactive.
+
+---
+
+## Pass Protect
+
+### Username
+
+Part of a premium plan or add-on.
+
+---
+
+## Watermark margin
+
+### Distance from the edge
+
+Part of a premium plan or add-on.
+
+Space from the edge as a share of the image width, the same on every photo size.
+
+**Range:** from 0 to 10.
+
+---

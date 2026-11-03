@@ -61,9 +61,7 @@ async function openRail(page, { width = 1440, height = 1000 } = {}) {
 
 test.describe('Gallery editor compact sidebar rail', () => {
 	for (const width of [1025, 1280, 1440, 1920]) {
-		test(`keeps a fixed 72px icon-only rail at ${width}px`, async ({
-			page,
-		}) => {
+		test(`keeps a fixed 112px rail at ${width}px`, async ({ page }) => {
 			await openRail(page, { width });
 			const navColumn = page.locator(
 				'.modula-takeover__sidebar-v2-nav-column'
@@ -73,10 +71,10 @@ test.describe('Gallery editor compact sidebar rail', () => {
 			const navBox = await navColumn.boundingBox();
 			const panelBox = await panel.boundingBox();
 			const canvasBox = await canvas.boundingBox();
-			expect(navBox.width).toBeGreaterThanOrEqual(71);
-			expect(navBox.width).toBeLessThanOrEqual(73);
-			expect(panelBox.width).toBeGreaterThanOrEqual(299);
-			expect(panelBox.width).toBeLessThanOrEqual(301);
+			expect(navBox.width).toBeGreaterThanOrEqual(111);
+			expect(navBox.width).toBeLessThanOrEqual(113);
+			expect(panelBox.width).toBeGreaterThanOrEqual(399);
+			expect(panelBox.width).toBeLessThanOrEqual(401);
 			expect(canvasBox.width).toBeGreaterThan(
 				width - navBox.width - panelBox.width - 40
 			);
@@ -93,7 +91,7 @@ test.describe('Gallery editor compact sidebar rail', () => {
 		});
 	}
 
-	test('exposes accessible names and footer icons without category tooltips', async ({
+	test('exposes accessible names and the appearance menu as the only footer item', async ({
 		page,
 	}) => {
 		await openRail(page, { width: 1440 });
@@ -104,20 +102,26 @@ test.describe('Gallery editor compact sidebar rail', () => {
 		await general.focus();
 		await expect(general).toHaveAttribute('aria-current', 'true');
 		await general.hover();
-		await expect(page.locator('.components-tooltip')).toHaveCount(0);
-		await expect(
-			page.getByRole('link', { name: 'Documentation', exact: true })
-		).toBeVisible();
-		await expect(
-			page.getByRole('button', { name: 'Appearance', exact: true })
-		).toBeVisible();
-		await page
-			.getByRole('button', { name: 'Appearance', exact: true })
-			.click();
-		await expect(
-			page.getByRole('menu', { name: 'Appearance' })
-		).toBeVisible();
+		// Hidden help tips stay in the page; only a shown one counts.
+		await expect(page.getByRole('tooltip')).toHaveCount(0);
+		const footer = page.locator('.modula-takeover__sidebar-rail-footer');
+		await expect(footer.getByRole('link')).toHaveCount(0);
+		await expect(footer.getByRole('button')).toHaveCount(1);
+		const appearance = page.getByRole('button', { name: /^Appearance: / });
+		await expect(appearance).toBeVisible();
+		await appearance.click();
+		const menu = page.getByRole('menu', { name: 'Appearance' });
+		await expect(menu).toBeVisible();
+		await expect(menu.getByRole('menuitemradio')).toHaveCount(3);
+		// The menu opens upward from the rail foot and stays in the viewport.
+		const menuBox = await menu.boundingBox();
+		const viewport = page.viewportSize();
+		expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(viewport.height);
 		await capture(page, 'gallery-rail-a11y');
+		await menu.getByRole('menuitemradio', { name: 'Dark' }).click();
+		await expect(menu).toBeHidden();
+		await expect(appearance).toHaveAccessibleName('Appearance: Dark');
+		await expect(appearance).toBeFocused();
 	});
 
 	test('keeps footer controls reachable at a short height', async ({
@@ -125,11 +129,8 @@ test.describe('Gallery editor compact sidebar rail', () => {
 	}) => {
 		await openRail(page, { width: 1280, height: 520 });
 		await expect(
-			page.getByRole('link', { name: 'Documentation', exact: true })
-		).toBeVisible();
-		await expect(
-			page.getByRole('button', { name: 'Appearance', exact: true })
-		).toBeVisible();
+			page.getByRole('button', { name: /^Appearance: / })
+		).toBeInViewport();
 		await capture(page, 'gallery-rail-short-height');
 	});
 });
