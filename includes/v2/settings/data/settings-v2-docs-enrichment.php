@@ -148,7 +148,7 @@ return array(
 		'general.type::freeform' => 'Position and resize the whole gallery on a fine grid, with intentional overlap. Requires Modula Pro.',
 		'general.type::template'                      => 'Handcrafted editorial layouts with fixed slots. Choose a preset — no grid tuning required.',
 		'template.templateLayout'                     => 'Pick a polished asymmetric layout. Only the first images that fit the template appear on the front end.',
-		'showcase.visibleCount'                       => 'How many photos fit across the gallery width, centre photo included.',
+		'showcase.visibleCount'                       => 'How many photos fit across the gallery width, centre photo included. Even counts show one whole photo fewer plus half a photo at each edge.',
 		'showcase.gap'                                => 'Space between photos in the strip.',
 		'showcase.centerScale'                        => 'How much larger the active center photo is versus neighbors.',
 		'showcase.centerBias'                         => 'Align the active photo dead-center or slightly toward the left.',

@@ -348,7 +348,7 @@ After the last story, playback continues from the first — like Instagram stori
 
 ## How many photos show at once
 
-Photos across the gallery width, centre photo included. Odd numbers show whole photos; even numbers add half a photo at each edge. Phones with Simplify on phones show one.
+Photos across the gallery width, centre photo included. 3 and 5 show that many whole photos. 2 and 4 show one whole photo fewer plus half a photo at each edge (4 = 3 whole + 2 halves). Phones with Simplify on phones show one.
 
 **Range:** from 2 to 5.
 
