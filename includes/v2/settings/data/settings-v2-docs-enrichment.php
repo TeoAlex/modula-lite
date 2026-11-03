@@ -151,7 +151,6 @@ return array(
 		'showcase.visibleCount'                       => 'How many photos fit across the gallery width, centre photo included. Even counts show one whole photo fewer plus half a photo at each edge.',
 		'showcase.gap'                                => 'Space between photos in the strip.',
 		'showcase.centerScale'                        => 'How much larger the active center photo is versus neighbors.',
-		'showcase.centerBias'                         => 'Align the active photo dead-center or slightly toward the left.',
 		'showcase.arrowPosition'                      => 'Where the previous/next arrows sit.',
 		'showcase.autoplay'                           => 'Advance photos automatically.',
 		'showcase.autoplayInterval'                   => 'Delay between autoplay advances.',

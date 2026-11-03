@@ -63,7 +63,7 @@ Old two-column `GallerySidebar` + `CategoryHub*V2` / `CategoryPanelContentV2` fi
 
 Hub **`visibleWhen`** uses the same shape as form-rules (`path`, `eq`, `in`, `truthy`, `all`, …).
 
-A condition can test editor state outside the settings with **`fact`** in place of `path`; the facts are listed in `EDITOR_FACTS` (`logic/fieldVisibility.js`) and an unknown one hides the field. `galleryPhotoCount` is the number of photos on the live canvas (content blocks and shortcodes excluded): Showcase's Active photo position shows only at `{ "fact": "galleryPhotoCount", "eq": 1 }`. A view that shows fact-gated rows calls the fact's hook (`useLiveGalleryPhotoCount`) so it re-renders when the fact changes; the settings panel and Setting search do.
+A condition can test editor state outside the settings with **`fact`** in place of `path`; the facts are listed in `EDITOR_FACTS` (`logic/fieldVisibility.js`) and an unknown one hides the field. `galleryPhotoCount` is the number of photos on the live canvas (content blocks and shortcodes excluded), e.g. `{ "fact": "galleryPhotoCount", "eq": 1 }`; no rule uses it since Showcase's Active photo position was removed. A view that shows fact-gated rows calls the fact's hook (`useLiveGalleryPhotoCount`) so it re-renders when the fact changes; the settings panel and Setting search do.
 
 ### Canvas grouping
 

@@ -247,15 +247,15 @@ export function resolveShowcaseActiveMarginX(width, centerScale) {
 
 /**
  * Translate so trackIndex stays centered (accounts for active scale margins).
+ * A lone photo is centred too: Showcase has no other active photo position.
  *
- * @param {Object}          opts
- * @param {number[]}        opts.slideWidths
- * @param {number}          opts.trackIndex
- * @param {number}          opts.viewportWidth
- * @param {number}          opts.gap
- * @param {number}          [opts.centerScale]
- * @param {'center'|'left'} opts.centerBias
- * @return {number}
+ * @param {Object}   opts
+ * @param {number[]} opts.slideWidths
+ * @param {number}   opts.trackIndex
+ * @param {number}   opts.viewportWidth
+ * @param {number}   opts.gap
+ * @param {number}   [opts.centerScale]
+ * @return {number} Track translateX in px.
  */
 export function computeShowcaseTranslateX({
 	slideWidths,
@@ -263,7 +263,6 @@ export function computeShowcaseTranslateX({
 	viewportWidth,
 	gap,
 	centerScale = 1,
-	centerBias,
 }) {
 	const widths = Array.isArray(slideWidths) ? slideWidths : [];
 	const len = widths.length;
@@ -285,10 +284,5 @@ export function computeShowcaseTranslateX({
 	 * scaled active footprint is midpoint of (margin + width + margin).
 	 */
 	const footprintCenter = marginX + activeW / 2;
-	const bias = centerBias === 'left' ? 0.38 : 0.5;
-	const targetCenter = viewportWidth * bias;
-	if (centerBias === 'left') {
-		return -(offset + activeW * bias + marginX - targetCenter);
-	}
-	return -(offset + footprintCenter - targetCenter);
+	return -(offset + footprintCenter - viewportWidth / 2);
 }

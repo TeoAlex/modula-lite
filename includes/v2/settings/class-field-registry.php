@@ -201,7 +201,6 @@ class Field_Registry {
 		'showcase_visible_count' => array( 'group' => 'showcase', 'key' => 'visibleCount' ),
 		'showcase_gap' => array( 'group' => 'showcase', 'key' => 'gap' ),
 		'showcase_center_scale' => array( 'group' => 'showcase', 'key' => 'centerScale' ),
-		'showcase_center_bias' => array( 'group' => 'showcase', 'key' => 'centerBias' ),
 		'showcase_arrow_position' => array( 'group' => 'showcase', 'key' => 'arrowPosition' ),
 		'showcase_autoplay' => array( 'group' => 'showcase', 'key' => 'autoplay' ),
 		'showcase_autoplay_interval' => array( 'group' => 'showcase', 'key' => 'autoplayInterval' ),

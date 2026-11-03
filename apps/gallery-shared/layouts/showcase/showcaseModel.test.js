@@ -59,7 +59,6 @@ function measureStrip({
 		viewportWidth,
 		gap,
 		centerScale,
-		centerBias: 'center',
 	});
 
 	let visible = 0;
@@ -147,6 +146,26 @@ describe('resolveShowcaseVisibleCount', () => {
 				simplify: true,
 			})
 		).toBe(1);
+	});
+});
+
+describe('computeShowcaseTranslateX', () => {
+	it('centres a lone photo, whatever Active photo position was saved (editor-qa 2026-10-29, ticket 28)', () => {
+		const viewportWidth = 960;
+		[300, 720].forEach((width) => {
+			const translate = computeShowcaseTranslateX({
+				slideWidths: [width],
+				trackIndex: 0,
+				viewportWidth,
+				gap: GAP,
+				centerScale: SCALE,
+				centerBias: 'left',
+			});
+			const margin = resolveShowcaseActiveMarginX(width, SCALE);
+			expect(translate + margin + width / 2).toBeCloseTo(
+				viewportWidth / 2
+			);
+		});
 	});
 });
 

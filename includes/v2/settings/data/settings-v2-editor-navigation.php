@@ -271,7 +271,6 @@ return array(
 							$modula_nav_field( 'slider.draggable' ),
 							$modula_nav_field( 'showcase.gap' ),
 							$modula_nav_field( 'showcase.centerScale' ),
-							$modula_nav_field( 'showcase.centerBias' ),
 							$modula_nav_field( 'showcase.mobileSimplify' ),
 							array(
 								'type'         => 'drill',

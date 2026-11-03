@@ -99,8 +99,6 @@ export default function ShowcaseLayout() {
 		: Number.isFinite(rawCenterScale) && rawCenterScale > 1
 			? Math.max(1.1, rawCenterScale)
 			: DEFAULT_CENTER_SCALE;
-	const centerBias =
-		list.length >= 2 || showcase.centerBias !== 'left' ? 'center' : 'left';
 	const arrowPosition = showcase.arrowPosition || 'bottom-right';
 
 	const slideKeys = useMemo(
@@ -167,7 +165,6 @@ export default function ShowcaseLayout() {
 		viewportWidth: viewportWidth || 960,
 		gap,
 		centerScale,
-		centerBias,
 	});
 	const translateX = baseTranslate + (isDragging ? dragOffset : 0);
 	const animateTransform = !isDragging && !suppressTransition;

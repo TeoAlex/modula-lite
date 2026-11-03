@@ -11,6 +11,7 @@ jest.mock('gallery-shared/preview', () => ({}));
 
 import { SETTINGS_EDITOR_CATEGORIES } from '../constants/editorStructure';
 import { getEnrichedFieldByGroupedPath } from '../data/formSchema';
+import { setGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
 import { isCategoryVisible } from './categoryVisibility';
 import {
 	isHubHeadingField,
@@ -301,6 +302,25 @@ describe('index', () => {
 				captions: { contentPlacement: 'below-image' },
 			})
 		).toEqual([]);
+	});
+
+	it('finds no Active photo position for a one-photo Showcase: a lone photo is always centred (editor-qa 2026-10-29, ticket 28)', () => {
+		setGalleryPreviewReduxStore({
+			getState: () => ({ items: { items: [{ id: 1, type: 'image' }] } }),
+			subscribe: () => () => {},
+		});
+		try {
+			const anchors = find('photo position', {
+				general: { type: 'showcase' },
+				showcase: { centerBias: 'left' },
+			}).map((r) => r.anchor);
+			expect(anchors).not.toContain('showcase.centerBias');
+			expect(
+				getEnrichedFieldByGroupedPath('showcase.centerBias')
+			).toBeNull();
+		} finally {
+			setGalleryPreviewReduxStore(null);
+		}
 	});
 });
 

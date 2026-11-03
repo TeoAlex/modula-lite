@@ -216,7 +216,6 @@ const KEYS_BY_GROUP = {
 		'arrowPosition',
 		'autoplay',
 		'autoplayInterval',
-		'centerBias',
 		'centerScale',
 		'clickBehavior',
 		'gap',

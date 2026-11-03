@@ -578,17 +578,6 @@ Scale of the active (center) photo compared with its neighbors.
 
 ---
 
-## Active photo position
-
-Where the photo sits when the gallery has only one. With two or more, the active photo stays centered.
-
-**Options:**
-
-- **Dead center** — Use **Dead center**.
-- **Slightly left** — Use **Slightly left**.
-
----
-
 ## Simplify on phones
 
 On small screens, focus one photo with light peeks and skip the large center scale.

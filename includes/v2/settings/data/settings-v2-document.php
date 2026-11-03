@@ -2954,23 +2954,6 @@ return array(
 					'step' => 0.05,
 				),
 			),
-			'centerBias'       =>
-			array(
-				'type'              => 'string',
-				'enum'              =>
-				array(
-					0 => 'center',
-					1 => 'left',
-				),
-				'default'           => 'center',
-				'editorLabel'       => 'Active photo position',
-				'editorDescription' => 'Where the photo sits when the gallery has only one. With two or more, the active photo stays centered.',
-				'enumOptionLabels'  =>
-				array(
-					'center' => 'Dead center',
-					'left'   => 'Slightly left',
-				),
-			),
 			'arrowPosition'    =>
 			array(
 				'type'             => 'string',

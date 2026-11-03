@@ -578,8 +578,6 @@ export function settingsToConfig(settings, opts = {}) {
 							}
 							return Math.min(1.75, Math.max(1.1, n));
 						})(),
-						centerBias:
-							showcase.centerBias === 'left' ? 'left' : 'center',
 						arrowPosition: [
 							'bottom-right',
 							'bottom-left',
