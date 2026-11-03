@@ -14,9 +14,10 @@ const LightboxPreviewPanel = lazy(
 );
 
 /**
- * @param {Omit<React.ComponentProps<typeof LightboxPreviewPanel>, 'shareButtons'>} props
+ * @param {Omit<React.ComponentProps<typeof LightboxPreviewPanel>, 'shareButtons'|'exifIcons'>} props
  */
 export default function LightboxPreviewPanelLazy(props) {
+	const editorConfig = getModulaSettingsEditorConfig();
 	return (
 		<LazySettingsEditorBoundary
 			fallback={
@@ -40,9 +41,8 @@ export default function LightboxPreviewPanelLazy(props) {
 		>
 			<LightboxPreviewPanel
 				{...props}
-				shareButtons={
-					getModulaSettingsEditorConfig().lightboxShareButtons
-				}
+				shareButtons={editorConfig.lightboxShareButtons}
+				exifIcons={editorConfig.exifIcons}
 			/>
 		</LazySettingsEditorBoundary>
 	);

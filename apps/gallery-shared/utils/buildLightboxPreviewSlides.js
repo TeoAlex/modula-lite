@@ -4,6 +4,8 @@
  * @package
  */
 
+import { buildExifCaptionHtml } from './exifCaption';
+import { mergeLightboxCaptionWithExtra } from './lightboxCaptionExtra';
 import { isLightboxToggleOn } from './lightboxSettingsToFancyboxOpts';
 import { sanitizeCaptionHtml } from './sanitizeCaptionHtml';
 
@@ -51,15 +53,25 @@ export function buildLightboxPreviewCaption(row, lightboxSettings) {
 
 /**
  * @param {import('./collectGalleryImageRowsForLightboxPreview').LightboxPreviewImageRow[]} rows
- * @param {Object}                                                                          settings Grouped gallery settings.
+ * @param {Object}                                                                          settings            Grouped gallery settings.
+ * @param {{ exifIcons?: Record<string, string> }}                                          [options]
+ * @param {Record<string, string>}                                                          [options.exifIcons] Row field → EXIF icon SVG, from Pro; without it no EXIF is shown.
  * @return {Array<{ src: string, opts: { caption?: string, alt?: string, thumb?: string } }>}
  */
-export function buildLightboxPreviewSlides(rows, settings) {
+export function buildLightboxPreviewSlides(rows, settings, options = {}) {
 	const lightbox = settings?.lightbox || {};
 	return rows.map((row) => ({
 		src: row.src,
 		opts: {
-			caption: buildLightboxPreviewCaption(row, lightbox),
+			// EXIF follows the caption, as the visitor's `captionExtraHtml` does.
+			caption: mergeLightboxCaptionWithExtra(
+				buildLightboxPreviewCaption(row, lightbox),
+				buildExifCaptionHtml(
+					row.exif,
+					settings?.exif,
+					options.exifIcons
+				)
+			),
 			alt: row.alt || row.title || '',
 			thumb: row.thumb || row.src,
 		},
