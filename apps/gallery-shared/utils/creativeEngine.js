@@ -38,6 +38,29 @@ export function isMosaicCreativeEngine(config) {
 }
 
 /**
+ * The engine from whichever settings shape a rule holds: grouped v2 settings
+ * (`general.creativeEngine`), the flat config (`creativeEngine`) or the flat
+ * classic copy (`creative_engine`).
+ *
+ * @param {Object|null|undefined} context
+ * @return {'packery'|'mosaic'}
+ */
+export function resolveCreativeEngineFromSettings(context) {
+	if (!context || typeof context !== 'object') {
+		return CREATIVE_ENGINE_PACKERY;
+	}
+	const general =
+		context.general && typeof context.general === 'object'
+			? context.general
+			: null;
+	const value =
+		general?.creativeEngine ??
+		context.creativeEngine ??
+		context.creative_engine;
+	return resolveCreativeEngine({ creativeEngine: value });
+}
+
+/**
  * @param {number} containerWidth Measured gallery width in px.
  * @return {boolean} Whether the mosaic may use its wide-only row shapes.
  */

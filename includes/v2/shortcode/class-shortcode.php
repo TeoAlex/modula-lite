@@ -1246,7 +1246,7 @@ class Shortcode {
 	 */
 	private function is_infinite_scroll_allowed_for_type( $type, array $grouped, array $flat ) {
 		if ( 'creative-gallery' === $type ) {
-			return false;
+			return $this->is_creative_mosaic_engine( $grouped, $flat );
 		}
 
 		if ( 'polaroid' !== $type ) {
@@ -1254,6 +1254,26 @@ class Shortcode {
 		}
 
 		return $this->is_polaroid_uniform_size_on( $grouped, $flat );
+	}
+
+	/**
+	 * Creative on the Mosaic engine flows rows and can append; Classic tiles
+	 * (the schema default, so a missing key) is a fixed-height canvas and cannot.
+	 * Mirrors isInfiniteScrollSupportedForGalleryType() in galleryLayoutEditorSupport.js.
+	 *
+	 * @param array<string, mixed> $grouped Grouped v2 settings.
+	 * @param array<string, mixed> $flat    Flat settings.
+	 * @return bool
+	 */
+	private function is_creative_mosaic_engine( array $grouped, array $flat ) {
+		$engine = null;
+		if ( isset( $grouped['general']['creativeEngine'] ) ) {
+			$engine = $grouped['general']['creativeEngine'];
+		} elseif ( isset( $flat['creative_engine'] ) ) {
+			$engine = $flat['creative_engine'];
+		}
+
+		return 'mosaic' === $engine;
 	}
 
 	/**
