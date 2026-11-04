@@ -1,3 +1,6 @@
+= 3.0.18 - 04.11.2026 =
+Fixed: In the new gallery editor, Select multiple shows the whole outline around each selected image, in the selection colour.
+
 = 3.0.17 - 22.10.2026 =
 Improved: The new gallery editor has a cleaner layout, with settings grouped into tabs, a setting search, and a preview that shows hover effects as visitors will see them.
 Improved: In the new gallery editor, clicking an image selects it, and Edit image opens its settings.
