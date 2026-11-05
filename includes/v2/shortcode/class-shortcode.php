@@ -387,7 +387,8 @@ class Shortcode {
 				$post           = $post_data[ $image_id ];
 				$image['title'] = $post->post_title;
 				// The caption is the Media Library Caption, as REST patch / rest_build_single_image_row() write it.
-				$caption              = modula_resolve_gallery_item_caption( $post->post_excerpt, $image['description'] ?? '' );
+				$row_caption          = isset( $image['description'] ) ? $image['description'] : '';
+				$caption              = modula_resolve_gallery_item_caption( $post->post_excerpt, $row_caption );
 				$image['description'] = $caption;
 				$image['caption']     = $caption;
 			}

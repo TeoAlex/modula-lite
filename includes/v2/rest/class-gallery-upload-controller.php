@@ -693,14 +693,22 @@ class Gallery_Upload_Controller {
 	 * Move captions kept only in the Media Library Description into the Media Library Caption.
 	 *
 	 * Writes attachments only; the gallery rows already hold the caption. Responds with
-	 * `{ moved: int[], skipped: { id: int, reason: string }[] }`.
+	 * `{ moved: int[], skipped: { id: int, reason: string }[] }`. Classic galleries are refused.
 	 *
 	 * @param \WP_REST_Request $request Request.
-	 * @return \WP_REST_Response
+	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public static function move_to_caption( $request ) {
 		$gallery_id = (int) $request['id'];
-		$outcome    = \Modula\V2\Legacy_Caption_Move::move(
+		if ( ! \Modula\V2\Legacy_Caption_Move::applies_to( $gallery_id ) ) {
+			return new \WP_Error(
+				'modula_not_beta_gallery',
+				__( 'Only Beta galleries can move captions to the Media Library Caption.', 'modula-best-grid-gallery' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$outcome = \Modula\V2\Legacy_Caption_Move::move(
 			self::get_modula_images_list( $gallery_id ),
 			\Modula_Gallery_Upload::get_instance()
 		);

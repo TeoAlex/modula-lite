@@ -69,16 +69,26 @@ class Legacy_Caption_Move {
 	}
 
 	/**
+	 * Whether a gallery can have affected images: only Beta galleries wrote captions to the Description.
+	 *
+	 * @param int $gallery_id Gallery post ID.
+	 * @return bool
+	 */
+	public static function applies_to( $gallery_id ) {
+		return Beta_Settings::is_beta_gallery( $gallery_id );
+	}
+
+	/**
 	 * Gallery editor bootstrap metadata: `captionsToMove` for a Beta gallery with affected images.
 	 *
-	 * Classic galleries never wrote captions to the Description, so they carry nothing.
+	 * Classic galleries carry nothing ({@see applies_to()}).
 	 *
 	 * @param int               $gallery_id Gallery post ID.
 	 * @param array<int, mixed> $rows       The gallery's modula-images rows.
 	 * @return array<string, int> `[ 'captionsToMove' => n ]` when n > 0, otherwise empty.
 	 */
 	public static function editor_metadata( $gallery_id, array $rows ) {
-		if ( ! Beta_Settings::is_beta_gallery( $gallery_id ) ) {
+		if ( ! self::applies_to( $gallery_id ) ) {
 			return array();
 		}
 		$count = self::count_affected( $rows );
@@ -131,18 +141,21 @@ class Legacy_Caption_Move {
 	 *
 	 * Both texts are compared after the same kses filter the row and the old Description
 	 * write applied, so markup the filter normalizes does not hide an affected image.
+	 * A row copy the filter empties is not affected: the Caption write would skip it,
+	 * so the image would stay counted after every move.
 	 *
 	 * @param mixed  $media_library_caption     Attachment post_excerpt.
 	 * @param mixed  $media_library_description Attachment post_content.
-	 * @param string $row_caption               Row `description` (non-empty).
+	 * @param string $row_caption               Row `description`.
 	 * @return bool
 	 */
 	public static function is_affected( $media_library_caption, $media_library_description, $row_caption ) {
+		$row_caption = wp_kses_post( $row_caption );
 		if ( '' !== (string) $media_library_caption || '' === $row_caption ) {
 			return false;
 		}
 
-		return wp_kses_post( (string) $media_library_description ) === wp_kses_post( $row_caption );
+		return wp_kses_post( (string) $media_library_description ) === $row_caption;
 	}
 
 	/**

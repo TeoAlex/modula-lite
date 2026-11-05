@@ -175,8 +175,9 @@ namespace {
 		return $value;
 	}
 
+	// Like kses, drops the disallowed <script> tag; plain text passes through.
 	function wp_kses_post( $value ) {
-		return $value;
+		return preg_replace( '#</?script\b[^>]*>#i', '', $value );
 	}
 
 	function wp_slash( $value ) {
@@ -275,6 +276,7 @@ namespace {
 		202 => modula_move_caption_attachment( 202, 'Library caption', 'Row caption' ),
 		203 => modula_move_caption_attachment( 203, '', 'Different description' ),
 		204 => modula_move_caption_attachment( 204, '', '' ),
+		206 => modula_move_caption_attachment( 206, '', '<script></script>' ),
 	);
 	$modula_move_caption_detect_rows      = array(
 		array(
@@ -294,6 +296,10 @@ namespace {
 			'description' => '',
 		),
 		array(
+			'id'          => 206,
+			'description' => '<script></script>',
+		),
+		array(
 			'id'          => 999,
 			'description' => 'Not in the Media Library',
 		),
@@ -303,7 +309,7 @@ namespace {
 	modula_move_caption_assert_same(
 		array( 201 => 'Row caption' ),
 		\Modula\V2\Legacy_Caption_Move::affected_captions( $modula_move_caption_detect_rows ),
-		'detection: only the image with an empty Caption and Description equal to the row copy is affected'
+		'detection: only the image with an empty Caption and Description equal to the row copy is affected; a row copy kses empties is not'
 	);
 	modula_move_caption_assert_same( 1, $GLOBALS['wpdb']->post_queries, 'detection: attachments load in one prefetch' );
 	modula_move_caption_assert_same( 1, \Modula\V2\Legacy_Caption_Move::count_affected( $modula_move_caption_detect_rows ), 'detection: the count matches the affected images' );
@@ -366,6 +372,16 @@ namespace {
 		),
 	);
 	$GLOBALS['modula_move_caption_readonly'] = array( 205 );
+
+	// Route: a classic gallery is refused and nothing is written.
+	$modula_move_caption_posts_before = $GLOBALS['modula_move_caption_posts'];
+	$modula_move_caption_classic      = \Modula\V2\Rest\Gallery_Upload_Controller::move_to_caption( modula_move_caption_request( 118 ) );
+	modula_move_caption_assert_same(
+		'modula_not_beta_gallery',
+		$modula_move_caption_classic instanceof WP_Error ? $modula_move_caption_classic->get_error_code() : null,
+		'route: a classic gallery is refused'
+	);
+	modula_move_caption_assert_same( $modula_move_caption_posts_before, $GLOBALS['modula_move_caption_posts'], 'route: a refused classic gallery leaves the Media Library unchanged' );
 
 	$modula_move_caption_body = \Modula\V2\Rest\Gallery_Upload_Controller::move_to_caption( modula_move_caption_request( 116 ) )->get_data();
 	modula_move_caption_assert_same( array( 201 ), $modula_move_caption_body['moved'] ?? null, 'route: the affected image the user may edit is moved' );
