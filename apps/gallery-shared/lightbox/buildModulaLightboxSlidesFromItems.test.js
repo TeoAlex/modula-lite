@@ -253,4 +253,28 @@ describe('buildModulaLightboxSlidesFromItems', () => {
 		expect(slides[0].modulaVideoLoop).toBe(0);
 		expect(slides[0].youtube?.loop).toBeUndefined();
 	});
+
+	it('gives a slide the image alt as plain text, and no alt without one', async () => {
+		const { buildModulaLightboxSlidesFromItems } = await import(
+			'./buildModulaLightboxSlidesFromItems'
+		);
+
+		const slides = buildModulaLightboxSlidesFromItems(
+			[
+				row({ id: 1, alt: 'A <b>red</b> door' }),
+				row({
+					id: 2,
+					title: 'Project',
+					description: '<h3>Project</h3><p>Text</p>',
+				}),
+			],
+			{ lightbox: { showTitle: true, showCaption: true } },
+			{ lightbox: 'fancybox' }
+		);
+
+		expect(slides.map((slide) => slide.opts.alt)).toEqual([
+			'A red door',
+			'',
+		]);
+	});
 });

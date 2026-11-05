@@ -196,7 +196,7 @@ export function buildModulaLightboxSlidesFromItems(
 				: {}),
 			opts: {
 				caption,
-				alt: row?.alt || row?.title || '',
+				alt: row?.alt ?? '',
 				thumb: poster || playbackSrc,
 				...(poster && isVideo ? { poster } : {}),
 				image_id: imageIdStr,

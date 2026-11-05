@@ -47,6 +47,10 @@ import {
 	detachModulaLightboxImageProtection,
 	refreshModulaLightboxImageProtection,
 } from './modulaLightboxImageProtection';
+import {
+	applyModulaLightboxSlideAlt,
+	withModulaLightboxSlideAlt,
+} from './modulaLightboxSlideAlt';
 import { releaseModulaGalleryItemPointerFocusFromContext } from './releaseModulaGalleryItemPointerFocus';
 import { resolveModulaLightboxFancyboxOpts } from '../utils/lightboxSettingsToFancyboxOpts';
 import { readModulaVideoSlideLoop } from '../video/videoGalleryModel';
@@ -382,7 +386,7 @@ function syncPauseOnHoverState(fancybox) {
  */
 function sanitizeSlides(links) {
 	return links.map((value) => {
-		const link = { ...value };
+		const link = withModulaLightboxSlideAlt(value);
 		const imageId =
 			link.opts?.image_id ||
 			link.opts?.imageId ||
@@ -496,6 +500,13 @@ function buildEventHandlers(v6Opts, context, userOn = {}, modulaSlides = []) {
 			dispatchModulaFancyboxEvent('destroy', fancybox);
 			if (typeof userOn.destroy === 'function') {
 				userOn.destroy(fancybox);
+			}
+		},
+		// Zoomable gave the image the caption as alt (`modulaLightboxSlideAlt`).
+		'Carousel.attachSlideEl': (fancybox, carousel, slide) => {
+			applyModulaLightboxSlideAlt(slide);
+			if (typeof userOn['Carousel.attachSlideEl'] === 'function') {
+				userOn['Carousel.attachSlideEl'](fancybox, carousel, slide);
 			}
 		},
 		/*
