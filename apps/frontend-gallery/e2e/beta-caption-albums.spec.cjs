@@ -26,8 +26,9 @@ const fixture = JSON.parse(
 const isPro = process.env.MODULA_E2E_MODE === 'pro';
 const EDITED_TEXT = `Edited caption ${process.env.MODULA_E2E_MODE}`;
 const LEGACY_TEXT = `Legacy caption ${process.env.MODULA_E2E_MODE}`;
-const SLIDE_IMAGE =
-	'.fancybox__slide.is-selected img.f-panzoom__content:not(.is-clone)';
+// As in album-lightbox-controls: the classic album's Fancybox has no
+// `f-panzoom__content` on the slide image.
+const SLIDE_IMAGE = '.fancybox__slide.is-selected img:not(.is-clone)';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -66,6 +67,32 @@ function captionText(html) {
 async function openGalleryEditor(page, url) {
 	await page.goto(url);
 	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
+}
+
+/**
+ * Waits until the item panel's caption editor has finished starting.
+ *
+ * TinyMCE starts asynchronously after the panel opens. Until it does, the
+ * Visual/Code switch is ignored, and its `init` handler then resets the content
+ * to the stored caption and blurs the editor on the next tick
+ * (`preventInitFocus`), so keys typed earlier are lost. Pro's heavier page
+ * makes that window long enough for Playwright to type into it.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function waitForCaptionEditorReady(page) {
+	await page.waitForFunction(() => {
+		const textarea = document.querySelector(
+			'textarea[id^="modula-img-meta-caption-"]'
+		);
+		return Boolean(
+			textarea && window.tinymce?.get(textarea.id)?.initialized
+		);
+	});
+	// Let the post-init blur, queued with setTimeout( 0 ), run first.
+	await page.evaluate(
+		() => new Promise((resolve) => window.setTimeout(resolve, 0))
+	);
 }
 
 /**
@@ -166,6 +193,7 @@ test('a caption typed in the gallery editor is the Media Library Caption, and bo
 	const wrap = page.locator(
 		'.wp-editor-wrap[id^="wp-modula-img-meta-caption-"]'
 	);
+	await waitForCaptionEditorReady(page);
 	await wrap.locator('.wp-switch-editor.switch-html').click();
 	await expect(wrap).toHaveClass(/html-active/);
 	const code = wrap.locator('textarea[id^="modula-img-meta-caption-"]');
