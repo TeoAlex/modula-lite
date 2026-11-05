@@ -319,10 +319,29 @@ The simplest way to install is to click on 'Plugins' then 'Add' and type 'Modula
 
 == Screenshots ==
 
-1. Custom Grid Gallery - Drag and drop interface for creating unique image gallery layouts with resizable photos
-2. Helper Grid Tool - Visual grid system for aligning images in your WordPress photo gallery
-3. Gallery Settings Panel - Configure lightbox, hover effects, and responsive breakpoints for your image gallery
-4. Mobile Responsive Image Galleries - Galleries automatically adapt to smartphone and tablet screen sizes
+1. The gallery editor: settings on the left, your gallery on the right, and every change saved automatically.
+2. Masonry: images keep their shape and stack into tidy columns that adapt to the screen.
+3. Custom grid: resize and rearrange each image on a grid to build your own layout.
+4. Polaroid: images look like printed photos with a pin and a caption. Choose how much they tilt and shift.
+5. PRO: Parallax, a masonry layout whose columns drift slowly, each at its own speed.
+6. PRO: Slider shows one image at a time, with arrows and thumbnails.
+7. PRO: Showcase is a carousel with the current image larger in the center. Visitors move it with the arrows or by dragging.
+8. PRO: Freeform lets you drag, resize and stack images anywhere, with alignment guides to keep the layout tidy.
+9. Lightbox settings, with the lightbox open in the preview. Loop, transitions, background color, titles and captions come with PRO.
+10. Tablet and phone previews show the gallery as visitors on those devices see it, with its own column and breakpoint settings.
+11. The Motion tab: entrance animations and hover effects, previewed on the gallery, with a switch for phones.
+12. Edit one image in the sidebar: alt text, title, caption and what happens when someone clicks it.
+13. PRO: Bulk edit changes titles, alt text, captions and filters for many images in one table.
+14. PRO: the reorder view opens as a grid of thumbnails, so you can see the whole gallery while you sort it.
+15. Add images from your computer, the Media Library or a content block. ZIP archives, server folders, Content Galleries, videos and Instagram come with PRO.
+16. Find a setting: type a word and jump straight to the setting you need. Settings that need PRO are marked in the results.
+17. Every change saves itself. Undo, redo or go back to any earlier step from the history list.
+18. Embed a gallery with a shortcode or a PHP snippet. PRO adds a link that opens the gallery in a lightbox.
+19. The Content page: search, filter and manage every gallery from one list. Albums, Proofing, Presets and Licenses come with PRO.
+20. AI assistants: connect Claude, ChatGPT or Cursor and let them create and edit your galleries.
+21. PRO: filters let visitors narrow a gallery down by category, with your own labels and colors.
+22. PRO: add a text or image watermark, block right-click and protect a gallery with a password.
+23. PRO: video galleries with self-hosted videos or links from YouTube and Vimeo.
 
 == Changelog ==
 
