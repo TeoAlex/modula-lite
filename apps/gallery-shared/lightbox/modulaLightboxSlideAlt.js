@@ -22,14 +22,15 @@ export function withModulaLightboxSlideAlt(link) {
 
 /**
  * For Fancybox's `Carousel.attachSlideEl`, which runs after Zoomable built
- * the slide's image.
+ * the slide's image. Panzoom may already have put its `is-clone` copy before
+ * the image, so both get the alt.
  *
  * @param {{ el?: HTMLElement, alt?: unknown }} slide Fancybox slide.
  */
 export function applyModulaLightboxSlideAlt(slide) {
-	const image = slide?.el?.querySelector?.('.f-panzoom__content');
-	if (!image) {
-		return;
+	const images = slide?.el?.querySelectorAll?.('.f-panzoom__content') || [];
+	const alt = typeof slide?.alt === 'string' ? slide.alt : '';
+	for (const image of images) {
+		image.setAttribute('alt', alt);
 	}
-	image.setAttribute('alt', typeof slide.alt === 'string' ? slide.alt : '');
 }

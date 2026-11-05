@@ -57,6 +57,24 @@ describe('applyModulaLightboxSlideAlt', () => {
 		expect(el.querySelector('img').getAttribute('alt')).toBe('');
 	});
 
+	it('gives the image and its Panzoom clone the slide alt', () => {
+		// Panzoom puts its `is-clone` copy first, before the image itself.
+		const el = document.createElement('div');
+		el.innerHTML =
+			'<img class="f-panzoom__content is-clone" /><div><img class="f-panzoom__content" /></div>';
+		for (const image of el.querySelectorAll('img')) {
+			image.setAttribute('alt', CAPTION_HTML);
+		}
+
+		applyModulaLightboxSlideAlt({ el, alt: '' });
+
+		expect(
+			[...el.querySelectorAll('img')].map((image) =>
+				image.getAttribute('alt')
+			)
+		).toEqual(['', '']);
+	});
+
 	it('ignores a slide without a Zoomable image, such as a video', () => {
 		const el = document.createElement('div');
 
