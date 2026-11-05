@@ -131,9 +131,14 @@
 	}
 }
 
-.modula-gallery-takeover__live-preview-width-overflow-notice {
+.modula-gallery-takeover__live-preview-width-overflow-notice,
+.modula-gallery-takeover__move-to-caption-notice {
 	flex-shrink: 0;
 	margin: 0;
+}
+
+.modula-gallery-takeover__move-to-caption-button {
+	margin-top: $mod-space-8;
 }
 
 .modula-gallery-takeover__live-preview-body--hover-builder {

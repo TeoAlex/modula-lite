@@ -637,7 +637,14 @@ class Shortcode {
 		 * Bootstrap order may differ from modula-images (e.g. shuffle on load). REST
 		 * replace/remove/patch use raw modula-images indices — expose canonical row index per item.
 		 */
-		$gallery_data = $this->attach_canonical_modula_row_indexes( $gallery_data, $gallery_id );
+		$canonical_rows = $this->get_canonical_modula_rows( $gallery_id );
+		$gallery_data   = $this->attach_canonical_modula_row_indexes( $gallery_data, $canonical_rows );
+
+		// "Move to Caption" notice: images whose caption is still only in the Media Library Description.
+		$gallery_data['metadata'] = array_merge(
+			$gallery_data['metadata'],
+			\Modula\V2\Legacy_Caption_Move::editor_metadata( $gallery_id, $canonical_rows )
+		);
 
 		$item_count = isset( $gallery_data['items'] ) && is_array( $gallery_data['items'] )
 			? count( $gallery_data['items'] )
@@ -674,23 +681,31 @@ class Shortcode {
 	}
 
 	/**
+	 * The gallery's raw `modula-images` rows (a bound gallery's derived rows when bound).
+	 *
+	 * @param int $gallery_id Gallery post ID.
+	 * @return array<int, mixed>
+	 */
+	private function get_canonical_modula_rows( $gallery_id ) {
+		$canonical_rows = class_exists( '\Modula\Bound_Gallery\Bound_Gallery', false )
+			? \Modula\Bound_Gallery\Bound_Gallery::get_image_rows( $gallery_id )
+			: get_post_meta( $gallery_id, 'modula-images', true );
+
+		return is_array( $canonical_rows ) ? $canonical_rows : array();
+	}
+
+	/**
 	 * Map each image item to its index in raw `modula-images` meta.
 	 *
-	 * @param array<string, mixed> $gallery_data Bootstrap payload.
-	 * @param int                  $gallery_id   Gallery post ID.
+	 * @param array<string, mixed> $gallery_data   Bootstrap payload.
+	 * @param array<int, mixed>    $canonical_rows The gallery's raw `modula-images` rows.
 	 * @return array<string, mixed>
 	 */
-	private function attach_canonical_modula_row_indexes( array $gallery_data, $gallery_id ) {
+	private function attach_canonical_modula_row_indexes( array $gallery_data, array $canonical_rows ) {
 		if ( ! isset( $gallery_data['items'] ) || ! is_array( $gallery_data['items'] ) ) {
 			return $gallery_data;
 		}
 
-		$canonical_rows = class_exists( '\Modula\Bound_Gallery\Bound_Gallery', false )
-			? \Modula\Bound_Gallery\Bound_Gallery::get_image_rows( $gallery_id )
-			: get_post_meta( $gallery_id, 'modula-images', true );
-		if ( ! is_array( $canonical_rows ) ) {
-			$canonical_rows = array();
-		}
 		if ( count( $canonical_rows ) < 1 ) {
 			return $gallery_data;
 		}
