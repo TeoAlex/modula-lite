@@ -68,6 +68,23 @@ recorded. Specs whose pre-check failed may fail as a consequence; triage from
 the first recorded failure.
 Specs for unreleased features are kept as backup in [`parked/`](parked/README.md).
 Playwright ignores that folder, and the runner skips their pre-checks.
+Use `--spec item-link-xss.spec.cjs` for unsafe image links (`javascript:`).
+Its `item-link-xss` fixture action makes two run-owned Beta galleries for each
+of the External URL, Fancybox and Image-click-prefers-URL click modes, and one
+page that embeds all of them:
+- a saved gallery, whose link went through the merged-items save. The action
+  asserts that the save stored `''`.
+- a legacy gallery, whose stored rows get the payload written directly, the way
+  a link saved before the fix would be stored.
+
+The spec checks three things:
+- the REST merged-items save, as the run administrator;
+- that no tile href or `data-modula-item-url` in the server HTML or the hydrated
+  DOM starts with `javascript:`, `data:` or `vbscript:`, for an anonymous
+  visitor;
+- that clicking each legacy tile, and its lightbox image where Fancybox opens,
+  runs no script.
+
 Use `--spec settings-page.spec.cjs` for Modula Settings: section navigation and
 `?section=` addresses, legacy `?tab=` aliases, one Save across two sections with
 reload, a rejected save (the visitor fixture's `X-Modula-E2E-Settings-Fault`

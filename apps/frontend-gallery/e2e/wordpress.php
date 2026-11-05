@@ -533,6 +533,11 @@ if ( 'gallery-business-operations' === $action ) {
 	return;
 }
 
+if ( 'item-link-xss' === $action ) {
+	require __DIR__ . '/item-link-xss.php';
+	return;
+}
+
 if ( 'seed' !== $action ) {
 	WP_CLI::error( 'Unknown fixture action.' );
 }

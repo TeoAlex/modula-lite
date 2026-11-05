@@ -553,6 +553,12 @@ async function main() {
 					);
 				}
 				toleratedMode = mode;
+				if (!selectedSpec || selectedSpec === 'item-link-xss.spec.cjs') {
+					write(
+						`${mode}/item-link-xss.json`,
+						wordpress('item-link-xss', { MODULA_E2E_MODE: mode })
+					);
+				}
 				if (
 					!selectedSpec ||
 					selectedSpec === 'gallery-business-operations.spec.cjs'
