@@ -138,6 +138,30 @@ describe('buildModulaLightboxSlidesFromItems', () => {
 		]);
 	});
 
+	it('treats an unsafe Custom URL as no URL: the row stays a slide without a follow URL', async () => {
+		const { buildModulaLightboxSlidesFromItems } = await import(
+			'./buildModulaLightboxSlidesFromItems'
+		);
+
+		const slides = buildModulaLightboxSlidesFromItems(
+			[
+				row({
+					id: 1,
+					src: 'https://example.com/a.jpg',
+					url: 'https://example.com/a.jpg',
+					link: 'javascript:alert(document.domain)',
+				}),
+			],
+			{ lightbox: { showTitle: true, showCaption: true } },
+			{ lightbox: 'lightbox-prefer-url' }
+		);
+
+		expect(slides.map((slide) => slide.src)).toEqual([
+			'https://example.com/a.jpg',
+		]);
+		expect(slides[0].opts.modulaItemUrl).toBeUndefined();
+	});
+
 	it('applies gallery loopVideos to youtube and hosted lightbox slides', async () => {
 		const { buildModulaLightboxSlidesFromItems } = await import(
 			'./buildModulaLightboxSlidesFromItems'

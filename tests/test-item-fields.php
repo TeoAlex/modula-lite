@@ -63,6 +63,18 @@ function absint( $value ) {
 	return abs( (int) $value );
 }
 
+/**
+ * The scheme check of WordPress `esc_url_raw()`: control characters and spaces
+ * are dropped, then a URL with a scheme outside `$protocols` becomes ''.
+ */
+function esc_url_raw( $url, $protocols = null ) {
+	$url = preg_replace( '/[\x00-\x20]+/', '', (string) $url );
+	if ( preg_match( '/^([^:\/?#]+):/', $url, $match ) && ! in_array( strtolower( $match[1] ), (array) $protocols, true ) ) {
+		return '';
+	}
+	return $url;
+}
+
 function modula_is_compatible_pro() {
 	return $GLOBALS['modula_item_fields_pro'];
 }
@@ -121,6 +133,26 @@ modula_item_fields_assert_same(
 	'a merged row keeps only valid classes and catalog presets'
 );
 modula_item_fields_assert_same( array( 'id' => 3 ), Item_Fields::sanitize_row( array( 'id' => 3 ) ), 'a row without the keys is unchanged' );
+
+// --- Merged saves: the image's link keeps only safe schemes. ---
+
+$modula_link_of = static function ( $raw ) {
+	$row = Item_Fields::sanitize_row(
+		array(
+			'id'   => 3,
+			'link' => $raw,
+		)
+	);
+	return $row['link'];
+};
+foreach ( array( 'javascript:alert(1)', 'JavaScript:alert(1)', " \tjavascript:alert(1)", "java\x00script:alert(1)", 'data:text/html,<b>x</b>', 'vbscript:msgbox(1)' ) as $modula_unsafe ) {
+	modula_item_fields_assert_same( '', $modula_link_of( $modula_unsafe ), 'an unsafe link is cleaned to empty: ' . addcslashes( $modula_unsafe, "\0..\37" ) );
+}
+foreach ( array( 'https://example.com/a?b=1&c=2', 'http://example.com/', 'mailto:a@b.c', 'tel:+123', '/relative/path' ) as $modula_safe ) {
+	modula_item_fields_assert_same( $modula_safe, $modula_link_of( $modula_safe ), 'a safe link is kept: ' . $modula_safe );
+}
+modula_item_fields_assert_same( '', $modula_link_of( array( 'https://example.com/' ) ), 'a link that is not a string is empty' );
+modula_item_fields_assert_same( '', $modula_link_of( '' ), 'an empty link stays empty' );
 
 // --- Frontend: the item's classes. ---
 

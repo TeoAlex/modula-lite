@@ -32,6 +32,7 @@ import {
 } from './prepareModulaLightboxV6';
 import { normalizeLightboxCaptionHtml } from '../utils/lightboxCaptionExtra';
 import { sanitizeCaptionHtml } from '../utils/sanitizeCaptionHtml';
+import { safeItemLink } from '../utils/safeItemLink';
 import {
 	attachModulaLightboxCompactToolbar,
 	detachModulaLightboxCompactToolbar,
@@ -583,12 +584,10 @@ function buildEventHandlers(v6Opts, context, userOn = {}, modulaSlides = []) {
 				? fancybox.modulaSlideSources
 				: modulaSlides;
 			const slide = sources[pageIndex];
-			const itemUrl =
-				typeof slide?.opts?.modulaItemUrl === 'string'
-					? slide.opts.modulaItemUrl.trim()
-					: typeof slide?.modulaItemUrl === 'string'
-						? slide.modulaItemUrl.trim()
-						: '';
+			// Slides read the URL from tile markup and item rows; location.assign() would run a javascript: URL.
+			const itemUrl = safeItemLink(
+				slide?.opts?.modulaItemUrl ?? slide?.modulaItemUrl
+			);
 			if (itemUrl) {
 				const openBlank =
 					slide?.opts?.modulaItemUrlTarget === '_blank' ||
