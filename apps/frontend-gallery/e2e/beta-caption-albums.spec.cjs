@@ -29,6 +29,9 @@ const LEGACY_TEXT = `Legacy caption ${process.env.MODULA_E2E_MODE}`;
 // As in album-lightbox-controls: the classic album's Fancybox has no
 // `f-panzoom__content` on the slide image.
 const SLIDE_IMAGE = '.fancybox__slide.is-selected img:not(.is-clone)';
+// As in album-visitor: the Beta album's newer Fancybox renders the caption in
+// the slide's `.f-caption`; the classic album's keeps `.fancybox__caption`.
+const BETA_ALBUM_CAPTION = '.fancybox__slide.is-selected .f-caption';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -167,7 +170,7 @@ async function expectAlbumLightboxText(evidence, member, expectedText) {
 			fixture.albums.beta,
 			'edited' === member ? 0 : 1
 		);
-		caption = lightbox.locator('.fancybox__caption');
+		caption = lightbox.locator(BETA_ALBUM_CAPTION);
 		await expect(caption).toContainText(title);
 		await expect(caption).toContainText(expectedText);
 		await evidence.capture(page, `beta-caption-beta-album-${member}`);
@@ -304,7 +307,7 @@ if (isPro) {
 				);
 				// Both images have a caption with markup and no alt text.
 				await expect(
-					lightbox.locator('.fancybox__caption')
+					lightbox.locator(BETA_ALBUM_CAPTION)
 				).not.toBeEmpty();
 				const alt = await lightbox
 					.locator(SLIDE_IMAGE)
