@@ -100,6 +100,7 @@
 		"test:chrome-types": "php tests/test-modern-gallery-chrome-types.php && wp-scripts test-unit-js apps/gallery-editor/logic/paginationFilterTypeVisibility.test.js --watchAll=false",
 		"test:image-sizes": "php tests/test-gallery-image-sizes.php",
 		"test:resize-image-crop-path": "php tests/test-resize-image-crop-path.php",
+		"test:grid-css-columns": "php tests/test-grid-css-columns.php",
 		"test:animation-catalog": "php tests/test-animation-catalog.php",
 		"test:motion-settings": "php tests/test-motion-settings.php",
 		"test:number-settings": "php tests/test-number-settings.php && wp-scripts test-unit-js apps/gallery-shared/utils/settingsToConfig.showcaseCenterScale.test.js --watchAll=false",
