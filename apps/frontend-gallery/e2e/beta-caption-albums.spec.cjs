@@ -161,24 +161,27 @@ test('a caption typed in the gallery editor is the Media Library Caption, and bo
 			.getByRole('button', { name: 'Select image to edit', exact: true })
 			.first()
 	);
-	// Typed in the caption's Visual editor, "Edited" in italics.
-	// (Typing in the Code tab saves nothing: the autosave reads the Visual editor.)
+	// Typed as HTML in the caption's Code tab, "Edited" in italics, and left
+	// there: the autosave reads the active tab (caption-code-tab-save 01).
 	const wrap = page.locator(
 		'.wp-editor-wrap[id^="wp-modula-img-meta-caption-"]'
 	);
-	const body = wrap.frameLocator('iframe').locator('body');
-	await body.click();
-	const italic = wrap.getByRole('button', { name: /^Italic/ });
+	await wrap.locator('.wp-switch-editor.switch-html').click();
+	await expect(wrap).toHaveClass(/html-active/);
+	const code = wrap.locator('textarea[id^="modula-img-meta-caption-"]');
 	const saved = page.waitForResponse(
 		(response) =>
 			response.url().includes('patch-image-by-index') &&
 			response.request().method() === 'POST'
 	);
-	await italic.click();
-	await body.pressSequentially('Edited');
-	await italic.click();
-	await body.pressSequentially(` caption ${process.env.MODULA_E2E_MODE}`);
+	await code.click();
+	await code.press('ControlOrMeta+a');
+	await code.press('Delete');
+	await code.pressSequentially(
+		`<em>Edited</em> caption ${process.env.MODULA_E2E_MODE}`
+	);
 	expect((await saved).ok()).toBe(true);
+	await expect(wrap).toHaveClass(/html-active/);
 
 	// The autosave may land in more than one PATCH while typing; wait for the last.
 	await expect
