@@ -85,6 +85,23 @@ The spec checks three things:
 - that clicking each legacy tile, and its lightbox image where Fancybox opens,
   runs no script.
 
+Use `--spec beta-caption-albums.spec.cjs` for Beta gallery captions as the
+Media Library Caption (support #51578). Its `beta-caption-albums` fixture
+action makes two attachments of its own (their text is changed, so the shared
+catalog's stay untouched), each in a run-owned Beta gallery whose lightbox
+shows captions: `edited`, and `legacy`, whose row caption is also the Media
+Library Description with an empty Caption, as the gallery editor saved it
+before the remap. With Pro it adds a classic album and a Beta album (Album
+visitor frontend) holding both galleries, with Lightbox, Show title and Show
+caption on. The setup doesn't call the code under test, so it also runs on the
+older code. The spec types an italic caption in the item panel's Visual editor
+and checks the Media Library Caption (Description unchanged). It checks that
+the legacy gallery's visitor output still carries the row caption, then that
+the editor's notice and Move to Caption move it into Caption and the notice
+stays gone after a reload. With Pro, both album lightboxes show each member's
+title and caption, and the Beta album's slide `alt` is empty (no caption
+markup). Typing in the caption's Code tab alone saves nothing (see the
+ticket), so the spec types in Visual.
 Use `--spec settings-page.spec.cjs` for Modula Settings: section navigation and
 `?section=` addresses, legacy `?tab=` aliases, one Save across two sections with
 reload, a rejected save (the visitor fixture's `X-Modula-E2E-Settings-Fault`

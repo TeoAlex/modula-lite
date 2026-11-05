@@ -538,6 +538,11 @@ if ( 'item-link-xss' === $action ) {
 	return;
 }
 
+if ( 'beta-caption-albums' === $action ) {
+	require __DIR__ . '/beta-caption-albums.php';
+	return;
+}
+
 if ( 'seed' !== $action ) {
 	WP_CLI::error( 'Unknown fixture action.' );
 }
