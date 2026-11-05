@@ -202,6 +202,148 @@ test('a failed lightbox download retries the original selected item', async ({
 	}
 });
 
+/**
+ * Saves the gallery's lightbox transition over REST.
+ *
+ * @param {import('@playwright/test').Page} page      A signed-in admin page.
+ * @param {number}                          galleryId
+ * @param {string}                          effect    A `transitionEffect` enum value.
+ * @return {Promise<string|undefined>} The saved transition.
+ */
+function setLightboxTransition(page, galleryId, effect) {
+	return page.evaluate(
+		async ({ id, transitionEffect }) => {
+			const result = await window.wp.apiFetch({
+				path: `/modula/v2/gallery/${id}/settings`,
+				method: 'PATCH',
+				data: { lightbox: { transitionEffect } },
+			});
+			return result?.lightbox?.transitionEffect;
+		},
+		{ id: galleryId, transitionEffect: effect }
+	);
+}
+
+/**
+ * Freezes the running Fancybox slide-out animation halfway and reports the
+ * outgoing slide's horizontal offset. A unitless `--f-carousel-gap: 0` makes
+ * the keyframe calc invalid, so the transform resolves to `none` and the
+ * outgoing slide never moves (the two images overlap instead).
+ *
+ * Sampling runs inside `animationstart`, so the check cannot miss the short
+ * animation window. The carousel's transition and every Fancybox (`f-*`)
+ * animation name are recorded, so a miss reports what actually ran.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {() => Promise<void>}             navigate Moves to the next slide.
+ * @returns {Promise<{ transition: string|undefined, started: string[], sample: { animation: string, transform: string, offsetX: number }|null }>}
+ */
+async function sampleSlideOutHalfway(page, navigate) {
+	await page.evaluate(() => {
+		const probe = {
+			transition: window.ModulaFancybox?.getInstance?.()
+				?.getCarousel?.()
+				?.getOption?.('transition'),
+			started: [],
+			sample: null,
+		};
+		window.modulaE2eSlideProbe = probe;
+		document.addEventListener(
+			'animationstart',
+			(event) => {
+				if (!event.animationName.startsWith('f-')) {
+					return;
+				}
+				probe.started.push(event.animationName);
+				if (probe.sample || !/^f-slideOut/.test(event.animationName)) {
+					return;
+				}
+				const animation = event.target
+					.getAnimations()
+					.find((item) => item.animationName === event.animationName);
+				const { duration } = animation.effect.getComputedTiming();
+				animation.pause();
+				animation.currentTime = duration / 2;
+				const transform = getComputedStyle(event.target).transform;
+				probe.sample = {
+					animation: event.animationName,
+					transform,
+					offsetX:
+						transform === 'none'
+							? 0
+							: new DOMMatrixReadOnly(transform).m41,
+				};
+				animation.play();
+			},
+			true
+		);
+	});
+	await navigate();
+	await page.waitForTimeout(1200);
+	return page.evaluate(() => window.modulaE2eSlideProbe);
+}
+
+// Lightbox transitions are a Pro setting; Lite always fades.
+if (process.env.MODULA_E2E_MODE === 'pro') {
+	test('the slide transition moves the outgoing image instead of overlapping it', async ({
+		page,
+		evidence,
+	}) => {
+		const gallery = catalog.galleries.farOffscreen;
+		await page.goto(gallery.editor);
+		await expect(page.locator('main .modula-masonry-react')).toBeVisible();
+		const original = await page.evaluate(
+			async (id) =>
+				(
+					await window.wp.apiFetch({
+						path: `/modula/v2/gallery/${id}/settings`,
+					})
+				)?.lightbox?.transitionEffect,
+			gallery.id
+		);
+		expect(await setLightboxTransition(page, gallery.id, 'slide')).toBe(
+			'slide'
+		);
+		// The harness defaults to reduced motion, under which Modula's lightbox
+		// fades and drops CSS animations; this check needs real motion.
+		const visitor = await evidence.anonymous(
+			{ width: 1440, height: 1000 },
+			{ reducedMotion: 'no-preference' }
+		);
+		try {
+			const visitorPage = await visitor.newPage();
+			await visitorPage.goto(catalog.pages.catalog);
+			const root = visitorPage.locator(`#modula-${gallery.id}`);
+			await root.scrollIntoViewIfNeeded();
+			await expect(root.locator('.modula-masonry-react')).toBeVisible();
+			await imageLink(root, 2).click();
+			const lightbox = visitorPage.locator('.modula-fancybox-container');
+			await expect(lightbox).toBeVisible();
+			await expect(
+				lightbox.locator(
+					'.fancybox__slide.is-selected img:not(.is-clone)'
+				)
+			).toHaveAttribute('src', /image-3\.jpg/);
+			const probe = await sampleSlideOutHalfway(visitorPage, () =>
+				visitorPage.keyboard.press('ArrowRight')
+			);
+			await evidence.capture(visitorPage, 'lightbox-slide-transition');
+			expect(
+				probe.sample,
+				`slide-out probe: ${JSON.stringify({ ...probe, sample: undefined })}`
+			).not.toBeNull();
+			expect(probe.sample.transform).not.toBe('none');
+			expect(Math.abs(probe.sample.offsetX)).toBeGreaterThan(50);
+			await visitorPage.keyboard.press('Escape');
+			await expect(lightbox).toHaveCount(0);
+		} finally {
+			await evidence.closeVisitor(visitor);
+			// The fixture's own transition, restored even when a check fails.
+			await setLightboxTransition(page, gallery.id, original || 'fade');
+		}
+	});
+}
+
 for (const destroy of [false, true]) {
 	test(`a pending keyboard lightbox action ${destroy ? 'is cancelled by gallery destruction' : 'preserves selection and restores focus'}`, async ({
 		evidence,
