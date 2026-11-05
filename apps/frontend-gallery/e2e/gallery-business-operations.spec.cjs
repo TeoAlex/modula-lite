@@ -113,7 +113,8 @@ test('editor composition saves still update shared attachment text explicitly', 
 	);
 	expect(media.title.raw).toBe(title);
 	expect(media.alt_text).toBe(alt);
-	expect(media.description.raw).toBe(description);
+	// The row caption (key `description`) is the Media Library Caption.
+	expect(media.caption.raw).toBe(description);
 	await page.reload();
 	await expect(
 		page.getByRole('navigation', { name: 'Settings sections' })

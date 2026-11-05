@@ -126,6 +126,7 @@
 		"test:preview-items-persist": "wp-scripts test-unit-js apps/gallery-editor/hooks/takeover-live-preview/usePreviewPersistCoordinator.test.js --watchAll=false",
 		"test:general-settings": "wp-scripts test-unit-js apps/general-settings --watchAll=false",
 		"test:new-image-row-fill": "php tests/test-new-image-row-fill.php",
+		"test:beta-caption": "php tests/test-beta-caption-media-library.php && php tests/test-beta-visitor-caption.php",
 		"test:extension-catalog": "php tests/test-extension-catalog.php",
 		"test:extensions": "wp-scripts test-unit-js apps/extensions --watchAll=false",
 		"test:extensions-toggle-support": "php tests/test-extensions-toggle-support.php",

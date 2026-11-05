@@ -386,9 +386,10 @@ class Shortcode {
 			if ( isset( $post_data[ $image_id ] ) ) {
 				$post           = $post_data[ $image_id ];
 				$image['title'] = $post->post_title;
-				// Match attachment “Description” (post_content) and REST patch / rest_build_single_image_row(); caption stays excerpt.
-				$image['description'] = $post->post_content;
-				$image['caption']     = $post->post_excerpt;
+				// The caption is the Media Library Caption, as REST patch / rest_build_single_image_row() write it.
+				$caption              = modula_resolve_gallery_item_caption( $post->post_excerpt, $image['description'] ?? '' );
+				$image['description'] = $caption;
+				$image['caption']     = $caption;
 			}
 		}
 
@@ -437,8 +438,8 @@ class Shortcode {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$results = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT ID, post_title, post_excerpt, post_content 
-				FROM {$wpdb->posts} 
+				"SELECT ID, post_title, post_excerpt
+				FROM {$wpdb->posts}
 				WHERE ID IN ({$placeholders})",
 				$image_ids
 			),
