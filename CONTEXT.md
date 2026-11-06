@@ -384,6 +384,14 @@ _Avoid_: Pixel size, columns (that is `general.columns`)
 The saved custom-grid origin of an album member (`gridX`, `gridY`) on the album members document. The albums editor canvas writes it; the visitor album does not read it.
 _Avoid_: Position (ambiguous), Packery position
 
+**Album member style**:
+How an album draws its members (`general.memberStyle`): **Classic**, the gallery-tile look, or **Card**, the album member card. Offered on Grid and Custom grid albums, not Slider. The schema default is Classic, so existing albums keep their look. New Beta albums are stamped Card on create only (ADR 0057). Not the album type and not a hover effect.
+_Avoid_: Tile style, card mode, Classic tiles (that is a Creative tile engine)
+
+**Album member card**:
+An album member drawn in the Card member style, at the visitor and on the Albums editor canvas alike. It has a rounded cover and a body with the title, the caption (2 lines at most) and a meta line with one part per kind ("2 galleries · 1 album · 248 photos"; a gallery reads as its item count). A nested album's card also has a pill badge with its galleries ("3 galleries") at the top right of the cover and a strip of its first 3 visitor-readable members' covers at the bottom left. A nested album's photos are summed over every visitor-readable gallery under it, at any depth. Display image count shows or hides the badge and the meta line together.
+_Avoid_: Album card (ambiguous with the listing row), member tile (that is Classic)
+
 **Gallery item preview**:
 A small set of gallery items (photos / videos) shown as thumbnails inside a gallery’s listing row preview. Decorative in v1 — click does not deep-link into the gallery editor.
 _Avoid_: Similar items, related galleries, media strip
