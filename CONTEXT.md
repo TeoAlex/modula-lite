@@ -188,6 +188,18 @@ _Avoid_: Album member cell, Packery position, RGL layout row (implementation)
 A standalone gallery type for positioning and resizing the whole gallery catalog on a fine snapping grid, allowing overlap and control of stacking order. It has one composition surface and does not require Canvas areas.
 _Avoid_: Custom grid (which displaces and compacts neighboring items), Canvas (which composes areas), image crop
 
+**Creative tile engine**:
+How a Beta Creative gallery arranges its tiles: `general.creativeEngine`, shown as "Tile engine", either Classic tiles or Mosaic. Schema default Classic tiles (existing galleries unchanged); new Beta galleries are stamped Mosaic on create; the select works both ways (ADR 0056). Classic frontend unaffected.
+_Avoid_: layout type (the engine is inside the Creative type), gallery type, Jetpack mode
+
+**Classic tiles**:
+The Creative engine that splits a fixed-height canvas (`general.height` per breakpoint) into tiles with a `randomFactor` jitter and crops each photo into its tile (`packeryLayout.js`). The only engine before 3.0.18. Height and Randomness apply here; Infinite scroll does not; the Focus Point modal frames its tiles.
+_Avoid_: packery (implementation name, fine in code), creative gallery (the type, not the engine)
+
+**Mosaic**:
+The Creative engine ported from Jetpack Tiled Gallery's rectangular layout (`mosaicLayout.js`, `CreativeMosaicChunk`): rows of columns chosen from the photos' ratios, every photo at its own proportion in an integer cell, the gallery as tall as its photos, Modula's gutter between neighbours, symmetric rows above 1000px. Infinite scroll allowed; Height, Randomness and focus-point framing do not apply. Not the Canvas "Mosaic" arrangement.
+_Avoid_: tiled gallery (Jetpack's product), justified (a different row algorithm), masonry
+
 **Tile selection**:
 In the editor preview, a click (or Enter/Space on the tile's select button) selects one tile without opening anything: the selection outline (`--mod-se-selection-outline`) and a toolbar inside the tile ("Edit image"/"Edit video"/"Edit shortcode"/"Edit content block", which opens the item's panel; Remove). A double-click on a tile selects it and opens its panel directly, through the same action as Edit; a double-click whose press dragged or resized the tile (Custom grid, Freeform), or one with Shift/Ctrl/Cmd/Alt held, does nothing extra. The keyboard path has no shortcut to open: Enter/Space selects, then Tab reaches Edit. While the panel is open it follows the selected tile, and paging the panel moves the selection. Escape steps back (Image focus, then the panel, then the selection); a click on the empty canvas deselects. The Albums editor canvas has its own rule (a click opens the member's panel) and ignores double-clicks.
 _Avoid_: Selection mode (multi-select grid), "editing" a tile on a single click (a click only selects; Edit or a double-click opens the panel)
@@ -372,6 +384,14 @@ _Avoid_: Pixel size, columns (that is `general.columns`)
 The saved custom-grid origin of an album member (`gridX`, `gridY`) on the album members document. The albums editor canvas writes it; the visitor album does not read it.
 _Avoid_: Position (ambiguous), Packery position
 
+**Album member style**:
+How an album draws its members (`general.memberStyle`): **Classic**, the gallery-tile look, or **Card**, the album member card. Offered on Grid and Custom grid albums, not Slider. The schema default is Classic, so existing albums keep their look. New Beta albums are stamped Card on create only (ADR 0057). Not the album type and not a hover effect.
+_Avoid_: Tile style, card mode, Classic tiles (that is a Creative tile engine)
+
+**Album member card**:
+An album member drawn in the Card member style, at the visitor and on the Albums editor canvas alike. It has a rounded cover and a body with the title, the caption (2 lines at most) and a meta line with one part per kind ("2 galleries · 1 album · 248 photos"; a gallery reads as its item count). A nested album's card also has a pill badge with its galleries ("3 galleries") at the top right of the cover and a strip of its first 3 visitor-readable members' covers at the bottom left. A nested album's photos are summed over every visitor-readable gallery under it, at any depth. Display image count shows or hides the badge and the meta line together.
+_Avoid_: Album card (ambiguous with the listing row), member tile (that is Classic)
+
 **Gallery item preview**:
 A small set of gallery items (photos / videos) shown as thumbnails inside a gallery’s listing row preview. Decorative in v1 — click does not deep-link into the gallery editor.
 _Avoid_: Similar items, related galleries, media strip
@@ -518,7 +538,7 @@ _Avoid_: Play badge, badge (for this mark), video badge
 
 **Video gallery max-height**:
 A max-height **cap** on the Beta Video gallery wrap (main player + playlist), not a fixed height. Default `100vh`; author can use `vh` or `px`. Authored in Layout below the Width & alignment composite when the gallery type is Video — not on the Video hub and not inside that composite title. With playlist below, the main player stays ~16:9 under the cap; when the composition would exceed the cap the player shrinks so the playlist stays in the viewport without page scroll. Classic video gallery unchanged.
-_Avoid_: general.height (creative/polaroid minimum height), fixed video height, lightbox size
+_Avoid_: general.height (Classic tiles / polaroid minimum height), fixed video height, lightbox size
 
 **Video playlist chrome**:
 Beta Video playlist overflow UX: scrollbar hidden by default; when hidden, drag-to-scroll is always on (no separate drag toggle); when the scrollbar is shown, drag is off. Classic video playlist unchanged.

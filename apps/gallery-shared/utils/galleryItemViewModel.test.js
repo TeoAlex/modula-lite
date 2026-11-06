@@ -179,6 +179,28 @@ describe('item-tile view model', () => {
 		expect(vm.hasLiveHoverTile).toBe(true);
 	});
 
+	it('an unsafe item link becomes neither the tile href nor the lightbox follow URL', async () => {
+		const { getItemTileViewModel } = await import('./galleryItemViewModel');
+		const link = 'javascript:alert(document.domain)';
+
+		const externalUrl = getItemTileViewModel(
+			rawItem({ link }),
+			baseConfig({ lightbox: 'external-url' }),
+			{ renderLinks: true }
+		);
+		expect(externalUrl.linkAttrs.href ?? '').not.toContain('javascript:');
+
+		const fancybox = getItemTileViewModel(
+			rawItem({ link, target: '1' }),
+			baseConfig({ lightbox: 'fancybox' }),
+			{ renderLinks: true }
+		);
+		expect(fancybox.linkAttrs['data-modula-item-url']).toBeUndefined();
+		expect(
+			fancybox.linkAttrs['data-modula-item-url-target']
+		).toBeUndefined();
+	});
+
 	it('returns null for unusable rows', async () => {
 		const { getItemTileViewModel } = await import('./galleryItemViewModel');
 		expect(getItemTileViewModel(null, baseConfig())).toBeNull();

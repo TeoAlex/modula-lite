@@ -533,6 +533,16 @@ if ( 'gallery-business-operations' === $action ) {
 	return;
 }
 
+if ( 'item-link-xss' === $action ) {
+	require __DIR__ . '/item-link-xss.php';
+	return;
+}
+
+if ( 'beta-caption-albums' === $action ) {
+	require __DIR__ . '/beta-caption-albums.php';
+	return;
+}
+
 if ( 'seed' !== $action ) {
 	WP_CLI::error( 'Unknown fixture action.' );
 }
@@ -681,11 +691,15 @@ $filter_sides_fixtures = array(
 	'filterSidesFit'        => array( 'filterPositioning' => 'left_right', 'type' => 'fit-grid' ),
 	'filterSidesPolaroid'   => array( 'filterPositioning' => 'left_right', 'type' => 'polaroid' ),
 );
-foreach ( array_merge( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative', 'classicCustomGrid', 'betaCustomGrid', 'socialMasonry', 'socialCreative', 'socialBelow', 'socialFolded', 'socialHoverBuilder', 'socialStripFolded' ), array_keys( $filter_sides_fixtures ) ) as $name ) {
+foreach ( array_merge( array( 'visible', 'farOffscreen', 'hiddenTab', 'hiddenSlider', 'classic', 'responsive', 'responsiveCrop', 'mobileCrop', 'editedResponsive', 'automatic', 'lightboxCatalog', 'compactControls', 'privateAccess', 'download', 'layoutStability', 'abilitySettings', 'freeform', 'filterDefault', 'filterServer', 'filterFallback', 'filterClassic', 'filterDropdown', 'filterAppend', 'classicCreativeSingle', 'classicCreative', 'classicCustomGrid', 'betaCustomGrid', 'socialMasonry', 'socialCreative', 'socialBelow', 'socialFolded', 'socialHoverBuilder', 'socialStripFolded', 'uniformCaptionBelow' ), array_keys( $filter_sides_fixtures ) ) as $name ) {
 	$id = modula_e2e_insert( array( 'post_type' => 'modula-gallery', 'post_status' => 'privateAccess' === $name ? 'private' : 'publish', 'post_title' => $name ) );
 	$flat = $settings;
 	if ( 'layoutStability' === $name ) {
 		$flat = array_merge( $flat, array( 'grid_type' => '4', 'gutter' => 10, 'tablet_gutter' => 10, 'mobile_gutter' => 10, 'grid_image_size' => 'large', 'lightbox' => 'fancybox' ) );
+	}
+	if ( 'uniformCaptionBelow' === $name ) {
+		// Support 2026-11-06: square Uniform Grid, 4/2/1 columns, text below the image.
+		$flat = array_merge( $flat, array( 'type' => 'uniform-grid', 'columns' => 4, 'gutter' => 10, 'tablet_gutter' => 10, 'mobile_gutter' => 10, 'effect' => 'under', 'contentPlacement' => 'below-image', 'hide_title' => 0, 'compact_caption_popover' => 0 ) );
 	}
 	if ( 'download' === $name ) {
 		$flat['lightbox'] = 'fancybox';
@@ -2557,6 +2571,7 @@ $contents = array(
 	'responsive' => $shortcode( 'responsive' ),
 	'responsiveCrop' => $shortcode( 'responsiveCrop' ),
 	'mobileCrop' => $shortcode( 'mobileCrop' ),
+	'uniformCaptionBelow' => $shortcode( 'uniformCaptionBelow' ),
 	'mobileCropHidden' => '<button type="button" onclick="document.getElementById(\'e2e-hidden-crop\').hidden=false;window.dispatchEvent(new Event(\'resize\'))">Show crop tab</button><section id="e2e-hidden-crop" hidden>' . $shortcode( 'mobileCrop' ) . '</section>',
 	'editedResponsive' => $shortcode( 'editedResponsive' ),
 	'classic' => $shortcode( 'classic' ),

@@ -324,6 +324,33 @@ describe('index', () => {
 	});
 });
 
+describe('Creative tile engine (creative-grid-jetpack ticket 03)', () => {
+	it('finds Tile engine for a Creative gallery and not for a grid', () => {
+		const creative = find('tile engine', {
+			general: { type: 'creative-gallery' },
+		}).map((r) => r.anchor);
+		expect(creative).toContain('general.creativeEngine');
+		expect(
+			find('tile engine', { general: { type: 'grid' } }).map(
+				(r) => r.anchor
+			)
+		).not.toContain('general.creativeEngine');
+	});
+
+	it('finds Minimum height on Classic tiles but not on Mosaic', () => {
+		expect(
+			find('minimum height', {
+				general: { type: 'creative-gallery' },
+			}).map((r) => r.anchor)
+		).toContain('general.height');
+		expect(
+			find('minimum height', {
+				general: { type: 'creative-gallery', creativeEngine: 'mosaic' },
+			}).map((r) => r.anchor)
+		).not.toContain('general.height');
+	});
+});
+
 describe('locked settings', () => {
 	it('finds a setting of a locked section, with its PRO pill', () => {
 		expect(find('show shooting data')[0]).toEqual(

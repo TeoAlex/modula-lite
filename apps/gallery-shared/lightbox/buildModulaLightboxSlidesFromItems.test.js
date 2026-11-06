@@ -138,6 +138,30 @@ describe('buildModulaLightboxSlidesFromItems', () => {
 		]);
 	});
 
+	it('treats an unsafe Custom URL as no URL: the row stays a slide without a follow URL', async () => {
+		const { buildModulaLightboxSlidesFromItems } = await import(
+			'./buildModulaLightboxSlidesFromItems'
+		);
+
+		const slides = buildModulaLightboxSlidesFromItems(
+			[
+				row({
+					id: 1,
+					src: 'https://example.com/a.jpg',
+					url: 'https://example.com/a.jpg',
+					link: 'javascript:alert(document.domain)',
+				}),
+			],
+			{ lightbox: { showTitle: true, showCaption: true } },
+			{ lightbox: 'lightbox-prefer-url' }
+		);
+
+		expect(slides.map((slide) => slide.src)).toEqual([
+			'https://example.com/a.jpg',
+		]);
+		expect(slides[0].opts.modulaItemUrl).toBeUndefined();
+	});
+
 	it('applies gallery loopVideos to youtube and hosted lightbox slides', async () => {
 		const { buildModulaLightboxSlidesFromItems } = await import(
 			'./buildModulaLightboxSlidesFromItems'
@@ -228,5 +252,29 @@ describe('buildModulaLightboxSlidesFromItems', () => {
 		expect(slides[0].src).not.toContain('loop=1');
 		expect(slides[0].modulaVideoLoop).toBe(0);
 		expect(slides[0].youtube?.loop).toBeUndefined();
+	});
+
+	it('gives a slide the image alt as plain text, and no alt without one', async () => {
+		const { buildModulaLightboxSlidesFromItems } = await import(
+			'./buildModulaLightboxSlidesFromItems'
+		);
+
+		const slides = buildModulaLightboxSlidesFromItems(
+			[
+				row({ id: 1, alt: 'A <b>red</b> door' }),
+				row({
+					id: 2,
+					title: 'Project',
+					description: '<h3>Project</h3><p>Text</p>',
+				}),
+			],
+			{ lightbox: { showTitle: true, showCaption: true } },
+			{ lightbox: 'fancybox' }
+		);
+
+		expect(slides.map((slide) => slide.opts.alt)).toEqual([
+			'A red door',
+			'',
+		]);
 	});
 });

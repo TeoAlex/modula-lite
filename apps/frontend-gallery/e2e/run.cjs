@@ -553,6 +553,23 @@ async function main() {
 					);
 				}
 				toleratedMode = mode;
+				if (!selectedSpec || selectedSpec === 'item-link-xss.spec.cjs') {
+					write(
+						`${mode}/item-link-xss.json`,
+						wordpress('item-link-xss', { MODULA_E2E_MODE: mode })
+					);
+				}
+				if (
+					!selectedSpec ||
+					selectedSpec === 'beta-caption-albums.spec.cjs'
+				) {
+					write(
+						`${mode}/beta-caption-albums.json`,
+						wordpress('beta-caption-albums', {
+							MODULA_E2E_MODE: mode,
+						})
+					);
+				}
 				if (
 					!selectedSpec ||
 					selectedSpec === 'gallery-business-operations.spec.cjs'

@@ -68,6 +68,40 @@ recorded. Specs whose pre-check failed may fail as a consequence; triage from
 the first recorded failure.
 Specs for unreleased features are kept as backup in [`parked/`](parked/README.md).
 Playwright ignores that folder, and the runner skips their pre-checks.
+Use `--spec item-link-xss.spec.cjs` for unsafe image links (`javascript:`).
+Its `item-link-xss` fixture action makes two run-owned Beta galleries for each
+of the External URL, Fancybox and Image-click-prefers-URL click modes, and one
+page that embeds all of them:
+- a saved gallery, whose link went through the merged-items save. The action
+  asserts that the save stored `''`.
+- a legacy gallery, whose stored rows get the payload written directly, the way
+  a link saved before the fix would be stored.
+
+The spec checks three things:
+- the REST merged-items save, as the run administrator;
+- that no tile href or `data-modula-item-url` in the server HTML or the hydrated
+  DOM starts with `javascript:`, `data:` or `vbscript:`, for an anonymous
+  visitor;
+- that clicking each legacy tile, and its lightbox image where Fancybox opens,
+  runs no script.
+
+Use `--spec beta-caption-albums.spec.cjs` for Beta gallery captions as the
+Media Library Caption (support #51578). Its `beta-caption-albums` fixture
+action makes two attachments of its own (their text is changed, so the shared
+catalog's stay untouched), each in a run-owned Beta gallery whose lightbox
+shows captions: `edited`, and `legacy`, whose row caption is also the Media
+Library Description with an empty Caption, as the gallery editor saved it
+before the remap. With Pro it adds a classic album and a Beta album (Album
+visitor frontend) holding both galleries, with Lightbox, Show title and Show
+caption on. The setup doesn't call the code under test, so it also runs on the
+older code. The spec types an italic caption in the item panel's Visual editor
+and checks the Media Library Caption (Description unchanged). It checks that
+the legacy gallery's visitor output still carries the row caption, then that
+the editor's notice and Move to Caption move it into Caption and the notice
+stays gone after a reload. With Pro, both album lightboxes show each member's
+title and caption, and the Beta album's slide `alt` is empty (no caption
+markup). Typing in the caption's Code tab alone saves nothing (see the
+ticket), so the spec types in Visual.
 Use `--spec settings-page.spec.cjs` for Modula Settings: section navigation and
 `?section=` addresses, legacy `?tab=` aliases, one Save across two sections with
 reload, a rejected save (the visitor fixture's `X-Modula-E2E-Settings-Fault`

@@ -1,6 +1,6 @@
 /**
- * Seam: Bulk edit's watermark action targets the ticked rows, or every row
- * in the dialog (the canvas selection it opened with) when none is ticked.
+ * Seam: Bulk edit's watermark action targets the ticked rows only, like the
+ * footer's other actions.
  *
  * @jest-environment node
  */
@@ -21,15 +21,15 @@ describe('bulk edit watermark targets', () => {
 		]);
 	});
 
-	it('targets every row when none is ticked', () => {
-		expect(bulkEditWatermarkTargetIds(rows, [])).toEqual([11, 12, 13]);
+	it('targets nothing when none is ticked', () => {
+		expect(bulkEditWatermarkTargetIds(rows, [])).toEqual([]);
 	});
 
 	it('skips rows without an attachment and repeats', () => {
 		expect(
 			bulkEditWatermarkTargetIds(
 				[{ id: 11 }, { id: 'video-1' }, { id: 11 }],
-				[]
+				['11', 'video-1']
 			)
 		).toEqual([11]);
 	});

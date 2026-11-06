@@ -72,7 +72,7 @@ function esc_url_raw( $value ) {
 function get_post( $id ) {
 	return (object) array(
 		'post_title'   => 'Attachment ' . $id,
-		'post_content' => '',
+		'post_excerpt' => '',
 	);
 }
 
