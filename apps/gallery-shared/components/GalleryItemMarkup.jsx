@@ -206,6 +206,7 @@ export function GalleryItemTextContent({
  * @param {import('react').ReactNode} [props.videoPlayOverlay]           - Play icon for mixed-gallery video tiles.
  * @param {import('react').ReactNode} [props.videoPreviewNode]           - Hover / autoplay video preview layer.
  * @param                             props.slotMeasureRef
+ * @param {boolean}                   [props.slotHeightMeasured]         - `vm.slotHeight` was measured from this tile's own image area, not given by the layout, so it must not lock that area's height.
  * @param                             props.eagerImageMount
  */
 export default function GalleryItemMarkup({
@@ -221,6 +222,7 @@ export default function GalleryItemMarkup({
 	itemChrome = null,
 	renderItemContent = null,
 	slotMeasureRef = undefined,
+	slotHeightMeasured = false,
 	suppressOverlayText = false,
 	eagerImageMount = false,
 	videoPlayOverlay = null,
@@ -545,14 +547,14 @@ export default function GalleryItemMarkup({
 	 * own first measure, such as 1px before boot, and every later measure
 	 * would read the lock back; the grid's CSS aspect-ratio sizes it instead.
 	 */
-	const imageAreaMeasuresItself = Boolean(slotMeasureRef);
-	const belowImageLockedSlotHeight =
+	const locksBelowImageHeight =
 		captionBelowImage &&
 		!itemFillsParentSlot &&
-		!imageAreaMeasuresItself &&
-		Number(vm.slotHeight) > 0
-			? Number(vm.slotHeight)
-			: 0;
+		!slotHeightMeasured &&
+		Number(vm.slotHeight) > 0;
+	const belowImageLockedSlotHeight = locksBelowImageHeight
+		? Number(vm.slotHeight)
+		: 0;
 	const belowImageAreaStyle = captionBelowImage
 		? itemFillsParentSlot
 			? {

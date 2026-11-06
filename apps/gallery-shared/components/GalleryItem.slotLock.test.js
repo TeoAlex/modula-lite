@@ -155,10 +155,22 @@ describe('GalleryItem caption-below image area height', () => {
 		expect(imageArea().style.height).toBe('');
 	});
 
-	it('locks the image area to the slot height a layout gives the tile', () => {
-		renderTile(captionBelowState('custom-grid'), {
+	it('locks the image area to the slot height a layout gives the tile, as a widened Justified Grid tile', () => {
+		renderTile(captionBelowState('justified-grid'), {
+			fillSlot: true,
 			slotWidth: 320,
 			slotHeight: 240,
+			style: { width: '320px' },
+		});
+		expect(imageArea().style.height).toBe('240px');
+	});
+
+	it('locks the image area to a layout-given slot height even while the slot width is still measured', () => {
+		measuredRect = { width: 1, height: 1 };
+		renderTile(captionBelowState('justified-grid'), {
+			fillSlot: true,
+			slotHeight: 240,
+			style: { width: '320px' },
 		});
 		expect(imageArea().style.height).toBe('240px');
 	});
