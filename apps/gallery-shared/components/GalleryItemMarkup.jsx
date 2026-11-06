@@ -539,8 +539,18 @@ export default function GalleryItemMarkup({
 	]
 		.filter(Boolean)
 		.join(' ');
+	/*
+	 * Only a slot height the layout gave the tile locks the image area. A
+	 * height measured from this same area (Uniform / Fit Grid) would lock its
+	 * own first measure, such as 1px before boot, and every later measure
+	 * would read the lock back; the grid's CSS aspect-ratio sizes it instead.
+	 */
+	const imageAreaMeasuresItself = Boolean(slotMeasureRef);
 	const belowImageLockedSlotHeight =
-		captionBelowImage && !itemFillsParentSlot && Number(vm.slotHeight) > 0
+		captionBelowImage &&
+		!itemFillsParentSlot &&
+		!imageAreaMeasuresItself &&
+		Number(vm.slotHeight) > 0
 			? Number(vm.slotHeight)
 			: 0;
 	const belowImageAreaStyle = captionBelowImage
