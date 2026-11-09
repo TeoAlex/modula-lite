@@ -101,6 +101,7 @@
 		"test:gallery-type-pro-fallback": "php tests/test-gallery-type-pro-fallback.php && wp-scripts test-unit-js apps/gallery-shared/utils/deriveGalleryConfig.test.js apps/gallery-shared/layouts/layoutRegistry.test.js --watchAll=false",
 		"test:gallery-type-editor-support": "php tests/test-gallery-type-editor-support.php && wp-scripts test-unit-js apps/gallery-shared/utils/galleryLayoutEditorSupport.bento.test.js apps/gallery-editor/logic/applyGalleryTypeSideEffects.bento.test.js apps/gallery-editor/logic/bentoSettingsVisibility.test.js apps/gallery-editor/logic/layoutColumnFields.test.js --watchAll=false",
 		"test:image-sizes": "php tests/test-gallery-image-sizes.php",
+		"test:item-data-grid-resize-types": "php tests/test-item-data-grid-resize-types.php",
 		"test:resize-image-crop-path": "php tests/test-resize-image-crop-path.php",
 		"test:grid-css-columns": "php tests/test-grid-css-columns.php",
 		"test:animation-catalog": "php tests/test-animation-catalog.php",
