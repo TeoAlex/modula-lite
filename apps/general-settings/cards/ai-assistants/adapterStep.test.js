@@ -18,6 +18,19 @@ describe('adapterStep', () => {
 		);
 	});
 
+	it('reports an adapter too old for Modula, whatever the account may do', () => {
+		expect(adapterStep(status({ adapter: 'too-old' }))).toBe('too-old');
+		expect(
+			adapterStep(
+				status({
+					adapter: 'too-old',
+					can_install: false,
+					can_activate: false,
+				})
+			)
+		).toBe('too-old');
+	});
+
 	it('offers to install a missing adapter to an account that may install and activate', () => {
 		expect(adapterStep(status())).toBe('install');
 	});
