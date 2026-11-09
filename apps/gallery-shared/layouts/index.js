@@ -20,8 +20,7 @@ const lazyByType = {
 	'fit-grid': () => import('./FitGridLayout'),
 	video: () => import('./VideoLayout'),
 	bnb: () => import('./BnbLayout'),
-	// Placeholder until the Bento layout component lands (bento-gallery ticket 03).
-	bento: () => import('./BaseLayout'),
+	bento: () => import('./BentoLayout'),
 	'parallax-masonry': () => import('./ParallaxMasonryLayout'),
 	polaroid: () => import('./PolaroidGalleryLayout'),
 	showcase: () => import('./ShowcaseLayout'),

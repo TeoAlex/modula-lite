@@ -51,10 +51,12 @@ const FITTING_ORDER = {
 const RATIOLESS_KINDS = new Set(['content_block', 'shortcode']);
 
 /**
+ * The one Bento track rule, shared by the engine and the settings projection.
+ *
  * @param {unknown} columns
  * @return {number} Whole track count, at least `MIN_COLUMNS`.
  */
-function normalizeColumns(columns) {
+export function normalizeBentoTracks(columns) {
 	const whole = Math.floor(Number(columns));
 	if (!Number.isFinite(whole)) {
 		return MIN_COLUMNS;
@@ -258,7 +260,7 @@ function closeGrid(tiles, columns) {
  */
 export function layoutBento(items, { columns } = {}) {
 	const list = Array.isArray(items) ? items : [];
-	const tracks = normalizeColumns(columns);
+	const tracks = normalizeBentoTracks(columns);
 	const tiles = placeItems(list, tracks);
 	const rows = closeGrid(tiles, tracks);
 	return { tiles, rows };
