@@ -4,7 +4,7 @@ The product wants a bento-box gallery: a tight grid of rounded tiles in mixed si
 
 **Bento** is a new gallery type, `general.type = bento`. Each tile's span comes from the item and its position in the gallery order, through one pure module in `apps/gallery-shared` that the visitor gallery and the editor preview both call:
 
-- An image or video (by its poster) with a landscape ratio (width / height ≥ 1.3) is a wide tile (2×1), a portrait one (≤ 0.77) is a tall tile (1×2), anything between is a small tile (1×1).
+- An image or video (by its poster) with a landscape ratio (width / height ≥ 1.3) is a wide tile (2×1), a portrait one (≤ 0.77) is a tall tile (1×2), anything between is a small tile (1×1). The ratio is the attachment's own (its Full size, sent on Bento items as `fullImageSize`), not the tile file's, which the grid image size may crop.
 - A large tile (2×2) appears on a fixed rhythm: the first item, then every sixth (the 1st, 7th, 13th…). The rhythm counts visible items, so a filtered view or a page starts with a large tile again.
 - An item with no ratio of its own (content block, shortcode) is a wide tile, also on the rhythm. The `width`×`height` stored on the row (the content block create defaults, Custom grid spans) is not read.
 - Tiles are placed in gallery order on a grid of equal square cells. A tile that does not fit where it lands takes a smaller shape. The grid always closes as a full rectangle by reshaping only the tail, the tiles that start in its last two rows: the last item's row becomes the last row, taller tiles are shortened to end on it, and the last tile widens to the last track. So a lone last item becomes a full-width strip, and a gallery of one item is a single strip. Order is never changed to fill a gap.

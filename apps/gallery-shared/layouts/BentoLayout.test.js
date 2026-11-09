@@ -295,6 +295,33 @@ describe('BentoLayout', () => {
 		expect(before).toEqual(storedCells(items));
 	});
 
+	it('shapes tiles from the photo, not from a file cropped to the grid image size', () => {
+		// Grid image size with crop: every loaded file is 800×600; the
+		// attachments themselves are landscape, portrait and square.
+		const cropped = (id, width, height) =>
+			photo(id, 800, 600, { fullImageSize: { width, height } });
+		renderGallery(
+			bentoState([
+				cropped(1, 1000, 1000),
+				cropped(2, 1600, 1000),
+				cropped(3, 800, 1200),
+				cropped(4, 1000, 1000),
+				cropped(5, 1000, 1000),
+				cropped(6, 1000, 1000),
+				cropped(7, 1000, 1000),
+			])
+		);
+
+		// Large hero, wide, tall, then small tiles: as the photos' own shapes
+		// ask, where the cropped files alone would make every tile wide.
+		expect(tiles().map(placement).slice(0, 4)).toEqual([
+			['1 / span 2', '1 / span 2'],
+			['3 / span 2', '1 / span 1'],
+			['3 / span 1', '2 / span 2'],
+			['4 / span 1', '2 / span 1'],
+		]);
+	});
+
 	it('frames photos with the focus point stored on the item', () => {
 		renderGallery(
 			bentoState([

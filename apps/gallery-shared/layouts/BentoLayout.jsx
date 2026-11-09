@@ -65,16 +65,31 @@ function bentoItemKind(item) {
 }
 
 /**
+ * The photo's own proportions. The loaded file can be cropped to the grid
+ * image size (a custom size with crop, or a hard-cropped registered size such
+ * as Thumbnail), which would give every tile one shape, so the attachment's
+ * Full size (`fullImageSize`, sent for Bento items) comes first.
+ *
+ * @param {Object} item   Gallery item.
+ * @param {Object} config Gallery config.
+ * @return {{ width: number|undefined, height: number|undefined }} Dimensions.
+ */
+function bentoItemDimensions(item, config) {
+	const full = item?.fullImageSize;
+	if (full?.width > 0 && full?.height > 0) {
+		return { width: full.width, height: full.height };
+	}
+	return resolveGalleryItemIntrinsicDimensions(item, config);
+}
+
+/**
  * @param {Object} item   Gallery item.
  * @param {Object} config Gallery config.
  * @return {{ kind: string|undefined, ratio: number|undefined }} Engine input; a
  *         video's tile image is its poster, so its dimensions are the poster's.
  */
 function bentoItemInput(item, config) {
-	const { width, height } = resolveGalleryItemIntrinsicDimensions(
-		item,
-		config
-	);
+	const { width, height } = bentoItemDimensions(item, config);
 	return {
 		kind: bentoItemKind(item),
 		ratio: width && height ? width / height : undefined,

@@ -839,24 +839,38 @@ class Shortcode {
 		if ( $skip_image_guardian ) {
 			remove_filter( 'modula_apply_image_guardian_item_data', '__return_false' );
 			$items = $this->apply_settings_editor_media_cache_bust( $items, $flat );
-			$items = $this->add_settings_editor_full_size( $items );
 		}
 
-		return $items;
+		return $this->with_full_image_size( $items, $flat, $context );
 	}
 
 	/**
-	 * Give each preview item its attachment's Full size (`fullImageSize`).
+	 * Give the items that need it their attachment's Full size (`fullImageSize`).
 	 *
-	 * A preview item carries the file the saved settings serve. The canvas sizes
-	 * a slider slide from the Image file size being edited, so it needs the
-	 * size every WordPress derivative comes from (editor-only, stripped before
-	 * persistence).
+	 * An item carries the file the saved settings serve. Settings-editor preview:
+	 * the canvas sizes a slider slide from the Image file size being edited.
+	 * Bento (visitor too): a tile's shape follows the photo's proportions, and the
+	 * served file may be cropped to the grid image size. Both need the size every
+	 * WordPress derivative comes from. Stripped before persistence
+	 * (Adapter::strip_bootstrap_only_row_keys()).
+	 *
+	 * @param array<int, mixed>    $items   Bootstrap items.
+	 * @param array<string, mixed> $flat    Flat gallery settings.
+	 * @param string               $context `public` or `settings_editor`.
+	 * @return array<int, mixed>
+	 */
+	private function with_full_image_size( array $items, array $flat, $context ) {
+		$needs_full_size = 'settings_editor' === $context || 'bento' === ( $flat['type'] ?? '' );
+		return $needs_full_size ? $this->add_full_image_size( $items ) : $items;
+	}
+
+	/**
+	 * Set `fullImageSize` from attachment metadata on every item that has an attachment.
 	 *
 	 * @param array<int, mixed> $items Bootstrap items.
 	 * @return array<int, mixed>
 	 */
-	private function add_settings_editor_full_size( array $items ) {
+	private function add_full_image_size( array $items ) {
 		foreach ( $items as $index => $item ) {
 			$attachment_id = is_array( $item ) && isset( $item['id'] ) ? absint( $item['id'] ) : 0;
 			if ( $attachment_id < 1 ) {
