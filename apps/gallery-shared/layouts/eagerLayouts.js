@@ -36,6 +36,8 @@ const eagerByType = {
 	'fit-grid': FitGridLayout,
 	video: VideoLayout,
 	bnb: BnbLayout,
+	// Placeholder until the Bento layout component lands (bento-gallery ticket 03).
+	bento: BaseLayout,
 	'parallax-masonry': ParallaxMasonryLayout,
 	polaroid: PolaroidGalleryLayout,
 	showcase: ShowcaseLayout,

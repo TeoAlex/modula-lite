@@ -120,6 +120,7 @@ $recognized_types = $result['gallery_settings']['recognized']['properties']['gen
 $usable_types     = $result['gallery_settings']['usable']['properties']['general']['properties']['type']['enum'] ?? array();
 modula_e2e_ability_assert( in_array( 'grid', $recognized_types, true ) && in_array( 'parallax-masonry', $recognized_types, true ) && in_array( 'slider', $recognized_types, true ), 'Recognized gallery types include free and known locked choices.' );
 modula_e2e_ability_assert( in_array( 'grid', $usable_types, true ) && ( 'pro' === getenv( 'MODULA_E2E_MODE' ) ) === in_array( 'parallax-masonry', $usable_types, true ), 'Usable gallery types follow the current edition.' );
+modula_e2e_ability_assert( in_array( 'bento', $recognized_types, true ) && ( 'pro' === getenv( 'MODULA_E2E_MODE' ) ) === in_array( 'bento', $usable_types, true ), 'Bento is a recognized gallery type, usable only with Compatible Pro.' );
 modula_e2e_ability_assert( isset( $result['gallery_settings']['usable']['properties']['performance']['properties']['lazyLoad'] ), 'A free field in a mixed group stays usable.' );
 $type_requirement = null;
 foreach ( $result['gallery_settings']['requirements'] as $requirement ) {
@@ -142,6 +143,14 @@ modula_e2e_ability_assert(
 			'value'   => 'slider',
 			'feature' => 'modula-slider',
 			'scope'   => 'extension',
+		),
+		$type_requirement['values'],
+		true
+	) && in_array(
+		array(
+			'value'   => 'bento',
+			'feature' => 'modula-pro',
+			'scope'   => 'base',
 		),
 		$type_requirement['values'],
 		true

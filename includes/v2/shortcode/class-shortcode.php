@@ -554,15 +554,15 @@ class Shortcode {
 		$items = $this->build_converted_items_list( $gallery_id, $flat, $images_for_items, $images, $context );
 
 		$metadata = array(
-			'galleryId'            => $gallery_id,
-			'galleryTitle'         => $this->resolve_bootstrap_gallery_title( $gallery_id ),
-			'hoverCustomCursorUrl' => $this->resolve_hover_custom_cursor_url( $flat, $grouped ),
-			'outputSchema'         => \Modula\V2\Modern_Gallery::OUTPUT_SCHEMA_VERSION,
-			'catalogPaged'         => $effective_catalog,
-			'imageSizeDimensions'  => \Modula_Helper::get_image_sizes( false ),
-			'zoomExtensionActive'  => \Modula\V2\Modern_Gallery::is_zoom_extension_active(),
-			'freeformAvailable'    => modula_is_compatible_pro(),
-			'blockAlign'           => is_string( $settings['align'] ?? null ) ? (string) $settings['align'] : '',
+			'galleryId'              => $gallery_id,
+			'galleryTitle'           => $this->resolve_bootstrap_gallery_title( $gallery_id ),
+			'hoverCustomCursorUrl'   => $this->resolve_hover_custom_cursor_url( $flat, $grouped ),
+			'outputSchema'           => \Modula\V2\Modern_Gallery::OUTPUT_SCHEMA_VERSION,
+			'catalogPaged'           => $effective_catalog,
+			'imageSizeDimensions'    => \Modula_Helper::get_image_sizes( false ),
+			'zoomExtensionActive'    => \Modula\V2\Modern_Gallery::is_zoom_extension_active(),
+			'fallbackToDefaultTypes' => \Modula\V2\Modern_Gallery::fallback_to_default_types(),
+			'blockAlign'             => is_string( $settings['align'] ?? null ) ? (string) $settings['align'] : '',
 		);
 		if ( ! $editor_preview && null !== $shuffle_seed && (int) $shuffle_seed > 0 ) {
 			$metadata['shuffleSeed'] = (int) $shuffle_seed;

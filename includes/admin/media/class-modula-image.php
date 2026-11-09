@@ -25,7 +25,7 @@ class Modula_Image {
 				'url' => $image_full[0],
 			);
 
-			$gallery_types = array( 'creative-gallery', 'custom-grid', 'grid', 'justified-grid', 'parallax-masonry', 'uniform-grid', 'fit-grid', 'polaroid' );
+			$gallery_types = array( 'creative-gallery', 'custom-grid', 'grid', 'justified-grid', 'parallax-masonry', 'uniform-grid', 'fit-grid', 'polaroid', 'bento' );
 
 			if ( in_array( $type, $gallery_types, true ) ) {
 				if ( is_array( $sizes ) && ! empty( $sizes ) ) {

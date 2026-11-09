@@ -118,6 +118,7 @@ describe('layout registry', () => {
 		expect(listLazyLayoutTypes()).toEqual(expected);
 		expect(listEagerLayoutTypes()).toEqual(expected);
 		expect(expected).toContain('template');
+		expect(expected).toContain('bento');
 	});
 
 	it('eager template is TemplateLayout, not BaseLayout', () => {

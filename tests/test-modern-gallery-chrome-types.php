@@ -60,7 +60,7 @@ foreach ( array( 'slider', 'story', 'showcase', 'template', 'freeform', 'paralla
 	);
 }
 
-foreach ( array( 'grid', 'custom-grid', 'creative-gallery', 'justified-grid', 'polaroid', '' ) as $modula_type ) {
+foreach ( array( 'grid', 'custom-grid', 'creative-gallery', 'justified-grid', 'polaroid', 'bento', '' ) as $modula_type ) {
 	modula_chrome_types_test_assert(
 		! Modern_Gallery::is_type_without_filter_pagination_chrome( $modula_type ),
 		"'{$modula_type}' keeps filter/pagination chrome"

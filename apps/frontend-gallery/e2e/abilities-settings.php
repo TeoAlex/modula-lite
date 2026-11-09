@@ -233,6 +233,16 @@ if ( 'abilities-settings' === $action ) {
 	if ( 'pro' !== $mode ) {
 		modula_settings_assert( 'feature_unavailable' === $pro['code'] && 'needs_pro' === ( $pro['blockers'][0]['reason'] ?? '' ) && 'general.type' === ( $pro['blockers'][0]['path'] ?? '' ) && 'parallax-masonry' === ( $pro['blockers'][0]['value'] ?? '' ) && 24 === \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['layout']['gutter'], 'A known locked gallery type explains its requirement and saves nothing.' );
 		modula_settings_assert( isset( $pro['recommendation']['id'], $pro['recommendation']['feature'] ) && 'after_result' === ( $pro['recommendation']['hint'] ?? '' ) && $pro['recommendation'] === ( $ability->execute( $pro_input )['recommendation'] ?? null ), 'Commercially blocked settings keep one stable after_result recommendation on replay.' );
+		$bento = $ability->execute(
+			array_merge(
+				$pro_input,
+				array(
+					'request_id' => $prefix . 'bento',
+					'settings'   => array( 'general' => array( 'type' => 'bento' ) ),
+				)
+			)
+		);
+		modula_settings_assert( 'rejected' === $bento['status'] && 'needs_pro' === ( $bento['blockers'][0]['reason'] ?? '' ) && 'bento' === ( $bento['blockers'][0]['value'] ?? '' ) && 'bento' !== \Modula\V2\Meta_Sync::get_settings_v2( $id, false )['general']['type'], 'A Bento type write without Compatible Pro is refused and saves nothing.' );
 	}
 	if ( 'pro' === $mode ) {
 		$fresh           = wp_get_ability( 'modula/read-gallery' )->execute( array( 'id' => $id ) );
