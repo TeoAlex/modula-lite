@@ -193,7 +193,7 @@ A paid gallery type (`general.type = bento`, Beta editor, galleries only) that l
 _Avoid_: Custom grid (the author sizes each tile and the span is stored), Mosaic (a Creative engine that never crops), bento template, bento preset
 
 **Bento tile shape**:
-The span Bento gives one item: small (1×1), wide (2×1), tall (1×2) or large (2×2). Landscape images and videos are wide, portrait ones tall, near-square ones small; content blocks and shortcodes are wide; large follows the Bento rhythm. A tile that does not fit takes a smaller shape. To close the grid only the tail (tiles starting in the last two rows) is reshaped: a lone last item becomes a full-width strip, and a single item is one strip.
+The span Bento gives one item: small (1×1), wide (2×1), tall (1×2) or large (2×2). Landscape images and videos are wide, portrait ones tall, near-square ones small; content blocks and shortcodes are wide; large follows the Bento rhythm. A tile that does not fit takes a smaller shape. To close the grid only the tail (tiles starting in the closed grid's last two rows) is reshaped, by growing tiles first, so a short gallery keeps its large tile two rows high; tiles are shortened onto the last item's row only when growth cannot close the rectangle.
 _Avoid_: Custom-grid item cell (stored origin and span), item `width`×`height` (Bento does not read them)
 
 **Bento rhythm**:

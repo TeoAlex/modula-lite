@@ -211,6 +211,88 @@ function placeItems(items, columns) {
 }
 
 /**
+ * The one-cell-thick strip a tile would take next when it grows by one along a
+ * span: a column to its right, or a row below it.
+ */
+const GROWTH_EDGES = {
+	colSpan: (tile) => ({
+		row: tile.row,
+		column: tile.column + tile.colSpan,
+		colSpan: 1,
+		rowSpan: tile.rowSpan,
+	}),
+	rowSpan: (tile) => ({
+		row: tile.row + tile.rowSpan,
+		column: tile.column,
+		colSpan: tile.colSpan,
+		rowSpan: 1,
+	}),
+};
+
+/** Closing reshapes only the tail: tiles starting in the grid's last rows. */
+const TAIL_ROWS = 2;
+
+/**
+ * @param {{ row: number }} tile
+ * @param {number}          rows Row count of the closed grid.
+ * @return {boolean} Whether closing may reshape the tile.
+ */
+function isTail(tile, rows) {
+	return tile.row >= rows - TAIL_ROWS;
+}
+
+/**
+ * @param {Object[]} tiles
+ * @return {number} The row below the lowest tile.
+ */
+function bottomRow(tiles) {
+	return Math.max(...tiles.map((tile) => tile.row + tile.rowSpan));
+}
+
+/**
+ * Grows the tile along `span` while the next strip is free and inside `rows`.
+ *
+ * @param {Object}                             tile      Reshaped in place.
+ * @param {keyof GROWTH_EDGES}                 span
+ * @param {ReturnType<typeof createOccupancy>} occupancy Filled as the tile grows.
+ * @param {number}                             rows
+ */
+function growWhileFree(tile, span, occupancy, rows) {
+	const isOpen = (cell) => cell.row < rows && occupancy.isFree(cell);
+	let edge = GROWTH_EDGES[span](tile);
+	while (cellsOf(edge).every(isOpen)) {
+		occupancy.fill(edge);
+		tile[span]++;
+		edge = GROWTH_EDGES[span](tile);
+	}
+}
+
+/**
+ * Tries to close the grid on `rows` rows by growing tail tiles only: the last
+ * tile widens towards the last track, then every tail tile extends down to the
+ * grid's last row as far as free cells allow.
+ *
+ * @param {Object[]} placed  Placed tiles; not changed.
+ * @param {number}   columns
+ * @param {number}   rows
+ * @return {{ tiles: Object[], rows: number }|null} The closed grid, or null
+ *                                                  when growth leaves a hole.
+ */
+function closeByGrowth(placed, columns, rows) {
+	const tiles = placed.map((tile) => ({ ...tile }));
+	const occupancy = createOccupancy(columns);
+	tiles.forEach(occupancy.fill);
+	growWhileFree(tiles[tiles.length - 1], 'colSpan', occupancy, rows);
+	tiles
+		.filter((tile) => isTail(tile, rows))
+		.forEach((tile) => growWhileFree(tile, 'rowSpan', occupancy, rows));
+	const hasHole = Array.from({ length: rows * columns }, (_, index) =>
+		cellAt(index, columns)
+	).some(occupancy.isFree);
+	return hasHole ? null : { tiles, rows };
+}
+
+/**
  * @param {{ row: number, column: number, rowSpan: number }} tile
  * @param {{ row: number, column: number }}                  last The last placed tile.
  * @return {boolean} Whether `tile` comes down from an earlier row into the last
@@ -223,31 +305,50 @@ function hangsRightOfLast(tile, last) {
 }
 
 /**
+ * Frees the last tile's row to its right and everything below that row.
+ *
+ * @param {Object[]} placed Placed tiles; not changed.
+ * @return {Object[]} Copies of the tiles: those reaching below the last tile's
+ *                    row end on it, those hanging into it right of the last
+ *                    tile end above it.
+ */
+function shortenToLastRow(placed) {
+	const last = placed[placed.length - 1];
+	return placed.map((tile) => {
+		const endRow = hangsRightOfLast(tile, last) ? last.row : last.row + 1;
+		return { ...tile, rowSpan: Math.min(tile.rowSpan, endRow - tile.row) };
+	});
+}
+
+/**
  * Reshapes the tail so the tiles fill a full `columns` × rows rectangle.
  *
  * Every cell before the last tile's origin (row-major) is already taken, so
  * the free cells are all in the last tile's row, to its right, or below it.
- * The last tile's row becomes the grid's last row: tiles reaching below it
- * are shortened to end on it, tiles hanging into it from the row above, to
- * the right of the last tile, are shortened to end above it, and the last
- * tile widens to the last track. Only tiles in the last two rows change.
+ * First the grid closes on the bottom of the lowest tile by growth alone, so
+ * a large or tall tile in a short gallery keeps its two rows. When growth
+ * leaves a hole (it would have to stretch a tile starting above the last two
+ * rows), the last tile's row becomes the last row instead: tiles reaching
+ * below it are shortened to end on it, tiles hanging into it right of the
+ * last tile end above it, and the last tile widens to the last track. Either
+ * way only tail tiles (starting in the closed grid's last two rows) change.
  *
- * @param {Array<{ column: number, row: number, colSpan: number, rowSpan: number }>} tiles   Placed tiles; reshaped in place.
+ * @param {Array<{ column: number, row: number, colSpan: number, rowSpan: number }>} placed  Placed tiles; not changed.
  * @param {number}                                                                   columns
- * @return {number} Row count of the closed grid.
+ * @return {{ tiles: Object[], rows: number }} The closed grid.
  */
-function closeGrid(tiles, columns) {
-	if (tiles.length === 0) {
-		return 0;
+function closeGrid(placed, columns) {
+	if (placed.length === 0) {
+		return { tiles: [], rows: 0 };
 	}
-	const last = tiles[tiles.length - 1];
-	const rows = last.row + 1;
-	tiles.forEach((tile) => {
-		const endRow = hangsRightOfLast(tile, last) ? last.row : rows;
-		tile.rowSpan = Math.min(tile.rowSpan, endRow - tile.row);
-	});
-	last.colSpan = columns - last.column;
-	return rows;
+	const grown = closeByGrowth(placed, columns, bottomRow(placed));
+	if (grown) {
+		return grown;
+	}
+	// Shortened, the free cells are the last tile's row right of it, so the
+	// last tile's widening always closes the grid.
+	const lastRows = placed[placed.length - 1].row + 1;
+	return closeByGrowth(shortenToLastRow(placed), columns, lastRows);
 }
 
 /**
@@ -264,7 +365,5 @@ function closeGrid(tiles, columns) {
 export function layoutBento(items, { columns } = {}) {
 	const list = Array.isArray(items) ? items : [];
 	const tracks = normalizeBentoTracks(columns);
-	const tiles = placeItems(list, tracks);
-	const rows = closeGrid(tiles, tracks);
-	return { tiles, rows };
+	return closeGrid(placeItems(list, tracks), tracks);
 }

@@ -329,14 +329,164 @@ describe.each(Object.entries(ITEM_SETS))(
 	}
 );
 
-describe('layoutBento closing the grid', () => {
-	it('stretches a single item across the tracks', () => {
+describe('layoutBento short galleries keep the large tile', () => {
+	it('widens a single item across the tracks and keeps it two rows high', () => {
 		expect(layoutBento([image(LANDSCAPE)], { columns: 4 })).toEqual({
+			tiles: [{ column: 0, row: 0, colSpan: 4, rowSpan: 2 }],
+			rows: 2,
+		});
+		expect(layoutBento([image(PORTRAIT)], { columns: 2 })).toEqual({
+			tiles: [{ column: 0, row: 0, ...LARGE }],
+			rows: 2,
+		});
+	});
+
+	it('closes two items on 4 tracks as two large tiles', () => {
+		[SQUARE, LANDSCAPE, PORTRAIT].forEach((ratio) => {
+			expect(
+				layoutBento([image(SQUARE), image(ratio)], { columns: 4 })
+			).toEqual({
+				tiles: [
+					{ column: 0, row: 0, ...LARGE },
+					{ column: 2, row: 0, ...LARGE },
+				],
+				rows: 2,
+			});
+		});
+	});
+
+	it('closes three items on 4 tracks in two rows', () => {
+		expect(layoutBento(squares(3), { columns: 4 })).toEqual({
+			tiles: [
+				{ column: 0, row: 0, ...LARGE },
+				{ column: 2, row: 0, ...TALL },
+				{ column: 3, row: 0, ...TALL },
+			],
+			rows: 2,
+		});
+		expect(
+			layoutBento([image(SQUARE), image(PORTRAIT), image(LANDSCAPE)], {
+				columns: 4,
+			})
+		).toEqual({
+			tiles: [
+				{ column: 0, row: 0, ...LARGE },
+				{ column: 2, row: 0, ...TALL },
+				{ column: 3, row: 0, ...TALL },
+			],
+			rows: 2,
+		});
+		// The wide tile under it would hang below the large one's rows, so the
+		// tall last tile is shortened and widens instead.
+		expect(
+			layoutBento([image(SQUARE), image(LANDSCAPE), image(PORTRAIT)], {
+				columns: 4,
+			})
+		).toEqual({
+			tiles: [
+				{ column: 0, row: 0, ...LARGE },
+				{ column: 2, row: 0, ...WIDE },
+				{ column: 2, row: 1, ...WIDE },
+			],
+			rows: 2,
+		});
+	});
+
+	it('closes four items on 4 tracks in two rows', () => {
+		expect(
+			layoutBento(
+				[
+					image(LANDSCAPE),
+					image(SQUARE),
+					image(PORTRAIT),
+					image(SQUARE),
+				],
+				{ columns: 4 }
+			)
+		).toEqual({
+			tiles: [
+				{ column: 0, row: 0, ...LARGE },
+				{ column: 2, row: 0, ...SMALL },
+				{ column: 3, row: 0, ...TALL },
+				{ column: 2, row: 1, ...SMALL },
+			],
+			rows: 2,
+		});
+		expect(
+			layoutBento(
+				[image(SQUARE), image(SQUARE), image(SQUARE), image(LANDSCAPE)],
+				{ columns: 4 }
+			)
+		).toEqual({
+			tiles: [
+				{ column: 0, row: 0, ...LARGE },
+				{ column: 2, row: 0, ...SMALL },
+				{ column: 3, row: 0, ...SMALL },
+				{ column: 2, row: 1, ...WIDE },
+			],
+			rows: 2,
+		});
+	});
+
+	it('closes two and three items on 3 tracks in two rows', () => {
+		expect(
+			layoutBento([image(SQUARE), image(LANDSCAPE)], { columns: 3 })
+		).toEqual({
+			tiles: [
+				{ column: 0, row: 0, ...LARGE },
+				{ column: 2, row: 0, ...TALL },
+			],
+			rows: 2,
+		});
+		expect(
+			layoutBento([image(PORTRAIT), image(SQUARE), image(LANDSCAPE)], {
+				columns: 3,
+			})
+		).toEqual({
+			tiles: [
+				{ column: 0, row: 0, ...LARGE },
+				{ column: 2, row: 0, ...SMALL },
+				{ column: 2, row: 1, ...SMALL },
+			],
+			rows: 2,
+		});
+	});
+
+	it('keeps the large tile on 2 tracks, where it takes the whole first two rows', () => {
+		expect(
+			layoutBento([image(SQUARE), image(SQUARE)], { columns: 2 })
+		).toEqual({
+			tiles: [
+				{ column: 0, row: 0, ...LARGE },
+				{ column: 0, row: 2, ...WIDE },
+			],
+			rows: 3,
+		});
+		expect(
+			layoutBento([image(SQUARE), image(PORTRAIT), image(SQUARE)], {
+				columns: 2,
+			})
+		).toEqual({
+			tiles: [
+				{ column: 0, row: 0, ...LARGE },
+				{ column: 0, row: 2, ...TALL },
+				{ column: 1, row: 2, ...TALL },
+			],
+			rows: 4,
+		});
+	});
+
+	it('still makes a lone content block a one-row strip, since it is never large', () => {
+		expect(
+			layoutBento([{ kind: 'content_block' }], { columns: 4 })
+		).toEqual({
 			tiles: [{ column: 0, row: 0, colSpan: 4, rowSpan: 1 }],
 			rows: 1,
 		});
 	});
+});
 
+describe('layoutBento closing the grid', () => {
 	it('widens the last tile to the end of its row', () => {
 		expect(layoutBento(squares(2), { columns: 2 })).toEqual({
 			tiles: [
@@ -356,8 +506,11 @@ describe('layoutBento closing the grid', () => {
 		});
 	});
 
-	it('shortens tall tiles that would hang below the last row', () => {
-		// 3 tracks: index 4 is tall beside the last item; the last item is tall too.
+	it('shortens tall tiles onto the last row when growth alone cannot close', () => {
+		// 3 tracks: index 4 is tall beside the last item; the last item is tall
+		// too. Closing on its bottom row would leave a hole under index 4, which
+		// starts above the last two rows, so the last item's row becomes the
+		// last row: both tall tiles end on it and the last tile widens.
 		const items = [
 			image(SQUARE),
 			image(PORTRAIT),

@@ -127,14 +127,14 @@ describe('BentoLayout', () => {
 		);
 
 		// Worked by hand on 4 tracks: large hero, wide, tall, small, then the
-		// content block (wide) closes the grid; the tall tile beside it is
-		// shortened to end above the last row, the block widens to all tracks.
+		// content block (wide) under the hero. The tall tile keeps its two
+		// rows and the small tile extends down beside it to close the grid.
 		expect(tiles().map(placement)).toEqual([
 			['1 / span 2', '1 / span 2'],
 			['3 / span 2', '1 / span 1'],
-			['3 / span 1', '2 / span 1'],
-			['4 / span 1', '2 / span 1'],
-			['1 / span 4', '3 / span 1'],
+			['3 / span 1', '2 / span 2'],
+			['4 / span 1', '2 / span 2'],
+			['1 / span 2', '3 / span 1'],
 		]);
 		const grid = mount.querySelector('.modula-bento');
 		expect(grid.style.gridTemplateColumns).toBe(
@@ -245,11 +245,11 @@ describe('BentoLayout', () => {
 		const firstOfEachPage = grids.map((grid) =>
 			grid.querySelector('.modula-bento-tile')
 		);
-		// Two items on four tracks close as one row: the page's first item
-		// takes the hero's two columns, the second widens to the rest.
+		// Two items on four tracks close as two rows: each page's first item
+		// stays a large tile, the second grows into the other half.
 		expect(firstOfEachPage.map(placement)).toEqual([
-			['1 / span 2', '1 / span 1'],
-			['1 / span 2', '1 / span 1'],
+			['1 / span 2', '1 / span 2'],
+			['1 / span 2', '1 / span 2'],
 		]);
 	});
 

@@ -70,7 +70,7 @@ Special layout with "Show all photos" button; no Filters in editor.
 
 ### Bento
 
-Square cells; each tile's span is computed from the photo's shape and its place in the order (landscape wide, portrait tall, a large tile on the 1st, 7th, 13th… visible item, content blocks and shortcodes wide). The grid always closes as a full rectangle. Nothing is stored per item: no resize handles, reorder to change the layout. See [ADR 0058](../../../../docs/adr/0058-bento-gallery-type.md).
+Square cells; each tile's span is computed from the photo's shape and its place in the order (landscape wide, portrait tall, a large tile on the 1st, 7th, 13th… visible item, content blocks and shortcodes wide). The grid always closes as a full rectangle, growing the last tiles before shortening any, so a short gallery or filtered view keeps its large tile. Nothing is stored per item: no resize handles, reorder to change the layout. See [ADR 0058](../../../../docs/adr/0058-bento-gallery-type.md).
 
 - `layout.gridType`, `responsive.tabletColumns`, `mobileColumns` — grid tracks, minimum 2
 - `layout.gutter`, `tabletGutter`, `mobileGutter`, `style.borderRadius`
