@@ -5,7 +5,8 @@
  * On the adapter's default MCP route only, a valid Bearer token authenticates the request
  * as the Modula agent, so Agent_Access contains it like any agent credential, and limits it
  * to reads when its grant is read-only. On every other route a Bearer token authenticates
- * nothing. A 401 from the MCP route that Modula refused, or that answers a request without
+ * nothing, and a token in another format is another plugin's to decide, on any route.
+ * A 401 from the MCP route that Modula refused, or that answers a request without
  * credentials and without another challenge, carries the challenge that leads clients to the
  * protected-resource metadata.
  */
@@ -46,6 +47,10 @@ final class Bearer_Auth {
 		}
 		$token = self::bearer_token();
 		if ( null === $token || ! self::is_oauth_route( Adapter::requested_route() ) ) {
+			return $result;
+		}
+		// Before the switch: another plugin's token is not Modula's to refuse, on or off.
+		if ( ! Oauth_Grants::has_token_format( $token ) ) {
 			return $result;
 		}
 		// While connections are off: a 403 with the reason, not a 401, so the client keeps its tokens.

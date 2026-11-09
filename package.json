@@ -121,6 +121,7 @@
 		"test:mcp-tools-route-gate": "php tests/test-mcp-tools-route-gate.php",
 		"test:mcp-adapter-version": "php tests/test-mcp-adapter-version.php",
 		"test:mcp-bearer-challenge": "php tests/test-mcp-bearer-challenge.php",
+		"test:mcp-bearer-authenticate": "php tests/test-mcp-bearer-authenticate.php",
 		"test:wpchill-notification-routes": "php tests/test-wpchill-notification-routes.php",
 		"test:outcome-schemas": "php tests/test-outcome-schemas.php",
 		"test:admin-ui": "wp-scripts test-unit-js apps/admin-ui --watchAll=false",
