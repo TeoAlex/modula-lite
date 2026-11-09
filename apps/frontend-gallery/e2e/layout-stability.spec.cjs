@@ -671,11 +671,15 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 				page.locator('main .modula-bento-tile .react-resizable-handle')
 			).toHaveCount(0);
 
+			// The query carries a save-time cache token, so only the path
+			// identifies the image across saves.
 			const canvasOrder = () =>
 				page
 					.locator('main .modula-bento-tile img')
 					.evaluateAll((images) =>
-						images.map((image) => image.getAttribute('src'))
+						images.map(
+							(image) => image.getAttribute('src').split('?')[0]
+						)
 					);
 			const before = await canvasOrder();
 			const swapFirstTwoAndSave = async () => {
