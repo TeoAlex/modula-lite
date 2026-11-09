@@ -188,6 +188,18 @@ _Avoid_: Album member cell, Packery position, RGL layout row (implementation)
 A standalone gallery type for positioning and resizing the whole gallery catalog on a fine snapping grid, allowing overlap and control of stacking order. It has one composition surface and does not require Canvas areas.
 _Avoid_: Custom grid (which displaces and compacts neighboring items), Canvas (which composes areas), image crop
 
+**Bento**:
+A paid gallery type (`general.type = bento`, Beta editor, galleries only) that lays items out as a bento box: square cells, tiles of mixed spans, the grid always closed as a full rectangle. The spans are computed from each item and its place in the gallery order, never stored and never edited: the author changes the layout by reordering. Gated like BnB (code in Lite, unlocked by Compatible Pro); without Compatible Pro it renders as Masonry. See ADR 0058.
+_Avoid_: Custom grid (the author sizes each tile and the span is stored), Mosaic (a Creative engine that never crops), bento template, bento preset
+
+**Bento tile shape**:
+The span Bento gives one item: small (1×1), wide (2×1), tall (1×2) or large (2×2). Landscape images and videos are wide, portrait ones tall, near-square ones small; content blocks and shortcodes are wide; large follows the Bento rhythm. A tile that does not fit takes a smaller shape, and the last tiles may take any span that closes the grid.
+_Avoid_: Custom-grid item cell (stored origin and span), item `width`×`height` (Bento does not read them)
+
+**Bento rhythm**:
+The fixed interval at which Bento makes a tile large: the first visible item, then about every sixth. It counts visible items, so a filtered view or a page starts with a large tile. Not a setting.
+_Avoid_: featured image, hero setting
+
 **Creative tile engine**:
 How a Beta Creative gallery arranges its tiles: `general.creativeEngine`, shown as "Tile engine", either Classic tiles or Mosaic. Schema default Classic tiles (existing galleries unchanged); new Beta galleries are stamped Mosaic on create; the select works both ways (ADR 0056). Classic frontend unaffected.
 _Avoid_: layout type (the engine is inside the Creative type), gallery type, Jetpack mode
