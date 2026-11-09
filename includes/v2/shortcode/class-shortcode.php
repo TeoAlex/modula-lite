@@ -1254,7 +1254,10 @@ class Shortcode {
 	}
 
 	/**
-	 * Whether infinite scroll is allowed for this gallery type.
+	 * Whether infinite scroll is allowed for this gallery type. Every type that
+	 * grows with appended items allows it (Bento included); only fixed-height
+	 * packery layouts refuse it. Mirrors isInfiniteScrollSupportedForGalleryType()
+	 * in galleryLayoutEditorSupport.js.
 	 *
 	 * @param string               $type    Gallery type slug.
 	 * @param array<string, mixed> $grouped Grouped v2 settings.

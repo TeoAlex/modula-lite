@@ -13,8 +13,11 @@
  * @package
  */
 
-/** Fewer than two tracks would turn every shape into a stack. */
-const MIN_COLUMNS = 2;
+/**
+ * Fewer than two tracks would turn every shape into a stack. The editor's
+ * column settings use the same minimum (getLayoutPolicy).
+ */
+export const BENTO_MIN_COLUMNS = 2;
 
 /** A ratio is `width / height`; an unknown one counts as square. */
 const FALLBACK_RATIO = 1;
@@ -54,14 +57,14 @@ const RATIOLESS_KINDS = new Set(['content_block', 'shortcode']);
  * The one Bento track rule, shared by the engine and the settings projection.
  *
  * @param {unknown} columns
- * @return {number} Whole track count, at least `MIN_COLUMNS`.
+ * @return {number} Whole track count, at least `BENTO_MIN_COLUMNS`.
  */
 export function normalizeBentoTracks(columns) {
 	const whole = Math.floor(Number(columns));
 	if (!Number.isFinite(whole)) {
-		return MIN_COLUMNS;
+		return BENTO_MIN_COLUMNS;
 	}
-	return Math.max(MIN_COLUMNS, whole);
+	return Math.max(BENTO_MIN_COLUMNS, whole);
 }
 
 /**

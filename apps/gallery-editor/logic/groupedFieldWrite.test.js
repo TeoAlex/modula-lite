@@ -39,7 +39,7 @@ jest.mock('gallery-shared/preview', () => {
 			},
 		};
 	}
-	return { getLayoutPolicy };
+	return { GALLERY_TYPE_CHOICE_STAMPS: {}, getLayoutPolicy };
 });
 
 import {

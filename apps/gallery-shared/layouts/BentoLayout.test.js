@@ -253,6 +253,48 @@ describe('BentoLayout', () => {
 		]);
 	});
 
+	it('in the editor preview, offers no resize handles and leaves the Custom grid cells stored on items untouched', () => {
+		const customGridCells = { width: 3, height: 2, gridX: 1, gridY: 4 };
+		const items = [
+			{ ...LANDSCAPE, ...customGridCells },
+			{ ...PORTRAIT, ...customGridCells, gridX: 0, gridY: 0 },
+			{ ...CONTENT_BLOCK, width: 2, height: 1 },
+		];
+		const state = buildPreloadedState(
+			{
+				settings: {
+					general: { type: 'bento' },
+					layout: { gridType: '4' },
+				},
+				items,
+				metadata: {
+					galleryId: 'bento-test',
+					displayContext: 'settings-editor-preview',
+				},
+				previewViewport: 'desktop',
+			},
+			null
+		);
+		const storedCells = (rows) =>
+			rows.map(({ width, height, gridX, gridY }) => ({
+				width,
+				height,
+				gridX,
+				gridY,
+			}));
+		renderGallery(state);
+		const before = storedCells(store.getState().items.items);
+
+		act(() => {
+			store.dispatch(setItems([...store.getState().items.items]));
+		});
+
+		expect(tiles()).toHaveLength(3);
+		expect(mount.querySelector('.react-resizable-handle')).toBeNull();
+		expect(storedCells(store.getState().items.items)).toEqual(before);
+		expect(before).toEqual(storedCells(items));
+	});
+
 	it('frames photos with the focus point stored on the item', () => {
 		renderGallery(
 			bentoState([

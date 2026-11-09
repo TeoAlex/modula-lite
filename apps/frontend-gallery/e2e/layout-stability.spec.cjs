@@ -2,6 +2,11 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { observeLayout, readLayout } = require('./layout-observer.cjs');
+const {
+	moveReorderTile,
+	openGalleryReorder,
+	reorderTitles,
+} = require('./gallery-reorder.cjs');
 const { chooseMenuSelectOption, menuSelect } = require('./menu-select.cjs');
 const {
 	openPanelAccordion,
@@ -79,8 +84,50 @@ const BENTO = {
 	item: '.modula-bento-tile',
 };
 
+/**
+ * Choosing Bento stamps columns, gutters and corners (GALLERY_TYPE_CHOICE_STAMPS)
+ * and switching back writes nothing, so the shared fixture's values are put
+ * back through the settings route.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<Object>} The fixture's stamped settings, as a grouped patch.
+ */
+async function readStampedSettings(page) {
+	const { layout, responsive, style } = await page.evaluate(
+		async (id) =>
+			window.wp.apiFetch({ path: `/modula/v2/gallery/${id}/settings` }),
+		gallery.id
+	);
+	return {
+		layout: {
+			gridType: layout.gridType,
+			gutter: layout.gutter,
+			tabletGutter: layout.tabletGutter,
+			mobileGutter: layout.mobileGutter,
+		},
+		responsive: {
+			tabletColumns: responsive.tabletColumns,
+			mobileColumns: responsive.mobileColumns,
+		},
+		style: { borderRadius: style.borderRadius },
+	};
+}
+
+async function restoreSettings(page, settingsPatch) {
+	await page.evaluate(
+		async ({ id, patch }) =>
+			window.wp.apiFetch({
+				path: `/modula/v2/gallery/${id}/settings`,
+				method: 'PATCH',
+				data: patch,
+			}),
+		{ id: gallery.id, patch: settingsPatch }
+	);
+}
+
 async function withLayout(page, evidence, layout, check) {
 	await page.goto(gallery.editor);
+	const stamped = await readStampedSettings(page);
 	await chooseLayout(page, layout.label, layout.type);
 	try {
 		await expect(page.locator(`main ${layout.root}`)).toBeVisible();
@@ -98,6 +145,7 @@ async function withLayout(page, evidence, layout, check) {
 	} finally {
 		await page.goto(gallery.editor);
 		await chooseLayout(page, 'Masonry', 'grid');
+		await restoreSettings(page, stamped);
 	}
 }
 
@@ -602,6 +650,56 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			});
 		});
 	}
+
+	test('choosing Bento stamps its columns, gutters and corners, and the canvas follows a saved reorder', async ({
+		page,
+		evidence,
+	}) => {
+		await withLayout(page, evidence, BENTO, async () => {
+			const saved = await readStampedSettings(page);
+			expect(saved).toEqual({
+				layout: {
+					gridType: '4',
+					gutter: 12,
+					tabletGutter: 12,
+					mobileGutter: 12,
+				},
+				responsive: { tabletColumns: 3, mobileColumns: 2 },
+				style: { borderRadius: 16 },
+			});
+			await expect(
+				page.locator('main .modula-bento-tile .react-resizable-handle')
+			).toHaveCount(0);
+
+			const canvasOrder = () =>
+				page
+					.locator('main .modula-bento-tile img')
+					.evaluateAll((images) =>
+						images.map((image) => image.getAttribute('src'))
+					);
+			const before = await canvasOrder();
+			const swapFirstTwoAndSave = async () => {
+				const dialog = await openGalleryReorder(page);
+				const titles = await reorderTitles(dialog);
+				await moveReorderTile(dialog, titles[0], 'forward');
+				await dialog
+					.getByRole('button', { name: 'Save order' })
+					.click();
+				await expect(dialog).toBeHidden();
+			};
+			await swapFirstTwoAndSave();
+			try {
+				await expect
+					.poll(canvasOrder)
+					.toEqual([before[1], before[0], ...before.slice(2)]);
+				await evidence.capture(page, 'bento-reordered-canvas');
+			} finally {
+				// Swapping the first two again restores the fixture's order.
+				await swapFirstTwoAndSave();
+			}
+			await expect.poll(canvasOrder).toEqual(before);
+		});
+	});
 } else {
 	test('the layout fixture keeps a useful Lite gallery', async ({ page }) => {
 		await page.goto(catalog.pages.layoutStability);

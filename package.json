@@ -99,6 +99,7 @@
 		"test:content-block-create-defaults": "wp-scripts test-unit-js apps/gallery-shared/utils/contentBlockCreateDefaults.test.js --watchAll=false",
 		"test:chrome-types": "php tests/test-modern-gallery-chrome-types.php && wp-scripts test-unit-js apps/gallery-editor/logic/paginationFilterTypeVisibility.test.js --watchAll=false",
 		"test:gallery-type-pro-fallback": "php tests/test-gallery-type-pro-fallback.php && wp-scripts test-unit-js apps/gallery-shared/utils/deriveGalleryConfig.test.js apps/gallery-shared/layouts/layoutRegistry.test.js --watchAll=false",
+		"test:gallery-type-editor-support": "php tests/test-gallery-type-editor-support.php && wp-scripts test-unit-js apps/gallery-shared/utils/galleryLayoutEditorSupport.bento.test.js apps/gallery-editor/logic/applyGalleryTypeSideEffects.bento.test.js apps/gallery-editor/logic/bentoSettingsVisibility.test.js apps/gallery-editor/logic/layoutColumnFields.test.js --watchAll=false",
 		"test:image-sizes": "php tests/test-gallery-image-sizes.php",
 		"test:resize-image-crop-path": "php tests/test-resize-image-crop-path.php",
 		"test:grid-css-columns": "php tests/test-grid-css-columns.php",
