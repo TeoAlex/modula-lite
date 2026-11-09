@@ -67,7 +67,31 @@ function wp_unslash( $value ) {
 function __( $text ) {
 	return $text;
 }
+
+// No stored settings: the strict patch check below validates against an empty document.
+function get_post_meta( $post_id, $key = '', $single = false ) {
+	return $single ? '' : array();
+}
+
+function wp_json_encode( $data, $flags = 0 ) {
+	return json_encode( $data, $flags );
+}
 // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound
+
+if ( ! class_exists( 'WP_Error', false ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals, Generic.Files.OneObjectStructurePerFile, Generic.Classes.OpeningBraceSameLine, Squiz.Commenting.ClassComment.Missing -- WordPress core class stub.
+	class WP_Error {
+		/** @var string */
+		public $code;
+
+		/**
+		 * @param string $code Error code.
+		 */
+		public function __construct( $code = '' ) {
+			$this->code = (string) $code;
+		}
+	}
+}
 
 function modula_is_compatible_pro() {
 	return false;
@@ -83,9 +107,12 @@ require dirname( __DIR__ ) . '/includes/v2/settings/class-field-registry.php';
 require dirname( __DIR__ ) . '/includes/v2/settings/class-watermark-scale.php';
 require dirname( __DIR__ ) . '/includes/v2/settings/class-adapter.php';
 require dirname( __DIR__ ) . '/includes/v2/settings/class-sanitizer.php';
+// Writer::validate_strict_patch() reaches Meta_Sync for the stored settings key.
+require dirname( __DIR__ ) . '/includes/v2/autoload.php';
 
 use Modula\V2\Settings\Registry;
 use Modula\V2\Settings\Sanitizer;
+use Modula\V2\Settings\Writer;
 
 /**
  * Saves one value and returns what the sanitizer stores for it.
@@ -182,6 +209,30 @@ modula_number_assert_same(
 modula_number_assert_same( 'integer', Registry::get_key_definition( 'showcase', 'gap' )['type'], 'showcase.gap is an integer' );
 modula_number_assert_same( 36, modula_number_saved( 'showcase', 'gap', '36.7' ), 'an integer setting still truncates 36.7 to 36' );
 modula_number_assert_same( 160, modula_number_saved( 'showcase', 'gap', 500 ), 'an integer setting still clamps to its maximum' );
+
+// --- A strict (abilities) patch accepts a `number` as JSON delivers it. ---
+// JSON has one number kind: a client's 2 arrives as an integer and a stored 1.0
+// reads back as 1, while the sanitizer returns the float.
+
+$modula_strict_cases = array(
+	'a whole number' => array( 2, true ),
+	'a whole float'  => array( 2.0, true ),
+	'a decimal'      => array( 2.5, true ),
+	'a string'       => array( '2', false ),
+	'a clamped value' => array( 99, false ),
+);
+foreach ( $modula_strict_cases as $modula_label => $modula_case ) {
+	modula_number_assert_same(
+		$modula_case[1],
+		true === Writer::validate_strict_patch( 0, array( 'watermark' => array( 'watermarkMarginShare' => $modula_case[0] ) ) ),
+		"a strict patch of watermark.watermarkMarginShare with {$modula_label} is " . ( $modula_case[1] ? 'canonical' : 'refused' )
+	);
+}
+modula_number_assert_same(
+	false,
+	true === Writer::validate_strict_patch( 0, array( 'showcase' => array( 'gap' => 36.0 ) ) ),
+	'a strict patch still refuses a float for an integer setting'
+);
 
 if ( $modula_number_failures > 0 ) {
 	echo "\n{$modula_number_failures} failure(s)\n";
