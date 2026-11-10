@@ -2,6 +2,11 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { observeLayout, readLayout } = require('./layout-observer.cjs');
+const {
+	moveReorderTile,
+	openGalleryReorder,
+	reorderTitles,
+} = require('./gallery-reorder.cjs');
 const { chooseMenuSelectOption, menuSelect } = require('./menu-select.cjs');
 const {
 	openPanelAccordion,
@@ -65,28 +70,82 @@ async function chooseLayout(page, next, type) {
 	);
 }
 
-async function withParallax(page, evidence, check) {
+const PARALLAX = {
+	label: 'Parallax',
+	type: 'parallax-masonry',
+	root: '.modula-parallax-masonry',
+	item: '.modula-parallax-masonry-item',
+};
+
+const BENTO = {
+	label: 'Bento',
+	type: 'bento',
+	root: '.modula-bento',
+	item: '.modula-bento-tile',
+};
+
+/**
+ * Choosing Bento stamps columns, gutters and corners (GALLERY_TYPE_CHOICE_STAMPS)
+ * and switching back writes nothing, so the shared fixture's values are put
+ * back through the settings route.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<Object>} The fixture's stamped settings, as a grouped patch.
+ */
+async function readStampedSettings(page) {
+	const { layout, responsive, style } = await page.evaluate(
+		async (id) =>
+			window.wp.apiFetch({ path: `/modula/v2/gallery/${id}/settings` }),
+		gallery.id
+	);
+	return {
+		layout: {
+			gridType: layout.gridType,
+			gutter: layout.gutter,
+			tabletGutter: layout.tabletGutter,
+			mobileGutter: layout.mobileGutter,
+		},
+		responsive: {
+			tabletColumns: responsive.tabletColumns,
+			mobileColumns: responsive.mobileColumns,
+		},
+		style: { borderRadius: style.borderRadius },
+	};
+}
+
+async function restoreSettings(page, settingsPatch) {
+	await page.evaluate(
+		async ({ id, patch }) =>
+			window.wp.apiFetch({
+				path: `/modula/v2/gallery/${id}/settings`,
+				method: 'PATCH',
+				data: patch,
+			}),
+		{ id: gallery.id, patch: settingsPatch }
+	);
+}
+
+async function withLayout(page, evidence, layout, check) {
 	await page.goto(gallery.editor);
-	await chooseLayout(page, 'Parallax', 'parallax-masonry');
+	const stamped = await readStampedSettings(page);
+	await chooseLayout(page, layout.label, layout.type);
 	try {
-		await expect(
-			page.locator('main .modula-parallax-masonry')
-		).toBeVisible();
-		await expect(
-			page.locator('main .modula-parallax-masonry-item')
-		).toHaveCount(6);
+		await expect(page.locator(`main ${layout.root}`)).toBeVisible();
+		await expect(page.locator(`main ${layout.item}`)).toHaveCount(6);
 		await page.reload();
 		await expect(menuSelect(page, 'Type')).toHaveAccessibleName(
-			'Type: Parallax'
+			`Type: ${layout.label}`
 		);
-		await expect(
-			page.locator('main .modula-parallax-masonry')
-		).toBeVisible();
-		await evidence.capture(page, 'saved-parallax-preview');
+		await expect(page.locator(`main ${layout.root}`)).toBeVisible();
+		await evidence.capture(
+			page,
+			`saved-${layout.label.toLowerCase()}-preview`
+		);
 		await check();
 	} finally {
 		await page.goto(gallery.editor);
 		await chooseLayout(page, 'Masonry', 'grid');
+		await restoreSettings(page, stamped);
 	}
 }
 
@@ -174,6 +233,61 @@ async function assertStable(page, evidence, testInfo, name) {
 	return data;
 }
 
+/**
+ * @param {import('@playwright/test').Locator} grid The `.modula-bento` grid.
+ * @return {Promise<Object>} Grid box, gap, tracks, rows and each tile's box and spans.
+ */
+function readBentoGeometry(grid) {
+	return grid.evaluate((el) => {
+		const box = el.getBoundingClientRect();
+		const tiles = [...el.querySelectorAll('.modula-bento-tile')].map(
+			(tile) => {
+				const rect = tile.getBoundingClientRect();
+				const style = window.getComputedStyle(tile);
+				return {
+					width: rect.width,
+					height: rect.height,
+					colSpan: Number(
+						style.getPropertyValue('--modula-bento-col-span')
+					),
+					rowSpan: Number(
+						style.getPropertyValue('--modula-bento-row-span')
+					),
+				};
+			}
+		);
+		return {
+			width: box.width,
+			height: box.height,
+			gap: parseFloat(window.getComputedStyle(el).columnGap) || 0,
+			tracks: Number(el.dataset.bentoTracks),
+			rows: Number(el.dataset.bentoRows),
+			tiles,
+		};
+	});
+}
+
+/**
+ * Square cells and a closed grid: every tile is exactly its spans of cells
+ * (plus the gaps inside it), and the tiles cover tracks × rows cells.
+ *
+ * @param {Object} geometry From readBentoGeometry.
+ */
+function assertClosedSquareGrid(geometry) {
+	const { width, height, gap, tracks, rows, tiles } = geometry;
+	expect(tracks).toBeGreaterThanOrEqual(2);
+	const cell = (width - (tracks - 1) * gap) / tracks;
+	const length = (spans) => spans * cell + (spans - 1) * gap;
+	expect(height).toBeCloseTo(length(rows), 0);
+	expect(
+		tiles.reduce((cells, tile) => cells + tile.colSpan * tile.rowSpan, 0)
+	).toBe(tracks * rows);
+	for (const tile of tiles) {
+		expect(tile.width).toBeCloseTo(length(tile.colSpan), 0);
+		expect(tile.height).toBeCloseTo(length(tile.rowSpan), 0);
+	}
+}
+
 async function lightboxJourney(page) {
 	const first = page.locator(`${rootSelector} .modula-item-link`).first();
 	// Parallax intentionally moves tiles continuously; keyboard activation is stable.
@@ -234,7 +348,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			page,
 			evidence,
 		}, testInfo) => {
-			await withParallax(page, evidence, async () => {
+			await withLayout(page, evidence, PARALLAX, async () => {
 				const visitor = await visitorFor(evidence, profile);
 				try {
 					for (const condition of [
@@ -327,7 +441,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		page,
 		evidence,
 	}, testInfo) => {
-		await withParallax(page, evidence, async () => {
+		await withLayout(page, evidence, PARALLAX, async () => {
 			const visitor = await visitorFor(evidence, profiles[1]);
 			try {
 				const hidden = await visitor.newPage();
@@ -411,7 +525,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		page,
 		evidence,
 	}, testInfo) => {
-		await withParallax(page, evidence, async () => {
+		await withLayout(page, evidence, PARALLAX, async () => {
 			try {
 				await setShuffle(page, true);
 				await setLazy(page, false);
@@ -486,6 +600,108 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 				await setLazy(page, true);
 				await setShuffle(page, false);
 			}
+		});
+	});
+
+	for (const profile of profiles.slice(0, 2)) {
+		test(`saved Bento paints a closed grid of square cells without layout shift: ${profile.name}`, async ({
+			page,
+			evidence,
+		}, testInfo) => {
+			await withLayout(page, evidence, BENTO, async () => {
+				const visitor = await visitorFor(evidence, profile);
+				try {
+					const publicPage = await visitor.newPage();
+					await observeLayout(publicPage, gallery.id);
+					await publicPage.goto(catalog.pages.layoutStability);
+					const grid = publicPage.locator(
+						`${rootSelector} .modula-bento`
+					);
+					await expect(grid).toBeVisible();
+					await expect
+						.poll(() =>
+							publicPage.evaluate(() =>
+								window.layoutEvidence.frames.some(
+									(frame) => frame.visibleImages.length > 0
+								)
+							)
+						)
+						.toBe(true);
+					await publicPage.waitForTimeout(800);
+					await evidence.capture(publicPage, `bento-${profile.name}`);
+					const data = await readLayout(publicPage);
+					await testInfo.attach(`bento-layout-${profile.name}`, {
+						body: JSON.stringify(data),
+						contentType: 'application/json',
+					});
+					expect(
+						data.shifts.filter(
+							(shift) =>
+								!shift.recentInput &&
+								shift.sources.some((source) => source.gallery)
+						),
+						'no unintended layout shift in the gallery'
+					).toEqual([]);
+					assertClosedSquareGrid(await readBentoGeometry(grid));
+					await lightboxJourney(publicPage);
+				} finally {
+					await evidence.closeVisitor(visitor);
+				}
+			});
+		});
+	}
+
+	test('choosing Bento stamps its columns, gutters and corners, and the canvas follows a saved reorder', async ({
+		page,
+		evidence,
+	}) => {
+		await withLayout(page, evidence, BENTO, async () => {
+			const saved = await readStampedSettings(page);
+			expect(saved).toEqual({
+				layout: {
+					gridType: '4',
+					gutter: 12,
+					tabletGutter: 12,
+					mobileGutter: 12,
+				},
+				responsive: { tabletColumns: 3, mobileColumns: 2 },
+				style: { borderRadius: 16 },
+			});
+			await expect(
+				page.locator('main .modula-bento-tile .react-resizable-handle')
+			).toHaveCount(0);
+
+			// The query carries a save-time cache token, so only the path
+			// identifies the image across saves.
+			const canvasOrder = () =>
+				page
+					.locator('main .modula-bento-tile img')
+					.evaluateAll((images) =>
+						images.map(
+							(image) => image.getAttribute('src').split('?')[0]
+						)
+					);
+			const before = await canvasOrder();
+			const swapFirstTwoAndSave = async () => {
+				const dialog = await openGalleryReorder(page);
+				const titles = await reorderTitles(dialog);
+				await moveReorderTile(dialog, titles[0], 'forward');
+				await dialog
+					.getByRole('button', { name: 'Save order' })
+					.click();
+				await expect(dialog).toBeHidden();
+			};
+			await swapFirstTwoAndSave();
+			try {
+				await expect
+					.poll(canvasOrder)
+					.toEqual([before[1], before[0], ...before.slice(2)]);
+				await evidence.capture(page, 'bento-reordered-canvas');
+			} finally {
+				// Swapping the first two again restores the fixture's order.
+				await swapFirstTwoAndSave();
+			}
+			await expect.poll(canvasOrder).toEqual(before);
 		});
 	});
 } else {

@@ -17,6 +17,7 @@ The **`general.type`** setting determines the main layout and which editor secti
 | `bnb`              | BnB              | Airbnb-style layout (show all photos)         | **Pro**                  |
 | `parallax-masonry` | Parallax masonry | Columns with parallax effect                  | **Pro**                  |
 | `story`            | Story            | Fullscreen story format (Instagram-like)      | **Pro**                  |
+| `bento`            | Bento            | Bento box of computed mixed-size square tiles | **Pro** (Beta editor)    |
 
 ## Type-specific settings
 
@@ -66,6 +67,17 @@ Dedicated **Video** tab + `video.*` settings.
 ### BnB
 
 Special layout with "Show all photos" button; no Filters in editor.
+
+### Bento
+
+Square cells; each tile's span is computed from the photo's shape and its place in the order (landscape wide, portrait tall, a large tile on the 1st, 7th, 13th… visible item, content blocks and shortcodes wide). The grid always closes as a full rectangle, growing the last tiles before shortening any, so a short gallery or filtered view keeps its large tile. Nothing is stored per item: no resize handles, reorder to change the layout. See [ADR 0058](../../../../docs/adr/0058-bento-gallery-type.md).
+
+- `layout.gridType`, `responsive.tabletColumns`, `mobileColumns` — grid tracks, minimum 2
+- `layout.gutter`, `tabletGutter`, `mobileGutter`, `style.borderRadius`
+- `layout.gridImageSize`, `gridImageDimensions`, `gridImageCrop`
+- Choosing the type stamps 4 / 3 / 2 columns, 12px gutters and a 16px radius
+- Hidden: `general.shuffle` (Randomize images), below-image captions, `layout.gridRowHeight`
+- Without Compatible Pro it renders as Masonry
 
 ## Editor category visibility
 

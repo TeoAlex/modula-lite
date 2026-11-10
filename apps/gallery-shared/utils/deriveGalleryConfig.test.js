@@ -18,7 +18,11 @@ describe('deriveGalleryConfig', () => {
 		(available) => {
 			const data = {
 				settings: { general: { type: 'freeform' } },
-				metadata: { freeformAvailable: available },
+				metadata: {
+					fallbackToDefaultTypes: available
+						? []
+						: ['freeform', 'bento'],
+				},
 			};
 			const config = deriveGalleryConfig(
 				data.settings,
@@ -31,6 +35,30 @@ describe('deriveGalleryConfig', () => {
 			expect(config.columns).toBe(available ? 12 : 3);
 		}
 	);
+
+	it.each([
+		[[], 'bento'],
+		[['freeform', 'bento'], 'grid'],
+	])(
+		'renders Bento as Masonry only when the site lists it as falling back (%p)',
+		(fallbackToDefaultTypes, expected) => {
+			const data = {
+				settings: { general: { type: 'bento' } },
+				metadata: { fallbackToDefaultTypes },
+			};
+			const config = deriveGalleryConfig(
+				data.settings,
+				galleryConfigExtrasFromPreloadData(data, 42)
+			);
+			expect(resolveGalleryLayoutType(config)).toBe(expected);
+			expect(data.settings.general.type).toBe('bento');
+		}
+	);
+
+	it('keeps a Pro type when the bootstrap names no fallback (Pro album shells)', () => {
+		expect(resolveGalleryLayoutType({ type: 'bento' })).toBe('bento');
+		expect(resolveGalleryLayoutType({ type: 'freeform' })).toBe('freeform');
+	});
 	it('uses masonry 3 columns when gridType is omitted, not justified automatic', () => {
 		const config = deriveGalleryConfig({
 			general: { type: 'grid' },

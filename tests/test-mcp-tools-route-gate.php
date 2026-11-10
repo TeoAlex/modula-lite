@@ -225,6 +225,10 @@ eval(
 			return "Modula instructions: " . implode( ",", $tools );
 		}
 	}
+	namespace WP\MCP\Core;
+	final class McpAdapter {
+		public const VERSION = "0.7.1";
+	}
 	namespace WP\MCP\Domain\Tools;
 	final class McpTool {
 		public static $renames = array();

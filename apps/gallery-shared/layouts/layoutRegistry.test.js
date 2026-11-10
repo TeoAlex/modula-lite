@@ -78,6 +78,12 @@ jest.mock('./BnbLayout', () => {
 	};
 	return { __esModule: true, default: C };
 });
+jest.mock('./BentoLayout', () => {
+	const C = function BentoLayout() {
+		return null;
+	};
+	return { __esModule: true, default: C };
+});
 jest.mock('./ParallaxMasonryLayout', () => {
 	const C = function ParallaxMasonryLayout() {
 		return null;
@@ -105,6 +111,7 @@ jest.mock('./template/TemplateLayout', () => {
 
 import BaseLayout from './BaseLayout';
 import TemplateLayout from './template/TemplateLayout';
+import BentoLayout from './BentoLayout';
 import {
 	GALLERY_LAYOUT_TYPES,
 	getLayoutLoader,
@@ -118,11 +125,18 @@ describe('layout registry', () => {
 		expect(listLazyLayoutTypes()).toEqual(expected);
 		expect(listEagerLayoutTypes()).toEqual(expected);
 		expect(expected).toContain('template');
+		expect(expected).toContain('bento');
 	});
 
 	it('eager template is TemplateLayout, not BaseLayout', () => {
 		expect(getEagerLayout('template')).toBe(TemplateLayout);
 		expect(getEagerLayout('template')).not.toBe(BaseLayout);
+	});
+
+	it('bento resolves to BentoLayout, eager and lazy', async () => {
+		expect(getEagerLayout('bento')).toBe(BentoLayout);
+		const mod = await getLayoutLoader('bento')();
+		expect(mod.default).toBe(BentoLayout);
 	});
 
 	it('unknown type falls back to BaseLayout for eager and lazy', async () => {
