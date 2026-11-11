@@ -4,7 +4,8 @@
  * Fancybox v6's Zoomable wraps an image slide in a Panzoom wrapper sized to the
  * fitted image; zooming transforms the viewport inside it, so the wrapper keeps
  * the unzoomed width. The caption takes that width (200px at least) and the
- * stylesheet centres it under the image and caps it at the viewport gutters.
+ * stylesheet centres it under the image, without the viewport gutters, and
+ * caps it at the slide's width.
  * Slides without a Panzoom wrapper (video, iframe, HTML) keep the
  * viewport-based caption.
  *

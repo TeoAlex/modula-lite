@@ -129,8 +129,11 @@ $desktop-preview-wrap: ".modula-takeover__preview-wrap:not(.modula-takeover__pre
 		overflow-wrap: anywhere;
 	}
 
-	// Same as the visitor lightbox: an image's caption is centred under it.
+	// Same as the visitor lightbox: an image's caption is exactly as wide as the
+	// image and centred under it, without the gutters.
 	.f-caption.modula-lightbox-caption-fits-image {
+		max-width: 100%;
+		margin-inline: 0;
 		align-self: center;
 	}
 

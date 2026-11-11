@@ -27,8 +27,8 @@
 	--modula-lightbox-caption-gutter: clamp(16px, 4vw, 40px);
 
 	/*
-	 * The viewport gutters cap every caption. A slide without an image (video,
-	 * iframe, HTML) keeps a viewport-wide caption that Position moves.
+	 * A slide without an image (video, iframe, HTML) keeps a viewport-wide
+	 * caption, inset and capped by the gutters, that Position moves.
 	 */
 	.f-caption,
 	.fancybox__caption {
@@ -44,9 +44,13 @@
 	/*
 	 * An image slide's caption takes the image's width inline
 	 * (`modulaLightboxCaptionWidth.js`) and sits centred under it; Position
-	 * only aligns the text inside it.
+	 * only aligns the text inside it. The image already sits inside the slide
+	 * padding, so the gutters do not apply: they would make the box narrower
+	 * than the image. The 100% cap keeps the 200px minimum inside the slide.
 	 */
 	.f-caption.modula-lightbox-caption-fits-image {
+		max-width: 100%;
+		margin-inline: 0;
 		align-self: center;
 	}
 

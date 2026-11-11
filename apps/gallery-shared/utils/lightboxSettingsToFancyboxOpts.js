@@ -321,7 +321,10 @@ export function resolveLightboxCaptionPositionAlignment(captionPosition) {
 	return { alignSelf: 'flex-start', textAlign: 'left' };
 }
 
-/** Horizontal inset from the viewport; caps every lightbox caption's width. */
+/**
+ * Horizontal inset from the viewport for a caption not sized to its image
+ * (video, iframe, HTML slides); an image's caption matches the image instead.
+ */
 export const MODULA_LIGHTBOX_CAPTION_GUTTER = 'clamp(16px, 4vw, 40px)';
 
 /**
