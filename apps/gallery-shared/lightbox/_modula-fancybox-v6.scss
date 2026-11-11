@@ -27,8 +27,8 @@
 	--modula-lightbox-caption-gutter: clamp(16px, 4vw, 40px);
 
 	/*
-	 * Caption width uses viewport gutters (not image bounds) so left/right/center
-	 * stay readable without spanning edge-to-edge.
+	 * The viewport gutters cap every caption. A slide without an image (video,
+	 * iframe, HTML) keeps a viewport-wide caption that Position moves.
 	 */
 	.f-caption,
 	.fancybox__caption {
@@ -39,6 +39,15 @@
 		align-self: var(--modula-lightbox-caption-align, flex-start);
 		text-align: var(--modula-lightbox-caption-text-align, left);
 		overflow-wrap: anywhere;
+	}
+
+	/*
+	 * An image slide's caption takes the image's width inline
+	 * (`modulaLightboxCaptionWidth.js`) and sits centred under it; Position
+	 * only aligns the text inside it.
+	 */
+	.f-caption.modula-lightbox-caption-fits-image {
+		align-self: center;
 	}
 
 	/*

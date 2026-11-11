@@ -51,6 +51,7 @@ import {
 	applyModulaLightboxSlideAlt,
 	withModulaLightboxSlideAlt,
 } from './modulaLightboxSlideAlt';
+import { fitModulaLightboxCaptionToImage } from './modulaLightboxCaptionWidth';
 import { releaseModulaGalleryItemPointerFocusFromContext } from './releaseModulaGalleryItemPointerFocus';
 import { resolveModulaLightboxFancyboxOpts } from '../utils/lightboxSettingsToFancyboxOpts';
 import { readModulaVideoSlideLoop } from '../video/videoGalleryModel';
@@ -502,11 +503,33 @@ function buildEventHandlers(v6Opts, context, userOn = {}, modulaSlides = []) {
 				userOn.destroy(fancybox);
 			}
 		},
-		// Zoomable gave the image the caption as alt (`modulaLightboxSlideAlt`).
+		/*
+		 * Zoomable gave the image the caption as alt (`modulaLightboxSlideAlt`).
+		 * An image that is already decoded when its slide attaches (cached,
+		 * preloaded, shown again) fires no Panzoom event, so size its caption here.
+		 */
 		'Carousel.attachSlideEl': (fancybox, carousel, slide) => {
 			applyModulaLightboxSlideAlt(slide);
+			fitModulaLightboxCaptionToImage(slide);
 			if (typeof userOn['Carousel.attachSlideEl'] === 'function') {
 				userOn['Carousel.attachSlideEl'](fancybox, carousel, slide);
+			}
+		},
+		/*
+		 * Panzoom is ready once the image is decoded; it refreshes when its
+		 * ResizeObserver sees the wrapper resize (window, rotation, fullscreen).
+		 * Fancybox's `lazyLoad:loaded` skips images inside the Panzoom wrapper.
+		 */
+		'Carousel.panzoom:ready': (fancybox, carousel, slide) => {
+			fitModulaLightboxCaptionToImage(slide);
+			if (typeof userOn['Carousel.panzoom:ready'] === 'function') {
+				userOn['Carousel.panzoom:ready'](fancybox, carousel, slide);
+			}
+		},
+		'Carousel.panzoom:refresh': (fancybox, carousel, slide) => {
+			fitModulaLightboxCaptionToImage(slide);
+			if (typeof userOn['Carousel.panzoom:refresh'] === 'function') {
+				userOn['Carousel.panzoom:refresh'](fancybox, carousel, slide);
 			}
 		},
 		/*

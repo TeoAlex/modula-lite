@@ -129,6 +129,11 @@ $desktop-preview-wrap: ".modula-takeover__preview-wrap:not(.modula-takeover__pre
 		overflow-wrap: anywhere;
 	}
 
+	// Same as the visitor lightbox: an image's caption is centred under it.
+	.f-caption.modula-lightbox-caption-fits-image {
+		align-self: center;
+	}
+
 	.modula-gallery-takeover__lightbox-preview-container.fancybox__container,
 	.fancybox__container,
 	.fancybox__dialog {
