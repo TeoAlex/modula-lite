@@ -241,6 +241,8 @@ To install it by hand, go to Plugins > Add New > Upload Plugin and choose the pl
 = 3.0.20 - 11.11.2026 =
 Changed: In the lightbox of galleries made in the new editor, the title and caption are as wide as the image and sit right under it, instead of stretching across the screen.
 Fixed: In the new gallery editor, Select multiple scrolls, so every image in a large gallery can be reached and selected.
+Fixed: Saving a gallery made in the new editor copies an image caption that was kept only in the gallery into the image's empty Caption in the Media Library, so other galleries that use the image show it too. A Caption that already has text is never changed.
+Fixed: On the Galleries page, the actions menu at the end of a row shows all of its actions when the list is short.
 
 = 3.0.19 - 09.11.2026 =
 Added: Support for the Bento gallery type in Modula PRO.
