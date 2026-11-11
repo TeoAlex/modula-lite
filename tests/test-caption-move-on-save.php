@@ -102,6 +102,7 @@ namespace {
 	$GLOBALS['modula_save_caption_posts']    = array();
 	$GLOBALS['modula_save_caption_rows']     = array();
 	$GLOBALS['modula_save_caption_readonly'] = array();
+	$GLOBALS['modula_save_caption_failing']  = array();
 	$GLOBALS['modula_save_caption_writes']   = 0;
 	$GLOBALS['modula_save_caption_beta']     = array( 116 );
 
@@ -192,13 +193,17 @@ namespace {
 		/** @var int */
 		public $post_queries = 0;
 
+		/** @var string[] SQL of each post prefetch. */
+		public $post_query_sql = array();
+
 		public function prepare( $query, $args ) {
 			return array( $query, $args );
 		}
 
 		public function get_results( $prepared, $output ) {
-			list( , $ids ) = $prepared;
+			list( $sql, $ids ) = $prepared;
 			++$this->post_queries;
+			$this->post_query_sql[] = $sql;
 			$out = array();
 			foreach ( $ids as $id ) {
 				if ( isset( $GLOBALS['modula_save_caption_posts'][ $id ] ) ) {
@@ -277,6 +282,9 @@ namespace {
 
 	function wp_update_post( $data, $wp_error = false ) {
 		$id = (int) $data['ID'];
+		if ( in_array( $id, $GLOBALS['modula_save_caption_failing'], true ) ) {
+			return new WP_Error( 'db_update_error' );
+		}
 		++$GLOBALS['modula_save_caption_writes'];
 		foreach ( $data as $key => $value ) {
 			$GLOBALS['modula_save_caption_posts'][ $id ][ $key ] = $value;
@@ -370,8 +378,29 @@ namespace {
 			118 => $rows,
 		);
 		$GLOBALS['modula_save_caption_readonly'] = array( 304 );
+		$GLOBALS['modula_save_caption_failing']  = array();
 		$GLOBALS['modula_save_caption_writes']   = 0;
 		$GLOBALS['wpdb']->post_queries           = 0;
+		$GLOBALS['wpdb']->post_query_sql         = array();
+	}
+
+	/**
+	 * Patch one row of the seeded Beta gallery.
+	 *
+	 * @param int   $index  Row index.
+	 * @param array $fields Patched fields.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	function modula_save_caption_patch( $index, array $fields ) {
+		return \Modula\V2\Rest\Gallery_Upload_Controller::patch_image_by_index(
+			new Modula_Save_Caption_Request(
+				116,
+				array(
+					'index'  => $index,
+					'fields' => $fields,
+				)
+			)
+		);
 	}
 
 	/**
@@ -452,6 +481,7 @@ namespace {
 	modula_save_caption_assert_moved( 'settings save' );
 	modula_save_caption_assert_same( 1, $GLOBALS['wpdb']->post_queries, 'settings save: attachments load in one prefetch' );
 	modula_save_caption_assert_same( 1, $GLOBALS['modula_save_caption_writes'], 'settings save: only the missing caption is written' );
+	modula_save_caption_assert_same( false, strpos( (string) end( $GLOBALS['wpdb']->post_query_sql ), 'post_content' ), 'settings save: the prefetch does not read the Description' );
 
 	// A second save writes nothing.
 	$GLOBALS['modula_save_caption_writes'] = 0;
@@ -459,6 +489,12 @@ namespace {
 		new Modula_Save_Caption_Request( 116, array( 'general' => array( 'columns' => 4 ) ) )
 	);
 	modula_save_caption_assert_same( 0, $GLOBALS['modula_save_caption_writes'], 'settings save: a second save writes nothing' );
+
+	// Move to Caption detection still reads the Description.
+	modula_save_caption_seed();
+	$GLOBALS['modula_save_caption_posts'][301]['post_content'] = '<strong>Row caption</strong>';
+	modula_save_caption_assert_same( array( 301 => '<strong>Row caption</strong>' ), \Modula\V2\Legacy_Caption_Move::affected_captions( $GLOBALS['modula_save_caption_rows'][116] ), 'Move to Caption: an image whose Description equals the row copy is affected' );
+	modula_save_caption_assert_same( true, false !== strpos( (string) end( $GLOBALS['wpdb']->post_query_sql ), 'post_content' ), 'Move to Caption: the prefetch reads the Description' );
 
 	// Classic gallery: its own save already writes Caption; this step leaves it alone.
 	modula_save_caption_seed();
@@ -525,6 +561,40 @@ namespace {
 	);
 	modula_save_caption_assert_same( '', get_post( 301 )->post_excerpt, 'caption cleared: the old row copy is not moved' );
 	modula_save_caption_assert_same( '', $GLOBALS['modula_save_caption_rows'][116][0]['description'] ?? null, 'caption cleared: the row caption stays empty' );
+
+	// A patch without a caption on an image the user cannot edit: the move is skipped, the row keeps its copy.
+	modula_save_caption_seed();
+	$modula_save_caption_response = modula_save_caption_patch( 3, array( 'focal_x' => 0.25 ) );
+	modula_save_caption_assert_same( 200, $modula_save_caption_response instanceof WP_REST_Response ? $modula_save_caption_response->status : null, 'locked image patch: succeeds' );
+	modula_save_caption_assert_same( '', get_post( 304 )->post_excerpt, 'locked image patch: Caption stays empty' );
+	modula_save_caption_assert_same( 'Locked caption', $GLOBALS['modula_save_caption_rows'][116][3]['description'] ?? null, 'locked image patch: the row keeps its caption' );
+	modula_save_caption_assert_same( 'Locked caption', $modula_save_caption_response->data['image']['description'] ?? null, 'locked image patch: the response carries the row caption' );
+
+	// The same when the Caption write fails.
+	modula_save_caption_seed();
+	$GLOBALS['modula_save_caption_failing'] = array( 301 );
+	modula_save_caption_patch( 0, array( 'focal_x' => 0.25 ) );
+	modula_save_caption_assert_same( '', get_post( 301 )->post_excerpt, 'failed move: Caption stays empty' );
+	modula_save_caption_assert_same( '<strong>Row caption</strong>', $GLOBALS['modula_save_caption_rows'][116][0]['description'] ?? null, 'failed move: the row keeps its caption' );
+
+	// Rows 0 and 3 share attachment 301: clearing row 0 is the only caption write for 301.
+	modula_save_caption_seed();
+	$GLOBALS['modula_save_caption_rows'][116][3] = modula_save_caption_row( 301, 'Duplicate row caption' );
+	modula_save_caption_patch( 0, array( 'description' => '' ) );
+	modula_save_caption_assert_same( '', get_post( 301 )->post_excerpt, 'duplicate row: clearing one row is not undone by the other' );
+	modula_save_caption_assert_same( '', $GLOBALS['modula_save_caption_rows'][116][0]['description'] ?? null, 'duplicate row: the cleared row stays empty' );
+
+	modula_save_caption_seed();
+	$GLOBALS['modula_save_caption_rows'][116][3] = modula_save_caption_row( 301, 'Duplicate row caption' );
+	modula_save_caption_patch( 3, array( 'description' => 'Edited caption' ) );
+	modula_save_caption_assert_same( 'Edited caption', get_post( 301 )->post_excerpt, 'duplicate row: the edited caption is the one written' );
+
+	// A failing patch moves nothing: the patched image is locked.
+	modula_save_caption_seed();
+	$modula_save_caption_response = modula_save_caption_patch( 3, array( 'description' => 'New caption' ) );
+	modula_save_caption_assert_same( true, $modula_save_caption_response instanceof WP_Error, 'failing patch: the request fails' );
+	modula_save_caption_assert_same( '', get_post( 301 )->post_excerpt, 'failing patch: no caption is moved' );
+	modula_save_caption_assert_same( 0, $GLOBALS['modula_save_caption_writes'], 'failing patch: nothing is written' );
 
 	if ( $modula_save_caption_failures ) {
 		echo "\n{$modula_save_caption_failures} failure(s)\n";

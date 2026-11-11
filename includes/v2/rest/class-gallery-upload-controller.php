@@ -640,17 +640,7 @@ class Gallery_Upload_Controller {
 		}
 		$current = isset( $images[ $index ] ) && is_array( $images[ $index ] ) ? $images[ $index ] : array();
 
-		/*
-		 * Before the patch: the overlay below reloads the row caption from Caption, which
-		 * would drop a row-only caption instead of moving it. A patch that sets this row's
-		 * caption owns it, so an explicit clear does not move the old row copy.
-		 */
-		$rows_keeping_their_caption = $images;
-		if ( array_key_exists( 'description', $fields ) ) {
-			unset( $rows_keeping_their_caption[ $index ] );
-		}
-		self::move_row_only_captions( $gallery_id, $rows_keeping_their_caption );
-
+		$patch_sets_caption  = array_key_exists( 'description', $fields );
 		$attachment_id       = isset( $current['id'] ) ? absint( $current['id'] ) : 0;
 		$media_keys          = array( 'title', 'alt', 'description' );
 		$explicit_clear_keys = array();
@@ -700,6 +690,13 @@ class Gallery_Upload_Controller {
 				$attachment_id,
 				$explicit_clear_keys
 			);
+			if ( ! $patch_sets_caption ) {
+				// The overlay copied the Caption; while it is empty, a row-only caption stays on the row.
+				$merged['description'] = modula_resolve_gallery_item_caption(
+					$merged['description'],
+					isset( $current['description'] ) ? $current['description'] : ''
+				);
+			}
 		}
 		$sanitized = $upload->sanitize_modula_image_row( $merged );
 		// Sanitize whitelists every key; missing `id` becomes ''. Restore from the row we merged so the client never gets an empty id (would drop the tile).
@@ -709,7 +706,34 @@ class Gallery_Upload_Controller {
 		$images[ $index ] = $sanitized;
 		self::persist_modula_images_list( $gallery_id, $images );
 
+		/*
+		 * After every write that can fail. A patch that sets or clears this image's caption
+		 * is the only caption write for its attachment, so a duplicate row cannot undo it.
+		 */
+		$rows_to_move = $patch_sets_caption ? self::rows_without_attachment( $images, $attachment_id ) : $images;
+		self::move_row_only_captions( $gallery_id, $rows_to_move );
+
 		return self::write_response( $gallery_id, array( 'image' => $images[ $index ] ) );
+	}
+
+	/**
+	 * Gallery rows except those of one attachment.
+	 *
+	 * @param array<int, mixed> $rows          Gallery rows.
+	 * @param int               $attachment_id Attachment ID to leave out; 0 leaves every row in.
+	 * @return array<int, mixed>
+	 */
+	private static function rows_without_attachment( array $rows, $attachment_id ) {
+		if ( $attachment_id < 1 ) {
+			return $rows;
+		}
+
+		return array_filter(
+			$rows,
+			function ( $row ) use ( $attachment_id ) {
+				return ! ( is_array( $row ) && isset( $row['id'] ) && absint( $row['id'] ) === $attachment_id );
+			}
+		);
 	}
 
 	/**

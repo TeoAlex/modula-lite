@@ -42,28 +42,30 @@ class Legacy_Caption_Move {
 	 * @return array<int, string> Attachment ID => row caption, in row order; the first row wins for a repeated ID.
 	 */
 	public static function affected_captions( array $rows ) {
-		$affected = array();
-		foreach ( self::row_only_captions_with_attachments( $rows ) as $attachment_id => $missing ) {
-			if ( self::is_affected( $missing['attachment']->post_excerpt, $missing['attachment']->post_content, $missing['row_caption'] ) ) {
-				$affected[ $attachment_id ] = $missing['row_caption'];
+		return self::row_captions_where(
+			$rows,
+			'post_excerpt, post_content',
+			function ( $attachment, $row_caption ) {
+				return self::is_affected( $attachment->post_excerpt, $attachment->post_content, $row_caption );
 			}
-		}
-
-		return $affected;
+		);
 	}
 
 	/**
 	 * Row-only captions among a gallery's rows, read with one attachment prefetch.
 	 *
+	 * Reads the Caption only: the rule does not consult the Description, which can be large.
+	 *
 	 * @param array<int, mixed> $rows Gallery rows (modula-images shape: `id`, `description`).
 	 * @return array<int, string> Attachment ID => row caption, in row order; the first row wins for a repeated ID.
 	 */
 	public static function row_only_captions( array $rows ) {
-		return array_map(
-			function ( $missing ) {
-				return $missing['row_caption'];
-			},
-			self::row_only_captions_with_attachments( $rows )
+		return self::row_captions_where(
+			$rows,
+			'post_excerpt',
+			function ( $attachment, $row_caption ) {
+				return self::is_row_only( $attachment->post_excerpt, $row_caption );
+			}
 		);
 	}
 
@@ -211,32 +213,28 @@ class Legacy_Caption_Move {
 	}
 
 	/**
-	 * Row-only captions with their prefetched attachments; deleted attachments are skipped.
+	 * Row captions whose prefetched attachment passes a check; deleted attachments are skipped.
 	 *
-	 * @param array<int, mixed> $rows Gallery rows.
-	 * @return array<int, array{row_caption: string, attachment: object}>
+	 * @param array<int, mixed>              $rows    Gallery rows.
+	 * @param string                         $columns Attachment columns the check reads (see prefetch_attachment_text()).
+	 * @param callable(object, string): bool $keeps   Receives the attachment row and the row caption.
+	 * @return array<int, string> Attachment ID => row caption, in row order.
 	 */
-	private static function row_only_captions_with_attachments( array $rows ) {
+	private static function row_captions_where( array $rows, $columns, callable $keeps ) {
 		$row_captions = self::row_captions_by_attachment( $rows );
 		if ( empty( $row_captions ) ) {
 			return array();
 		}
 
-		$attachments = self::prefetch_attachment_text( array_keys( $row_captions ) );
-		$missing     = array();
+		$attachments = self::prefetch_attachment_text( array_keys( $row_captions ), $columns );
+		$kept        = array();
 		foreach ( $row_captions as $attachment_id => $row_caption ) {
-			if ( ! isset( $attachments[ $attachment_id ] ) ) {
-				continue;
-			}
-			if ( self::is_row_only( $attachments[ $attachment_id ]->post_excerpt, $row_caption ) ) {
-				$missing[ $attachment_id ] = array(
-					'row_caption' => $row_caption,
-					'attachment'  => $attachments[ $attachment_id ],
-				);
+			if ( isset( $attachments[ $attachment_id ] ) && $keeps( $attachments[ $attachment_id ], $row_caption ) ) {
+				$kept[ $attachment_id ] = $row_caption;
 			}
 		}
 
-		return $missing;
+		return $kept;
 	}
 
 	/**
@@ -263,12 +261,13 @@ class Legacy_Caption_Move {
 	}
 
 	/**
-	 * Caption and Description of the given attachments, in one query.
+	 * Text columns of the given attachments, in one query.
 	 *
-	 * @param int[] $attachment_ids Attachment IDs (non-empty).
-	 * @return array<int, object> Attachment ID => row with `post_excerpt`, `post_content`.
+	 * @param int[]  $attachment_ids Attachment IDs (non-empty).
+	 * @param string $columns        Column list from this class's callers, never from input.
+	 * @return array<int, object> Attachment ID => row with `ID` and the requested columns.
 	 */
-	private static function prefetch_attachment_text( array $attachment_ids ) {
+	private static function prefetch_attachment_text( array $attachment_ids, $columns ) {
 		global $wpdb;
 
 		$placeholders = implode( ',', array_fill( 0, count( $attachment_ids ), '%d' ) );
@@ -276,7 +275,7 @@ class Legacy_Caption_Move {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$results = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT ID, post_excerpt, post_content
+				"SELECT ID, {$columns}
 				FROM {$wpdb->posts}
 				WHERE post_type = 'attachment' AND ID IN ({$placeholders})",
 				$attachment_ids
