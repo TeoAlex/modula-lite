@@ -1,3 +1,7 @@
+= 3.0.20 - 11.11.2026 =
+Changed: In the lightbox of galleries made in the new editor, the title and caption are as wide as the image and sit right under it, instead of stretching across the screen.
+Fixed: In the new gallery editor, Select multiple scrolls, so every image in a large gallery can be reached and selected.
+
 = 3.0.19 - 09.11.2026 =
 Added: Support for the Bento gallery type in Modula PRO.
 Fixed: Changing gallery settings through the AI connection accepts whole numbers for number settings, such as the watermark margin.
