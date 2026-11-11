@@ -765,7 +765,7 @@ Pro gallery-editor surface listing bound-gallery exclusions for this gallery, wi
 _Avoid_: Hidden folder, exclusion manager (jargon), trash
 
 **Attachment text**:
-Title, alt, and caption on the attachment. Shared by every gallery that uses that file.
+Title, alt, and caption on the attachment. Shared by every gallery that uses that file. The caption is the Media Library Caption; a Beta gallery row keeps a cached copy that it shows only while Caption is empty (a **row-only caption**). Every Beta gallery editor save (settings, items, order) moves row-only captions into the empty Caption; a non-empty Caption is never overwritten and the Description is never written.
 _Avoid_: Per-gallery caption, item description (the cached `modula-images` copy)
 
 **Gallery item file URL**:

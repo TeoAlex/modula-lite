@@ -495,6 +495,18 @@ class Gallery_Upload_Controller {
 	}
 
 	/**
+	 * Move the gallery's row-only captions into their empty Media Library Caption (Beta only).
+	 *
+	 * Skipped attachments do not fail the save, so the outcome is not reported.
+	 *
+	 * @param int                              $gallery_id Gallery post ID.
+	 * @param array<int, array<string, mixed>> $rows       Gallery rows.
+	 */
+	private static function move_row_only_captions( $gallery_id, array $rows ) {
+		\Modula\V2\Legacy_Caption_Move::move_row_only_captions( $gallery_id, $rows, \Modula_Gallery_Upload::get_instance() );
+	}
+
+	/**
 	 * Remove one image row by index in modula-images (0-based).
 	 *
 	 * @param \WP_REST_Request $request Request.
@@ -627,6 +639,17 @@ class Gallery_Upload_Controller {
 			);
 		}
 		$current = isset( $images[ $index ] ) && is_array( $images[ $index ] ) ? $images[ $index ] : array();
+
+		/*
+		 * Before the patch: the overlay below reloads the row caption from Caption, which
+		 * would drop a row-only caption instead of moving it. A patch that sets this row's
+		 * caption owns it, so an explicit clear does not move the old row copy.
+		 */
+		$rows_keeping_their_caption = $images;
+		if ( array_key_exists( 'description', $fields ) ) {
+			unset( $rows_keeping_their_caption[ $index ] );
+		}
+		self::move_row_only_captions( $gallery_id, $rows_keeping_their_caption );
 
 		$attachment_id       = isset( $current['id'] ) ? absint( $current['id'] ) : 0;
 		$media_keys          = array( 'title', 'alt', 'description' );
@@ -834,6 +857,7 @@ class Gallery_Upload_Controller {
 				self::persist_modula_images_list( $gallery_id, $new_rows );
 			}
 			update_post_meta( $gallery_id, 'modulaSorting', 'manual' );
+			self::move_row_only_captions( $gallery_id, self::get_modula_images_list( $gallery_id ) );
 			return self::write_response(
 				$gallery_id,
 				array(
@@ -857,6 +881,7 @@ class Gallery_Upload_Controller {
 		}
 		self::persist_modula_images_list( $gallery_id, $new_rows );
 		update_post_meta( $gallery_id, 'modulaSorting', $sorting );
+		self::move_row_only_captions( $gallery_id, $new_rows );
 		return self::write_response(
 			$gallery_id,
 			array(
@@ -896,6 +921,7 @@ class Gallery_Upload_Controller {
 			);
 		}
 		update_post_meta( $gallery_id, 'modulaSorting', $sorting );
+		self::move_row_only_captions( $gallery_id, self::get_modula_images_list( $gallery_id ) );
 		return self::write_response(
 			$gallery_id,
 			array(
@@ -939,6 +965,7 @@ class Gallery_Upload_Controller {
 			return $new_rows;
 		}
 		self::persist_modula_images_list( $gallery_id, $new_rows );
+		self::move_row_only_captions( $gallery_id, $new_rows );
 		return self::write_response( $gallery_id, array( 'ok' => true ) );
 	}
 
@@ -1007,6 +1034,7 @@ class Gallery_Upload_Controller {
 			);
 			return $result;
 		}
+		self::move_row_only_captions( $gallery_id, self::get_modula_images_list( $gallery_id ) );
 		return self::write_response( $gallery_id, array( 'ok' => true ) );
 	}
 

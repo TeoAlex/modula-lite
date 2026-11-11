@@ -9,6 +9,10 @@
  * caption, and its Description still equals that row copy. "Move to Caption" in the
  * gallery editor copies the row copy into Caption and leaves Description alone.
  *
+ * Affected images are a subset of row-only captions: an empty Caption and a non-empty
+ * row copy, whatever the Description holds. Every gallery editor save moves those
+ * ({@see move_row_only_captions()}); the notice remains for galleries nobody saves.
+ *
  * @package Modula
  */
 
@@ -17,7 +21,7 @@ namespace Modula\V2;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Detects affected images and moves their captions into the Media Library Caption.
+ * Detects row-only and affected captions and moves them into the Media Library Caption.
  */
 class Legacy_Caption_Move {
 
@@ -38,24 +42,29 @@ class Legacy_Caption_Move {
 	 * @return array<int, string> Attachment ID => row caption, in row order; the first row wins for a repeated ID.
 	 */
 	public static function affected_captions( array $rows ) {
-		$row_captions = self::row_captions_by_attachment( $rows );
-		if ( empty( $row_captions ) ) {
-			return array();
-		}
-
-		$attachments = self::prefetch_attachment_text( array_keys( $row_captions ) );
-		$affected    = array();
-		foreach ( $row_captions as $attachment_id => $row_caption ) {
-			if ( ! isset( $attachments[ $attachment_id ] ) ) {
-				continue;
-			}
-			$attachment = $attachments[ $attachment_id ];
-			if ( self::is_affected( $attachment->post_excerpt, $attachment->post_content, $row_caption ) ) {
-				$affected[ $attachment_id ] = $row_caption;
+		$affected = array();
+		foreach ( self::row_only_captions_with_attachments( $rows ) as $attachment_id => $missing ) {
+			if ( self::is_affected( $missing['attachment']->post_excerpt, $missing['attachment']->post_content, $missing['row_caption'] ) ) {
+				$affected[ $attachment_id ] = $missing['row_caption'];
 			}
 		}
 
 		return $affected;
+	}
+
+	/**
+	 * Row-only captions among a gallery's rows, read with one attachment prefetch.
+	 *
+	 * @param array<int, mixed> $rows Gallery rows (modula-images shape: `id`, `description`).
+	 * @return array<int, string> Attachment ID => row caption, in row order; the first row wins for a repeated ID.
+	 */
+	public static function row_only_captions( array $rows ) {
+		return array_map(
+			function ( $missing ) {
+				return $missing['row_caption'];
+			},
+			self::row_only_captions_with_attachments( $rows )
+		);
 	}
 
 	/**
@@ -109,11 +118,41 @@ class Legacy_Caption_Move {
 	 * @return array{moved: int[], skipped: array<int, array{id: int, reason: string}>}
 	 */
 	public static function move( array $rows, \Modula_Gallery_Upload $writer ) {
+		return self::write_captions( self::affected_captions( $rows ), $writer );
+	}
+
+	/**
+	 * After a Beta gallery save: copy each row-only caption into its empty Media Library Caption.
+	 *
+	 * Runs once per gallery editor save (settings, items, order) without asking: the
+	 * Caption is empty, so nothing the Media Library shows is replaced. A locked
+	 * attachment or a failed write is skipped and does not fail the save. Classic
+	 * galleries are left alone; their own save already writes the Caption.
+	 *
+	 * @param int                    $gallery_id Gallery post ID.
+	 * @param array<int, mixed>      $rows       The gallery's rows as saved.
+	 * @param \Modula_Gallery_Upload $writer     Attachment text writer.
+	 * @return array{moved: int[], skipped: array<int, array{id: int, reason: string}>}
+	 */
+	public static function move_row_only_captions( $gallery_id, array $rows, \Modula_Gallery_Upload $writer ) {
+		$captions = self::applies_to( $gallery_id ) ? self::row_only_captions( $rows ) : array();
+
+		return self::write_captions( $captions, $writer );
+	}
+
+	/**
+	 * Write each caption into its attachment's Media Library Caption.
+	 *
+	 * @param array<int, string>     $captions Attachment ID => row caption.
+	 * @param \Modula_Gallery_Upload $writer   Attachment text writer.
+	 * @return array{moved: int[], skipped: array<int, array{id: int, reason: string}>}
+	 */
+	private static function write_captions( array $captions, \Modula_Gallery_Upload $writer ) {
 		$outcome = array(
 			'moved'   => array(),
 			'skipped' => array(),
 		);
-		foreach ( self::affected_captions( $rows ) as $attachment_id => $row_caption ) {
+		foreach ( $captions as $attachment_id => $row_caption ) {
 			$written = $writer->apply_modula_media_fields_to_attachment( $attachment_id, array( 'description' => $row_caption ) );
 			if ( is_wp_error( $written ) ) {
 				$outcome['skipped'][] = array(
@@ -150,12 +189,54 @@ class Legacy_Caption_Move {
 	 * @return bool
 	 */
 	public static function is_affected( $media_library_caption, $media_library_description, $row_caption ) {
-		$row_caption = wp_kses_post( $row_caption );
-		if ( '' !== (string) $media_library_caption || '' === $row_caption ) {
+		if ( ! self::is_row_only( $media_library_caption, $row_caption ) ) {
 			return false;
 		}
 
-		return wp_kses_post( (string) $media_library_description ) === $row_caption;
+		return wp_kses_post( (string) $media_library_description ) === wp_kses_post( $row_caption );
+	}
+
+	/**
+	 * Whether one image's caption lives only on the gallery row: its Media Library Caption is empty.
+	 *
+	 * A row copy the kses filter empties does not count: the Caption write would skip it,
+	 * so it would stay counted after every move. The Description is not consulted.
+	 *
+	 * @param mixed  $media_library_caption Attachment post_excerpt.
+	 * @param string $row_caption           Row `description`.
+	 * @return bool
+	 */
+	public static function is_row_only( $media_library_caption, $row_caption ) {
+		return '' === (string) $media_library_caption && '' !== wp_kses_post( $row_caption );
+	}
+
+	/**
+	 * Row-only captions with their prefetched attachments; deleted attachments are skipped.
+	 *
+	 * @param array<int, mixed> $rows Gallery rows.
+	 * @return array<int, array{row_caption: string, attachment: object}>
+	 */
+	private static function row_only_captions_with_attachments( array $rows ) {
+		$row_captions = self::row_captions_by_attachment( $rows );
+		if ( empty( $row_captions ) ) {
+			return array();
+		}
+
+		$attachments = self::prefetch_attachment_text( array_keys( $row_captions ) );
+		$missing     = array();
+		foreach ( $row_captions as $attachment_id => $row_caption ) {
+			if ( ! isset( $attachments[ $attachment_id ] ) ) {
+				continue;
+			}
+			if ( self::is_row_only( $attachments[ $attachment_id ]->post_excerpt, $row_caption ) ) {
+				$missing[ $attachment_id ] = array(
+					'row_caption' => $row_caption,
+					'attachment'  => $attachments[ $attachment_id ],
+				);
+			}
+		}
+
+		return $missing;
 	}
 
 	/**
