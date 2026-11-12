@@ -41,9 +41,11 @@ jQuery(function ($) {
 		}
 	}
 
+	// Every widget, not the Modula one alone: Elementor's Shortcode widget
+	// inserts a gallery's markup the same way.
 	function registerWidgetHandler() {
 		elementorFrontend.hooks.addAction(
-			'frontend/element_ready/modula_elementor_gallery.default',
+			'frontend/element_ready/widget',
 			initWidgetGalleries
 		);
 	}
