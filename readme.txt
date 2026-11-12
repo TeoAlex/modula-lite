@@ -243,6 +243,7 @@ Changed: In the lightbox of galleries made in the new editor, the title and capt
 Fixed: In the new gallery editor, Select multiple scrolls, so every image in a large gallery can be reached and selected.
 Fixed: Saving a gallery made in the new editor copies an image caption that was kept only in the gallery into the image's empty Caption in the Media Library, so other galleries that use the image show it too. A Caption that already has text is never changed.
 Fixed: On the Galleries page, the actions menu at the end of a row shows all of its actions when the list is short.
+Fixed: On sites using the Genesis theme, confirmation dialogs such as "Clear history?" no longer stay on screen in the new gallery editor and on Modula's admin pages.
 
 = 3.0.19 - 09.11.2026 =
 Added: Support for the Bento gallery type in Modula PRO.
