@@ -20,10 +20,10 @@ export function cloneGroupedSettings(data) {
 
 /**
  * Stable string for comparing server / bootstrap payloads and `lastServerSerializedRef`.
- * Use everywhere that assigns or compares that ref (autosave, type confirm, this hook).
+ * Use everywhere that assigns or compares that ref (defaults apply, this hook).
  *
  * @param {Record<string, Record<string, unknown>>} grouped
- * @return {string}
+ * @return {string} Normalized JSON of the grouped settings.
  */
 export function serializeGroupedForServerRef(grouped) {
 	const next = cloneGroupedSettings(grouped);
@@ -48,24 +48,8 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 	const deferredAcknowledgementRef = useRef(null);
 	const applyAcknowledgementRef = useRef(null);
 
-	const form = useForm({
-		defaultValues: initial,
-		onSubmit: async ({ value }) => {
-			setClientError('');
-			const patch = buildPatchPayload(value, baselineRef.current);
-			if (Object.keys(patch).length === 0) {
-				return;
-			}
-			const clientErrors = collectPatchValidationErrors(patch, value);
-			if (clientErrors.length > 0) {
-				setClientError(clientErrors.join('\n'));
-				return;
-			}
-			const snapshot = cloneGroupedSettings(value);
-			const serverData = await patchMutation.mutateAsync(patch);
-			acknowledgeSettingsSave(snapshot, serverData);
-		},
-	});
+	// No `onSubmit`: settings are stored only by `saveSettings`, the editor save's settings part.
+	const form = useForm({ defaultValues: initial });
 
 	const undoRedo = useGallerySettingsUndoRedo(form, cloneGroupedSettings);
 
@@ -133,6 +117,29 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 		[form]
 	);
 
+	/**
+	 * PATCH the settings that differ from the saved baseline. The values sent
+	 * become the baseline (normalized by the server), so an edit made while the
+	 * request is open stays an unsaved change.
+	 *
+	 * @return {Promise<void>} Rejects when the change is invalid or the request fails.
+	 */
+	const saveSettings = useCallback(async () => {
+		const values = cloneGroupedSettings(form.store.state.values);
+		const patch = getPendingSettingsPatch(values);
+		if (Object.keys(patch).length === 0) {
+			return;
+		}
+		const clientErrors = collectPatchValidationErrors(patch, values);
+		if (clientErrors.length > 0) {
+			setClientError(clientErrors.join('\n'));
+			throw new Error(clientErrors[0]);
+		}
+		setClientError('');
+		const serverData = await patchMutation.mutateAsync(patch);
+		acknowledgeSettingsSave(values, serverData);
+	}, [form, getPendingSettingsPatch, patchMutation, acknowledgeSettingsSave]);
+
 	const formApiRef = useRef(form);
 	formApiRef.current = form;
 
@@ -179,5 +186,6 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 		acknowledgeSettingsSave,
 		beginSettingsGesture,
 		getPendingSettingsPatch,
+		saveSettings,
 	};
 }

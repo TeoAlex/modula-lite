@@ -1,6 +1,6 @@
 # Form state, save, and undo
 
-TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. The takeover uses **debounced autosave**.
+TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Settings are stored only by the **editor save** (Save button or Cmd/Ctrl+S, ADR 0059); items, metadata, title and status still autosave until their tickets move them.
 
 ## Purpose
 
@@ -10,7 +10,9 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 
 | File                                                     | Role                                                                                                                  |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `form/useGallerySettingsForm.js`                         | TanStack `useForm`, baseline ref, submit → PATCH                                                                      |
+| `form/useGallerySettingsForm.js`                         | TanStack `useForm`, baseline ref, `saveSettings` → PATCH, `acknowledgeSettingsSave`                                   |
+| `form/useGallerySettingsSavePart.js`                     | Registers the settings as the `settings` part of the editor save session                                             |
+| `constants/gallerySaveParts.js`                          | The gallery's part keys, save order and first-save order                                                              |
 | `form/GallerySettingsFormContext.js`                     | Provider exposing form bundle                                                                                         |
 | `form/useGallerySettingsUndoRedo.js`                     | Debounced settings commits into gallery editor history (400ms); layout steps via `commitLayoutStep` / preview applier; item steps via `commitItemsStep` / `registerItemsApplier` |
 | `editor-shell` `createEditorHistory`                     | Typed client-side stack (`settings` \| `layout` \| `items`), max 50 steps, drop layout, history jump, history clear; shared with the Albums editor |
@@ -25,8 +27,8 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 | `logic/groupedSettingsNormalize.js`                      | Coerce empty performance strings before compare                                                                       |
 | `query/usePatchGallerySettingsV2Mutation.js`             | `PATCH modula/v2/gallery/{id}/settings`                                                                               |
 | `query/useGallerySettingsV2Query.js`                     | `GET` same route for initial load                                                                                     |
-| `components/TakeoverSettingsAutosave.jsx`                | 700ms debounced autosave in takeover                                                                                  |
-| `editor-shell` `TakeoverSaveStatusProvider`              | Serializes persist tasks; owner-keyed save status shared with the Albums editor (`constants/gallerySaveOwners.js`)    |
+| `editor-shell` `EditorSaveSessionProvider`               | The editor save session, Save control, Cmd/Ctrl+S and leave confirmation (mounted in `GalleryTakeoverMount.jsx`)      |
+| `editor-shell` `TakeoverSaveStatusProvider`              | Serializes the writes that still autosave; owner-keyed save status shared with the Albums editor (`constants/gallerySaveOwners.js`) |
 | `editor-shell/top-bar/TopBarHistory.jsx`        | Header save state → History popover: timeline, jump (truncates redo), Clear history, Undo/Redo                        |
 | `hooks/useGallerySettingsUndoRedoShortcuts.js`           | Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z                                                                                          |
 
@@ -34,22 +36,23 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 
 ```text
 GET settings → useGallerySettingsForm(initial)
-  → user edits → form.setFieldValue
+  → user edits → form.setFieldValue (an unsaved change; nothing is sent)
+  → Save / Cmd+S → session runs the settings part → saveSettings()
   → buildPatchPayload(values, baselineRef)
   → collectPatchValidationErrors(patch, fullValues)
   → PATCH (partial grouped object)
-  → onSuccess: update query cache, baselineRef = response, optional form.reset + undoRedo.adoptCheckpointFromForm()
+  → acknowledgeSettingsSave: query cache, baselineRef = response, normalization adopted without dropping edits made during the save
 ```
 
 ### Dirty tracking
 
-`buildPatchPayload` vs baseline drives takeover autosave (it does not rely on TanStack `isDirty`).
+`getPendingSettingsPatch()` (`buildPatchPayload` vs baseline, or vs the deferred acknowledgement during a gesture) is the settings part's `hasUnsavedChanges` (it does not rely on TanStack `isDirty`). Every form store change calls the session's `notifyChange`.
 
 ### Save path
 
-**Takeover:** `TakeoverSettingsAutosave` subscribes to `form.values`, debounces 700ms, runs PATCH via `runPersistTask` when patch non-empty and valid.
+**Takeover:** the settings part saves only when the editor save runs it. An invalid value rejects the save with its message (Error, Retry); a failed PATCH keeps the change unsaved. The gallery-type confirmation (images with focus data) still clears the focus at once, an item write; the type change itself waits for Save.
 
-**Undo/redo:** Client-only **gallery editor history** stack (settings + custom-grid layout steps on one stack). Does not PATCH until the next autosave or manual save. History jump restores a snapshot and truncates everything after it — status-bar last-step label opens the Settings history timeline popover (`HistoryJumpControl` in the editor shell). History clear empties the stack to the current checkpoint (ConfirmDialog) without changing form/preview content.
+**Undo/redo:** Client-only **gallery editor history** stack (settings + custom-grid layout steps on one stack). Does not PATCH; history continues across a save. Undoing back to the saved settings reports no unsaved changes. History jump restores a snapshot and truncates everything after it — status-bar last-step label opens the Settings history timeline popover (`HistoryJumpControl` in the editor shell). History clear empties the stack to the current checkpoint (ConfirmDialog) without changing form/preview content.
 
 Layout steps (custom-grid drag, resize, lock) share that stack. They are dropped — settings steps stay — when leaving custom-grid, or when a settings/effect repack mutates custom-grid item cells while type stays custom-grid (pagination on/off). Settings undo never restores cell coords: there are no coupled settings+layout entries.
 
@@ -74,8 +77,10 @@ Item steps share it too. Removing an item (the tile trash, the Image panel) comm
 
 ## Manual test checklist
 
-- [ ] Takeover: autosave after edit; "Saving… / Saved" status; no lost edits on rapid changes
-- [ ] Undo/redo restores form; autosave persists undone state when debounce fires
+- [ ] Takeover: a settings edit reads "Unsaved changes" and sends nothing; Save (or Cmd/Ctrl+S) sends one PATCH, "Saving…" then saved; an edit made during the save stays unsaved
+- [ ] Leaving with unsaved settings asks first; with none it does not
+- [ ] A failed Save reads the error with Retry; Retry sends what is still unsaved
+- [ ] Undo/redo restores form; undoing back to the saved state reads saved, any other step reads unsaved
 - [ ] The header save state opens the History popover; jump restores that snapshot and drops redo future
 - [ ] Popover Undo/Redo keep the panel open; Clear history confirms then empties the stack
 - [ ] Light and dark resolved appearance both paint the timeline via flyout tokens

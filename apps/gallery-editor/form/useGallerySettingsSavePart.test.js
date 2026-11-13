@@ -1,0 +1,243 @@
+/*
+ * Seam: the gallery settings part of the editor save session (explicit-save
+ * ticket 02). Settings edits stay unsaved changes until Save; Save sends one
+ * settings PATCH with the changed fields; the server's normalized values are
+ * adopted without dropping an edit made while the request was open.
+ *
+ * @jest-environment jsdom
+ */
+// @wordpress/element does not re-export `act`; react is its dependency, not ours.
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { act } from 'react';
+import { createElement, createRoot } from '@wordpress/element';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import apiFetch from '@wordpress/api-fetch';
+import {
+	EditorSaveSessionProvider,
+	useEditorSaveSession,
+} from 'editor-shell/save-status/EditorSaveSessionContext';
+import {
+	GALLERY_SAVE_ORDER,
+	GALLERY_FIRST_SAVE_ORDER,
+} from '../constants/gallerySaveParts';
+import { useGallerySettingsForm } from './useGallerySettingsForm';
+import { useGallerySettingsSavePart } from './useGallerySettingsSavePart';
+
+jest.mock('@wordpress/api-fetch', () => jest.fn());
+// The public preview entry also exports the preview store and components; these are the settings rules.
+jest.mock('gallery-shared/preview', () => ({
+	...jest.requireActual('gallery-shared/utils/getLayoutPolicy'),
+	...jest.requireActual('gallery-shared/constants/galleryLayoutDefaults'),
+	...jest.requireActual('gallery-shared/utils/uniformGridColumns'),
+}));
+// The public shell entry also exports every component; these are the pieces the form uses.
+jest.mock('editor-shell', () => ({
+	...jest.requireActual('editor-shell/save-status/EditorSaveSessionContext'),
+	...jest.requireActual('editor-shell/history/editorHistoryStack'),
+}));
+window.IS_REACT_ACT_ENVIRONMENT = true;
+
+const GALLERY_ID = 7;
+const STORED = Object.freeze({
+	general: { type: 'grid' },
+	layout: { gutter: 10 },
+});
+/** The server's answer after storing a gutter of 24. */
+const STORED_GUTTER_24 = Object.freeze({
+	general: { type: 'grid' },
+	layout: { gutter: 24 },
+});
+
+/**
+ * Let React Query and the session settle.
+ */
+async function settle() {
+	await act(async () => {
+		// React Query notifies observers on a timeout, not a microtask.
+		await new Promise((resolve) => setTimeout(resolve, 10));
+	});
+}
+
+/**
+ * Open the editor's settings over a stored gallery. Each PATCH waits until the
+ * test answers it with `answer(serverBody)` or `fail(error)`.
+ *
+ * @return {Object} Editor handle.
+ */
+function openEditor() {
+	const requests = [];
+	apiFetch.mockImplementation(
+		(options) =>
+			new Promise((resolve, reject) => {
+				requests.push({ ...options, resolve, reject });
+			})
+	);
+	const queryClient = new QueryClient({
+		defaultOptions: { mutations: { retry: false } },
+	});
+	const handle = { requests };
+	function Probe() {
+		const bundle = useGallerySettingsForm(STORED, GALLERY_ID);
+		useGallerySettingsSavePart(bundle);
+		handle.form = bundle.form;
+		handle.session = useEditorSaveSession();
+		return null;
+	}
+	const root = createRoot(document.createElement('div'));
+	act(() => {
+		root.render(
+			createElement(
+				QueryClientProvider,
+				{ client: queryClient },
+				createElement(
+					EditorSaveSessionProvider,
+					{
+						order: GALLERY_SAVE_ORDER,
+						firstSaveOrder: GALLERY_FIRST_SAVE_ORDER,
+						isFirstSave: () => false,
+					},
+					createElement(Probe)
+				)
+			)
+		);
+	});
+	handle.edit = (name, value) =>
+		act(() => {
+			handle.form.setFieldValue(name, value);
+		});
+	handle.save = () => {
+		let run;
+		act(() => {
+			run = handle.session.save();
+		});
+		return run;
+	};
+	handle.answer = async (body) => {
+		await act(async () => {
+			requests.at(-1).resolve(body);
+		});
+		await settle();
+	};
+	handle.close = () => {
+		act(() => root.unmount());
+		queryClient.clear();
+	};
+	return handle;
+}
+
+describe('gallery settings save part', () => {
+	afterEach(() => {
+		apiFetch.mockReset();
+	});
+
+	it('keeps a changed setting unsaved and sends nothing until Save', async () => {
+		const editor = openEditor();
+		expect(editor.session.status).toBe('saved');
+		expect(editor.session.hasUnsavedChanges).toBe(false);
+
+		editor.edit('layout.gutter', 24);
+		await settle();
+
+		expect(editor.session.status).toBe('unsaved');
+		expect(editor.form.state.values.layout.gutter).toBe(24);
+		expect(editor.requests).toHaveLength(0);
+		editor.close();
+	});
+
+	it('Save sends one settings PATCH with only the changed fields, then reads saved', async () => {
+		const editor = openEditor();
+		editor.edit('layout.gutter', 24);
+
+		const run = editor.save();
+		await settle();
+		expect(editor.session.status).toBe('saving');
+		expect(editor.requests).toHaveLength(1);
+		expect(editor.requests[0]).toMatchObject({
+			path: `modula/v2/gallery/${GALLERY_ID}/settings`,
+			method: 'PATCH',
+			data: { layout: { gutter: 24 } },
+		});
+
+		await editor.answer(STORED_GUTTER_24);
+		await expect(run).resolves.toBe('saved');
+		expect(editor.session.status).toBe('saved');
+		editor.close();
+	});
+
+	it('adopts the server normalization and keeps an edit made during the save unsaved', async () => {
+		const editor = openEditor();
+		editor.edit('layout.gutter', '24');
+		const run = editor.save();
+		await settle();
+
+		editor.edit('general.type', 'custom-grid');
+		// The server normalizes the gutter it was sent as text to a number.
+		await editor.answer(STORED_GUTTER_24);
+		await expect(run).resolves.toBe('unsaved');
+
+		expect(editor.form.state.values.layout.gutter).toBe(24);
+		expect(editor.form.state.values.general.type).toBe('custom-grid');
+		expect(editor.session.status).toBe('unsaved');
+
+		editor.save();
+		await settle();
+		expect(editor.requests).toHaveLength(2);
+		expect(editor.requests[1].data).toEqual({
+			general: { type: 'custom-grid' },
+		});
+		editor.close();
+	});
+
+	it('returning a setting to its saved value leaves nothing unsaved, before and after a save', async () => {
+		const editor = openEditor();
+		editor.edit('layout.gutter', 24);
+		await settle();
+		editor.edit('layout.gutter', 10);
+		await settle();
+		expect(editor.session.status).toBe('saved');
+
+		editor.edit('layout.gutter', 24);
+		editor.save();
+		await settle();
+		await editor.answer(STORED_GUTTER_24);
+		editor.edit('layout.gutter', 10);
+		await settle();
+		expect(editor.session.status).toBe('unsaved');
+		editor.edit('layout.gutter', 24);
+		await settle();
+		expect(editor.session.status).toBe('saved');
+		editor.close();
+	});
+
+	it('an invalid value fails the save with its message and sends nothing', async () => {
+		const editor = openEditor();
+		editor.edit('general.type', 'not-a-gallery-type');
+
+		const run = editor.save();
+		await settle();
+		await expect(run).resolves.toBe('error');
+
+		expect(editor.requests).toHaveLength(0);
+		expect(editor.session.errorMessage).toMatch(/^general\.type: /);
+		expect(editor.session.hasUnsavedChanges).toBe(true);
+		editor.close();
+	});
+
+	it('a failed PATCH keeps the change unsaved and reads error', async () => {
+		const editor = openEditor();
+		editor.edit('layout.gutter', 24);
+		const run = editor.save();
+		await settle();
+
+		await act(async () => {
+			editor.requests[0].reject(new Error('Server unavailable'));
+		});
+		await settle();
+
+		await expect(run).resolves.toBe('error');
+		expect(editor.session.status).toBe('error');
+		expect(editor.session.errorMessage).toBe('Server unavailable');
+		expect(editor.session.hasUnsavedChanges).toBe(true);
+		editor.close();
+	});
+});

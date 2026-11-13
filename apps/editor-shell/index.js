@@ -72,4 +72,10 @@ export {
 	TakeoverSaveStatusProvider,
 	useTakeoverSaveStatus,
 } from './save-status/TakeoverSaveStatusContext';
+export {
+	EditorSaveSessionProvider,
+	useEditorSavePart,
+	useEditorSaveSession,
+	useEditorSaveStatus,
+} from './save-status/EditorSaveSessionContext';
 export * from './logic';

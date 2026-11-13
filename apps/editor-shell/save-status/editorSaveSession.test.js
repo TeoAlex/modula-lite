@@ -346,4 +346,53 @@ describe('editor save session', () => {
 
 		expect(sent).toEqual([]);
 	});
+
+	it('fails the part whose unsaved-changes check throws, stops there, and Retry starts from it', async () => {
+		const { session, parts, sent } = setup({
+			dirty: ['items', 'settings', 'post-fields'],
+		});
+		const healthyCheck = parts.settings.hasUnsavedChanges;
+		const broken = new Error('cannot compare');
+		parts.settings.hasUnsavedChanges = () => {
+			throw broken;
+		};
+
+		await expect(session.save()).resolves.toBe('error');
+
+		expect(sent).toEqual(['items']);
+		expect(session.getError()).toEqual({ key: 'settings', error: broken });
+		expect(session.hasUnsavedChanges()).toBe(true);
+
+		parts.settings.hasUnsavedChanges = healthyCheck;
+		await expect(session.retry()).resolves.toBe('saved');
+		expect(sent).toEqual(['items', 'settings', 'post-fields']);
+	});
+
+	it('says whether any part has unsaved changes, also after a failed save', async () => {
+		const { session, parts } = setup({ dirty: ['settings'] });
+		expect(session.hasUnsavedChanges()).toBe(true);
+
+		parts.settings.failNext = new Error('offline');
+		await session.save();
+		expect(session.getStatus()).toBe('error');
+		expect(session.hasUnsavedChanges()).toBe(true);
+
+		// Undoing back to the saved state leaves nothing to save; the failure still shows.
+		parts.settings.revision = parts.settings.savedRevision;
+		expect(session.hasUnsavedChanges()).toBe(false);
+		expect(session.getStatus()).toBe('error');
+	});
+
+	it('tells subscribers when unsaved changes come or go while the status stays error', async () => {
+		const { session, parts } = setup({ dirty: ['settings'] });
+		parts.settings.failNext = new Error('offline');
+		await session.save();
+		const listener = jest.fn();
+		session.subscribe(listener);
+
+		parts.settings.revision = parts.settings.savedRevision;
+		session.notifyChange();
+
+		expect(listener).toHaveBeenCalledTimes(1);
+	});
 });

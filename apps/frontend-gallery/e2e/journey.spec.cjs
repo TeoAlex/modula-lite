@@ -11,6 +11,12 @@ const {
 	settingsPanel,
 	spacingSlider,
 } = require('./settings-panel.cjs');
+const {
+	countSettingsWrites,
+	saveButton,
+	saveEditor,
+	saveState,
+} = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -36,7 +42,6 @@ const scenario = {
 	},
 }[mode];
 const gallery = catalog.galleries.visible;
-const saveStatus = '.modula-takeover__topbar-save-status';
 
 function isSettingsWrite(request) {
 	return (
@@ -54,6 +59,18 @@ function settingsResponse(page, status = 200) {
 			isSettingsWrite(response.request()) &&
 			response.status() === status,
 		{ timeout: 15000 }
+	);
+}
+
+/**
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<Object>} The gallery's stored settings, read over REST.
+ */
+async function readStoredSettings(page) {
+	return page.evaluate(
+		async (id) =>
+			window.wp.apiFetch({ path: `/modula/v2/gallery/${id}/settings` }),
+		gallery.id
 	);
 }
 
@@ -128,8 +145,9 @@ async function expectPaint(root, columnCount) {
 }
 
 /**
- * Header history: the History popover lists the saved change, and Undo and
- * Redo in the header step it back and forth, each saving through autosave.
+ * Header history after a save: the History popover lists the saved change.
+ * Undo past the save point leaves an unsaved change; Redo back to it is saved
+ * again. Neither writes.
  *
  * @param {import('@playwright/test').Page} page
  * @param {number}                          savedColumns Columns after the last save.
@@ -144,23 +162,68 @@ async function expectHeaderHistory(page, savedColumns) {
 	await expect(history).toBeHidden();
 	await expect(trigger).toBeFocused();
 
-	const undone = settingsResponse(page);
+	const writes = countSettingsWrites(page, gallery.id);
 	await banner.getByRole('button', { name: /^Undo: / }).click();
-	await undone;
-	await expect(page.locator(saveStatus)).toHaveAttribute(
+	await expect(saveState(page)).toHaveAttribute(
 		'data-save-status',
-		'saved'
+		'unsaved'
 	);
+	await expect(saveButton(page)).toBeEnabled();
 	await expectPaint(page.locator('main'), scenario.startingColumns);
 
-	const redone = settingsResponse(page);
 	await banner.getByRole('button', { name: /^Redo: / }).click();
-	await redone;
-	await expect(page.locator(saveStatus)).toHaveAttribute(
-		'data-save-status',
-		'saved'
-	);
+	await expect(saveState(page)).toHaveAttribute('data-save-status', 'saved');
+	await expect(saveButton(page)).toBeDisabled();
 	await expectPaint(page.locator('main'), savedColumns);
+	expect(writes.count()).toBe(0);
+}
+
+/**
+ * A setting changed in the editor is stored only by Save; until then the
+ * visitor page keeps the stored layout and leaving asks first.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number}                          nextColumns
+ */
+async function changeColumnsThenSave(page, nextColumns) {
+	const stored = (await readStoredSettings(page)).layout.gridType;
+	const writes = countSettingsWrites(page, gallery.id);
+	await columns(page, nextColumns);
+	await expect(saveState(page)).toHaveAttribute(
+		'data-save-status',
+		'unsaved'
+	);
+	await expectPaint(page.locator('main'), nextColumns);
+	// Longer than the former 700 ms autosave delay.
+	await page.waitForTimeout(1500);
+	expect(writes.count()).toBe(0);
+	expect((await readStoredSettings(page)).layout.gridType).toBe(stored);
+
+	// Leaving with unsaved changes asks; staying keeps the edit.
+	const leave = page.waitForEvent('dialog');
+	await page
+		.getByRole('banner')
+		.getByRole('link', { name: 'Back to Galleries' })
+		.click({ noWaitAfter: true });
+	const dialog = await leave;
+	expect(dialog.type()).toBe('beforeunload');
+	await dialog.dismiss();
+	await expect(saveState(page)).toHaveAttribute(
+		'data-save-status',
+		'unsaved'
+	);
+	await expectColumns(page, nextColumns);
+
+	const saved = settingsResponse(page);
+	await saveEditor(page);
+	const response = await saved;
+	expect(response.request().postDataJSON()).toMatchObject({
+		layout: { gridType: String(nextColumns) },
+	});
+	expect(writes.count()).toBe(1);
+	expect((await readStoredSettings(page)).layout.gridType).toBe(
+		String(nextColumns)
+	);
 }
 
 async function checkVisitors(evidence, columnCount, gutter) {
@@ -199,14 +262,9 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 	await openLayout(page);
 	await expectColumns(page, scenario.startingColumns);
 	await expect(spacing(page)).toHaveValue(String(scenario.startingGutter));
+	await expect(saveButton(page)).toBeDisabled();
 	const initialColumns = scenario.savedColumns;
-	const saved = settingsResponse(page);
-	await columns(page, initialColumns);
-	await saved;
-	await expect(page.locator(saveStatus)).toHaveAttribute(
-		'data-save-status',
-		'saved'
-	);
+	await changeColumnsThenSave(page, initialColumns);
 	await expectPaint(page.locator('main'), initialColumns);
 	await expectHeaderHistory(page, initialColumns);
 	await openLayout(page);
@@ -229,21 +287,28 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 			}),
 		});
 	});
-	const failed = settingsResponse(page, 503);
 	await columns(page, rejectedColumns);
+	const failed = settingsResponse(page, 503);
+	// Cmd/Ctrl+S saves like the button, without the browser's save dialog.
+	await page.keyboard.press('ControlOrMeta+s');
 	await failed;
-	await expect(page.locator(saveStatus)).toHaveText(
+	await expect(saveState(page)).toHaveText(
 		'E2E: save unavailable; your edits are retained.'
 	);
+	const retry = page
+		.getByRole('banner')
+		.getByRole('button', { name: 'Retry', exact: true });
+	await expect(retry).toBeVisible();
 	await expectColumns(page, rejectedColumns);
 	await expectPaint(page.locator('main'), rejectedColumns);
 	await evidence.capture(page, 'retained-edits-after-save-failure');
 	await page.unroute(url);
-	// Takeover retries on the next edit. Retain the failed column change while editing spacing.
+	// Retry sends the failed settings as they are now, spacing edit included.
 	const gutter = scenario.retryGutter;
-	const retried = settingsResponse(page);
 	await spacing(page).fill(String(gutter));
 	await spacing(page).press('Tab');
+	const retried = settingsResponse(page);
+	await retry.click();
 	const response = await retried;
 	const persisted = await response.json();
 	expect(persisted.layout.gridType).toBe(String(rejectedColumns));
@@ -252,10 +317,8 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 		body: JSON.stringify(persisted, null, 2),
 		contentType: 'application/json',
 	});
-	await expect(page.locator(saveStatus)).toHaveAttribute(
-		'data-save-status',
-		'saved'
-	);
+	await expect(saveState(page)).toHaveAttribute('data-save-status', 'saved');
+	await expect(retry).toBeHidden();
 	await openLayout(page);
 	await expectColumns(page, rejectedColumns);
 	await expect(spacing(page)).toHaveValue(String(gutter));

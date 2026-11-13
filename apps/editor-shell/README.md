@@ -16,7 +16,7 @@ status bar.
 | Import                | Contents                                                                                  |
 | --------------------- | ----------------------------------------------------------------------------------------- |
 | `editor-shell`        | Components, the appearance provider/hook, `useModalEscapeKey`, plus everything in `logic` |
-| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, setting homes, the panel row layout, headless and single-row dependents, section keys, Setting search (index, matching, row anchors, control ids), the item edit pager, the editor history stack, the Embed rows (`buildEmbedRows`, `isPhpEmbedRow`), post status contract, appearance storage, desktop breakpoint |
+| `editor-shell/logic`  | Pure rules for node tests: hub section visibility, setting homes, the panel row layout, headless and single-row dependents, section keys, Setting search (index, matching, row anchors, control ids), the item edit pager, the editor history stack, the Embed rows (`buildEmbedRows`, `isPhpEmbedRow`), post status contract, the editor save session and its merged save state (`createEditorSaveSession`, `mergeEditorSaveStatus`), appearance storage, desktop breakpoint |
 | `editor-shell/styles` | SCSS partials (import individually, see below)                                            |
 
 Deep paths are internal. JSDoc may name a component's typedefs by its file
@@ -28,7 +28,7 @@ only the entries above.
 | Component                   | Document-specific inputs                                                                 |
 | --------------------------- | ---------------------------------------------------------------------------------------- |
 | `TakeoverLayout`            | top bar, sidebar, toolbar, optional auxiliary panel, canvas body, viewport and its change handler (shows the device pill), editor root classes; it also hosts the toast below and the primary Add action (`AddSplit` registers it, `CanvasEmptyState` runs it) |
-| `useTakeoverToast`          | `show({ message, action?, tone? })` returns an id, `dismiss(id)`; one admin-ui Toast at the canvas's bottom right (an Undo toast passes `action`); null outside `TakeoverLayout` || `TakeoverTopBar`            | labels (incl. the Rename button name), listing URL, title + commit, save state, undo stack (`history`) + `historyLabels`, `embed` (heading + rows of label, code, copy label), status menu, `addNew` (href + label of the "+" link; omitted without the create capability) |
+| `useTakeoverToast`          | `show({ message, action?, tone? })` returns an id, `dismiss(id)`; one admin-ui Toast at the canvas's bottom right (an Undo toast passes `action`); null outside `TakeoverLayout` || `TakeoverTopBar`            | labels (incl. the Rename button name), listing URL, title + commit, save state, undo stack (`history`) + `historyLabels`, `embed` (heading + rows of label, code, copy label), status menu, `addNew` (href + label of the "+" link; omitted without the create capability); the Save control beside the save state comes from `EditorSaveSessionProvider`, not an input |
 | `TakeoverSidebar`           | rail and settings panel                                                                  |
 | `SidebarRailNav`            | visible categories, rail labels (the footer is the appearance menu)                      |
 | `SettingsPanelHeader`       | titles, optional help (nested screens, Sort panel), actions, unavailable copy |
@@ -57,6 +57,19 @@ only the entries above.
 | `SettingsEditorShellFallback`  | loading `className`, message                                                          |
 | `getSidebarRailNavLabel`    | category (shared short rail labels: Interact, Protect)                                   |
 | `TakeoverSaveStatusProvider`, `useTakeoverSaveStatus` | write owners (`runPersistTask(fn, owner)`, `setDirty(owner, dirty)`); the status, messages and dismissal are shared |
+| `EditorSaveSessionProvider` | the editor save (ADR 0059): part keys in save order, the first-save order, `isFirstSave()` (asked when a save starts). Mounting it opts the editor in: the top bar shows Save (and Retry after a failure), Cmd/Ctrl+S saves, and leaving with unsaved session parts asks first |
+| `useEditorSavePart`         | registers one part while mounted: `key`, `hasUnsavedChanges()`, `save()` (rejects on failure; a success makes the state it sent the baseline). Returns `notifyChange`, to call whenever the part's unsaved changes may have changed |
+| `useEditorSaveSession`      | the session's `status`, `hasUnsavedChanges`, `errorMessage`, `save()`, `retry()`; null outside the provider |
+| `useEditorSaveStatus`       | what the save state shows while some parts still autosave: the session merged with the write queue (`mergeEditorSaveStatus`): a failure first (the session's offers Retry), then Saving if any write runs, then Unsaved changes if either has any |
+
+The editor save session (`save-status/editorSaveSession.js`,
+`createEditorSaveSession` in `logic`) owns one explicit save: it saves the
+parts with unsaved changes one after another in the registered order (or the
+first-save order), stops at a failure and keeps that part and the ones after it
+for Retry, and never runs two saves at once. A part whose `save()` rejects, or
+whose `hasUnsavedChanges()` throws during a save, is the failed part. Until
+every part has moved to it, the parts that still autosave keep the write queue
+below.
 
 Save status follows one contract in both editors (`save-status/saveStatusModel.js`):
 each write reports under an owner, a failure stays until a later write of the

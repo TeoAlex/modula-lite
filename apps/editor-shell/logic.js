@@ -54,6 +54,8 @@ export * from './top-bar/editorPostDocument';
 export { buildEmbedRows, isPhpEmbedRow } from './top-bar/embedRows';
 export * from './save-status/saveStatusModel';
 export * from './save-status/restPostStatus';
+export { createEditorSaveSession } from './save-status/editorSaveSession';
+export { mergeEditorSaveStatus } from './save-status/editorSaveStatusView';
 export * from './appearance/settingsEditorAppearance';
 export {
 	DESKTOP_EDITOR_MIN_WIDTH_PX,

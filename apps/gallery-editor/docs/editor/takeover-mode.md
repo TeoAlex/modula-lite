@@ -58,8 +58,8 @@ Controlled from the footer (not a saved setting):
 
 ## Autosave and saving
 
-- `TakeoverSettingsAutosave` — persists `modula_settings_v2` on interval / blur.
-- `TakeoverSaveStatusContext` — status indicator (saving, saved, error).
+- Editor save (ADR 0059) — settings, Freeform placements included, are stored only by the top bar's Save or Cmd/Ctrl+S (`EditorSaveSessionProvider`); leaving with unsaved settings asks first.
+- `TakeoverSaveStatusContext` — the writes that still autosave (items, metadata, title, status) and their status; the top bar merges it with the editor save (`useEditorSaveStatus`).
 - Post publish status — editor document status in the takeover topbar (`publish` | `draft` | `private`).
 - Editor permalink — deferred; not currently shown in takeover (slug/view via listing Quick edit / View on site until remounted).
 

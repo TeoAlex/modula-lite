@@ -25,7 +25,7 @@ Key components:
 | `GallerySidebarRail`         | Category rail + settings column (`SettingsPanel`)            |
 | `GalleryTakeoverLivePreview` | React gallery preview using the same runtime as the frontend |
 | `TakeoverAuxiliaryPanelHost` | Middle panel for Hover Builder, reorder, etc.                |
-| `TakeoverSettingsAutosave`   | Settings autosave                                            |
+| `GallerySettingsSavePart`    | Registers the settings with the editor save (Save button)    |
 
 ### 2. Proofing manager
 

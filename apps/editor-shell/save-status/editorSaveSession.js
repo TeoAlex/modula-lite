@@ -52,7 +52,7 @@ function assertSameParts(order, firstSaveOrder) {
  * @param {string[]}      options.order          Part keys in save order for a saved document.
  * @param {string[]}      options.firstSaveOrder The same keys in save order for a never-saved document.
  * @param {() => boolean} options.isFirstSave    Asked when a save starts: whether the document was never saved.
- * @return {Object} The session: `registerPart`, `getStatus`, `getError`, `subscribe`, `notifyChange`, `save`, `retry`.
+ * @return {Object} The session: `registerPart`, `getStatus`, `hasUnsavedChanges`, `getError`, `subscribe`, `notifyChange`, `save`, `retry`.
  */
 export function createEditorSaveSession({
 	order,
@@ -71,11 +71,25 @@ export function createEditorSaveSession({
 	/** Keys from the failed part to the end of the failed run's order: what Retry sends. */
 	let remaining = [];
 	let publishedStatus = 'saved';
+	let publishedUnsaved = false;
+
+	/**
+	 * Outside a run, a part whose check throws counts as unsaved: the next run
+	 * asks it again inside its turn and records the throw as that part's failure.
+	 *
+	 * @param {EditorSavePart} part
+	 * @return {boolean} Whether the part reports (or may have) unsaved changes.
+	 */
+	function partMayBeUnsaved(part) {
+		try {
+			return part.hasUnsavedChanges();
+		} catch {
+			return true;
+		}
+	}
 
 	function hasUnsavedChanges() {
-		return Array.from(parts.values()).some((part) =>
-			part.hasUnsavedChanges()
-		);
+		return Array.from(parts.values()).some(partMayBeUnsaved);
 	}
 
 	/**
@@ -91,29 +105,33 @@ export function createEditorSaveSession({
 		return hasUnsavedChanges() ? 'unsaved' : 'saved';
 	}
 
+	/** Tells subscribers when the status or whether anything is unsaved changes. */
 	function publish() {
 		const status = getStatus();
-		if (status === publishedStatus) {
+		const unsaved = hasUnsavedChanges();
+		if (status === publishedStatus && unsaved === publishedUnsaved) {
 			return;
 		}
 		publishedStatus = status;
+		publishedUnsaved = unsaved;
 		listeners.forEach((listener) => listener());
 	}
 
 	/**
 	 * Save the parts of `runOrder` that have unsaved changes, one after another.
 	 * Each part is asked at its turn, so a part that gains changes before its
-	 * turn is saved in this run.
+	 * turn is saved in this run. A check that throws fails that part like a
+	 * rejected save.
 	 *
 	 * @param {string[]} runOrder
 	 */
 	async function run(runOrder) {
 		for (const [index, key] of runOrder.entries()) {
 			const part = parts.get(key);
-			if (!part?.hasUnsavedChanges()) {
-				continue;
-			}
 			try {
+				if (!part?.hasUnsavedChanges()) {
+					continue;
+				}
 				await part.save();
 			} catch (error) {
 				failure = { key, error };
@@ -166,10 +184,15 @@ export function createEditorSaveSession({
 			};
 		},
 		getStatus,
+		/**
+		 * Whether any part has unsaved changes. Unlike the status, it stays
+		 * true or false through a run and after a failure.
+		 */
+		hasUnsavedChanges,
 		/** @return {EditorSaveFailure|null} The failure of the latest run, if it failed. */
 		getError: () => failure,
 		/**
-		 * @param {() => void} listener Called when the status changes.
+		 * @param {() => void} listener Called when the status or `hasUnsavedChanges()` changes.
 		 * @return {() => void} Unsubscribes.
 		 */
 		subscribe(listener) {

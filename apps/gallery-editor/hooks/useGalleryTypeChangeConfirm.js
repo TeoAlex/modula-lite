@@ -5,10 +5,7 @@ import {
 import { useCallback, useRef, useState } from '@wordpress/element';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTakeoverSaveStatus } from 'editor-shell';
-import { cloneGroupedSettings } from '../form/useGallerySettingsForm';
 import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';
-import { buildPatchPayload } from '../logic/buildPatchPayload';
-import { collectPatchValidationErrors } from '../logic/collectPatchValidationErrors';
 import { getGalleryBootstrapQueryKey } from '../query/useGalleryBootstrapQuery';
 import { clearAllGalleryImageFocus } from '../utils/clearAllGalleryImageFocus';
 import { itemHasImageFocusData } from '../utils/itemHasImageFocus';
@@ -19,22 +16,15 @@ import { dropGalleryEditorLayoutStepsIfNeeded } from '../utils/galleryEditorLayo
 import { GALLERY_SAVE_OWNERS } from '../constants/gallerySaveOwners';
 
 /**
- * Modal + PATCH flow when changing `general.type` while slide/image focus data exists.
+ * Confirmation flow when changing `general.type` while slide/image focus data
+ * exists: confirming clears the focus, then changes the type in the form.
  *
  * @param {string} groupedPath Field `groupedPath` from schema (e.g. `layout.gutter`).
  * @return {Object} `makeOnChange`, modal open/busy flags, cancel/confirm handlers, and `isGalleryTypeField`.
  */
 export function useGalleryTypeChangeConfirm(groupedPath) {
-	const {
-		form,
-		patchMutation,
-		baselineRef,
-		acknowledgeSettingsSave,
-		getPendingSettingsPatch,
-		setClientError,
-		undoRedo,
-	} = useGallerySettingsFormBundle();
-	const { runPersistTask, setDirty } = useTakeoverSaveStatus();
+	const { form, undoRedo } = useGallerySettingsFormBundle();
+	const { runPersistTask } = useTakeoverSaveStatus();
 	const queryClient = useQueryClient();
 
 	const isGalleryTypeField = groupedPath === 'general.type';
@@ -75,6 +65,8 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 		}
 		setGalleryTypeConfirmBusy(true);
 		try {
+			// Clearing the focus still writes the items at once; the type
+			// change itself is an unsaved setting until the editor save.
 			await runPersistTask(async () => {
 				await clearAllGalleryImageFocus({
 					galleryId: gid,
@@ -87,27 +79,7 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 					nextValue,
 					previewStore.getState()?.items?.items
 				);
-				const v = cloneGroupedSettings(form.state.values);
-				if (!v.general || typeof v.general !== 'object') {
-					v.general = {};
-				}
-				v.general = { ...v.general, type: nextValue };
-				const patch = buildPatchPayload(v, baselineRef.current);
-				if (Object.keys(patch).length > 0) {
-					const errs = collectPatchValidationErrors(patch, v);
-					if (errs.length > 0) {
-						setClientError(errs.join('\n'));
-						throw new Error(errs[0]);
-					}
-					setClientError('');
-					const serverData = await patchMutation.mutateAsync(patch);
-					acknowledgeSettingsSave(v, serverData);
-					setDirty(
-						GALLERY_SAVE_OWNERS.settings,
-						Object.keys(getPendingSettingsPatch()).length > 0
-					);
-				}
-			}, 'settings');
+			}, GALLERY_SAVE_OWNERS.clearFocus);
 			await queryClient.refetchQueries({
 				queryKey: getGalleryBootstrapQueryKey(gid),
 			});
@@ -127,18 +99,7 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 		} finally {
 			setGalleryTypeConfirmBusy(false);
 		}
-	}, [
-		runPersistTask,
-		queryClient,
-		form,
-		patchMutation,
-		baselineRef,
-		acknowledgeSettingsSave,
-		getPendingSettingsPatch,
-		setDirty,
-		setClientError,
-		undoRedo,
-	]);
+	}, [runPersistTask, queryClient, form, undoRedo]);
 
 	const makeOnChange = useCallback(
 		(fieldApi) => {

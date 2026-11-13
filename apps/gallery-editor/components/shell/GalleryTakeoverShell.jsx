@@ -28,13 +28,19 @@ import GalleryPreviewCanvasToolbar from '../preview/GalleryPreviewCanvasToolbar'
 import BulkEditModalLazy from '../bulk-edit/BulkEditModalLazy';
 import AddMediaDialogLazy from '../add-media/AddMediaDialogLazy';
 import GalleryTakeoverTopBar from './GalleryTakeoverTopBar';
-import TakeoverSettingsAutosave from './TakeoverSettingsAutosave';
 import TakeoverAuxiliaryPanelHost from './TakeoverAuxiliaryPanelHost';
 import LicenseExpiredBanner from './LicenseExpiredBanner';
+import { useGallerySettingsSavePart } from '../../form/useGallerySettingsSavePart';
 
 const initialTakeoverUi = getTakeoverStateFromLocationHash(
 	SETTINGS_EDITOR_CATEGORIES
 );
+
+/** Registers the gallery settings with the editor save session. */
+function GallerySettingsSavePart() {
+	useGallerySettingsSavePart(useGallerySettingsFormBundle());
+	return null;
+}
 
 export default function GalleryTakeoverShell() {
 	const config = useModulaSettingsEditorConfig();
@@ -174,7 +180,7 @@ export default function GalleryTakeoverShell() {
 						/>
 					}
 				>
-					<TakeoverSettingsAutosave />
+					<GallerySettingsSavePart />
 				</TakeoverLayout>
 				<BulkEditModalLazy />
 				<AddMediaDialogLazy />
