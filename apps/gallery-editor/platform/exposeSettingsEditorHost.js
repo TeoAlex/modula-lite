@@ -76,6 +76,7 @@ import {
 import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';
 import { useModulaSettingsEditorConfig } from '../hooks/useModulaSettingsEditorConfig';
 import { useGalleryEditorChanges } from '../hooks/useGalleryEditorChanges';
+import { useImmediateGalleryAction } from '../hooks/useImmediateGalleryAction';
 import {
 	applyGroupedFieldWrite,
 	resetGroupedFieldWrite,
@@ -157,6 +158,12 @@ export function exposeSettingsEditorHost() {
 		useGalleryEditorChanges,
 		importFoldersToMediaLibrary,
 		importZipToMediaLibrary,
+		/*
+		 * Since Lite 3.0.21: an action that writes the gallery at once
+		 * (Instagram, content galleries) asks to save unsaved changes first,
+		 * then the editor adopts what it stored.
+		 */
+		useImmediateGalleryAction,
 		/* No controls: Pro compiles its own admin-ui and takes the scope here. */
 		GalleryModal,
 		AdminUiScope,

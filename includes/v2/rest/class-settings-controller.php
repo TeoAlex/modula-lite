@@ -469,6 +469,11 @@ class Settings_Controller {
 			);
 		}
 
+		if ( 'settings_editor' === $context ) {
+			// After an immediate action's write the editor adopts the stored gallery with this marker (ADR 0059).
+			$payload['savedState'] = \Modula\V2\Gallery_Post::saved_state_marker( $id );
+		}
+
 		return new \WP_REST_Response( $payload, 200 );
 	}
 
