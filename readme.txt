@@ -4,7 +4,7 @@ Tags: gallery plugin, image gallery, video gallery, responsive gallery, WordPres
 Requires at least: 5.3
 Tested up to: 7.1
 Requires PHP: 5.6
-Stable tag: 3.0.20
+Stable tag: 3.0.21
 
 License: GNU General Public License v3.0 or later  
 
@@ -237,6 +237,9 @@ To install it by hand, go to Plugins > Add New > Upload Plugin and choose the pl
 23. PRO: video galleries with self-hosted videos or links from YouTube and Vimeo.
 
 == Changelog ==
+
+= 3.0.21 - 13.11.2026 =
+Fixed: In Safari, the lightbox of galleries made in the new editor opens images at full size on sites where an image optimiser such as ShortPixel Adaptive Images had left them at thumbnail size.
 
 = 3.0.20 - 12.11.2026 =
 Changed: In the lightbox of galleries made in the new editor, the title and caption are as wide as the image and sit right under it, instead of stretching across the screen. A long caption scrolls in its own space, so the image stays large.
