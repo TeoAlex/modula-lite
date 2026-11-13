@@ -13,7 +13,8 @@ import {
 	useState,
 	useSyncExternalStore,
 } from '@wordpress/element';
-import { useReorderDraft } from 'editor-shell';
+import { __, sprintf } from '@wordpress/i18n';
+import { useReorderDraft, useTakeoverToast } from 'editor-shell';
 import { useGalleryItemEditSidebar } from '../context/GalleryItemEditSidebarContext';
 import { useModulaSettingsEditorConfig } from './useModulaSettingsEditorConfig';
 import {
@@ -85,6 +86,7 @@ export function useGallerySortMode({ galleryId, onManualSorting }) {
 	const editor = useModulaSettingsEditorConfig();
 	const pro = Boolean(editor.isPro);
 	const currentMode = usePreviewSortingMode();
+	const toast = useTakeoverToast();
 
 	/**
 	 * Sort the canvas for `mode`. Only the attachments' dates and titles are
@@ -122,13 +124,23 @@ export function useGallerySortMode({ galleryId, onManualSorting }) {
 			const applied = applySortMode(rowId);
 			const done =
 				rowId === 'manual' ? applied.then(onManualSorting) : applied;
+			// The mode is unchanged and the canvas keeps its order: say why.
 			done.catch((error) => {
-				// The mode is unchanged; the canvas keeps its order.
-				// eslint-disable-next-line no-console
-				console.error(error);
+				toast?.show({
+					message: sprintf(
+						/* translators: %s: the error message. */
+						__(
+							'Could not sort the images: %s',
+							'modula-best-grid-gallery'
+						),
+						error?.message ||
+							__('Unknown error', 'modula-best-grid-gallery')
+					),
+					tone: 'error',
+				});
 			});
 		},
-		[applySortMode, galleryId, onManualSorting, pro]
+		[applySortMode, galleryId, onManualSorting, pro, toast]
 	);
 
 	return {

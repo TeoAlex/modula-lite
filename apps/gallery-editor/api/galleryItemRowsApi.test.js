@@ -67,6 +67,12 @@ describe('fetchGalleryItemRows', () => {
 		expect(images.map((image) => image.item.id)).toEqual(ids);
 	});
 
+	it('fails on an answer without rows, instead of adding nothing', async () => {
+		apiFetch.mockResolvedValueOnce({ unexpected: true });
+
+		await expect(fetchGalleryItemRows(7, [83], {})).rejects.toThrow();
+	});
+
 	it('fails when a batch fails', async () => {
 		apiFetch.mockRejectedValueOnce(new Error('forbidden'));
 

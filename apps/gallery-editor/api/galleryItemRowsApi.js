@@ -4,6 +4,7 @@
  * ticket 11); the editor puts them in the store as unsaved changes.
  */
 import apiFetch from '@wordpress/api-fetch';
+import { __ } from '@wordpress/i18n';
 import { addQueryArgs } from '@wordpress/url';
 
 /** The route's per-request limit (`Gallery_Upload_Controller::MAX_ITEM_ROW_IDS`). */
@@ -54,9 +55,16 @@ export async function fetchGalleryItemRows(galleryId, ids, layout) {
 			}),
 			method: 'GET',
 		});
-		entries.push(
-			...(Array.isArray(response?.images) ? response.images : [])
-		);
+		// An answer without rows is a failure, not an empty pick.
+		if (!Array.isArray(response?.images)) {
+			throw new Error(
+				__(
+					'The server did not return the gallery rows.',
+					'modula-best-grid-gallery'
+				)
+			);
+		}
+		entries.push(...response.images);
 	}
 	return entries;
 }

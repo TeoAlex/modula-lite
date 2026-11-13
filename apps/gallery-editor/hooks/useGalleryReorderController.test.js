@@ -32,9 +32,11 @@ jest.mock('gallery-shared/preview', () => ({
 	...jest.requireActual('gallery-shared/constants/galleryLayoutDefaults'),
 	getItemVideoUrl: () => '',
 }));
+const mockToast = { show: jest.fn() };
 jest.mock('editor-shell', () => ({
 	...jest.requireActual('editor-shell/canvas/useReorderDraft'),
 	...jest.requireActual('editor-shell/save-status/TakeoverSaveStatusContext'),
+	useTakeoverToast: () => mockToast,
 }));
 jest.mock('../api/galleryUploadApi', () => ({
 	gallerySetSortingMode: jest.fn(),
@@ -126,6 +128,22 @@ describe('sort mode and manual order', () => {
 		expect(readPreviewSortingMode(toolbar.store)).toBe('titleAZ');
 		expect(toolbar.sort.currentMode).toBe('titleAZ');
 		expectNoWrites();
+		toolbar.close();
+	});
+
+	it('a sort that cannot read the images says so in the editor and keeps the order and mode', async () => {
+		fetchAttachmentSortFields.mockRejectedValue(new Error('Server down'));
+		const toolbar = openToolbar();
+
+		act(() => toolbar.sort.handleSortOptionClick('titleAZ'));
+		await settle();
+
+		expect(mockToast.show).toHaveBeenCalledWith({
+			message: expect.stringContaining('Server down'),
+			tone: 'error',
+		});
+		expect(toolbar.ids()).toEqual([11, 12, 13]);
+		expect(readPreviewSortingMode(toolbar.store)).toBe('manual');
 		toolbar.close();
 	});
 
