@@ -153,12 +153,15 @@ export function useGalleryItemsSavePart({ galleryId, store, queryClient }) {
 	}, [store, notifyChange]);
 
 	/*
-	 * Until removals, replacements, additions, bulk and metadata edits become
-	 * unsaved changes (explicit-save tickets 04–05), they write on their own,
-	 * by row index or against the stored catalog. They first store the unsaved
-	 * items, so the server's rows match the canvas; what they change is stored
-	 * after them, so it becomes the baseline, and the bootstrap cache's
-	 * catalog (image counts, the next hydration) follows it.
+	 * Some item writes still run on their own: replacing an image and adding
+	 * attachments (the server builds the new rows), the import flows, the Pro
+	 * extensions' writes and item metadata (explicit-save ticket 05). They
+	 * address rows by index or append to the stored catalog, so they first
+	 * store the unsaved items and the server's rows match the canvas; what
+	 * they change is stored after them, so it becomes the baseline, and the
+	 * bootstrap cache's catalog (image counts, the next hydration) follows it.
+	 * Removal, bulk edit, focus, content blocks and the template seed are
+	 * store changes and never come through here (ticket 04).
 	 */
 	useEffect(
 		() =>

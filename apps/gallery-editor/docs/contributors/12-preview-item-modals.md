@@ -46,7 +46,7 @@ The panels are on admin-ui (`ItemEditCard`, `ItemEditField`, admin-ui `SettingsR
 | File                                                           | Role                                                       |
 | -------------------------------------------------------------- | ---------------------------------------------------------- |
 | `components/gallery-item-edit-panel/GalleryItemFocusPanel.jsx` | Focus crop nested in Image sidebar                         |
-| `components/FocusPointModal.jsx`                               | Focal crop UI (embedded mode for sidebar)                  |
+| `components/FocusPointModal.jsx`                               | Focal crop UI (embedded mode for sidebar); Apply and Reset change the preview store only (`useFocusPointMutations`), stored by the editor save |
 | `api/galleryUploadApi.js`                                      | `galleryPatchImageByIndex`, `saveMergedGalleryItems`, etc. |
 
 ## Data flow (image)
@@ -100,7 +100,8 @@ From the Reorder dialog: pencil on a content block closes the dialog and opens t
 - [ ] Autosave updates preview caption/title
 - [ ] Replace / Remove from THIS FILE work
 - [ ] Filters chips (Pro) persist
-- [ ] Focus point nested panel still works
+- [ ] Focus point nested panel still works; Apply and Reset crop read Unsaved and send nothing until Save
+- [ ] Remove takes the tile off at once, reads Unsaved and sends nothing; Undo puts it back
 - [ ] Click content-block tile opens Content block sidebar (not a modal)
 - [ ] A content block edit updates the preview tile at once, reads Unsaved and sends nothing until Save
 - [ ] Sort list pencil on content block closes Sort and opens sidebar

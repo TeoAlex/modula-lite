@@ -3,17 +3,13 @@ import {
 	markCustomGridRepackAfterGalleryTypeChange,
 } from 'gallery-shared/preview';
 import { useCallback, useRef, useState } from '@wordpress/element';
-import { useQueryClient } from '@tanstack/react-query';
-import { useTakeoverSaveStatus } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';
-import { getGalleryBootstrapQueryKey } from '../query/useGalleryBootstrapQuery';
 import { clearAllGalleryImageFocus } from '../utils/clearAllGalleryImageFocus';
 import { itemHasImageFocusData } from '../utils/itemHasImageFocus';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
 import { getModulaSettingsEditorConfig } from '../config/modulaSettingsEditorConfig';
 import { applyGalleryTypeSideEffects } from '../logic/applyGalleryTypeSideEffects';
 import { dropGalleryEditorLayoutStepsIfNeeded } from '../utils/galleryEditorLayoutHistoryHygiene';
-import { GALLERY_SAVE_OWNERS } from '../constants/gallerySaveOwners';
 
 /**
  * Confirmation flow when changing `general.type` while slide/image focus data
@@ -24,82 +20,52 @@ import { GALLERY_SAVE_OWNERS } from '../constants/gallerySaveOwners';
  */
 export function useGalleryTypeChangeConfirm(groupedPath) {
 	const { form, undoRedo } = useGallerySettingsFormBundle();
-	const { runPersistTask } = useTakeoverSaveStatus();
-	const queryClient = useQueryClient();
 
 	const isGalleryTypeField = groupedPath === 'general.type';
 
 	const pendingGalleryTypeRef = useRef(null);
 	const [galleryTypeConfirmOpen, setGalleryTypeConfirmOpen] = useState(false);
-	const [galleryTypeConfirmBusy, setGalleryTypeConfirmBusy] = useState(false);
 
 	const handleGalleryTypeConfirmCancel = useCallback(() => {
-		if (galleryTypeConfirmBusy) {
-			return;
-		}
 		const pending = pendingGalleryTypeRef.current;
 		if (pending?.fieldApi && pending.prevValue !== undefined) {
 			form.setFieldValue('general.type', pending.prevValue);
 		}
 		setGalleryTypeConfirmOpen(false);
 		pendingGalleryTypeRef.current = null;
-	}, [galleryTypeConfirmBusy, form]);
+	}, [form]);
 
-	const handleGalleryTypeConfirm = useCallback(async () => {
+	// The focus clear and the type change are unsaved changes until the
+	// editor save stores them (ADR 0059).
+	const handleGalleryTypeConfirm = useCallback(() => {
 		const pending = pendingGalleryTypeRef.current;
 		if (!pending) {
 			return;
 		}
-		const { fieldApi, nextValue } = pending;
-		const gid = getModulaSettingsEditorConfig().galleryId;
+		const { fieldApi, nextValue, prevValue } = pending;
 		const previewStore = getGalleryPreviewReduxStore();
-		if (!gid || !previewStore) {
-			fieldApi.handleChange(nextValue);
-			dropGalleryEditorLayoutStepsIfNeeded(undoRedo.dropLayoutSteps, {
-				prevType: pending.prevValue,
-				nextType: nextValue,
+		if (previewStore) {
+			clearAllGalleryImageFocus({
+				galleryId: getModulaSettingsEditorConfig().galleryId,
+				store: previewStore,
 			});
-			setGalleryTypeConfirmOpen(false);
-			pendingGalleryTypeRef.current = null;
-			return;
 		}
-		setGalleryTypeConfirmBusy(true);
-		try {
-			// Clearing the focus still writes the items at once; the type
-			// change itself is an unsaved setting until the editor save.
-			await runPersistTask(async () => {
-				await clearAllGalleryImageFocus({
-					galleryId: gid,
-					store: previewStore,
-				});
-				fieldApi.handleChange(nextValue);
-				applyGalleryTypeSideEffects(form, pending.prevValue, nextValue);
-				markCustomGridRepackAfterGalleryTypeChange(
-					pending.prevValue,
-					nextValue,
-					previewStore.getState()?.items?.items
-				);
-			}, GALLERY_SAVE_OWNERS.clearFocus);
-			await queryClient.refetchQueries({
-				queryKey: getGalleryBootstrapQueryKey(gid),
-			});
-			dropGalleryEditorLayoutStepsIfNeeded(undoRedo.dropLayoutSteps, {
-				prevType: pending.prevValue,
-				nextType: nextValue,
-			});
-			setGalleryTypeConfirmOpen(false);
-			pendingGalleryTypeRef.current = null;
-		} catch (e) {
-			const pendingErr = pendingGalleryTypeRef.current;
-			if (pendingErr?.fieldApi && pendingErr.prevValue !== undefined) {
-				form.setFieldValue('general.type', pendingErr.prevValue);
-			}
-			// eslint-disable-next-line no-console
-			console.error(e);
-		} finally {
-			setGalleryTypeConfirmBusy(false);
+		fieldApi.handleChange(nextValue);
+		if (previewStore) {
+			applyGalleryTypeSideEffects(form, prevValue, nextValue);
+			markCustomGridRepackAfterGalleryTypeChange(
+				prevValue,
+				nextValue,
+				previewStore.getState()?.items?.items
+			);
 		}
-	}, [runPersistTask, queryClient, form, undoRedo]);
+		dropGalleryEditorLayoutStepsIfNeeded(undoRedo.dropLayoutSteps, {
+			prevType: prevValue,
+			nextType: nextValue,
+		});
+		setGalleryTypeConfirmOpen(false);
+		pendingGalleryTypeRef.current = null;
+	}, [form, undoRedo]);
 
 	const makeOnChange = useCallback(
 		(fieldApi) => {
@@ -147,7 +113,6 @@ export function useGalleryTypeChangeConfirm(groupedPath) {
 	return {
 		makeOnChange,
 		galleryTypeConfirmOpen,
-		galleryTypeConfirmBusy,
 		handleGalleryTypeConfirmCancel,
 		handleGalleryTypeConfirm,
 		isGalleryTypeField,

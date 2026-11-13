@@ -705,8 +705,10 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 		.getByRole('button', { name: 'Remove from gallery', exact: true })
 		.click();
 	await expect(page.locator('[data-modula-freeform-item]')).toHaveCount(2);
-	// The removal autosaves the items; the pruned placements wait for Save.
+	// The removal and the pruned placements wait for Save (explicit-save 04).
+	expect(await catalogRows(page)).toHaveLength(3);
 	await saveEditor(page);
+	expect(await catalogRows(page)).toHaveLength(2);
 	expect((await readSettings(page)).freeform.placements).toEqual(
 		firstSession.slice(1)
 	);

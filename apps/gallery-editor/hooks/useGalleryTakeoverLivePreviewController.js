@@ -84,7 +84,7 @@ export function useGalleryTakeoverLivePreviewController({
 		galleryId,
 		galleryType,
 		storeRef,
-		runPersistTask,
+		commitDerivedItems,
 	});
 
 	const templateLayout =
@@ -94,11 +94,9 @@ export function useGalleryTakeoverLivePreviewController({
 			: 'split-stack';
 
 	useTemplateLayoutSideEffects({
-		galleryId,
 		store,
 		galleryType,
 		templateLayout,
-		runPersistTask,
 	});
 
 	const { handleSaveContentBlock, previewAdminValue } =
@@ -107,9 +105,9 @@ export function useGalleryTakeoverLivePreviewController({
 			galleryType,
 			queryClient,
 			storeRef,
-			// Removal and replacement still write on their own until
-			// explicit-save ticket 04; the items part's queue guard stores
-			// unsaved items before them.
+			// Replacing an image still writes on its own (the server builds
+			// the new row); the items part's queue guard stores unsaved items
+			// before it. See explicit-save ticket 04.
 			runPreviewItemMutation: runPersistTask,
 			contentBlockEdit,
 			setContentBlockEdit,

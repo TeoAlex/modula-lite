@@ -1,6 +1,6 @@
 # Form state, save, and undo
 
-TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Settings and the items part (layout, order, sort mode, content blocks; see [09](./09-live-preview-and-takeover.md)) are stored only by the **editor save** (Save button or Cmd/Ctrl+S, ADR 0059); removals, replacements, additions, bulk edits, metadata, title and status still write on their own until their tickets move them. A value derived from the stored state on open (Freeform placements reconciled with the catalog) goes through `reconcileDerivedSettings` and is not an unsaved change.
+TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Settings and the items part (layout, order, sort mode, content blocks, removals, bulk edits and bulk removals, focus, added content blocks and the template seed; see [09](./09-live-preview-and-takeover.md)) are stored only by the **editor save** (Save button or Cmd/Ctrl+S, ADR 0059); replacing an image, adding images (library, upload, imports, Pro video), item metadata, title and status still write on their own until their tickets move them. A value derived from the stored state on open (Freeform placements reconciled with the catalog) goes through `reconcileDerivedSettings` and is not an unsaved change.
 
 ## Purpose
 
@@ -56,7 +56,7 @@ GET settings → useGallerySettingsForm(initial)
 
 Layout steps (custom-grid drag, resize, lock) share that stack. They are dropped — settings steps stay — when leaving custom-grid, or when a settings/effect repack mutates custom-grid item cells while type stays custom-grid (pagination on/off). Settings undo never restores cell coords: there are no coupled settings+layout entries.
 
-Item steps share it too. Removing an item (the tile trash, the Image panel) commits one after the removal is saved; it is a change, not a snapshot. Undo re-inserts the row at its old catalog position, Redo removes it again (found by identity if it moved); both change the preview store, and the editor save stores them. A jump applies the item changes it crosses, newest first going back. The removal toast's Undo undoes that step only while it is the current one; once another step is current, the toast goes.
+Item steps share it too. Removing an item (the tile trash, the Image panel) removes it from the preview store at once, sends nothing and commits one; it is a change, not a snapshot. Undo re-inserts the row at its old catalog position, Redo removes it again (found by identity if it moved); both change the preview store, and the editor save stores them. A jump applies the item changes it crosses, newest first going back. The removal toast's Undo undoes that step only while it is the current one; once another step is current, the toast goes.
 
 ## Server (PHP)
 

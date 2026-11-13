@@ -34,6 +34,11 @@ import {
 	GALLERY_FIRST_SAVE_ORDER,
 } from '../../constants/gallerySaveParts';
 import { getGalleryBootstrapQueryKey } from '../../query/useGalleryBootstrapQuery';
+import { removePreviewItemAtStoreIndex } from '../../utils/previewItemsCommit';
+import {
+	applyItemRemovalOp,
+	buildItemRemovalChange,
+} from '../../utils/galleryItemRemovalHistory';
 import { useGalleryItemsSavePart } from './useGalleryItemsSavePart';
 
 // The public entries also export every component; these are the pieces the part uses.
@@ -328,6 +333,61 @@ describe('gallery items save part', () => {
 		expect(editor.sortingRequests).toHaveLength(2);
 		await act(async () => editor.sortingRequests[1].resolve({ ok: true }));
 		await expect(retry).resolves.toBe('saved');
+		editor.close();
+	});
+
+	it('keeps a removal unsaved until Save; Undo puts the item back at its position and reads saved', async () => {
+		const editor = openEditor();
+		const before = editor.items();
+		const change = buildItemRemovalChange(before, 1);
+		act(() => removePreviewItemAtStoreIndex(editor.store, 1));
+		await settle();
+		expect(editor.items().map((row) => row.id)).toEqual([1, 3]);
+		expect(editor.session.status).toBe('unsaved');
+		expect(editor.itemRequests).toHaveLength(0);
+
+		editor.edit(
+			applyItemRemovalOp(editor.items(), { direction: 'undo', change })
+		);
+		await settle();
+		expect(editor.items().map((row) => row.id)).toEqual([1, 2, 3]);
+		expect(editor.session.status).toBe('saved');
+
+		editor.edit(
+			applyItemRemovalOp(editor.items(), { direction: 'redo', change })
+		);
+		const run = editor.save();
+		await settle();
+		expect(editor.itemRequests).toHaveLength(1);
+		expect(editor.itemRequests[0].args[1].map((row) => row.id)).toEqual([
+			1, 3,
+		]);
+		await act(async () => editor.itemRequests[0].resolve({ ok: true }));
+		await expect(run).resolves.toBe('saved');
+		editor.close();
+	});
+
+	it('counts an added item and a replaced image as unsaved changes, stored by Save', async () => {
+		const editor = openEditor();
+		const [first, second, third] = editor.items();
+		editor.edit([first, second, third, { id: 40, title: 'New' }]);
+		await settle();
+		expect(editor.session.status).toBe('unsaved');
+		editor.edit([first, second, third]);
+		await settle();
+		expect(editor.session.status).toBe('saved');
+
+		editor.edit([first, { ...second, id: 41 }, third]);
+		await settle();
+		expect(editor.session.status).toBe('unsaved');
+		expect(editor.itemRequests).toHaveLength(0);
+		const run = editor.save();
+		await settle();
+		expect(editor.itemRequests[0].args[1].map((row) => row.id)).toEqual([
+			1, 41, 3,
+		]);
+		await act(async () => editor.itemRequests[0].resolve({ ok: true }));
+		await expect(run).resolves.toBe('saved');
 		editor.close();
 	});
 

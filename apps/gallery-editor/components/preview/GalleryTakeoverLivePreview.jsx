@@ -10,13 +10,20 @@ import {
 	GalleryPreviewEagerLayoutsContext,
 	GalleryPreviewFilterBarContext,
 	GalleryPreviewHoverTileContext,
+	asGalleryItemList,
 	buildFilteringFromSettings,
 	isEmbeddedGalleryItemRow,
 	resolveGalleryHoverBuilder,
 } from 'gallery-shared/preview';
 import FreeformEditorLayout from './FreeformEditorLayout';
 import { WatermarkPreviewProvider } from './WatermarkPreviewProvider';
-import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import {
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from '@wordpress/element';
 import '../../styles/takeover/preview/_hover-effect-builder.scss';
 import { __, sprintf } from '@wordpress/i18n';
 import { Notice, Spinner } from 'admin-ui';
@@ -64,6 +71,20 @@ const KEEPS_ITEM_SELECTION = [
 ].join(', ');
 
 const EDITOR_LAYOUTS = { ...EAGER_LAYOUTS, freeform: FreeformEditorLayout };
+
+/**
+ * The preview store's catalog (the editor's working items), re-read on change.
+ *
+ * @param {import('@reduxjs/toolkit').Store} store
+ * @return {Object[]} Gallery items in display order.
+ */
+function usePreviewStoreCatalog(store) {
+	const rows = useSyncExternalStore(
+		store.subscribe,
+		() => store.getState().items.items
+	);
+	return useMemo(() => asGalleryItemList(rows), [rows]);
+}
 
 /**
  * @param {{
@@ -229,6 +250,7 @@ function GalleryTakeoverLivePreviewMounted({
 		galleryTitle: postTitle,
 		artboardInnerWidth,
 	});
+	const previewItems = usePreviewStoreCatalog(store);
 
 	const itemEdit = useGalleryItemEditSidebar();
 	const hasSelectedItem = Number.isInteger(itemEdit?.selectedIndex);
@@ -318,11 +340,13 @@ function GalleryTakeoverLivePreviewMounted({
 		isLightboxPreview &&
 		(lightboxClickMode === 'fancybox' ||
 			lightboxClickMode === 'lightbox-prefer-url');
+	// The canvas shows the working catalog: added and removed items count
+	// before the editor save stores them.
 	const hasPreviewContent = galleryHasPreviewContent(
-		bootstrap?.items,
+		previewItems,
 		galleryType
 	);
-	const hoverSampleRow = pickFirstGalleryRowForHoverPreview(bootstrap?.items);
+	const hoverSampleRow = pickFirstGalleryRowForHoverPreview(previewItems);
 
 	return (
 		<div className="modula-gallery-takeover__live-preview modula modula-gallery modula-gallery-modern modula-gallery-initialized modula-gallery-chrome-ready">
@@ -376,7 +400,7 @@ function GalleryTakeoverLivePreviewMounted({
 						</>
 					) : useFancyboxLightboxPreview ? (
 						<LightboxPreviewPanelLazy
-							items={bootstrap?.items}
+							items={previewItems}
 							groupedSettings={groupedSettings}
 							galleryId={galleryId}
 							previewViewport={previewViewport}

@@ -39,7 +39,9 @@ bootstrap (items) + groupedSettings (form.values)
 
 The items part's baseline is the stored catalog and sort mode; "unsaved" means the `save-merged-items` payload or the sort mode differs from it, so undoing back to the save point reads saved. A save does not touch the store or the bootstrap cache: it never re-hydrates the canvas or cancels a gesture. A Custom grid drag or resize writes the store only on release, so a save mid-gesture stores the state before it.
 
-Until explicit-save tickets 04–05, remove, replace, add media, bulk edit, item metadata, focus and the template seed still write on their own through the takeover queue. The items part registers a queue guard: before such a write it stores unsaved items (so the server's rows match the canvas for index-based writes), and after it adopts the store as the stored catalog and patches the bootstrap cache. Title and status writes skip the guard.
+Removal (tile toolbar, Image panel, Bulk edit row), bulk edit and bulk removal, image focus (Apply, Reset, letterbox to all), the Fit-grid and gallery-type focus clears, Add → content block and the template seed change the preview store only (explicit-save ticket 04). A Fit-grid focus clear on open is derived (`commitDerivedItems`): the layout ignores the focus. The canvas's empty state, hover sample and lightbox preview read the store's catalog, not the bootstrap.
+
+Some item writes still run on their own through the takeover queue: replacing an image and adding attachments (Media library, Upload files; the server builds the new rows through `modula_image_properties`), the folder/ZIP/Instagram/content-galleries imports, the Pro video flows and item metadata (ticket 05). The items part registers a queue guard: before such a write it stores unsaved items (so the server's rows match the canvas for index-based writes), and after it adopts the store as the stored catalog and patches the bootstrap cache. Title and status writes skip the guard. An edit made while such a write is in flight is adopted as saved with it.
 
 Settings changes (form) re-render preview via `groupedSettings` prop — no separate preview settings fetch.
 

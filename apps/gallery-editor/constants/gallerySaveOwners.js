@@ -6,8 +6,6 @@
  */
 export const GALLERY_SAVE_OWNERS = Object.freeze({
 	previewItems: 'preview-items',
-	template: 'gallery-template',
-	clearFocus: 'gallery-clear-focus',
 	postTitle: 'post-title',
 	postStatus: 'post-status',
 });

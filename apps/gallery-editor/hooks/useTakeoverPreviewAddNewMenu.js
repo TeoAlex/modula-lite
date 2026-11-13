@@ -2,12 +2,10 @@ import { asGalleryItemList } from 'gallery-shared/preview';
 import { useMemo } from '@wordpress/element';
 import {
 	buildNewContentBlockRow,
-	previewCoreItemsToSaveMergedPayload,
 	reanchorEmbeddedRowsInMergedList,
 } from '../utils/embeddedGalleryItems';
 import { commitPreviewCatalog } from '../utils/previewItemsCommit';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
-import { saveMergedGalleryItems } from '../api/galleryUploadApi';
 import {
 	getAddMediaDialogTab,
 	getAddNewMenuDefinition,
@@ -101,21 +99,8 @@ export function useTakeoverPreviewAddNewMenu({
 			position: insertStart ? 'start' : 'end',
 		});
 		const next = insertStart ? [newRow, ...core] : [...core, newRow];
-		const reanchored = reanchorEmbeddedRowsInMergedList(next);
-		void runPersistTask(async () => {
-			return saveMergedGalleryItems(
-				galleryId,
-				previewCoreItemsToSaveMergedPayload(reanchored)
-			);
-		}, 'gallery-add-content')
-			.then(() => {
-				commitPreviewCatalog(st, reanchored);
-				onLibraryAdded?.();
-			})
-			.catch((err) => {
-				const msg = err?.message || err?.data?.message || String(err);
-				onLibraryError?.(msg);
-			});
+		// On the canvas at once; the editor save stores it (ADR 0059).
+		commitPreviewCatalog(st, reanchorEmbeddedRowsInMergedList(next));
 	};
 
 	const handlePrimaryAddNew = () => {

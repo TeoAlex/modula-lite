@@ -12,11 +12,7 @@ import {
 import { useCallback, useEffect, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useUndoToastOffer } from 'editor-shell';
-import {
-	galleryRemoveImageByIndex,
-	galleryReplaceImageByIndex,
-	saveMergedGalleryItems,
-} from '../../api/galleryUploadApi';
+import { galleryReplaceImageByIndex } from '../../api/galleryUploadApi';
 import { captionToPlainString } from '../../utils/captionToPlainString';
 import {
 	commitPreviewCatalog,
@@ -27,7 +23,6 @@ import {
 import {
 	isContentBlockGalleryItemRow,
 	isEmbeddedGalleryItemRow,
-	previewCoreItemsToSaveMergedPayload,
 	mergeContentBlockSaveFieldsIntoRow,
 	reanchorEmbeddedRowsInMergedList,
 } from '../../utils/embeddedGalleryItems';
@@ -81,8 +76,10 @@ function settleSelectionAfterRemoval(
 
 /**
  * Preview item admin actions (remove, replace, content blocks) and context value.
- * Layout, lock, page moves and content block edits change the preview store
- * only: the items part of the editor save session stores them on Save.
+ * Removal, layout, lock, page moves and content block edits change the
+ * preview store only: the items part of the editor save session stores them
+ * on Save. Replace still writes at once through `runPreviewItemMutation`: the
+ * server builds the new image's row (explicit-save ticket 04).
  *
  * @param {{
  *   galleryId: number,
@@ -192,117 +189,54 @@ export function usePreviewItemAdminActions({
 	);
 
 	/**
+	 * Remove at once and send nothing: the editor save stores the removal
+	 * (ADR 0059). It is a history step, with Undo in a toast.
+	 *
 	 * @param {number} storeIndex
-	 * @return {Promise<boolean>} True once the row is removed and saved.
 	 */
-	const performRemoveItem = useCallback(
-		async (storeIndex) => {
-			const st = storeRef.current;
-			if (!st || !galleryId) {
-				return false;
-			}
-			const itemsSnap = st.getState().items.items;
-			const row = itemsSnap[storeIndex];
-			const occurrenceId =
-				row?.freeformId ||
-				row?.embeddedId ||
-				`${row?.id}:${storeIndex}`;
-			const removeOwner = `item-remove:${galleryId}:${occurrenceId}`;
-			if (row && isEmbeddedGalleryItemRow(row)) {
-				if (isTemplateProtectedEmbeddedRow(row, galleryType)) {
-					return false;
-				}
-				const coreIndex = storeIndexToCoreIndex(itemsSnap, storeIndex);
-				if (coreIndex < 0) {
-					return false;
-				}
-				const wasEditingThis =
-					itemEditSidebar?.storeIndex !== null &&
-					itemEditSidebar?.storeIndex === storeIndex;
-				const core = asGalleryItemList(itemsSnap);
-				core.splice(coreIndex, 1);
-				try {
-					await runPreviewItemMutation(async () => {
-						await saveMergedGalleryItems(
-							galleryId,
-							previewCoreItemsToSaveMergedPayload(core)
-						);
-						// Inside the write, so the stored removal becomes the items baseline.
-						commitPreviewCatalog(st, core);
-					}, removeOwner);
-					settleSelectionAfterRemoval(
-						itemEditSidebar,
-						wasEditingThis,
-						null
-					);
-					return true;
-				} catch (e) {
-					// eslint-disable-next-line no-console
-					console.error(e);
-					return false;
-				}
-			}
-			const restRowIndex = modulaImagesRowIndexForPreviewWrite(
-				itemsSnap,
-				storeIndex
-			);
-			if (restRowIndex < 0) {
-				return false;
-			}
-			const wasEditingThis =
-				itemEditSidebar?.storeIndex !== null &&
-				itemEditSidebar?.storeIndex === storeIndex;
-			const nextStoreIndex = wasEditingThis
-				? getNextImageStoreIndexAfterRemove(itemsSnap, storeIndex)
-				: null;
-			try {
-				await runPreviewItemMutation(async () => {
-					await galleryRemoveImageByIndex(galleryId, restRowIndex);
-					// Inside the write, so the stored removal becomes the items baseline.
-					removePreviewItemAtStoreIndex(st, storeIndex);
-				}, removeOwner);
-				settleSelectionAfterRemoval(
-					itemEditSidebar,
-					wasEditingThis,
-					nextStoreIndex
-				);
-				return true;
-			} catch (e) {
-				// eslint-disable-next-line no-console
-				console.error(e);
-				return false;
-			}
-		},
-		[
-			galleryId,
-			galleryType,
-			itemEditSidebar,
-			runPreviewItemMutation,
-			storeRef,
-		]
-	);
-
-	/** Remove at once; the removal is a history step, with Undo in a toast. */
 	const requestRemoveItem = useCallback(
-		async (storeIndex) => {
+		(storeIndex) => {
 			const st = storeRef.current;
 			if (!st) {
 				return;
 			}
 			const itemsSnap = st.getState().items.items;
+			const row = itemsSnap[storeIndex];
+			if (!row || isTemplateProtectedEmbeddedRow(row, galleryType)) {
+				return;
+			}
 			const change = buildItemRemovalChange(
 				asGalleryItemList(itemsSnap),
 				storeIndexToCoreIndex(itemsSnap, storeIndex)
 			);
-			const removed = await performRemoveItem(storeIndex);
-			if (!removed || !change) {
+			if (!change) {
 				return;
 			}
+			const wasEditingThis =
+				itemEditSidebar?.storeIndex !== null &&
+				itemEditSidebar?.storeIndex === storeIndex;
+			// The panel follows to the next image; a content block has none.
+			const nextStoreIndex =
+				wasEditingThis && !isEmbeddedGalleryItemRow(row)
+					? getNextImageStoreIndexAfterRemove(itemsSnap, storeIndex)
+					: null;
+			removePreviewItemAtStoreIndex(st, storeIndex);
+			settleSelectionAfterRemoval(
+				itemEditSidebar,
+				wasEditingThis,
+				nextStoreIndex
+			);
 			const copy = describeRemovedItem(change.row);
 			const stepId = commitItemsStep({ label: copy.stepLabel, change });
 			offerRemovalUndo(stepId, copy);
 		},
-		[commitItemsStep, offerRemovalUndo, performRemoveItem, storeRef]
+		[
+			commitItemsStep,
+			galleryType,
+			itemEditSidebar,
+			offerRemovalUndo,
+			storeRef,
+		]
 	);
 
 	const openReplaceMedia = useCallback(
