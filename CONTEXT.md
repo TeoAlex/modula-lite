@@ -180,6 +180,18 @@ _Avoid_: Multi-undo, scrub, time-travel with redo
 Emptying gallery editor history or Albums editor history while keeping the current document as the sole checkpoint. Does not change form or preview content by itself. Confirm before clearing.
 _Avoid_: Reset gallery, discard unsaved, sync checkpoint (that is the save/refetch path)
 
+**Editor save**:
+The explicit Save in the gallery editor or Albums editor top bar (the Save button, or Cmd/Ctrl+S). It is the only way the editor's changes reach the stored gallery or album, and so its visitors. Save is disabled while there are no unsaved changes. The editor does not save by itself (ADR 0059; this replaces the editor's autosave). Gallery editor history and Albums editor history continue across an editor save: undoing past it leaves unsaved changes again.
+_Avoid_: Autosave, sync, Publish / Update (the status menu sets the status; Save stores it), submit
+
+**Unsaved changes**:
+Everything changed in the gallery editor or Albums editor since the last editor save: settings, items or members, their order and layout, image title, alt and caption, the title and the editor document status. They show at once in the editor and nowhere else. An uploaded file reaches the Media Library right away; its place in the gallery is an unsaved change. Leaving the editor with unsaved changes asks for confirmation.
+_Avoid_: Draft (that is a publish status), dirty state, pending edits, working copy
+
+**Recovery copy**:
+This browser's copy of a gallery's or album's unsaved changes, kept so a crash or a closed tab does not lose them. Reopening the editor offers it with Restore or Discard, and warns when the gallery or album was saved elsewhere since the copy was made. It is removed once an editor save stores everything. It holds the changes only, not the history, and never reaches the site by itself.
+_Avoid_: Local draft, autosave, backup, revision (there are no WordPress revisions), offline mode
+
 **Custom-grid item cell**:
 The custom-grid placement of a gallery item on the settings-editor preview: origin (`gridX`, `gridY`), span (`width` × `height`), and lock (`gridLocked`). Floor for gallery tiles stays 2×2. Not an album member cell.
 _Avoid_: Album member cell, Packery position, RGL layout row (implementation)
