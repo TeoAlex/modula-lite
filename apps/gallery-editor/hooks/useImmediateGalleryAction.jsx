@@ -20,7 +20,13 @@
  * @package
  */
 
-import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, Notice } from 'admin-ui';
@@ -56,7 +62,10 @@ function needsSaveFirst(session) {
 export function useImmediateGalleryAction(galleryId) {
 	const session = useEditorSaveSession();
 	const sessionRef = useRef(session);
-	sessionRef.current = session;
+	// The latest session for the save-and-continue callback, kept out of render.
+	useLayoutEffect(() => {
+		sessionRef.current = session;
+	}, [session]);
 	const syncSavedState = useEditorSavedStateSync();
 	const queryClient = useQueryClient();
 	const [waiting, setWaiting] = useState(null);

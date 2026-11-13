@@ -3,7 +3,7 @@
  * Retry after a failed save. It reads only the editor save session and renders
  * nothing in an editor that mounts none.
  */
-import { useEffect, useRef } from '@wordpress/element';
+import { useEffect, useLayoutEffect, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { displayShortcut } from '@wordpress/keycodes';
 import { Button } from 'admin-ui';
@@ -39,7 +39,10 @@ function isSaveShortcut(event) {
  */
 function useSaveShortcut(session) {
 	const sessionRef = useRef(session);
-	sessionRef.current = session;
+	// The latest session for the key handler, kept out of render.
+	useLayoutEffect(() => {
+		sessionRef.current = session;
+	}, [session]);
 	const hasSession = Boolean(session);
 
 	useEffect(() => {

@@ -10,6 +10,7 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -41,7 +42,9 @@ export function EditorSaveSessionProvider({
 	children,
 }) {
 	const isFirstSaveRef = useRef(isFirstSave);
-	isFirstSaveRef.current = isFirstSave;
+	useLayoutEffect(() => {
+		isFirstSaveRef.current = isFirstSave;
+	}, [isFirstSave]);
 	const [session] = useState(() =>
 		createEditorSaveSession({
 			order,
@@ -165,18 +168,16 @@ export function useEditorSavePart({
 	restoreRecoverySnapshot,
 }) {
 	const session = useContext(EditorSaveSessionContext);
-	if (!session) {
-		throw new Error(
-			'useEditorSavePart must be used within EditorSaveSessionProvider'
-		);
-	}
 	const latestRef = useRef({});
-	latestRef.current = {
-		hasUnsavedChanges,
-		save,
-		getRecoverySnapshot,
-		restoreRecoverySnapshot,
-	};
+	// The latest callbacks for the session to call, kept out of render.
+	useLayoutEffect(() => {
+		latestRef.current = {
+			hasUnsavedChanges,
+			save,
+			getRecoverySnapshot,
+			restoreRecoverySnapshot,
+		};
+	});
 	// Whether the part can be recovered is fixed for its registration.
 	const isRecoverable =
 		typeof getRecoverySnapshot === 'function' &&
@@ -198,5 +199,11 @@ export function useEditorSavePart({
 		return session.registerPart(part);
 	}, [session, key, saveOnFirstSave, isRecoverable]);
 
+	// After every hook, so the hook order never depends on the provider.
+	if (!session) {
+		throw new Error(
+			'useEditorSavePart must be used within EditorSaveSessionProvider'
+		);
+	}
 	return session.notifyChange;
 }
