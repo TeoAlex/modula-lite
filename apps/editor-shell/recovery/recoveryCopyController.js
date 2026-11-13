@@ -14,7 +14,8 @@
  *   editor reports the marker its own writes return (`adoptSavedState`), so
  *   its own saves never look like a save made elsewhere.
  * - On open, a copy is offered (`getOffer`) and never applied without a
- *   choice. Until Restore or Discard, the copy is left as it is.
+ *   choice. Until Restore or Discard, the copy is left as it is; the first
+ *   edit or a Save while the offer waits answers it as Discard.
  *
  * Document-agnostic: the session's parts decide what their state is and how it
  * is restored. Storage failures stay silent (see `recoveryCopyStore`).
@@ -112,9 +113,6 @@ export function createRecoveryCopyController({
 	}
 
 	function scheduleWrite() {
-		if (pendingOffer) {
-			return;
-		}
 		cancelPendingWrite();
 		timer = setTimeout(() => {
 			timer = null;
@@ -125,19 +123,46 @@ export function createRecoveryCopyController({
 		}, delayMs);
 	}
 
-	/** A save run that ends decides the copy at once. */
+	function answerOffer() {
+		pendingOffer = null;
+		listeners.forEach((listener) => listener());
+	}
+
+	/** Remove the offered copy; what the editor holds is the state to keep. */
+	function discardOffer() {
+		answerOffer();
+		removeRecoveryCopy(identity);
+	}
+
+	/**
+	 * A change that leaves something unsaved, while the offer waits, is an
+	 * edit on top of the saved state: the offer is taken as Discard, so the
+	 * copy can follow the new edits instead of a state they did not start from.
+	 */
+	function onChange() {
+		if (pendingOffer && session.hasUnsavedChanges()) {
+			discardOffer();
+		}
+		if (!pendingOffer) {
+			scheduleWrite();
+		}
+	}
+
+	/**
+	 * A save run that ends decides the copy at once. A save that starts while
+	 * the offer waits takes it as Discard: the old copy must not outlive the
+	 * newer save it would overwrite.
+	 */
 	function onStatusChange() {
 		const status = session.getStatus();
 		const runEnded = lastStatus === 'saving' && status !== 'saving';
 		lastStatus = status;
+		if (pendingOffer && status === 'saving') {
+			discardOffer();
+		}
 		if (runEnded) {
 			writeNow();
 		}
-	}
-
-	function answerOffer() {
-		pendingOffer = null;
-		listeners.forEach((listener) => listener());
 	}
 
 	return {
@@ -145,7 +170,7 @@ export function createRecoveryCopyController({
 		start() {
 			lastStatus = session.getStatus();
 			unsubscribers = [
-				session.subscribeChanges(scheduleWrite),
+				session.subscribeChanges(onChange),
 				session.subscribe(onStatusChange),
 			];
 		},
@@ -180,8 +205,7 @@ export function createRecoveryCopyController({
 			if (!pendingOffer) {
 				return;
 			}
-			answerOffer();
-			removeRecoveryCopy(identity);
+			discardOffer();
 			scheduleWrite();
 		},
 		/**

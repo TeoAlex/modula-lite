@@ -277,19 +277,54 @@ describe('recovery copy controller: reopening with a copy', () => {
 		expect(storedCopy()).toBeNull();
 	});
 
-	it('leaves the copy alone while the offer waits for a choice, even if the author edits', () => {
+	it('leaves the offer and the copy alone on a change that leaves nothing unsaved', () => {
 		writeRecoveryCopy(gallery, {
 			payload: { settings: { value: 'gutter 20' } },
 			savedMarker: 'm1',
 		});
-		const { items, edit } = setup();
+		const { controller, session } = setup();
 
-		edit(items, 'cell 2');
+		session.notifyChange();
 		jest.advanceTimersByTime(DELAY * 3);
 
+		expect(controller.getOffer()).toEqual({ savedElsewhere: false });
 		expect(storedCopy().payload).toEqual({
 			settings: { value: 'gutter 20' },
 		});
+	});
+
+	it('takes the first edit while the offer shows as Discard: the copy then follows the new edits', () => {
+		writeRecoveryCopy(gallery, {
+			payload: { settings: { value: 'gutter 20' } },
+			savedMarker: 'm1',
+		});
+		const { controller, items, settings, edit } = setup();
+
+		edit(items, 'cell 2');
+
+		expect(controller.getOffer()).toBeNull();
+		expect(settings.value).toBe('saved');
+		jest.advanceTimersByTime(DELAY);
+		expect(storedCopy().payload).toEqual({ items: { value: 'cell 2' } });
+	});
+
+	it('takes a Save while the offer shows as Discard: the old copy is gone after the save', async () => {
+		writeRecoveryCopy(gallery, {
+			payload: { settings: { value: 'gutter 20' } },
+			savedMarker: 'm1',
+		});
+		const { controller, session, items } = setup();
+		// Unsaved before the controller heard of it (no change reported).
+		items.value = 'cell 2';
+
+		const saved = session.save();
+		expect(controller.getOffer()).toBeNull();
+		await saved;
+		await settle();
+
+		expect(session.getStatus()).toBe('saved');
+		expect(storedCopy('m1+items')).toBeNull();
+		expect(storedCopy()).toBeNull();
 	});
 
 	it('warns when the document was saved elsewhere since the copy was made', () => {
