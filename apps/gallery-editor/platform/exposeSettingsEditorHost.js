@@ -32,11 +32,8 @@ import { useExtensionImportHost } from './ExtensionImportHostContext';
 import { createTakeoverImportModal } from './createTakeoverImportModal';
 import TakeoverImportDialogShell from '../components/import-dialog/TakeoverImportDialogShell';
 import {
-	saveMergedGalleryItems,
 	galleryUploadPost,
 	parseUploadAttachmentId,
-	runFoldersToGalleryPipeline,
-	runZipAttachmentPipeline,
 	importFoldersToMediaLibrary,
 	importZipToMediaLibrary,
 } from '../api/galleryUploadApi';
@@ -62,11 +59,7 @@ import {
 import { normalizeGroupedDefaults } from '../logic/groupedSettingsNormalize';
 import { useWatermarkPreviewSelection } from '../context/WatermarkPreviewSelectionContext';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-	AdminUiScope,
-	GalleryModal,
-	useTakeoverSaveStatus,
-} from 'editor-shell';
+import { AdminUiScope, GalleryModal } from 'editor-shell';
 import { stripRestPostMeta } from 'editor-shell/logic';
 import {
 	getGalleryBootstrapQueryKey,
@@ -108,7 +101,6 @@ export function exposeSettingsEditorHost() {
 		useExtensionImportHost,
 		createTakeoverImportModal,
 		TakeoverImportDialogShell,
-		saveMergedGalleryItems,
 		previewCoreItemsToSaveMergedPayload,
 		reanchorEmbeddedRowsInMergedList,
 		commitPreviewCatalog,
@@ -128,7 +120,6 @@ export function exposeSettingsEditorHost() {
 		serializeGroupedForServerRef,
 		normalizeGroupedDefaults,
 		stripRestPostMeta,
-		useTakeoverSaveStatus,
 		useWatermarkPreviewSelection,
 		useQueryClient,
 		getGalleryBootstrapQueryKey,
@@ -148,12 +139,10 @@ export function exposeSettingsEditorHost() {
 		resolveFilterBarCollapsibleActionText,
 		galleryUploadPost,
 		parseUploadAttachmentId,
-		runFoldersToGalleryPipeline,
-		runZipAttachmentPipeline,
 		/*
 		 * Since Lite 3.0.21 (explicit save, ADR 0059): a Pro flow adds its
-		 * result as unsaved changes. The two above still store rows at once;
-		 * they stay for an older Pro.
+		 * result as unsaved changes. Only Pro 3.0.24 or newer loads in this
+		 * editor (spec decision 29), so the host offers no write of its own.
 		 */
 		useGalleryEditorChanges,
 		importFoldersToMediaLibrary,

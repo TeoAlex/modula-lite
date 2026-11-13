@@ -2,7 +2,6 @@
  * Seam: folder and ZIP import (explicit-save ticket 12). Importing creates the
  * attachments at once, like an upload, and returns their ids; adding them to
  * the gallery is the editor's unsaved change, so no `add-images` is sent.
- * The pipelines an older Pro calls still store the rows.
  *
  * @jest-environment node
  */
@@ -10,7 +9,6 @@ import apiFetch from '@wordpress/api-fetch';
 import {
 	importFoldersToMediaLibrary,
 	importZipToMediaLibrary,
-	runFoldersToGalleryPipeline,
 } from './galleryUploadApi';
 
 jest.mock('@wordpress/api-fetch', () => jest.fn());
@@ -116,22 +114,5 @@ describe('ZIP import into the Media Library', () => {
 		expect(calls[0]).toBe('unzip');
 		expect(apiFetch.mock.calls[0][0].data).toEqual({ file_id: 90 });
 		expect(calls).not.toContain('add-images');
-	});
-});
-
-describe('the pipeline an older Pro calls', () => {
-	it('still stores the imported attachments with add-images', async () => {
-		const calls = answerUploadRoutes();
-
-		await runFoldersToGalleryPipeline(GALLERY_ID, ['/up/x'], {
-			deleteFiles: false,
-			uploadPosition: 'start',
-		});
-
-		expect(calls.at(-1)).toBe('add-images');
-		expect(apiFetch.mock.calls.at(-1)[0].data).toEqual({
-			ids: [31, 32, 33],
-			upload_position: 'start',
-		});
 	});
 });

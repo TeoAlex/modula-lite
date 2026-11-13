@@ -486,6 +486,8 @@ class Settings_Editor_Metabox {
 			'upgradeUrl'                   => defined( 'MODULA_PRO_STORE_UPGRADE_URL' ) ? MODULA_PRO_STORE_UPGRADE_URL : 'https://wp-modula.com/pricing',
 			// The license card's state (renewal grace included): the canvas shows a banner once it expired.
 			'licenseState'                 => class_exists( 'Modula_License_Card' ) ? \Modula_License_Card::current_state() : 'none',
+			// Pro too old to extend this editor: the update prompt the canvas shows (empty otherwise).
+			'proUpdateNotice'              => modula_editor_pro_update_notice( MODULA_LITE_VERSION, admin_url( 'plugins.php' ) ),
 			'litePaywall'                  => self::lite_paywall_for_editor(),
 			// Speed Up fields are disabled where the Settings page disables compression.
 			'compressionAvailable'         => \Modula_Settings::compression_available(),
@@ -559,8 +561,15 @@ class Settings_Editor_Metabox {
 			$editor_config
 		);
 
+		// A Pro below the new editors' floor would write the gallery from inside the editor on its own: its extensions stay out (spec decision 29).
+		if ( modula_has_editor_incompatible_pro() ) {
+			return;
+		}
+
 		/**
-		 * Fires after the v2 gallery settings editor scripts are enqueued.
+		 * Fires after the v2 gallery settings editor scripts are enqueued:
+		 * where Pro loads its gallery-editor extensions. Not fired while Pro is
+		 * below `MODULA_EDITOR_PRO_MIN_VERSION`.
 		 *
 		 * @param int $post_id Current gallery post ID.
 		 */

@@ -75,8 +75,7 @@ export function EditorSaveSessionProvider({
 /**
  * Leaving the page (close, reload, the back link, any navigation) asks first
  * while a session part has unsaved changes, a running save included (its
- * parts stay unsaved until the response). A write queued outside the
- * session (an older Pro's flows) does not ask.
+ * parts stay unsaved until the response).
  */
 function EditorLeaveGuard() {
 	const session = useSessionSnapshot(useContext(EditorSaveSessionContext));

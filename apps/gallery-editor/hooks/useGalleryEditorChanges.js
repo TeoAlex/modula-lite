@@ -39,9 +39,9 @@ import { useModulaSettingsEditorConfig } from './useModulaSettingsEditorConfig';
  *   (`item-rows`, writes nothing); rejects when that read fails, changing nothing.
  * - `applySettings`: grouped settings onto the form; fields left out keep their values.
  *   A valid `sorting` also becomes the working sort mode (not an undo step, as
- *   choosing a mode is not). With `layoutSlots` (a preset's Freeform layout,
- *   empty without one) the placements follow the working catalog instead of
- *   the server's mapping onto the stored one.
+ *   choosing a mode is not). A preset's Freeform layout (`layoutSlots`) is
+ *   mapped onto the working catalog, not the server's stored one; without
+ *   one the working placements stay.
  * Items go to `position`, else the form's "New images go to" value.
  */
 
@@ -114,15 +114,11 @@ export function useGalleryEditorChanges() {
 			const changed = applyGroupedSettingsAsUnsavedChange({
 				form,
 				undoRedo,
-				// Without `layoutSlots` (an older Pro) the server's placements apply as sent.
-				settings:
-					layoutSlots === undefined
-						? settings
-						: presetSettingsForWorkingCatalog(
-								settings,
-								layoutSlots,
-								store?.getState().items.items ?? []
-							),
+				settings: presetSettingsForWorkingCatalog(
+					settings,
+					layoutSlots,
+					store?.getState().items.items ?? []
+				),
 				label,
 			});
 			// The mode only, as the stored Apply wrote it: the order is not re-sorted.

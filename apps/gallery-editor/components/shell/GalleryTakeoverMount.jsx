@@ -76,10 +76,8 @@ export default function GalleryTakeoverMount() {
 	const [recovery] = useState(recoveryFromConfig);
 
 	/*
-	 * Defaults Root (modals) must sit under TakeoverSaveStatusProvider: an
-	 * older Pro's Apply preset still writes through runPersistTask.
 	 * The first save is decided live: the post fields know whether the gallery
-	 * is still an auto-draft (until a save or a promoting write takes it out).
+	 * is still an auto-draft (until its first editor save takes it out).
 	 */
 	return (
 		<SettingsEditorErrorBoundary>

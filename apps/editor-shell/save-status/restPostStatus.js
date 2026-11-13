@@ -1,27 +1,4 @@
 /**
- * Sync takeover top-bar post status when REST write responses include postStatus.
- *
- * @param {unknown}                               response REST response body.
- * @param {(slug: string, label: string) => void} apply
- */
-export function applyRestPostStatus(response, apply) {
-	if (!response || typeof apply !== 'function') {
-		return;
-	}
-	const body =
-		typeof response === 'object' && response !== null ? response : null;
-	if (!body) {
-		return;
-	}
-	const slug = body.postStatus;
-	const label = body.postStatusLabel;
-	if (typeof slug !== 'string' || !slug) {
-		return;
-	}
-	apply(slug, typeof label === 'string' && label ? label : slug);
-}
-
-/**
  * The saved-state marker a write response carries (`savedState`, added by the
  * server next to `postStatus`): it changes whenever the stored document
  * changes, by any save path. The recovery copy compares it.

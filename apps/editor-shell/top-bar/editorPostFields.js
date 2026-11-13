@@ -48,7 +48,7 @@ function labelOf(status, fallback, choices) {
  * @param {string}                                    args.statusLabel   Its label.
  * @param {Array<{ value?: string, label?: string }>} args.statusChoices Status menu rows.
  * @param {{ title: string, status: string }|null}    args.firstSave     What the first save stores without edits; null once the document was saved.
- * @return {Object} Post fields: `getSnapshot`, `subscribe`, `setTitle`, `commitTitle`, `setStatus`, `hasUnsavedChanges`, `getRecoverySnapshot`, `restoreRecoverySnapshot`, `isNeverSaved`, `save`, `adoptServerStatus`.
+ * @return {Object} Post fields: `getSnapshot`, `subscribe`, `setTitle`, `commitTitle`, `setStatus`, `hasUnsavedChanges`, `getRecoverySnapshot`, `restoreRecoverySnapshot`, `isNeverSaved`, `save`.
  */
 export function createEditorPostFields({
 	title,
@@ -225,44 +225,6 @@ export function createEditorPostFields({
 			if (snapshot.title === titleAtRequest && request.title) {
 				update({ title: request.title });
 			}
-		},
-
-		/**
-		 * A write that saves on its own (outside the editor save) reported the
-		 * stored status. Any status but `auto-draft` means the server took the
-		 * document out of auto-draft (with the fallback title when the title
-		 * was a placeholder). A status or title the author has not changed
-		 * follows the stored one; an unsaved choice stays unsaved. Only an
-		 * editor with such writes calls it (the gallery editor, for the
-		 * queued writes it still runs); the Albums editor has none.
-		 *
-		 * @param {string} slug  Stored post status.
-		 * @param {string} label Its label.
-		 */
-		adoptServerStatus(slug, label) {
-			if (
-				typeof slug !== 'string' ||
-				slug === '' ||
-				slug === 'auto-draft'
-			) {
-				return;
-			}
-			const followsStatus = !isStatusChanged();
-			const followsTitle = neverSaved && !isTitleChanged();
-			if (neverSaved) {
-				neverSaved = false;
-				saved.title = fallbackTitle;
-			}
-			saved.status = slug;
-			const next = {};
-			if (followsStatus) {
-				next.status = slug;
-				next.statusLabel = labelOf(slug, label, statusChoices);
-			}
-			if (followsTitle) {
-				next.title = saved.title;
-			}
-			update(next);
 		},
 	};
 }

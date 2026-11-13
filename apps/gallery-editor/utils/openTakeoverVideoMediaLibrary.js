@@ -11,7 +11,6 @@ import { getVideoEditorRegistration } from '../platform/videoRegistry';
  *   uploadPosition: string,
  *   onSuccess?: () => void,
  *   onError?: (msg: string) => void,
- *   runPersistTask?: (fn: () => void | Promise<void>) => Promise<unknown>,
  *   addItems?: import('../hooks/useGalleryEditorChanges').GalleryEditorChanges['addItems'],
  *   multiple?: boolean | 'add',
  * }} opts `addItems` (Lite 3.0.21) adds the built video rows as unsaved changes.

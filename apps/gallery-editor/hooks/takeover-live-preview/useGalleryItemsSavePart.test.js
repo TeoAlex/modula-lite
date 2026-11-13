@@ -151,7 +151,6 @@ function openEditor({
 		handle.part = useGalleryItemsSavePart({
 			galleryId: GALLERY_ID,
 			store,
-			queryClient,
 			commitItemsStep: handle.commitItemsStep,
 		});
 		handle.session = useEditorSaveSession();
@@ -460,43 +459,14 @@ describe('gallery items save part', () => {
 		editor.close();
 	});
 
-	it('stores unsaved items before a write that still changes items on its own, then reads saved', async () => {
+	it('stores nothing on its own around a queued write: only the editor save stores items (no Pro writes through the queue since decision 29)', async () => {
 		const editor = openEditor();
 		editor.moveFirstTile({ gridX: 8 });
-		const removal = jest.fn(() => {
-			// The write's own change, e.g. a removal by stored row index.
-			commitPreviewCatalog(editor.store, editor.items().slice(1));
-		});
-		let write;
-		act(() => {
-			write = editor.queue.runPersistTask(removal, 'item-remove:7:2');
-		});
-		await settle();
-		expect(removal).not.toHaveBeenCalled();
-		expect(editor.itemRequests).toHaveLength(1);
-		expect(editor.itemRequests[0].args[1][0]).toMatchObject({ gridX: 8 });
-
-		await act(async () => editor.itemRequests[0].resolve({ ok: true }));
-		await write;
-		expect(removal).toHaveBeenCalledTimes(1);
-		await settle();
-		expect(editor.items()).toHaveLength(2);
-		expect(editor.session.status).toBe('saved');
-		const bootstrap = editor.queryClient.getQueryData(
-			getGalleryBootstrapQueryKey(GALLERY_ID)
-		);
-		expect(bootstrap.items.map((row) => row.id)).toEqual([2, 3]);
-		editor.close();
-	});
-
-	it('does not store unsaved items before a title and status write', async () => {
-		const editor = openEditor();
-		editor.moveFirstTile({ gridX: 8 });
-		const titleWrite = jest.fn(() => Promise.resolve());
+		const otherWrite = jest.fn(() => Promise.resolve());
 		await act(async () => {
-			await editor.queue.runPersistTask(titleWrite, 'post-fields');
+			await editor.queue.runPersistTask(otherWrite, 'item-remove:7:2');
 		});
-		expect(titleWrite).toHaveBeenCalledTimes(1);
+		expect(otherWrite).toHaveBeenCalledTimes(1);
 		expect(editor.itemRequests).toHaveLength(0);
 		expect(editor.session.status).toBe('unsaved');
 		editor.close();

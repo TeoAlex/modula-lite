@@ -186,36 +186,6 @@ describe('editor post fields', () => {
 		expect(fields.hasUnsavedChanges()).toBe(true);
 	});
 
-	it('a document promoted by a write that saves on its own is no longer never saved', () => {
-		const fields = newDocument();
-
-		fields.adoptServerStatus('auto-draft', 'Auto Draft');
-		expect(fields.isNeverSaved()).toBe(true);
-
-		fields.adoptServerStatus('publish', 'Published');
-
-		expect(fields.isNeverSaved()).toBe(false);
-		expect(fields.getSnapshot()).toMatchObject({
-			title: 'Gallery #12',
-			status: 'publish',
-		});
-		expect(fields.hasUnsavedChanges()).toBe(false);
-	});
-
-	it('a stored status reported by the server keeps an unsaved status choice', () => {
-		const fields = newDocument();
-		fields.setStatus('draft', 'Draft');
-		fields.setTitle('Holidays');
-
-		fields.adoptServerStatus('publish', 'Published');
-
-		expect(fields.getSnapshot()).toMatchObject({
-			title: 'Holidays',
-			status: 'draft',
-		});
-		expect(fields.hasUnsavedChanges()).toBe(true);
-	});
-
 	it('tells subscribers when the shown fields change', () => {
 		const fields = savedDocument();
 		const listener = jest.fn();

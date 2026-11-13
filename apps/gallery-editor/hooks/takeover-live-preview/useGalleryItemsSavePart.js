@@ -34,26 +34,15 @@ import {
 	readPreviewSortingMode,
 	setPreviewSortingMode,
 } from '../../utils/previewSortingMode';
-import { patchBootstrapQueryItems } from '../../utils/patchBootstrapQueryItems';
 import {
 	buildItemRestoreChange,
 	readItemsRecoverySnapshot,
 } from '../../utils/galleryItemsRecovery';
 
 /**
- * Queued writes that never change the items: they need no items save first.
- * `previewItems` is this part's own save.
- */
-const ITEMS_INDEPENDENT_OWNERS = new Set([
-	GALLERY_SAVE_OWNERS.previewItems,
-	GALLERY_SAVE_OWNERS.postFields,
-]);
-
-/**
  * @param {{
  *   galleryId: number,
  *   store: import('@reduxjs/toolkit').Store,
- *   queryClient: import('@tanstack/react-query').QueryClient,
  *   commitItemsStep: (args: { label: string, change: unknown }) => number,
  * }} args
  * @return {{
@@ -62,14 +51,8 @@ const ITEMS_INDEPENDENT_OWNERS = new Set([
  *   commitDerivedItems: (catalog: Object[]) => void,
  * }} Hydration and normalization hooks for the preview store.
  */
-export function useGalleryItemsSavePart({
-	galleryId,
-	store,
-	queryClient,
-	commitItemsStep,
-}) {
-	const { runPersistTask, registerPersistTaskGuard } =
-		useTakeoverSaveStatus();
+export function useGalleryItemsSavePart({ galleryId, store, commitItemsStep }) {
+	const { runPersistTask } = useTakeoverSaveStatus();
 	const syncSavedState = useEditorSavedStateSync();
 	const baselineRef = useRef(null);
 	const snapshotCacheRef = useRef({
@@ -130,7 +113,7 @@ export function useGalleryItemsSavePart({
 		[galleryId, readSnapshot, syncSavedState]
 	);
 
-	// Through the queue, so it never overlaps a write a Pro flow still queues.
+	// Through the queue: the top bar's save state follows the write.
 	const save = useCallback(
 		() =>
 			runPersistTask(saveUnsavedItems, GALLERY_SAVE_OWNERS.previewItems),
@@ -211,43 +194,6 @@ export function useGalleryItemsSavePart({
 			notifyChange();
 		});
 	}, [store, notifyChange]);
-
-	/*
-	 * Writes a Pro extension still queues through the host's `runPersistTask`
-	 * run on their own: an older Pro (before 3.0.24) writes Apply preset, the
-	 * video picker and link, folder/ZIP import (`add-images`) and the watermark
-	 * settings this way. They address rows by index or append to the stored
-	 * catalog, so they first store the unsaved items and the server's rows
-	 * match the canvas; what they change is stored after them, so it becomes
-	 * the baseline, and the bootstrap cache's catalog (image counts, the next
-	 * hydration) follows it. Every editor change of this Lite and Pro 3.0.24
-	 * is a store change and never comes through here.
-	 */
-	useEffect(
-		() =>
-			registerPersistTaskGuard(async (task, owner) => {
-				if (ITEMS_INDEPENDENT_OWNERS.has(owner)) {
-					return task();
-				}
-				await saveUnsavedItems();
-				const result = await task();
-				adoptStoredItems();
-				patchBootstrapQueryItems(
-					queryClient,
-					galleryId,
-					asGalleryItemList(store.getState().items.items)
-				);
-				return result;
-			}),
-		[
-			registerPersistTaskGuard,
-			saveUnsavedItems,
-			adoptStoredItems,
-			queryClient,
-			galleryId,
-			store,
-		]
-	);
 
 	return { hasUnsavedChanges, adoptStoredItems, commitDerivedItems };
 }

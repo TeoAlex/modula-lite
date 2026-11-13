@@ -30,6 +30,7 @@ import AddMediaDialogLazy from '../add-media/AddMediaDialogLazy';
 import GalleryTakeoverTopBar from './GalleryTakeoverTopBar';
 import TakeoverAuxiliaryPanelHost from './TakeoverAuxiliaryPanelHost';
 import LicenseExpiredBanner from './LicenseExpiredBanner';
+import ProUpdateNotice from './ProUpdateNotice';
 import { useGallerySettingsSavePart } from '../../form/useGallerySettingsSavePart';
 
 const initialTakeoverUi = getTakeoverStateFromLocationHash(
@@ -134,6 +135,7 @@ export default function GalleryTakeoverShell() {
 										galleryId={galleryId}
 										galleryType={galleryType}
 									/>
+									<ProUpdateNotice />
 									<LicenseExpiredBanner />
 									<EditorRecoveryNotice />
 								</>

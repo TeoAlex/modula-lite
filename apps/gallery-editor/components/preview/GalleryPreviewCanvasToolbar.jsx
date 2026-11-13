@@ -10,7 +10,6 @@ import {
 	CanvasToolbar,
 	CanvasToolbarActionButton,
 	CanvasToolbarSelectionCount,
-	useTakeoverSaveStatus,
 } from 'editor-shell';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useInvalidateGalleryBootstrap } from '../../hooks/useInvalidateGalleryBootstrap';
@@ -39,8 +38,6 @@ export default function GalleryPreviewCanvasToolbar({
 	galleryType = '',
 }) {
 	const { form } = useGallerySettingsFormBundle();
-	// Handed to the Add menu's import flows; an older Pro still writes through it.
-	const { runPersistTask } = useTakeoverSaveStatus();
 	const { openBulkEdit } = useBulkEdit();
 	const tileSelection = useGalleryPreviewTileSelection();
 	const selectedCount = tileSelection?.modeActive
@@ -94,7 +91,6 @@ export default function GalleryPreviewCanvasToolbar({
 						galleryId,
 						uploadPosition,
 						invalidateBootstrap,
-						runPersistTask,
 						form,
 						config: editor,
 					}}
@@ -209,7 +205,6 @@ export default function GalleryPreviewCanvasToolbar({
 								galleryId={galleryId}
 								galleryType={galleryType}
 								uploadPosition={uploadPosition}
-								runPersistTask={runPersistTask}
 								onLibraryAdded={() => {
 									setMediaLibraryError('');
 									invalidateBootstrap();

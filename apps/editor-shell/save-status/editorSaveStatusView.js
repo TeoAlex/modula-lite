@@ -1,8 +1,7 @@
 /**
  * The one save state the top bar shows: the editor save session (parts stored
- * on Save, ADR 0059) merged with the write queue. The queue carries the
- * session parts' own requests and the writes a Pro extension still queues
- * through the host (an older Pro's flows), so both views stay merged.
+ * on Save, ADR 0059) merged with the write queue, which carries the session
+ * parts' own requests.
  *
  * @package
  */

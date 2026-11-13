@@ -2,7 +2,6 @@
  * State, effects, and admin callbacks for the takeover live preview mounted body.
  */
 import { useMemo, useRef } from '@wordpress/element';
-import { useQueryClient } from '@tanstack/react-query';
 import { useTakeoverPreviewStore } from './takeover-live-preview/useTakeoverPreviewStore';
 import { useGalleryItemsSavePart } from './takeover-live-preview/useGalleryItemsSavePart';
 import { usePreviewItemModals } from './takeover-live-preview/usePreviewItemModals';
@@ -36,7 +35,6 @@ export function useGalleryTakeoverLivePreviewController({
 			? groupedSettings.general.type
 			: '';
 	const { undoRedo } = useGallerySettingsFormBundle();
-	const queryClient = useQueryClient();
 	// Filled by the items part below, read by hydration after render.
 	const itemsBaselineRef = useRef({
 		hasUnsavedChanges: () => false,
@@ -56,7 +54,6 @@ export function useGalleryTakeoverLivePreviewController({
 		useGalleryItemsSavePart({
 			galleryId,
 			store,
-			queryClient,
 			commitItemsStep: undoRedo.commitItemsStep,
 		});
 	itemsBaselineRef.current = { hasUnsavedChanges, adoptStoredItems };

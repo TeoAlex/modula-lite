@@ -80,41 +80,6 @@ async function importServerFilesToMediaLibrary(
 }
 
 /**
- * Store imported attachments as gallery rows at once (`add-images`). Only the
- * pipelines an older Pro calls do this; the editor adds them as unsaved changes.
- *
- * @param {number}   galleryId
- * @param {number[]} ids
- * @param {string}   uploadPosition
- */
-async function storeImportedAttachments(galleryId, ids, uploadPosition) {
-	if (!ids.length) {
-		return;
-	}
-	await galleryUploadPost(galleryId, 'add-images', {
-		ids,
-		upload_position: uploadPosition === 'start' ? 'start' : 'end',
-	});
-}
-
-/**
- * @param {number}                                                                                                        galleryId
- * @param {string[]}                                                                                                      files
- * @param {{ deleteFiles: boolean, uploadPosition: string, onImportProgress?: (current: number, total: number) => void }} opts
- */
-export async function importServerFilesToGallery(
-	galleryId,
-	files,
-	{ deleteFiles, uploadPosition, onImportProgress }
-) {
-	const ids = await importServerFilesToMediaLibrary(galleryId, files, {
-		deleteFiles,
-		onImportProgress,
-	});
-	await storeImportedAttachments(galleryId, ids, uploadPosition);
-}
-
-/**
  * Validate folder paths → list files → create the attachments. Writes no
  * gallery row: the caller adds the ids as unsaved changes (ADR 0059).
  *
@@ -156,27 +121,6 @@ export async function importFoldersToMediaLibrary(
 		deleteFiles,
 		onImportProgress,
 	});
-}
-
-/**
- * Folder import that stores the rows at once (`add-images`). Kept for an older
- * Pro; the editor uses `importFoldersToMediaLibrary` (Lite 3.0.21).
- *
- * @param {number}                                                                                                                                                   galleryId
- * @param {string[]}                                                                                                                                                 folderPaths Absolute server paths under uploads.
- * @param {{ deleteFiles: boolean, uploadPosition: string, onImportProgress?: (c: number, t: number) => void, onPhase?: (phase: 'paths'|'files'|'import') => void }} opts
- */
-export async function runFoldersToGalleryPipeline(
-	galleryId,
-	folderPaths,
-	{ deleteFiles, uploadPosition, onImportProgress, onPhase }
-) {
-	const ids = await importFoldersToMediaLibrary(galleryId, folderPaths, {
-		deleteFiles,
-		onImportProgress,
-		onPhase,
-	});
-	await storeImportedAttachments(galleryId, ids, uploadPosition);
 }
 
 /**
@@ -285,25 +229,4 @@ export async function importZipToMediaLibrary(
 		onImportProgress,
 		onPhase,
 	});
-}
-
-/**
- * ZIP import that stores the rows at once (`add-images`). Kept for an older
- * Pro; the editor uses `importZipToMediaLibrary` (Lite 3.0.21).
- *
- * @param {number}                                                                                                                                                           galleryId
- * @param {number}                                                                                                                                                           attachmentId
- * @param {{ deleteFiles: boolean, uploadPosition: string, onImportProgress?: (c: number, t: number) => void, onPhase?: (phase: 'unzip'|'paths'|'files'|'import') => void }} opts
- */
-export async function runZipAttachmentPipeline(
-	galleryId,
-	attachmentId,
-	{ deleteFiles, uploadPosition, onImportProgress, onPhase }
-) {
-	const ids = await importZipToMediaLibrary(galleryId, attachmentId, {
-		deleteFiles,
-		onImportProgress,
-		onPhase,
-	});
-	await storeImportedAttachments(galleryId, ids, uploadPosition);
 }

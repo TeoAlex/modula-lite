@@ -111,14 +111,4 @@ describe('gallery post fields in the editor save session', () => {
 		expect(sent).toEqual([]);
 		expect(fields.isNeverSaved()).toBe(true);
 	});
-
-	it('a gallery promoted by another write saves in the normal order', async () => {
-		const fields = newGallery();
-		fields.adoptServerStatus('publish', 'Published');
-		const { session, sent } = gallerySession(fields);
-
-		await session.save();
-
-		expect(sent).toEqual([['items']]);
-	});
 });

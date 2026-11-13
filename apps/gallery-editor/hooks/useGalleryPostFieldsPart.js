@@ -34,18 +34,14 @@ import { useGalleryPostFields } from '../context/GalleryPostFieldsContext';
  */
 export function useGalleryPostFieldsPart(galleryId) {
 	const postFields = useGalleryPostFields();
-	const { runPersistTask, registerPostStatusSync } = useTakeoverSaveStatus();
+	const { runPersistTask } = useTakeoverSaveStatus();
 	const syncSavedState = useEditorSavedStateSync();
 	const fields = useSyncExternalStore(
 		postFields.subscribe,
 		postFields.getSnapshot
 	);
 
-	/*
-	 * Through the write queue, so it never overlaps a write that still saves
-	 * on its own. Its owner is one the items part's queue guard skips: storing
-	 * unsaved items first would promote a new gallery before its status write.
-	 */
+	// Through the write queue: the top bar's save state follows the write.
 	const save = useCallback(
 		() =>
 			runPersistTask(
@@ -74,12 +70,6 @@ export function useGalleryPostFieldsPart(galleryId) {
 		() => postFields.subscribe(notifyChange),
 		[postFields, notifyChange]
 	);
-
-	// Writes that still save on their own report the stored status.
-	useEffect(() => {
-		registerPostStatusSync(postFields.adoptServerStatus);
-		return () => registerPostStatusSync(null);
-	}, [postFields, registerPostStatusSync]);
 
 	return {
 		...fields,

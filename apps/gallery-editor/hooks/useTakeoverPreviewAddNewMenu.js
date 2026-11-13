@@ -41,7 +41,6 @@ const PREVIEW_IMPORT_REACT_FLOWS = new Set([
  *   onOpenAddMedia?: (tab: 'upload' | 'library') => void,
  *   onLibraryAdded?: () => void,
  *   onLibraryError?: (msg: string) => void,
- *   runPersistTask?: (fn: () => void | Promise<void>) => Promise<void>,
  *   galleryType?: string,
  * }} args `onOpenAddMedia` opens the Add media dialog (takeover only).
  */
@@ -53,7 +52,6 @@ export function useTakeoverPreviewAddNewMenu({
 	onOpenAddMedia,
 	onLibraryAdded,
 	onLibraryError,
-	runPersistTask,
 	galleryType = '',
 }) {
 	const isVideoGallery = galleryType === 'video';
@@ -81,8 +79,7 @@ export function useTakeoverPreviewAddNewMenu({
 		openTakeoverVideoMediaLibrary({
 			galleryId,
 			uploadPosition,
-			runPersistTask,
-			// Lite 3.0.21: the picked videos become unsaved changes; an older Pro ignores it.
+			// The picked videos become unsaved changes (Lite 3.0.21, Pro 3.0.24).
 			addItems: editorChanges.addItems,
 			onSuccess: () => onLibraryAdded?.(),
 			onError: (msg) => onLibraryError?.(msg),
