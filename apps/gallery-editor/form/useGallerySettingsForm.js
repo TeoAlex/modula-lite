@@ -33,6 +33,24 @@ export function serializeGroupedForServerRef(grouped) {
 }
 
 /**
+ * @param {Record<string, Record<string, unknown>>} saved Saved settings (not modified).
+ * @param {string}                                  group
+ * @param {string}                                  key
+ * @param {unknown}                                 value The value now stored.
+ * @return {Record<string, Record<string, unknown>>} Saved settings with that value.
+ */
+function adoptStoredValue(saved, group, key, value) {
+	return {
+		...saved,
+		[group]: {
+			...saved?.[group],
+			[key]:
+				value === undefined ? value : JSON.parse(JSON.stringify(value)),
+		},
+	};
+}
+
+/**
  * TanStack Form over grouped v2 settings; PATCH minimal diff vs server baseline.
  *
  * @param {Record<string, Record<string, unknown>>} groupedPayload Initial / server data.
@@ -157,6 +175,78 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 		[form, getPendingSettingsPatch, undoRedo]
 	);
 
+	const storedWriteListenersRef = useRef(new Set());
+
+	/**
+	 * Settings an immediate action stored outside the editor save (e.g. the Pro
+	 * proofing lock) become saved state: each is the saved value now. A field
+	 * without unsaved changes takes it in the form too (no history step); a
+	 * field with unsaved changes keeps its working value, compared with the
+	 * stored one. The write's response goes to `subscribeStoredWrites`
+	 * listeners (the settings part reports its saved-state marker).
+	 *
+	 * @param {Record<string, Record<string, unknown>>} stored     Fields the action stored, grouped.
+	 * @param {unknown}                                 [response] The action's REST response.
+	 */
+	const adoptStoredSettings = useCallback(
+		(stored, response) => {
+			const unsaved = getPendingSettingsPatch();
+			const deferred = deferredAcknowledgementRef.current;
+			const fields = Object.entries(stored).flatMap(([group, keys]) =>
+				Object.entries(keys).map(([key, value]) => ({
+					group,
+					key,
+					value,
+				}))
+			);
+			for (const { group, key, value } of fields) {
+				baselineRef.current = adoptStoredValue(
+					baselineRef.current,
+					group,
+					key,
+					value
+				);
+				if (deferred) {
+					deferred.snapshot = adoptStoredValue(
+						deferred.snapshot,
+						group,
+						key,
+						value
+					);
+				}
+			}
+			const fieldsWithoutUnsavedChanges = fields.filter(
+				({ group, key }) =>
+					!Object.prototype.hasOwnProperty.call(
+						unsaved[group] ?? {},
+						key
+					)
+			);
+			undoRedo.reconcileSettingsCheckpoint(() => {
+				for (const field of fieldsWithoutUnsavedChanges) {
+					form.setFieldValue(
+						`${field.group}.${field.key}`,
+						field.value
+					);
+				}
+			});
+			for (const listener of storedWriteListenersRef.current) {
+				listener(response);
+			}
+		},
+		[form, getPendingSettingsPatch, undoRedo]
+	);
+
+	/**
+	 * @param {(response: unknown) => void} listener Hears each `adoptStoredSettings` call.
+	 * @return {() => void} Unsubscribes.
+	 */
+	const subscribeStoredWrites = useCallback((listener) => {
+		const listeners = storedWriteListenersRef.current;
+		listeners.add(listener);
+		return () => listeners.delete(listener);
+	}, []);
+
 	/**
 	 * PATCH the settings that differ from the saved baseline. The values sent
 	 * become the baseline (normalized by the server), so an edit made while the
@@ -228,6 +318,8 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 		beginSettingsGesture,
 		getPendingSettingsPatch,
 		reconcileDerivedSettings,
+		adoptStoredSettings,
+		subscribeStoredWrites,
 		saveSettings,
 	};
 }

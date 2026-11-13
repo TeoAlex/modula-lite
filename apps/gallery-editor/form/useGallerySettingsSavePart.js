@@ -45,6 +45,7 @@ export function useGallerySettingsSavePart({
 	undoRedo,
 	getPendingSettingsPatch,
 	saveSettings,
+	subscribeStoredWrites,
 }) {
 	const syncSavedState = useEditorSavedStateSync();
 	const hasUnsavedChanges = useCallback(
@@ -84,4 +85,18 @@ export function useGallerySettingsSavePart({
 
 	// Every form change may add or remove unsaved settings.
 	useEffect(() => form.store.subscribe(notifyChange), [form, notifyChange]);
+
+	/*
+	 * An immediate action stored settings outside the save (Pro proofing
+	 * lock): its marker is the saved state now, and the saved values moved
+	 * even where the form did not change.
+	 */
+	useEffect(
+		() =>
+			subscribeStoredWrites?.((response) => {
+				syncSavedState(response);
+				notifyChange();
+			}),
+		[subscribeStoredWrites, syncSavedState, notifyChange]
+	);
 }

@@ -379,6 +379,59 @@ describe('settings an extension applies (Pro Apply preset)', () => {
 	});
 });
 
+describe('settings an immediate action stored (Pro proofing lock)', () => {
+	afterEach(() => {
+		apiFetch.mockReset();
+	});
+
+	const LOCKED = { proofing: { imageProofing: true } };
+
+	it('take the stored value as saved: no unsaved change, no history step, nothing sent', async () => {
+		const editor = openEditor();
+		const stepsBefore = editor.bundle.undoRedo.undoableCount;
+
+		act(() => editor.bundle.adoptStoredSettings(LOCKED));
+		await settle();
+
+		expect(editor.form.state.values.proofing.imageProofing).toBe(true);
+		expect(editor.session.status).toBe('saved');
+		expect(editor.bundle.undoRedo.undoableCount).toBe(stepsBefore);
+		expect(editor.requests).toHaveLength(0);
+		editor.close();
+	});
+
+	it('keep other unsaved changes, and a later Save does not send the stored value', async () => {
+		const editor = openEditor();
+		editor.edit('layout.gutter', 24);
+
+		act(() => editor.bundle.adoptStoredSettings(LOCKED));
+		await settle();
+		expect(editor.session.status).toBe('unsaved');
+
+		editor.save();
+		await settle();
+		expect(editor.requests).toHaveLength(1);
+		expect(editor.requests[0].data).toEqual({ layout: { gutter: 24 } });
+		editor.close();
+	});
+
+	it('an unsaved value of the same field stays the working value, unsaved against the stored one', async () => {
+		const editor = openEditor();
+		editor.edit('layout.gutter', 24);
+		act(() =>
+			editor.bundle.adoptStoredSettings({ layout: { gutter: 30 } })
+		);
+		await settle();
+
+		expect(editor.form.state.values.layout.gutter).toBe(24);
+		expect(editor.session.status).toBe('unsaved');
+		editor.save();
+		await settle();
+		expect(editor.requests[0].data).toEqual({ layout: { gutter: 24 } });
+		editor.close();
+	});
+});
+
 describe('gallery settings save part: recovery copy', () => {
 	const identity = {
 		site: 'https://example.test/',
@@ -436,6 +489,25 @@ describe('gallery settings save part: recovery copy', () => {
 		editor.save();
 		await settle();
 		expect(editor.requests[0].data).toEqual({ layout: { gutter: 30 } });
+		editor.close();
+	});
+
+	it('an immediate action that stored settings reports its marker, so a later copy is not "saved elsewhere"', async () => {
+		const editor = openEditor({ recovery });
+		act(() =>
+			editor.bundle.adoptStoredSettings(
+				{ proofing: { imageProofing: true } },
+				{ updated: true, savedState: 'm2' }
+			)
+		);
+		editor.edit('layout.gutter', 24);
+		act(() => window.dispatchEvent(new Event('pagehide')));
+
+		expect(readRecoveryCopy(identity, 'm2')).toEqual({
+			payload: { settings: { layout: { gutter: 24 } } },
+			savedMarker: 'm2',
+			savedElsewhere: false,
+		});
 		editor.close();
 	});
 
