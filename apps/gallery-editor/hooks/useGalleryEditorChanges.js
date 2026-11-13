@@ -20,6 +20,8 @@ import {
 	workingTileLayout,
 } from '../utils/galleryItemRowsCommit';
 import { getGalleryPreviewReduxStore } from '../utils/previewReduxStoreRef';
+import { isGallerySortMode } from '../utils/gallerySortingApply';
+import { setPreviewSortingMode } from '../utils/previewSortingMode';
 import { resolveGalleryAdminPostId } from '../utils/resolveGalleryAdminPostId';
 import { useModulaSettingsEditorConfig } from './useModulaSettingsEditorConfig';
 
@@ -29,12 +31,14 @@ import { useModulaSettingsEditorConfig } from './useModulaSettingsEditorConfig';
  * @typedef {{
  *   addItems: (items: Object[], options?: GalleryItemsChangeOptions) => number,
  *   addAttachments: (attachmentIds: number[], options?: GalleryItemsChangeOptions) => Promise<number>,
- *   applySettings: (settings: Record<string, Record<string, unknown>>, options: { label: string }) => number,
+ *   applySettings: (settings: Record<string, Record<string, unknown>>, options: { label: string, sorting?: string }) => number,
  * }} GalleryEditorChanges
  * - `addItems`: rows built in the browser (video rows), as stored rows; returns how many were added.
  * - `addAttachments`: Media Library attachments; the server builds their rows
  *   (`item-rows`, writes nothing); rejects when that read fails, changing nothing.
  * - `applySettings`: grouped settings onto the form; fields left out keep their values.
+ *   A valid `sorting` also becomes the working sort mode (not an undo step, as
+ *   choosing a mode is not).
  * Items go to `position`, else the form's "New images go to" value.
  */
 
@@ -102,13 +106,20 @@ export function useGalleryEditorChanges() {
 	);
 
 	const applySettings = useCallback(
-		(settings, { label }) =>
-			applyGroupedSettingsAsUnsavedChange({
+		(settings, { label, sorting }) => {
+			const changed = applyGroupedSettingsAsUnsavedChange({
 				form,
 				undoRedo,
 				settings,
 				label,
-			}),
+			});
+			// The mode only, as the stored Apply wrote it: the order is not re-sorted.
+			const store = getGalleryPreviewReduxStore();
+			if (store && isGallerySortMode(sorting)) {
+				setPreviewSortingMode(store, sorting);
+			}
+			return changed;
+		},
 		[form, undoRedo]
 	);
 
