@@ -11,6 +11,7 @@ import {
 	TakeoverSaveStatusProvider,
 } from 'editor-shell';
 import { getModulaSettingsEditorConfig } from '../../config/modulaSettingsEditorConfig';
+import { resolveGalleryAdminPostId } from '../../utils/resolveGalleryAdminPostId';
 import {
 	GALLERY_FIRST_SAVE_ORDER,
 	GALLERY_SAVE_ORDER,
@@ -45,8 +46,34 @@ function createPostFieldsFromConfig() {
 	});
 }
 
+/**
+ * The gallery's recovery copy (ADR 0059): one per gallery, site and user,
+ * compared with the stored state's marker from the editor config.
+ *
+ * @return {import('editor-shell/recovery/EditorRecoveryCopy').EditorRecoveryOptions|null} Null without a gallery id.
+ */
+function recoveryFromConfig() {
+	const config = getModulaSettingsEditorConfig() || {};
+	const galleryId = resolveGalleryAdminPostId(config);
+	if (!galleryId) {
+		return null;
+	}
+	const owner = config.recoveryIdentity || {};
+	return {
+		identity: {
+			site: owner.site,
+			user: owner.user,
+			documentType: 'gallery',
+			documentId: galleryId,
+		},
+		savedState:
+			typeof config.savedState === 'string' ? config.savedState : null,
+	};
+}
+
 export default function GalleryTakeoverMount() {
 	const [postFields] = useState(createPostFieldsFromConfig);
+	const [recovery] = useState(recoveryFromConfig);
 
 	/*
 	 * Defaults Root (modals) must sit under TakeoverSaveStatusProvider so apply
@@ -62,6 +89,7 @@ export default function GalleryTakeoverMount() {
 						order={GALLERY_SAVE_ORDER}
 						firstSaveOrder={GALLERY_FIRST_SAVE_ORDER}
 						isFirstSave={postFields.isNeverSaved}
+						recovery={recovery}
 					>
 						<GalleryPostFieldsContext.Provider value={postFields}>
 							<TakeoverAuxiliaryPanelProvider>

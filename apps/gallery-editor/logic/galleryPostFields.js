@@ -47,7 +47,7 @@ function labelOf(status, fallback, choices) {
  * @param {string}                                    args.statusLabel   Its label.
  * @param {Array<{ value?: string, label?: string }>} args.statusChoices Status menu rows.
  * @param {{ title: string, status: string }|null}    args.firstSave     What the first save stores without edits; null once the gallery was saved.
- * @return {Object} Post fields: `getSnapshot`, `subscribe`, `setTitle`, `commitTitle`, `setStatus`, `hasUnsavedChanges`, `isNeverSaved`, `save`, `adoptServerStatus`.
+ * @return {Object} Post fields: `getSnapshot`, `subscribe`, `setTitle`, `commitTitle`, `setStatus`, `hasUnsavedChanges`, `getRecoverySnapshot`, `restoreRecoverySnapshot`, `isNeverSaved`, `save`, `adoptServerStatus`.
  */
 export function createGalleryPostFields({
 	title,
@@ -169,6 +169,32 @@ export function createGalleryPostFields({
 		},
 
 		hasUnsavedChanges: () => isTitleChanged() || isStatusChanged(),
+
+		/** @return {{ title: string, status: string }} The shown fields, for the recovery copy. */
+		getRecoverySnapshot: () => ({
+			title: snapshot.title,
+			status: snapshot.status,
+		}),
+
+		/**
+		 * Restore: show the copied title and status as unsaved changes. The
+		 * saved fields and whether the gallery was ever saved come from the
+		 * server, never from the copy. A field the copy does not hold in a
+		 * usable form is left as it is.
+		 *
+		 * @param {unknown} copied `{ title, status }` from `getRecoverySnapshot`.
+		 */
+		restoreRecoverySnapshot(copied) {
+			if (typeof copied?.title === 'string') {
+				update({ title: copied.title });
+			}
+			if (isAllowedEditorDocumentStatus(copied?.status)) {
+				update({
+					status: copied.status,
+					statusLabel: labelOf(copied.status, '', statusChoices),
+				});
+			}
+		},
 
 		/** @return {boolean} Whether the gallery is still an auto-draft that no save took out. */
 		isNeverSaved: () => neverSaved,

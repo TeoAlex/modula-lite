@@ -1,18 +1,20 @@
 /**
  * Editor history steps that change the gallery's items: one applier per
- * change kind (removal, addition, replacement).
+ * change kind (removal, addition, replacement, Restore of a recovery copy).
  *
  * @package
  */
 
 import { applyItemAddOp, applyItemReplaceOp } from './galleryItemAddReplace';
 import { applyItemRemovalOp } from './galleryItemRemovalHistory';
+import { applyItemRestoreOp } from './galleryItemsRecovery';
 
 /** @type {Record<string, (coreItems: Object[], op: Object) => Object[]|null>} */
 const ITEM_HISTORY_APPLIERS = {
 	remove: applyItemRemovalOp,
 	add: applyItemAddOp,
 	replace: applyItemReplaceOp,
+	restore: applyItemRestoreOp,
 };
 
 /**

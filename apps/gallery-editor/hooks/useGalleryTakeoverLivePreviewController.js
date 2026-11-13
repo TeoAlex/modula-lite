@@ -53,7 +53,12 @@ export function useGalleryTakeoverLivePreviewController({
 	});
 
 	const { hasUnsavedChanges, adoptStoredItems, commitDerivedItems } =
-		useGalleryItemsSavePart({ galleryId, store, queryClient });
+		useGalleryItemsSavePart({
+			galleryId,
+			store,
+			queryClient,
+			commitItemsStep: undoRedo.commitItemsStep,
+		});
 	itemsBaselineRef.current = { hasUnsavedChanges, adoptStoredItems };
 
 	useCustomGridPaginationLayoutEffect({

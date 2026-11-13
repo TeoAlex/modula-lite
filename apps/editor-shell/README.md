@@ -61,6 +61,9 @@ only the entries above.
 | `useEditorSavePart`         | registers one part while mounted: `key`, `hasUnsavedChanges()`, `save()` (rejects on failure; a success makes the state it sent the baseline), optional `saveOnFirstSave` (saved in every first save even without changes of its own, e.g. post fields that take a new document out of auto-draft; it alone never starts a save). Returns `notifyChange`, to call whenever the part's unsaved changes may have changed |
 | `useEditorSaveSession`      | the session's `status`, `hasUnsavedChanges`, `errorMessage`, `save()`, `retry()`; null outside the provider |
 | `useEditorSaveStatus`       | what the save state shows while some parts still autosave: the session merged with the write queue (`mergeEditorSaveStatus`): a failure first (the session's offers Retry), then Saving if any write runs, then Unsaved changes if either has any |
+| `EditorSaveSessionProvider` `recovery` | opts in to the recovery copy (ADR 0059): `{ identity: { site, user, documentType, documentId }, savedState }` (the server's saved-state marker on open; null for a never-saved document). Parts registered with `getRecoverySnapshot()` / `restoreRecoverySnapshot(snapshot)` (both on `useEditorSavePart`) are kept in `localStorage` after edits pause, the copy is removed after a save that stored everything, and a copy found on open is offered |
+| `EditorRecoveryNotice`      | the Restore / Discard offer (with the saved-elsewhere warning); editors place it under their canvas toolbar; renders nothing without an offer |
+| `useEditorSavedStateSync`   | returns `(response) => void`: reports the `savedState` of a write that does not run through the write queue (queued writes are read automatically) |
 
 The editor save session (`save-status/editorSaveSession.js`,
 `createEditorSaveSession` in `logic`) owns one explicit save: it saves the
@@ -70,6 +73,14 @@ for Retry, and never runs two saves at once. A part whose `save()` rejects, or
 whose `hasUnsavedChanges()` throws during a save, is the failed part. Until
 every part has moved to it, the parts that still autosave keep the write queue
 below.
+
+The recovery copy (`recovery/`) follows the session: `recoveryCopyStore` hides
+the storage key and failures, `recoveryCopyController` writes the session's
+recovery snapshot one second after the last change, when the browser is idle
+(never inside a gesture), writes or removes it as soon as a save run ends, and
+holds an offered copy untouched until Restore or Discard. Restore calls each
+part's `restoreRecoverySnapshot`; a part that registers later receives its state
+when it registers.
 
 Save status follows one contract in both editors (`save-status/saveStatusModel.js`):
 each write reports under an owner, a failure stays until a later write of the

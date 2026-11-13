@@ -1,28 +1,85 @@
 /**
  * Gallery settings (Freeform placements included) as a part of the editor
  * save session: an edit stays an unsaved change until the editor save, which
- * sends one settings PATCH with the changed fields (ADR 0059).
+ * sends one settings PATCH with the changed fields (ADR 0059). The recovery
+ * copy keeps those changed fields; Restore applies them as one settings step.
  */
 import { useCallback, useEffect } from '@wordpress/element';
-import { useEditorSavePart } from 'editor-shell';
+import { __ } from '@wordpress/i18n';
+import { useEditorSavePart, useEditorSavedStateSync } from 'editor-shell';
 import { GALLERY_SAVE_PARTS } from '../constants/gallerySaveParts';
+
+/**
+ * @param {unknown} value
+ * @return {boolean} Whether the value is a plain object (not an array).
+ */
+function isPlainObject(value) {
+	return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+/**
+ * The fields a recovery snapshot sets: grouped settings, `{ group: { key: value } }`,
+ * as `getPendingSettingsPatch` returns them.
+ *
+ * @param {unknown} snapshot
+ * @return {Array<[string, unknown]>} Field names (`group.key`) and values; none when the snapshot is not grouped settings.
+ */
+function settingsRecoveryFields(snapshot) {
+	if (!isPlainObject(snapshot)) {
+		return [];
+	}
+	const groups = Object.entries(snapshot);
+	if (!groups.every(([, fields]) => isPlainObject(fields))) {
+		return [];
+	}
+	return groups.flatMap(([group, fields]) =>
+		Object.entries(fields).map(([key, value]) => [`${group}.${key}`, value])
+	);
+}
 
 /**
  * @param {import('./GallerySettingsFormContext').GallerySettingsFormBundle} bundle The settings form bundle.
  */
 export function useGallerySettingsSavePart({
 	form,
+	undoRedo,
 	getPendingSettingsPatch,
 	saveSettings,
 }) {
+	const syncSavedState = useEditorSavedStateSync();
 	const hasUnsavedChanges = useCallback(
 		() => Object.keys(getPendingSettingsPatch()).length > 0,
 		[getPendingSettingsPatch]
 	);
+	// The settings PATCH does not run through the write queue: report its marker here.
+	const save = useCallback(async () => {
+		syncSavedState(await saveSettings());
+	}, [saveSettings, syncSavedState]);
+
+	const restoreRecoverySnapshot = useCallback(
+		(snapshot) => {
+			const fields = settingsRecoveryFields(snapshot);
+			if (fields.length === 0) {
+				return;
+			}
+			undoRedo.commitSettingsStep(
+				__('Restore unsaved changes', 'modula-best-grid-gallery'),
+				() => {
+					for (const [name, value] of fields) {
+						form.setFieldValue(name, value);
+					}
+				}
+			);
+		},
+		[form, undoRedo]
+	);
+
 	const notifyChange = useEditorSavePart({
 		key: GALLERY_SAVE_PARTS.settings,
 		hasUnsavedChanges,
-		save: saveSettings,
+		save,
+		getRecoverySnapshot: getPendingSettingsPatch,
+		restoreRecoverySnapshot,
 	});
 
 	// Every form change may add or remove unsaved settings.

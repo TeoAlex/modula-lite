@@ -78,4 +78,8 @@ export {
 	useEditorSaveSession,
 	useEditorSaveStatus,
 } from './save-status/EditorSaveSessionContext';
+export {
+	EditorRecoveryNotice,
+	useEditorSavedStateSync,
+} from './recovery/EditorRecoveryCopy';
 export * from './logic';

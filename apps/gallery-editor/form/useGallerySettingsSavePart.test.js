@@ -21,6 +21,11 @@ import {
 	GALLERY_FIRST_SAVE_ORDER,
 } from '../constants/gallerySaveParts';
 import { useGallerySettingsForm } from './useGallerySettingsForm';
+import { EditorRecoveryNotice } from 'editor-shell/recovery/EditorRecoveryCopy';
+import {
+	readRecoveryCopy,
+	writeRecoveryCopy,
+} from 'editor-shell/recovery/recoveryCopyStore';
 import { useGallerySettingsSavePart } from './useGallerySettingsSavePart';
 
 jest.mock('@wordpress/api-fetch', () => jest.fn());
@@ -33,6 +38,7 @@ jest.mock('gallery-shared/preview', () => ({
 // The public shell entry also exports every component; these are the pieces the form uses.
 jest.mock('editor-shell', () => ({
 	...jest.requireActual('editor-shell/save-status/EditorSaveSessionContext'),
+	...jest.requireActual('editor-shell/recovery/EditorRecoveryCopy'),
 	...jest.requireActual('editor-shell/history/editorHistoryStack'),
 }));
 window.IS_REACT_ACT_ENVIRONMENT = true;
@@ -62,9 +68,11 @@ async function settle() {
  * Open the editor's settings over a stored gallery. Each PATCH waits until the
  * test answers it with `answer(serverBody)` or `fail(error)`.
  *
+ * @param {Object} [options]
+ * @param {Object} [options.recovery] The editor's recovery copy options.
  * @return {Object} Editor handle.
  */
-function openEditor() {
+function openEditor({ recovery = null } = {}) {
 	const requests = [];
 	apiFetch.mockImplementation(
 		(options) =>
@@ -84,7 +92,9 @@ function openEditor() {
 		handle.session = useEditorSaveSession();
 		return null;
 	}
-	const root = createRoot(document.createElement('div'));
+	const container = document.createElement('div');
+	document.body.appendChild(container);
+	const root = createRoot(container);
 	act(() => {
 		root.render(
 			createElement(
@@ -96,12 +106,20 @@ function openEditor() {
 						order: GALLERY_SAVE_ORDER,
 						firstSaveOrder: GALLERY_FIRST_SAVE_ORDER,
 						isFirstSave: () => false,
+						recovery,
 					},
-					createElement(Probe)
+					createElement(Probe),
+					recovery ? createElement(EditorRecoveryNotice) : null
 				)
 			)
 		);
 	});
+	handle.clickButton = (name) =>
+		act(() => {
+			Array.from(container.querySelectorAll('button'))
+				.find((button) => button.textContent === name)
+				.click();
+		});
 	handle.edit = (name, value) =>
 		act(() => {
 			handle.form.setFieldValue(name, value);
@@ -121,6 +139,7 @@ function openEditor() {
 	};
 	handle.close = () => {
 		act(() => root.unmount());
+		container.remove();
 		queryClient.clear();
 	};
 	return handle;
@@ -281,6 +300,82 @@ describe('gallery settings save part', () => {
 		expect(editor.session.status).toBe('error');
 		expect(editor.session.errorMessage).toBe('Server unavailable');
 		expect(editor.session.hasUnsavedChanges).toBe(true);
+		editor.close();
+	});
+});
+
+describe('gallery settings save part: recovery copy', () => {
+	const identity = {
+		site: 'https://example.test/',
+		user: 1,
+		documentType: 'gallery',
+		documentId: GALLERY_ID,
+	};
+	const recovery = { identity, savedState: 'm1' };
+
+	beforeEach(() => {
+		window.localStorage.clear();
+	});
+
+	afterEach(() => {
+		apiFetch.mockReset();
+	});
+
+	it('keeps only the changed settings, and after a save that left an edit, the marker that save returned', async () => {
+		const editor = openEditor({ recovery });
+		editor.edit('layout.gutter', 24);
+		act(() => window.dispatchEvent(new Event('pagehide')));
+		expect(readRecoveryCopy(identity, 'm1').payload).toEqual({
+			settings: { layout: { gutter: 24 } },
+		});
+
+		const run = editor.save();
+		await settle();
+		editor.edit('layout.gutter', 30);
+		await editor.answer({ ...STORED_GUTTER_24, savedState: 'm2' });
+		await expect(run).resolves.toBe('unsaved');
+
+		// The server's marker is not a setting.
+		expect(editor.form.state.values.savedState).toBeUndefined();
+		expect(readRecoveryCopy(identity, 'm2')).toEqual({
+			payload: { settings: { layout: { gutter: 30 } } },
+			savedMarker: 'm2',
+			savedElsewhere: false,
+		});
+		editor.close();
+	});
+
+	it('Restore applies the copied settings as unsaved changes, and Save sends them', async () => {
+		writeRecoveryCopy(identity, {
+			payload: { settings: { layout: { gutter: 30 } } },
+			savedMarker: 'm1',
+		});
+		const editor = openEditor({ recovery });
+		expect(editor.form.state.values.layout.gutter).toBe(10);
+
+		editor.clickButton('Restore');
+		await settle();
+
+		expect(editor.form.state.values.layout.gutter).toBe(30);
+		expect(editor.session.status).toBe('unsaved');
+		editor.save();
+		await settle();
+		expect(editor.requests[0].data).toEqual({ layout: { gutter: 30 } });
+		editor.close();
+	});
+
+	it('ignores copied settings it cannot use', async () => {
+		writeRecoveryCopy(identity, {
+			payload: { settings: { layout: 'broken' } },
+			savedMarker: 'm1',
+		});
+		const editor = openEditor({ recovery });
+
+		editor.clickButton('Restore');
+		await settle();
+
+		expect(editor.form.state.values.layout.gutter).toBe(10);
+		expect(editor.session.status).toBe('saved');
 		editor.close();
 	});
 });

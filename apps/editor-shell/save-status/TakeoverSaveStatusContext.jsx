@@ -40,6 +40,8 @@ export function TakeoverSaveStatusProvider({ children }) {
 	const postStatusSyncRef = useRef(null);
 	/** @type {import('react').MutableRefObject<PersistTaskGuard|null>} */
 	const persistTaskGuardRef = useRef(null);
+	/** @type {import('react').MutableRefObject<Set<(result: unknown) => void>>} */
+	const writeResultListenersRef = useRef(new Set());
 	const [view, setView] = useState(INITIAL_VIEW);
 
 	const refreshStatus = useCallback(() => {
@@ -80,6 +82,15 @@ export function TakeoverSaveStatusProvider({ children }) {
 		};
 	}, []);
 
+	/*
+	 * Hear the result of every queued write that succeeded, e.g. to read the
+	 * saved-state marker the server returns with it (recovery copy).
+	 */
+	const subscribeWriteResults = useCallback((listener) => {
+		writeResultListenersRef.current.add(listener);
+		return () => writeResultListenersRef.current.delete(listener);
+	}, []);
+
 	/** An acknowledgement recovers only its own owner; other failures remain visible. */
 	const runPersistTask = useCallback(
 		async (fn, owner) => {
@@ -93,6 +104,9 @@ export function TakeoverSaveStatusProvider({ children }) {
 					const guard = persistTaskGuardRef.current;
 					const result = await (guard ? guard(fn, owner) : fn());
 					applyRestPostStatus(result, postStatusSyncRef.current);
+					writeResultListenersRef.current.forEach((listener) =>
+						listener(result)
+					);
 					writeSucceeded(state, owner);
 					return result;
 				} catch (error) {
@@ -125,6 +139,7 @@ export function TakeoverSaveStatusProvider({ children }) {
 			setDirty,
 			registerPostStatusSync,
 			registerPersistTaskGuard,
+			subscribeWriteResults,
 		}),
 		[
 			runPersistTask,
@@ -133,6 +148,7 @@ export function TakeoverSaveStatusProvider({ children }) {
 			setDirty,
 			registerPostStatusSync,
 			registerPersistTaskGuard,
+			subscribeWriteResults,
 		]
 	);
 
@@ -160,8 +176,10 @@ export function TakeoverSaveStatusProvider({ children }) {
  * Outside a provider, writes run directly and the status stays saved.
  * `registerPersistTaskGuard(guard)` makes one guard run each queued write
  * (the latest registered wins) and returns its unregister.
+ * `subscribeWriteResults(listener)` hears each successful queued write's
+ * result and returns its unsubscribe.
  *
- * @return {Object} Save status, `runPersistTask`, `setDirty(owner, dirty)`, `clearError`, `registerPostStatusSync`, `registerPersistTaskGuard`.
+ * @return {Object} Save status, `runPersistTask`, `setDirty(owner, dirty)`, `clearError`, `registerPostStatusSync`, `registerPersistTaskGuard`, `subscribeWriteResults`.
  */
 export function useTakeoverSaveStatus() {
 	const ctx = useContext(TakeoverSaveStatusContext);
@@ -183,6 +201,7 @@ export function useTakeoverSaveStatus() {
 			setDirty: () => {},
 			registerPostStatusSync: () => {},
 			registerPersistTaskGuard: () => () => {},
+			subscribeWriteResults: () => () => {},
 			...ctx,
 			runPersistTask,
 		}),

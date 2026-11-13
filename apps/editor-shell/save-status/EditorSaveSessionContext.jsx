@@ -15,6 +15,7 @@ import {
 	useState,
 	useSyncExternalStore,
 } from '@wordpress/element';
+import { EditorRecoveryCopyProvider } from '../recovery/EditorRecoveryCopy';
 import { createEditorSaveSession } from './editorSaveSession';
 import { mergeEditorSaveStatus } from './editorSaveStatusView';
 import { useTakeoverSaveStatus } from './TakeoverSaveStatusContext';
@@ -22,17 +23,21 @@ import { useLeaveConfirmation } from './useLeaveConfirmation';
 
 const EditorSaveSessionContext = createContext(null);
 
+/** @typedef {import('../recovery/EditorRecoveryCopy').EditorRecoveryOptions} EditorRecoveryOptions */
+
 /**
  * @param {Object}                    props
  * @param {string[]}                  props.order          Part keys in save order; read once, on mount.
  * @param {string[]}                  props.firstSaveOrder The same keys for a never-saved document; read once, on mount.
  * @param {() => boolean}             props.isFirstSave    Asked when a save starts; the latest one passed is used.
+ * @param {EditorRecoveryOptions}     [props.recovery]     Opts in to the recovery copy (read once, on mount): parts registered with recovery callbacks are kept in this browser and offered on the next open (`EditorRecoveryNotice`).
  * @param {import('react').ReactNode} props.children
  */
 export function EditorSaveSessionProvider({
 	order,
 	firstSaveOrder,
 	isFirstSave,
+	recovery = null,
 	children,
 }) {
 	const isFirstSaveRef = useRef(isFirstSave);
@@ -45,10 +50,21 @@ export function EditorSaveSessionProvider({
 		})
 	);
 
+	const [recoveryOptions] = useState(recovery);
+
 	return (
 		<EditorSaveSessionContext.Provider value={session}>
 			<EditorLeaveGuard />
-			{children}
+			{recoveryOptions ? (
+				<EditorRecoveryCopyProvider
+					session={session}
+					recovery={recoveryOptions}
+				>
+					{children}
+				</EditorRecoveryCopyProvider>
+			) : (
+				children
+			)}
 		</EditorSaveSessionContext.Provider>
 	);
 }
@@ -128,11 +144,13 @@ export function useEditorSaveStatus() {
  * state it sent the part's baseline, so an edit made during the request keeps
  * `hasUnsavedChanges()` true.
  *
- * @param {Object}              part
- * @param {string}              part.key               One of the provider's order keys.
- * @param {() => boolean}       part.hasUnsavedChanges
- * @param {() => Promise<void>} part.save              Rejects on failure.
- * @param {boolean}             [part.saveOnFirstSave] Saved in every first save, even without unsaved changes of its own.
+ * @param {Object}                      part
+ * @param {string}                      part.key                       One of the provider's order keys.
+ * @param {() => boolean}               part.hasUnsavedChanges
+ * @param {() => Promise<void>}         part.save                      Rejects on failure.
+ * @param {boolean}                     [part.saveOnFirstSave]         Saved in every first save, even without unsaved changes of its own.
+ * @param {() => unknown}               [part.getRecoverySnapshot]     With `restoreRecoverySnapshot`, puts the part in the recovery copy: its unsaved state, JSON-serializable.
+ * @param {(snapshot: unknown) => void} [part.restoreRecoverySnapshot] Applies that state through the part's normal change path (Restore); validates it first.
  * @return {() => void} Call when the part's unsaved changes may have changed.
  * @throws {Error} Outside an `EditorSaveSessionProvider`.
  */
@@ -141,6 +159,8 @@ export function useEditorSavePart({
 	hasUnsavedChanges,
 	save,
 	saveOnFirstSave = false,
+	getRecoverySnapshot,
+	restoreRecoverySnapshot,
 }) {
 	const session = useContext(EditorSaveSessionContext);
 	if (!session) {
@@ -148,19 +168,33 @@ export function useEditorSavePart({
 			'useEditorSavePart must be used within EditorSaveSessionProvider'
 		);
 	}
-	const latestRef = useRef({ hasUnsavedChanges, save });
-	latestRef.current = { hasUnsavedChanges, save };
+	const latestRef = useRef({});
+	latestRef.current = {
+		hasUnsavedChanges,
+		save,
+		getRecoverySnapshot,
+		restoreRecoverySnapshot,
+	};
+	// Whether the part can be recovered is fixed for its registration.
+	const isRecoverable =
+		typeof getRecoverySnapshot === 'function' &&
+		typeof restoreRecoverySnapshot === 'function';
 
-	useEffect(
-		() =>
-			session.registerPart({
-				key,
-				hasUnsavedChanges: () => latestRef.current.hasUnsavedChanges(),
-				save: () => latestRef.current.save(),
-				saveOnFirstSave,
-			}),
-		[session, key, saveOnFirstSave]
-	);
+	useEffect(() => {
+		const part = {
+			key,
+			hasUnsavedChanges: () => latestRef.current.hasUnsavedChanges(),
+			save: () => latestRef.current.save(),
+			saveOnFirstSave,
+		};
+		if (isRecoverable) {
+			part.getRecoverySnapshot = () =>
+				latestRef.current.getRecoverySnapshot();
+			part.restoreRecoverySnapshot = (snapshot) =>
+				latestRef.current.restoreRecoverySnapshot(snapshot);
+		}
+		return session.registerPart(part);
+	}, [session, key, saveOnFirstSave, isRecoverable]);
 
 	return session.notifyChange;
 }

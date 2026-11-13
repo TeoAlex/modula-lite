@@ -162,13 +162,13 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 	 * become the baseline (normalized by the server), so an edit made while the
 	 * request is open stays an unsaved change.
 	 *
-	 * @return {Promise<void>} Rejects when the change is invalid or the request fails.
+	 * @return {Promise<Object|undefined>} The PATCH response (stored settings with `postStatus` and `savedState`), undefined when nothing was sent. Rejects when the change is invalid or the request fails.
 	 */
 	const saveSettings = useCallback(async () => {
 		const values = cloneGroupedSettings(form.store.state.values);
 		const patch = getPendingSettingsPatch(values);
 		if (Object.keys(patch).length === 0) {
-			return;
+			return undefined;
 		}
 		const clientErrors = collectPatchValidationErrors(patch, values);
 		if (clientErrors.length > 0) {
@@ -178,6 +178,7 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 		setClientError('');
 		const serverData = await patchMutation.mutateAsync(patch);
 		acknowledgeSettingsSave(values, serverData);
+		return serverData;
 	}, [form, getPendingSettingsPatch, patchMutation, acknowledgeSettingsSave]);
 
 	const formApiRef = useRef(form);

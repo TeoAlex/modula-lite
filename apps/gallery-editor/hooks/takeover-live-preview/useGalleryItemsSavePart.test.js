@@ -42,6 +42,12 @@ import {
 	applyItemRemovalOp,
 	buildItemRemovalChange,
 } from '../../utils/galleryItemRemovalHistory';
+import { applyGalleryItemHistoryOp } from '../../utils/galleryItemHistory';
+import { EditorRecoveryNotice } from 'editor-shell/recovery/EditorRecoveryCopy';
+import {
+	readRecoveryCopy,
+	writeRecoveryCopy,
+} from 'editor-shell/recovery/recoveryCopyStore';
 import { useGalleryItemsSavePart } from './useGalleryItemsSavePart';
 
 // The public entries also export every component; these are the pieces the part uses.
@@ -56,6 +62,7 @@ jest.mock('gallery-shared/preview', () => ({
 jest.mock('editor-shell', () => ({
 	...jest.requireActual('editor-shell/save-status/EditorSaveSessionContext'),
 	...jest.requireActual('editor-shell/save-status/TakeoverSaveStatusContext'),
+	...jest.requireActual('editor-shell/recovery/EditorRecoveryCopy'),
 }));
 jest.mock('../../api/galleryUploadApi', () => ({
 	saveMergedGalleryItems: jest.fn(),
@@ -107,6 +114,7 @@ function openEditor({
 	sorting = 'manual',
 	stored = STORED_ITEMS,
 	settingsPart = null,
+	recovery = null,
 } = {}) {
 	const itemRequests = [];
 	const sortingRequests = [];
@@ -125,7 +133,13 @@ function openEditor({
 		items: stored,
 		metadata: { gallerySorting: sorting },
 	});
-	const handle = { store, itemRequests, sortingRequests, queryClient };
+	const handle = {
+		store,
+		itemRequests,
+		sortingRequests,
+		queryClient,
+		commitItemsStep: jest.fn(),
+	};
 	function SettingsPart() {
 		useEditorSavePart({
 			key: GALLERY_SAVE_PARTS.settings,
@@ -138,12 +152,15 @@ function openEditor({
 			galleryId: GALLERY_ID,
 			store,
 			queryClient,
+			commitItemsStep: handle.commitItemsStep,
 		});
 		handle.session = useEditorSaveSession();
 		handle.queue = useTakeoverSaveStatus();
 		return null;
 	}
-	const root = createRoot(document.createElement('div'));
+	const container = document.createElement('div');
+	document.body.appendChild(container);
+	const root = createRoot(container);
 	act(() => {
 		root.render(
 			createElement(
@@ -155,13 +172,21 @@ function openEditor({
 						order: GALLERY_SAVE_ORDER,
 						firstSaveOrder: GALLERY_FIRST_SAVE_ORDER,
 						isFirstSave: () => false,
+						recovery,
 					},
 					createElement(Probe),
-					settingsPart ? createElement(SettingsPart) : null
+					settingsPart ? createElement(SettingsPart) : null,
+					recovery ? createElement(EditorRecoveryNotice) : null
 				)
 			)
 		);
 	});
+	handle.clickButton = (name) =>
+		act(() => {
+			Array.from(container.querySelectorAll('button'))
+				.find((button) => button.textContent === name)
+				.click();
+		});
 	handle.items = () => store.getState().items.items;
 	handle.edit = (rows) =>
 		act(() => {
@@ -180,7 +205,10 @@ function openEditor({
 		});
 		return run;
 	};
-	handle.close = () => act(() => root.unmount());
+	handle.close = () => {
+		act(() => root.unmount());
+		container.remove();
+	};
 	return handle;
 }
 
@@ -536,6 +564,134 @@ describe('gallery items save part', () => {
 		expect(editor.items()[0].freeformId).toBe('1:0');
 		expect(editor.session.status).toBe('saved');
 		expect(editor.session.hasUnsavedChanges).toBe(false);
+		editor.close();
+	});
+});
+
+describe('gallery items save part: recovery copy', () => {
+	const identity = {
+		site: 'https://example.test/',
+		user: 1,
+		documentType: 'gallery',
+		documentId: GALLERY_ID,
+	};
+	const recovery = { identity, savedState: 'm1' };
+	// A row the item-rows route built: shown and unsaved, never stored.
+	const ADDED_ROW = { id: 40, title: 'New', gridX: 0, gridY: 3 };
+
+	beforeEach(() => {
+		window.localStorage.clear();
+	});
+
+	afterEach(() => {
+		jest.useRealTimers();
+		saveMergedGalleryItems.mockReset();
+		gallerySetSortingMode.mockReset();
+	});
+
+	it('keeps the unsaved catalog and sort mode in the copy, with a row that was never stored', async () => {
+		jest.useFakeTimers();
+		const editor = openEditor({ recovery });
+		editor.edit([...editor.items(), ADDED_ROW]);
+		act(() =>
+			setPreviewGalleryMetadata(editor.store, {
+				gallerySorting: 'titleZA',
+			})
+		);
+		act(() => jest.advanceTimersByTime(2000));
+
+		const copy = readRecoveryCopy(identity, 'm1');
+		expect(copy.payload.items.sortingMode).toBe('titleZA');
+		expect(copy.payload.items.catalog.map((row) => row.id)).toEqual([
+			1, 2, 3, 40,
+		]);
+		expect(copy.payload.items.catalog[3]).toMatchObject(ADDED_ROW);
+		expect(copy.payload.settings).toBeUndefined();
+		editor.close();
+	});
+
+	it('Restore shows the copied items as unsaved changes and one history step; Save stores them', async () => {
+		writeRecoveryCopy(identity, {
+			payload: {
+				items: {
+					catalog: [{ ...STORED_ITEMS[1] }, ADDED_ROW],
+					sortingMode: 'manual',
+				},
+			},
+			savedMarker: 'm1',
+		});
+		const editor = openEditor({ recovery });
+		expect(editor.items().map((row) => row.id)).toEqual([1, 2, 3]);
+		expect(editor.session.status).toBe('saved');
+
+		editor.clickButton('Restore');
+		await settle();
+
+		expect(editor.items().map((row) => row.id)).toEqual([2, 40]);
+		expect(editor.session.status).toBe('unsaved');
+		expect(editor.commitItemsStep).toHaveBeenCalledTimes(1);
+		const [{ change }] = editor.commitItemsStep.mock.calls[0];
+
+		// Undo of that step is the saved catalog again.
+		editor.edit(
+			applyGalleryItemHistoryOp(editor.items(), {
+				direction: 'undo',
+				change,
+			})
+		);
+		await settle();
+		expect(editor.session.status).toBe('saved');
+		editor.edit(
+			applyGalleryItemHistoryOp(editor.items(), {
+				direction: 'redo',
+				change,
+			})
+		);
+
+		const run = editor.save();
+		await settle();
+		expect(editor.itemRequests[0].args[1].map((row) => row.id)).toEqual([
+			2, 40,
+		]);
+		await act(async () => editor.itemRequests[0].resolve({ ok: true }));
+		await expect(run).resolves.toBe('saved');
+		editor.close();
+	});
+
+	it('after a save that left an edit, keeps the copy based on the marker the items write returned', async () => {
+		const editor = openEditor({ recovery });
+		editor.moveFirstTile({ gridX: 8 });
+		const run = editor.save();
+		await settle();
+		editor.moveFirstTile({ width: 6 });
+
+		await act(async () =>
+			editor.itemRequests[0].resolve({ ok: true, savedState: 'm2' })
+		);
+		await expect(run).resolves.toBe('unsaved');
+
+		const copy = readRecoveryCopy(identity, 'm2');
+		expect(copy.savedElsewhere).toBe(false);
+		expect(copy.payload.items.catalog[0]).toMatchObject({
+			gridX: 8,
+			width: 6,
+		});
+		editor.close();
+	});
+
+	it('ignores copied items it cannot use', async () => {
+		writeRecoveryCopy(identity, {
+			payload: { items: { catalog: 'broken' } },
+			savedMarker: 'm1',
+		});
+		const editor = openEditor({ recovery });
+
+		editor.clickButton('Restore');
+		await settle();
+
+		expect(editor.items().map((row) => row.id)).toEqual([1, 2, 3]);
+		expect(editor.session.status).toBe('saved');
+		expect(editor.commitItemsStep).not.toHaveBeenCalled();
 		editor.close();
 	});
 });

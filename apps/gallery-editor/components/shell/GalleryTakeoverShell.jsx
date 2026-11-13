@@ -4,7 +4,11 @@
  */
 import { useState } from '@wordpress/element';
 import { useStore } from '@tanstack/react-form';
-import { TakeoverLayout, useTakeoverSaveStatus } from 'editor-shell';
+import {
+	EditorRecoveryNotice,
+	TakeoverLayout,
+	useTakeoverSaveStatus,
+} from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../constants/editorStructure';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { getTakeoverStateFromLocationHash } from '../../logic/settingsEditorHash';
@@ -137,6 +141,7 @@ export default function GalleryTakeoverShell() {
 										runPreviewItemMutation={runPersistTask}
 									/>
 									<LicenseExpiredBanner />
+									<EditorRecoveryNotice />
 								</>
 							)}
 						</form.Subscribe>

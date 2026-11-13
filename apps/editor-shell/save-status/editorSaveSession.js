@@ -17,10 +17,19 @@
 
 /**
  * @typedef {Object} EditorSavePart
- * @property {string}              key               One of the session's order keys.
- * @property {() => boolean}       hasUnsavedChanges Whether the part differs from its saved baseline.
- * @property {() => Promise<void>} save              Writes the part; rejects on failure.
- * @property {boolean}             [saveOnFirstSave] Saved in every run of a never-saved document, even without unsaved changes of its own (e.g. the post fields, which take the document out of auto-draft before any content write). It alone never makes a save start.
+ * @property {string}                      key                       One of the session's order keys.
+ * @property {() => boolean}               hasUnsavedChanges         Whether the part differs from its saved baseline.
+ * @property {() => Promise<void>}         save                      Writes the part; rejects on failure.
+ * @property {boolean}                     [saveOnFirstSave]         Saved in every run of a never-saved document, even without unsaved changes of its own (e.g. the post fields, which take the document out of auto-draft before any content write). It alone never makes a save start.
+ * @property {() => unknown}               [getRecoverySnapshot]     The part's unsaved state for the recovery copy, JSON-serializable. Asked only while the part has unsaved changes.
+ * @property {(snapshot: unknown) => void} [restoreRecoverySnapshot] Applies a snapshot from `getRecoverySnapshot` through the part's normal change path, so it shows as unsaved changes against the unchanged saved baseline. Validates the snapshot; one it cannot use changes nothing.
+ */
+
+/**
+ * A recovery snapshot of the document: each recoverable part's unsaved
+ * state under its key. The session does not look inside a part's state.
+ *
+ * @typedef {Record<string, unknown>} EditorRecoverySnapshot
  */
 
 /**
@@ -53,7 +62,7 @@ function assertSameParts(order, firstSaveOrder) {
  * @param {string[]}      options.order          Part keys in save order for a saved document.
  * @param {string[]}      options.firstSaveOrder The same keys in save order for a never-saved document.
  * @param {() => boolean} options.isFirstSave    Asked when a save starts: whether the document was never saved.
- * @return {Object} The session: `registerPart`, `getStatus`, `hasUnsavedChanges`, `getError`, `subscribe`, `notifyChange`, `save`, `retry`.
+ * @return {Object} The session: `registerPart`, `getStatus`, `hasUnsavedChanges`, `getError`, `subscribe`, `subscribeChanges`, `notifyChange`, `getRecoverySnapshot`, `restoreRecoverySnapshot`, `save`, `retry`.
  */
 export function createEditorSaveSession({
 	order,
@@ -65,6 +74,15 @@ export function createEditorSaveSession({
 	/** @type {Map<string, EditorSavePart>} */
 	const parts = new Map();
 	const listeners = new Set();
+	/** Hear every change a part reports, not only status changes. */
+	const changeListeners = new Set();
+	/**
+	 * Restored state of parts not registered yet (an editor mounts some parts
+	 * later than others), applied when they register.
+	 *
+	 * @type {Map<string, unknown>}
+	 */
+	const pendingRestores = new Map();
 	/** @type {Promise<TakeoverSaveUiStatus>|null} */
 	let running = null;
 	/** @type {EditorSaveFailure|null} */
@@ -116,6 +134,79 @@ export function createEditorSaveSession({
 		publishedStatus = status;
 		publishedUnsaved = unsaved;
 		listeners.forEach((listener) => listener());
+	}
+
+	/** A part's unsaved changes may have changed: tell both kinds of subscribers. */
+	function notifyChange() {
+		publish();
+		changeListeners.forEach((listener) => listener());
+	}
+
+	/**
+	 * @param {EditorSavePart} part
+	 * @return {boolean} Whether the part can be recovered and reports unsaved changes; a check that throws reports none.
+	 */
+	function hasRecoverableChanges(part) {
+		if (typeof part.getRecoverySnapshot !== 'function') {
+			return false;
+		}
+		try {
+			return part.hasUnsavedChanges();
+		} catch {
+			// Its save will report the failure; there is no state to keep.
+			return false;
+		}
+	}
+
+	/**
+	 * @return {EditorRecoverySnapshot|null} Each recoverable part's unsaved state (and restored state still waiting for its part), or null when there is none.
+	 */
+	function getRecoverySnapshot() {
+		const snapshot = {};
+		for (const key of order) {
+			const part = parts.get(key);
+			if (pendingRestores.has(key)) {
+				snapshot[key] = pendingRestores.get(key);
+			} else if (part && hasRecoverableChanges(part)) {
+				snapshot[key] = part.getRecoverySnapshot();
+			}
+		}
+		return Object.keys(snapshot).length > 0 ? snapshot : null;
+	}
+
+	/**
+	 * @param {EditorSavePart} part
+	 * @param {unknown}        partSnapshot
+	 * @return {boolean} Whether the part took the snapshot.
+	 */
+	function restorePart(part, partSnapshot) {
+		if (typeof part?.restoreRecoverySnapshot !== 'function') {
+			return false;
+		}
+		part.restoreRecoverySnapshot(partSnapshot);
+		return true;
+	}
+
+	/**
+	 * Apply a recovery snapshot: each registered part restores its state;
+	 * the state of a part that is not registered yet waits for it. Keys the
+	 * editor does not save are ignored.
+	 *
+	 * @param {EditorRecoverySnapshot} snapshot
+	 */
+	function restoreRecoverySnapshot(snapshot) {
+		if (!snapshot || typeof snapshot !== 'object') {
+			return;
+		}
+		for (const key of order) {
+			if (!Object.hasOwn(snapshot, key)) {
+				continue;
+			}
+			if (!restorePart(parts.get(key), snapshot[key])) {
+				pendingRestores.set(key, snapshot[key]);
+			}
+		}
+		notifyChange();
 	}
 
 	/**
@@ -182,7 +273,13 @@ export function createEditorSaveSession({
 				);
 			}
 			parts.set(part.key, part);
-			publish();
+			if (
+				pendingRestores.has(part.key) &&
+				restorePart(part, pendingRestores.get(part.key))
+			) {
+				pendingRestores.delete(part.key);
+			}
+			notifyChange();
 			return () => {
 				if (parts.get(part.key) === part) {
 					parts.delete(part.key);
@@ -206,8 +303,18 @@ export function createEditorSaveSession({
 			listeners.add(listener);
 			return () => listeners.delete(listener);
 		},
+		/**
+		 * @param {() => void} listener Called on every change a part reports (`notifyChange`), a registration and a restore.
+		 * @return {() => void} Unsubscribes.
+		 */
+		subscribeChanges(listener) {
+			changeListeners.add(listener);
+			return () => changeListeners.delete(listener);
+		},
 		/** A part calls this when its unsaved changes may have changed. */
-		notifyChange: publish,
+		notifyChange,
+		getRecoverySnapshot,
+		restoreRecoverySnapshot,
 		/**
 		 * Save every part with unsaved changes. During a running save, returns
 		 * that save instead of starting another.

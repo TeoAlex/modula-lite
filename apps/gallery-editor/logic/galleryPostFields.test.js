@@ -315,3 +315,45 @@ describe('gallery post fields', () => {
 		expect(listener).toHaveBeenCalledTimes(1);
 	});
 });
+
+describe('gallery post fields: recovery copy', () => {
+	it('restores a copied rename and status as unsaved changes; Save writes them', async () => {
+		const edited = savedGallery();
+		edited.setTitle('Summer 2026');
+		edited.setStatus('draft', 'Draft');
+		const copied = JSON.parse(JSON.stringify(edited.getRecoverySnapshot()));
+
+		const reopened = savedGallery();
+		reopened.restoreRecoverySnapshot(copied);
+
+		expect(reopened.getSnapshot()).toEqual({
+			title: 'Summer 2026',
+			status: 'draft',
+			statusLabel: 'Draft',
+		});
+		expect(reopened.hasUnsavedChanges()).toBe(true);
+		const { sent, write } = recorder();
+		await reopened.save(write);
+		expect(sent).toEqual([{ title: 'Summer 2026', status: 'draft' }]);
+	});
+
+	it('a never-saved gallery stays never saved after Restore: its first save still writes both fields', async () => {
+		const reopened = newGallery();
+		reopened.restoreRecoverySnapshot({ title: 'Trip', status: 'draft' });
+
+		expect(reopened.isNeverSaved()).toBe(true);
+		const { sent, write } = recorder();
+		await reopened.save(write);
+		expect(sent).toEqual([{ title: 'Trip', status: 'draft' }]);
+	});
+
+	it('ignores a copied status the menu cannot set and a copy that is not the post fields', () => {
+		const reopened = savedGallery();
+		reopened.restoreRecoverySnapshot({ title: 7, status: 'pending' });
+		reopened.restoreRecoverySnapshot(null);
+
+		expect(reopened.getSnapshot().title).toBe('Summer');
+		expect(reopened.getSnapshot().status).toBe('publish');
+		expect(reopened.hasUnsavedChanges()).toBe(false);
+	});
+});

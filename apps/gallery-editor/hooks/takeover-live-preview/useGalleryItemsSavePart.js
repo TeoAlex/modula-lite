@@ -13,7 +13,12 @@ import {
 	commitPreviewCatalog,
 } from 'gallery-shared/preview';
 import { useCallback, useEffect, useRef } from '@wordpress/element';
-import { useEditorSavePart, useTakeoverSaveStatus } from 'editor-shell';
+import { __ } from '@wordpress/i18n';
+import {
+	useEditorSavePart,
+	useEditorSavedStateSync,
+	useTakeoverSaveStatus,
+} from 'editor-shell';
 import {
 	gallerySetSortingMode,
 	saveMergedGalleryItems,
@@ -25,8 +30,15 @@ import {
 	galleryItemsSnapshot,
 	saveGalleryItemsChanges,
 } from '../../utils/galleryItemsSaveBaseline';
-import { readPreviewSortingMode } from '../../utils/previewSortingMode';
+import {
+	readPreviewSortingMode,
+	setPreviewSortingMode,
+} from '../../utils/previewSortingMode';
 import { patchBootstrapQueryItems } from '../../utils/patchBootstrapQueryItems';
+import {
+	buildItemRestoreChange,
+	readItemsRecoverySnapshot,
+} from '../../utils/galleryItemsRecovery';
 
 /**
  * Queued writes that never change the items: they need no items save first.
@@ -42,6 +54,7 @@ const ITEMS_INDEPENDENT_OWNERS = new Set([
  *   galleryId: number,
  *   store: import('@reduxjs/toolkit').Store,
  *   queryClient: import('@tanstack/react-query').QueryClient,
+ *   commitItemsStep: (args: { label: string, change: unknown }) => number,
  * }} args
  * @return {{
  *   hasUnsavedChanges: () => boolean,
@@ -49,9 +62,15 @@ const ITEMS_INDEPENDENT_OWNERS = new Set([
  *   commitDerivedItems: (catalog: Object[]) => void,
  * }} Hydration and normalization hooks for the preview store.
  */
-export function useGalleryItemsSavePart({ galleryId, store, queryClient }) {
+export function useGalleryItemsSavePart({
+	galleryId,
+	store,
+	queryClient,
+	commitItemsStep,
+}) {
 	const { runPersistTask, registerPersistTaskGuard } =
 		useTakeoverSaveStatus();
+	const syncSavedState = useEditorSavedStateSync();
 	const baselineRef = useRef(null);
 	const snapshotCacheRef = useRef({
 		rows: null,
@@ -89,17 +108,26 @@ export function useGalleryItemsSavePart({ galleryId, store, queryClient }) {
 		[readSnapshot]
 	);
 
-	/** Store what is unsaved now; an edit made during the request stays unsaved. */
+	/**
+	 * Store what is unsaved now; an edit made during the request stays
+	 * unsaved. Each write reports the saved-state marker it returned, so the
+	 * recovery copy is based on what it stored.
+	 */
 	const saveUnsavedItems = useCallback(
 		() =>
 			saveGalleryItemsChanges({
 				snapshot: readSnapshot(),
 				baseline: baselineRef.current,
-				writeItems: (items) => saveMergedGalleryItems(galleryId, items),
-				writeSortingMode: (mode) =>
-					gallerySetSortingMode(galleryId, mode),
+				writeItems: async (items) =>
+					syncSavedState(
+						await saveMergedGalleryItems(galleryId, items)
+					),
+				writeSortingMode: async (mode) =>
+					syncSavedState(
+						await gallerySetSortingMode(galleryId, mode)
+					),
 			}),
-		[galleryId, readSnapshot]
+		[galleryId, readSnapshot, syncSavedState]
 	);
 
 	// Through the queue, so it never overlaps a write that still autosaves.
@@ -109,10 +137,42 @@ export function useGalleryItemsSavePart({ galleryId, store, queryClient }) {
 		[runPersistTask, saveUnsavedItems]
 	);
 
+	/** The recovery copy keeps the catalog as shown, so rows never stored come back too. */
+	const getRecoverySnapshot = useCallback(
+		() => ({
+			catalog: asGalleryItemList(store.getState().items.items),
+			sortingMode: readPreviewSortingMode(store),
+		}),
+		[store]
+	);
+
+	/** Restore: the copied catalog as one history step, then its sort mode. */
+	const restoreRecoverySnapshot = useCallback(
+		(snapshot) => {
+			const restored = readItemsRecoverySnapshot(snapshot);
+			if (!restored) {
+				return;
+			}
+			const before = asGalleryItemList(store.getState().items.items);
+			commitPreviewCatalog(store, restored.catalog);
+			setPreviewSortingMode(store, restored.sortingMode);
+			commitItemsStep({
+				label: __(
+					'Restore unsaved changes',
+					'modula-best-grid-gallery'
+				),
+				change: buildItemRestoreChange(before, restored.catalog),
+			});
+		},
+		[store, commitItemsStep]
+	);
+
 	const notifyChange = useEditorSavePart({
 		key: GALLERY_SAVE_PARTS.items,
 		hasUnsavedChanges,
 		save,
+		getRecoverySnapshot,
+		restoreRecoverySnapshot,
 	});
 
 	const adoptStoredItems = useCallback(() => {

@@ -452,3 +452,111 @@ describe('editor save session', () => {
 		expect(listener).toHaveBeenCalledTimes(1);
 	});
 });
+
+/**
+ * A part that can put its unsaved state in a recovery copy and restore it
+ * through its normal change path (restoring is an edit).
+ *
+ * @param {string}   key
+ * @param {string[]} sent
+ */
+function recoverablePart(key, sent) {
+	const part = fakePart(key, sent);
+	part.value = 'saved';
+	part.getRecoverySnapshot = () => ({ value: part.value });
+	part.restoreRecoverySnapshot = (snapshot) => {
+		part.value = snapshot.value;
+		part.edit();
+	};
+	return part;
+}
+
+describe('editor save session: recovery snapshot', () => {
+	function recoverySetup() {
+		const sent = [];
+		const session = createEditorSaveSession({
+			order: ORDER,
+			firstSaveOrder: FIRST_SAVE_ORDER,
+			isFirstSave: () => false,
+		});
+		return { session, sent };
+	}
+
+	it('holds the unsaved state of each part that has unsaved changes, and nothing when all are saved', () => {
+		const { session, sent } = recoverySetup();
+		const items = recoverablePart('items', sent);
+		const settings = recoverablePart('settings', sent);
+		session.registerPart(items);
+		session.registerPart(settings);
+		session.registerPart(fakePart('post-fields', sent, { dirty: true }));
+
+		expect(session.getRecoverySnapshot()).toEqual(null);
+
+		settings.value = 'gutter 20';
+		settings.edit();
+
+		// Post fields are unsaved but cannot be recovered: they are left out.
+		expect(session.getRecoverySnapshot()).toEqual({
+			settings: { value: 'gutter 20' },
+		});
+	});
+
+	it('restores each part through its restore, which leaves unsaved changes to save', async () => {
+		const { session, sent } = recoverySetup();
+		const settings = recoverablePart('settings', sent);
+		session.registerPart(settings);
+
+		session.restoreRecoverySnapshot({ settings: { value: 'gutter 20' } });
+
+		expect(settings.value).toBe('gutter 20');
+		expect(session.getStatus()).toBe('unsaved');
+		await session.save();
+		expect(sent).toEqual(['settings']);
+	});
+
+	it('restores a part that registers later, and keeps its state in the snapshot until then', () => {
+		const { session, sent } = recoverySetup();
+		session.registerPart(recoverablePart('settings', sent));
+
+		session.restoreRecoverySnapshot({ items: { value: 'moved tile' } });
+		expect(session.getRecoverySnapshot()).toEqual({
+			items: { value: 'moved tile' },
+		});
+
+		const items = recoverablePart('items', sent);
+		session.registerPart(items);
+
+		expect(items.value).toBe('moved tile');
+		expect(session.hasUnsavedChanges()).toBe(true);
+		expect(session.getRecoverySnapshot()).toEqual({
+			items: { value: 'moved tile' },
+		});
+	});
+
+	it('ignores parts the editor does not have and a snapshot that is not an object', () => {
+		const { session, sent } = recoverySetup();
+		const settings = recoverablePart('settings', sent);
+		session.registerPart(settings);
+
+		session.restoreRecoverySnapshot({ members: { value: 'x' } });
+		session.restoreRecoverySnapshot('corrupt');
+
+		expect(settings.value).toBe('saved');
+		expect(session.getRecoverySnapshot()).toEqual(null);
+	});
+
+	it('tells change subscribers about every change a part reports', () => {
+		const { session, sent } = recoverySetup();
+		const settings = recoverablePart('settings', sent);
+		session.registerPart(settings);
+		const listener = jest.fn();
+		session.subscribeChanges(listener);
+
+		settings.edit();
+		session.notifyChange();
+		settings.edit();
+		session.notifyChange();
+
+		expect(listener).toHaveBeenCalledTimes(2);
+	});
+});
