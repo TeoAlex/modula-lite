@@ -26,7 +26,8 @@ Centralize HTTP, caching, and refetch semantics so preview, form, and import flo
 | Load grouped settings | `GET modula/v2/gallery/{id}/settings` |
 | Save settings (partial) | `PATCH modula/v2/gallery/{id}/settings` |
 | Load preview items | `GET modula/v2/gallery/{id}/bootstrap?context=settings_editor` |
-| Patch item by index | `POST modula/v2/gallery/{id}/upload/patch-image-by-index` |
+| Save the item catalog (editor save) | `POST modula/v2/gallery/{id}/upload/save-merged-items` |
+| Patch item by index (not called by the editor) | `POST modula/v2/gallery/{id}/upload/patch-image-by-index` |
 | Add/reorder/sort items | `POST modula/v2/gallery/{id}/upload/*` (see `galleryUploadApi.js`) |
 | WP media attachment | `GET /wp/v2/media/{id}` |
 | Gallery post | `PUT /wp/v2/modula-gallery/{id}` |
@@ -44,7 +45,7 @@ Centralize HTTP, caching, and refetch semantics so preview, form, and import flo
 | Change | API |
 |--------|-----|
 | Global gallery options (type, lightbox, hover builder JSON in settings) | Settings PATCH |
-| Per-image title, caption, focus, order | Upload / patch-image-by-index |
+| Per-image title, caption, focus, order | Preview store; the editor save stores the catalog (`save-merged-items`) |
 | Import ZIP/folder/Instagram | Upload pipeline + invalidate bootstrap |
 | Proofing invitations | `modula-image-proofing/v1` |
 

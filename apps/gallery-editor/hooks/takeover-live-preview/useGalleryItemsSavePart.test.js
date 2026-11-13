@@ -14,6 +14,7 @@ import { createElement, createRoot } from '@wordpress/element';
 import { QueryClient } from '@tanstack/react-query';
 import {
 	EditorSaveSessionProvider,
+	useEditorSavePart,
 	useEditorSaveSession,
 } from 'editor-shell/save-status/EditorSaveSessionContext';
 import {
@@ -32,7 +33,9 @@ import {
 import {
 	GALLERY_SAVE_ORDER,
 	GALLERY_FIRST_SAVE_ORDER,
+	GALLERY_SAVE_PARTS,
 } from '../../constants/gallerySaveParts';
+import { applyImageMetadataEditToCatalog } from '../../utils/galleryItemMetadataEdit';
 import { getGalleryBootstrapQueryKey } from '../../query/useGalleryBootstrapQuery';
 import { removePreviewItemAtStoreIndex } from '../../utils/previewItemsCommit';
 import {
@@ -93,17 +96,25 @@ function holdRequests(api, requests) {
 /**
  * Open the editor over a stored Custom grid gallery.
  *
- * @param {{ sorting?: string }} [stored] Stored sort mode.
+ * @param {{
+ *   sorting?: string,
+ *   stored?: Object[],
+ *   settingsPart?: { hasUnsavedChanges: () => boolean, save: () => Promise<void> },
+ * }} [options] Stored sort mode and catalog; a stand-in settings part.
  * @return {Object} Editor handle.
  */
-function openEditor({ sorting = 'manual' } = {}) {
+function openEditor({
+	sorting = 'manual',
+	stored = STORED_ITEMS,
+	settingsPart = null,
+} = {}) {
 	const itemRequests = [];
 	const sortingRequests = [];
 	holdRequests(saveMergedGalleryItems, itemRequests);
 	holdRequests(gallerySetSortingMode, sortingRequests);
 	const store = createPreviewStore({
 		bootstrap: {
-			items: STORED_ITEMS.map((row) => ({ ...row })),
+			items: stored.map((row) => ({ ...row })),
 			metadata: { gallerySorting: sorting },
 		},
 		groupedSettings: { general: { type: 'custom-grid' } },
@@ -111,10 +122,17 @@ function openEditor({ sorting = 'manual' } = {}) {
 	});
 	const queryClient = new QueryClient();
 	queryClient.setQueryData(getGalleryBootstrapQueryKey(GALLERY_ID), {
-		items: STORED_ITEMS,
+		items: stored,
 		metadata: { gallerySorting: sorting },
 	});
 	const handle = { store, itemRequests, sortingRequests, queryClient };
+	function SettingsPart() {
+		useEditorSavePart({
+			key: GALLERY_SAVE_PARTS.settings,
+			...settingsPart,
+		});
+		return null;
+	}
 	function Probe() {
 		handle.part = useGalleryItemsSavePart({
 			galleryId: GALLERY_ID,
@@ -138,7 +156,8 @@ function openEditor({ sorting = 'manual' } = {}) {
 						firstSaveOrder: GALLERY_FIRST_SAVE_ORDER,
 						isFirstSave: () => false,
 					},
-					createElement(Probe)
+					createElement(Probe),
+					settingsPart ? createElement(SettingsPart) : null
 				)
 			)
 		);
@@ -430,6 +449,76 @@ describe('gallery items save part', () => {
 		expect(titleWrite).toHaveBeenCalledTimes(1);
 		expect(editor.itemRequests).toHaveLength(0);
 		expect(editor.session.status).toBe('unsaved');
+		editor.close();
+	});
+
+	it('an Image panel metadata edit is an unsaved change, sends nothing, and Save stores it with the catalog', async () => {
+		const editor = openEditor();
+		const stored = editor.items();
+		editor.edit(
+			applyImageMetadataEditToCatalog(
+				stored,
+				1,
+				{
+					title: 'Dunes',
+					alt: 'Sand dunes',
+					description: '<em>At dusk</em>',
+					link: 'https://example.com',
+				},
+				{ filters: false, video: false, exif: false }
+			)
+		);
+		await settle();
+		expect(editor.session.status).toBe('unsaved');
+		expect(editor.itemRequests).toHaveLength(0);
+
+		const run = editor.save();
+		await settle();
+		expect(editor.itemRequests).toHaveLength(1);
+		expect(editor.itemRequests[0].args[1][1]).toMatchObject({
+			id: 2,
+			title: 'Dunes',
+			alt: 'Sand dunes',
+			description: '<em>At dusk</em>',
+			link: 'https://example.com',
+		});
+		await act(async () => editor.itemRequests[0].resolve({ ok: true }));
+		await expect(run).resolves.toBe('saved');
+		editor.close();
+	});
+
+	it('stores a caption cleared in this save with the items before the settings save starts', async () => {
+		// The settings write moves row-only captions from the stored rows into
+		// an empty Media Library Caption: run first, it would bring the
+		// cleared caption back (ADR 0059, spec decision 8).
+		const settingsSave = jest.fn(() => Promise.resolve());
+		const editor = openEditor({
+			stored: [{ id: 1, title: 'Dunes', description: 'Row only' }],
+			settingsPart: {
+				hasUnsavedChanges: () => settingsSave.mock.calls.length === 0,
+				save: settingsSave,
+			},
+		});
+		editor.edit(
+			applyImageMetadataEditToCatalog(
+				editor.items(),
+				0,
+				{ description: '' },
+				{ filters: false, video: false, exif: false }
+			)
+		);
+		const run = editor.save();
+		await settle();
+		expect(editor.itemRequests).toHaveLength(1);
+		expect(editor.itemRequests[0].args[1][0]).toMatchObject({
+			id: 1,
+			description: '',
+		});
+		expect(settingsSave).not.toHaveBeenCalled();
+
+		await act(async () => editor.itemRequests[0].resolve({ ok: true }));
+		await expect(run).resolves.toBe('saved');
+		expect(settingsSave).toHaveBeenCalledTimes(1);
 		editor.close();
 	});
 

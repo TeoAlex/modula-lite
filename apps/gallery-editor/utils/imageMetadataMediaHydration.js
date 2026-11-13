@@ -1,13 +1,8 @@
 /**
- * Debounce and clobber policy for gallery item title/caption autosave.
- *
- * Persist only after a real typing pause. In-flight PATCH / media refetch must
- * not replace newer local title or caption (including while those fields are
- * focused).
+ * Clobber guard for the Image panel's form against the attachment's WP media
+ * data: a media response or refetch must not replace a title or caption the
+ * author typed (including while those fields are focused).
  */
-
-/** Pause after the last keystroke before image metadata PATCH (ms). */
-export const IMAGE_METADATA_AUTOSAVE_MS = 1000;
 
 export const IMAGE_METADATA_PROTECTED_KEYS = ['title', 'description'];
 
@@ -114,10 +109,10 @@ function locallyOwnedImageMetadataKeys({
 }
 
 /**
- * Whether a save snapshot or WP-media refetch may `form.reset` the live values.
+ * Whether a WP-media refetch may `form.reset` the live values.
  *
- * False while title/caption is focused, or when local text has moved past the
- * incoming snapshot (in-flight PATCH vs later keystrokes).
+ * False while title/caption is focused, or when local text differs from the
+ * incoming snapshot.
  *
  * @param {{
  *   focusedProtectedKey?: 'title'|'description'|null,
@@ -171,34 +166,6 @@ export function mergeMediaHydrationPreservingLocalEdits({
 	});
 	for (const key of ownedKeys) {
 		next[key] = current[key];
-	}
-	return next;
-}
-
-/**
- * Apply an incoming snapshot but keep local title/caption when they differ.
- *
- * @param {{ currentValues?: Object|null, incomingValues?: Object|null }} args
- * @return {Object}
- */
-export function mergeImageMetadataSnapshotPreservingLocalProtected({
-	currentValues = null,
-	incomingValues = null,
-} = {}) {
-	const current =
-		currentValues && typeof currentValues === 'object' ? currentValues : {};
-	const incoming =
-		incomingValues && typeof incomingValues === 'object'
-			? incomingValues
-			: {};
-	const next = { ...current, ...incoming };
-	for (const key of IMAGE_METADATA_PROTECTED_KEYS) {
-		if (
-			Object.prototype.hasOwnProperty.call(current, key) &&
-			asPlainFieldText(current[key]) !== asPlainFieldText(incoming[key])
-		) {
-			next[key] = current[key];
-		}
 	}
 	return next;
 }

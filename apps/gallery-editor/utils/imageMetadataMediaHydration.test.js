@@ -1,21 +1,17 @@
 /**
- * Seam: image metadata autosave pause + do not clobber focused title/caption.
+ * Seam: a WP media response must not clobber a focused or edited title or
+ * caption in the Image panel. The first-hydration merge is covered through
+ * the hook in `form/useImageMetadataForm.test.js`.
  *
  * @jest-environment node
  */
 
 import {
-	IMAGE_METADATA_AUTOSAVE_MS,
 	focusedImageMetadataProtectedFieldName,
-	mergeImageMetadataSnapshotPreservingLocalProtected,
 	shouldApplyImageMetadataExternalReset,
-} from './imageMetadataAutosavePolicy';
+} from './imageMetadataMediaHydration';
 
-describe('image metadata autosave policy', () => {
-	it('waits at least a second after the last keystroke before persisting', () => {
-		expect(IMAGE_METADATA_AUTOSAVE_MS).toBeGreaterThanOrEqual(1000);
-	});
-
+describe('image metadata media hydration guard', () => {
 	it('treats title and caption inputs as protected fields', () => {
 		expect(
 			focusedImageMetadataProtectedFieldName({
@@ -46,7 +42,7 @@ describe('image metadata autosave policy', () => {
 		).toBe('description');
 	});
 
-	it('does not apply a save or media snapshot while title or caption is focused', () => {
+	it('does not apply a media snapshot while title or caption is focused', () => {
 		expect(
 			shouldApplyImageMetadataExternalReset({
 				focusedProtectedKey: 'title',
@@ -63,7 +59,7 @@ describe('image metadata autosave policy', () => {
 		).toBe(false);
 	});
 
-	it('does not apply an older snapshot over newer local title or caption', () => {
+	it('does not apply a media snapshot over different local title or caption', () => {
 		expect(
 			shouldApplyImageMetadataExternalReset({
 				focusedProtectedKey: null,
@@ -93,26 +89,5 @@ describe('image metadata autosave policy', () => {
 				},
 			})
 		).toBe(true);
-	});
-
-	it('keeps local title and caption when merging a stale save snapshot', () => {
-		expect(
-			mergeImageMetadataSnapshotPreservingLocalProtected({
-				currentValues: {
-					title: 'Hello world',
-					description: 'A nice caption',
-					alt: 'old alt',
-				},
-				incomingValues: {
-					title: 'Hello',
-					description: 'A nice',
-					alt: 'new alt',
-				},
-			})
-		).toEqual({
-			title: 'Hello world',
-			description: 'A nice caption',
-			alt: 'new alt',
-		});
 	});
 });

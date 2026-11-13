@@ -1,9 +1,10 @@
 /**
  * The gallery's items as a part of the editor save session (ADR 0059): the
  * preview store is the working catalog. Custom grid moves, resizes, locks,
- * page moves, repacks, reorders, the sort mode and content block edits change
- * it at once and stay unsaved changes until the editor save, which stores the
- * catalog through `save-merged-items` and the sort mode through
+ * page moves, repacks, reorders, the sort mode, content block edits and the
+ * Image panel's item metadata change it at once and stay unsaved changes until
+ * the editor save, which stores the catalog through `save-merged-items` (with
+ * each attachment's title, alt and caption) and the sort mode through
  * `set-gallery-sorting`. Nothing here touches the store on a save, so a save
  * never re-lays the canvas or cancels a gesture.
  */
@@ -154,14 +155,15 @@ export function useGalleryItemsSavePart({ galleryId, store, queryClient }) {
 
 	/*
 	 * Some item writes still run on their own: replacing an image and adding
-	 * attachments (the server builds the new rows), the import flows, the Pro
-	 * extensions' writes and item metadata (explicit-save ticket 05). They
-	 * address rows by index or append to the stored catalog, so they first
-	 * store the unsaved items and the server's rows match the canvas; what
+	 * attachments (the server builds the new rows), the import flows and the
+	 * Pro extensions' writes. They address rows by index or append to the
+	 * stored catalog, so they first store the unsaved items and the server's
+	 * rows match the canvas; what
 	 * they change is stored after them, so it becomes the baseline, and the
 	 * bootstrap cache's catalog (image counts, the next hydration) follows it.
-	 * Removal, bulk edit, focus, content blocks and the template seed are
-	 * store changes and never come through here (ticket 04).
+	 * Removal, bulk edit, focus, content blocks, the template seed (ticket 04)
+	 * and item metadata (ticket 05) are store changes and never come through
+	 * here.
 	 */
 	useEffect(
 		() =>

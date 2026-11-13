@@ -1,6 +1,6 @@
 # Form state, save, and undo
 
-TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Settings and the items part (layout, order, sort mode, content blocks, removals, bulk edits and bulk removals, focus, added content blocks and the template seed; see [09](./09-live-preview-and-takeover.md)) are stored only by the **editor save** (Save button or Cmd/Ctrl+S, ADR 0059); replacing an image, adding images (library, upload, imports, Pro video), item metadata, title and status still write on their own until their tickets move them. A value derived from the stored state on open (Freeform placements reconciled with the catalog) goes through `reconcileDerivedSettings` and is not an unsaved change.
+TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Settings and the items part (layout, order, sort mode, content blocks, removals, bulk edits and bulk removals, focus, added content blocks, the template seed and the Image panel's item metadata; see [09](./09-live-preview-and-takeover.md)) are stored only by the **editor save** (Save button or Cmd/Ctrl+S, ADR 0059); replacing an image, adding images (library, upload, imports, Pro video), title and status still write on their own until their tickets move them. A value derived from the stored state on open (Freeform placements reconciled with the catalog) goes through `reconcileDerivedSettings` and is not an unsaved change.
 
 ## Purpose
 

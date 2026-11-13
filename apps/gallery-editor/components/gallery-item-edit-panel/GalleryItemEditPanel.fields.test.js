@@ -21,7 +21,7 @@ const imagePanelSrc = [
 	.map(read)
 	.join('\n');
 
-/** Keys the autosave patches (`useGalleryItemMetadataAutosave`), minus the focus point. */
+/** Keys the panel edits on the item (`useGalleryItemMetadataEdits`), minus the focus point. */
 const EDITED_KEYS = [
 	'alt',
 	'title',
