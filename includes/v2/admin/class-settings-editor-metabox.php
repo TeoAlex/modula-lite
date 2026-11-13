@@ -506,8 +506,8 @@ class Settings_Editor_Metabox {
 			'postStatusChoices'            => $post_status_choices,
 			// A new gallery: the title and status its first editor save stores (null once saved).
 			'postFirstSave'                => $post_id ? \Modula\V2\Gallery_Post::first_save_post_fields( $post_id ) : null,
-			// The recovery copy: the stored state's marker now (null for a new gallery) and whose copy it is.
-			'savedState'                   => $post_id ? \Modula\V2\Gallery_Post::saved_state_marker( $post_id ) : null,
+			// The recovery copy: the stored state's marker after the editor's read-time repairs (null for a new gallery) and whose copy it is.
+			'savedState'                   => $post_id ? \Modula\V2\Gallery_Post::editor_open_saved_state( $post_id ) : null,
 			'recoveryIdentity'             => \Modula\V2\Saved_State_Marker::recovery_identity(),
 			'canEditGalleryStatus'         => (bool) ( $post_id && current_user_can( 'edit_post', $post_id ) ),
 			'postSlug'                     => $permalink_pieces['slug'],

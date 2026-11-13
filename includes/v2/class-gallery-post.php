@@ -110,6 +110,31 @@ class Gallery_Post {
 	}
 
 	/**
+	 * The repairs a read of the gallery for its editor runs (the settings
+	 * GET): v2 settings rebuilt from the flat ones, defaults for a gallery
+	 * with none. The bootstrap GET's repair is part of it.
+	 *
+	 * @param int $post_id Gallery post ID.
+	 * @return void
+	 */
+	public static function repair_for_editor( $post_id ) {
+		Meta_Sync::ensure_default_settings( $post_id );
+	}
+
+	/**
+	 * The saved-state marker the editor opens with: taken after the repairs
+	 * its first reads run, so it matches the stored state the editor shows
+	 * and a later reopen does not read as "saved elsewhere" (ADR 0059).
+	 *
+	 * @param int $post_id Gallery post ID.
+	 * @return string|null Null for a never-saved gallery.
+	 */
+	public static function editor_open_saved_state( $post_id ) {
+		self::repair_for_editor( $post_id );
+		return self::saved_state_marker( $post_id );
+	}
+
+	/**
 	 * Meta keys that hold a gallery's settings, items and sort mode, in both
 	 * the classic and the v2 forms. Bookkeeping meta (edit lock, repair
 	 * revisions, upload errors, the Beta flag) is not the gallery.
