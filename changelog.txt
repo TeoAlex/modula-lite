@@ -1,5 +1,6 @@
 = 3.0.21 - 13.11.2026 =
 Fixed: In Safari, the lightbox of galleries made in the new editor opens images at full size on sites where an image optimiser such as ShortPixel Adaptive Images had left them at thumbnail size.
+Fixed: In the lightbox of galleries made in the new editor, an image with a caption is shown as large as the screen allows again: the caption takes only the space its text needs, instead of always keeping 40% of the height free for it.
 
 = 3.0.20 - 12.11.2026 =
 Changed: In the lightbox of galleries made in the new editor, the title and caption are as wide as the image and sit right under it, instead of stretching across the screen. A long caption scrolls in its own space, so the image stays large.
