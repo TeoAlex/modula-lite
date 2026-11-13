@@ -10,12 +10,14 @@
 
 import { _n } from '@wordpress/i18n';
 import {
+	applyVideoPosterFieldsToPreviewItem,
 	asGalleryItemList,
 	storeIndexToCoreIndex,
 } from 'gallery-shared/preview';
 import { fetchGalleryItemRows } from '../api/galleryItemRowsApi';
 import {
 	insertAddedItems,
+	insertBuiltItems,
 	replaceItemsInCatalog,
 } from './galleryItemAddReplace';
 import { reanchorEmbeddedRowsInMergedList } from './embeddedGalleryItems';
@@ -95,6 +97,43 @@ export async function addAttachmentsToPreviewCatalog({
 		change: added.change,
 	});
 	return count;
+}
+
+/**
+ * Add rows an extension built in the browser (Pro video rows) at the insert
+ * position, as one history step. A video row gets its poster as the tile
+ * image, which the bootstrap would otherwise derive after a reload.
+ *
+ * @param {{
+ *   store: import('@reduxjs/toolkit').Store,
+ *   items: Object[],
+ *   position: 'start'|'end',
+ *   label: string,
+ *   commitItemsStep: CommitItemsStep,
+ * }} args
+ * @return {number} How many rows were added.
+ */
+export function addBuiltItemsToPreviewCatalog({
+	store,
+	items,
+	position,
+	label,
+	commitItemsStep,
+}) {
+	const added = insertBuiltItems(
+		readCatalog(store),
+		items.map((item) => applyVideoPosterFieldsToPreviewItem(item)),
+		position
+	);
+	if (!added) {
+		return 0;
+	}
+	commitPreviewCatalog(
+		store,
+		reanchorEmbeddedRowsInMergedList(added.catalog)
+	);
+	commitItemsStep({ label, change: added.change });
+	return added.change.rows.length;
 }
 
 /**

@@ -66,14 +66,48 @@ function findRowIndex(coreItems, row, coreIndex) {
  * @return {{ catalog: Object[], change: ItemAddChange }|null} Null when nothing is new.
  */
 export function insertAddedItems(coreItems, items, position) {
+	return insertNewRows(
+		coreItems,
+		items.filter((item) => attachmentIdOf(item) > 0),
+		position
+	);
+}
+
+/**
+ * Add rows an extension built (a video row, an imported image) at the insert
+ * position. Rows without an attachment (video templates) are all new; an image
+ * already in the gallery is skipped, as for an added attachment.
+ *
+ * @param {Object[]}      coreItems Current catalog.
+ * @param {Object[]}      items     Built rows, in order.
+ * @param {'start'|'end'} position  Insert position.
+ * @return {{ catalog: Object[], change: ItemAddChange }|null} Null when nothing is new.
+ */
+export function insertBuiltItems(coreItems, items, position) {
+	return insertNewRows(
+		coreItems,
+		items.filter((item) => item && typeof item === 'object'),
+		position
+	);
+}
+
+/**
+ * @param {Object[]}      coreItems
+ * @param {Object[]}      items     Candidate rows.
+ * @param {'start'|'end'} position
+ * @return {{ catalog: Object[], change: ItemAddChange }|null} Null when nothing is new.
+ */
+function insertNewRows(coreItems, items, position) {
 	const present = new Set(coreItems.map(attachmentIdOf).filter(Boolean));
 	const rows = [];
 	for (const item of items) {
 		const id = attachmentIdOf(item);
-		if (!id || present.has(id)) {
+		if (id && present.has(id)) {
 			continue;
 		}
-		present.add(id);
+		if (id) {
+			present.add(id);
+		}
 		rows.push(item);
 	}
 	if (rows.length === 0) {

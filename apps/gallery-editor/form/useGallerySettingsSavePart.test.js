@@ -27,6 +27,7 @@ import {
 	writeRecoveryCopy,
 } from 'editor-shell/recovery/recoveryCopyStore';
 import { useGallerySettingsSavePart } from './useGallerySettingsSavePart';
+import { applyGroupedSettingsAsUnsavedChange } from './applyGroupedSettingsAsUnsavedChange';
 
 jest.mock('@wordpress/api-fetch', () => jest.fn());
 // The public preview entry also exports the preview store and components; these are the settings rules.
@@ -88,6 +89,7 @@ function openEditor({ recovery = null } = {}) {
 		const bundle = useGallerySettingsForm(STORED, GALLERY_ID);
 		useGallerySettingsSavePart(bundle);
 		handle.form = bundle.form;
+		handle.bundle = bundle;
 		handle.reconcileDerivedSettings = bundle.reconcileDerivedSettings;
 		handle.session = useEditorSaveSession();
 		return null;
@@ -300,6 +302,79 @@ describe('gallery settings save part', () => {
 		expect(editor.session.status).toBe('error');
 		expect(editor.session.errorMessage).toBe('Server unavailable');
 		expect(editor.session.hasUnsavedChanges).toBe(true);
+		editor.close();
+	});
+});
+
+describe('settings an extension applies (Pro Apply preset)', () => {
+	afterEach(() => {
+		apiFetch.mockReset();
+	});
+
+	const PRESET = {
+		general: { type: 'custom-grid' },
+		layout: { gutter: 30 },
+	};
+
+	it('are one unsaved change and one history step, and nothing is sent', async () => {
+		const editor = openEditor();
+		const stepsBefore = editor.bundle.undoRedo.undoableCount;
+
+		act(() =>
+			applyGroupedSettingsAsUnsavedChange({
+				form: editor.form,
+				undoRedo: editor.bundle.undoRedo,
+				settings: PRESET,
+				label: 'Apply preset',
+			})
+		);
+		await settle();
+
+		expect(editor.form.state.values.general.type).toBe('custom-grid');
+		expect(editor.form.state.values.layout.gutter).toBe(30);
+		expect(editor.session.status).toBe('unsaved');
+		expect(editor.requests).toHaveLength(0);
+		expect(editor.bundle.undoRedo.undoableCount).toBe(stepsBefore + 1);
+		expect(editor.bundle.undoRedo.undoStepLabel).toBe('Apply preset');
+		editor.close();
+	});
+
+	it('Undo puts the previous settings back and reads saved', async () => {
+		const editor = openEditor();
+		act(() =>
+			applyGroupedSettingsAsUnsavedChange({
+				form: editor.form,
+				undoRedo: editor.bundle.undoRedo,
+				settings: PRESET,
+				label: 'Apply preset',
+			})
+		);
+		await settle();
+
+		act(() => editor.bundle.undoRedo.undo());
+		await settle();
+
+		expect(editor.form.state.values.general.type).toBe('grid');
+		expect(editor.form.state.values.layout.gutter).toBe(10);
+		expect(editor.session.status).toBe('saved');
+		editor.close();
+	});
+
+	it('Save stores the applied settings with one PATCH', async () => {
+		const editor = openEditor();
+		act(() =>
+			applyGroupedSettingsAsUnsavedChange({
+				form: editor.form,
+				undoRedo: editor.bundle.undoRedo,
+				settings: PRESET,
+				label: 'Apply preset',
+			})
+		);
+		editor.save();
+		await settle();
+
+		expect(editor.requests).toHaveLength(1);
+		expect(editor.requests[0].data).toEqual(PRESET);
 		editor.close();
 	});
 });

@@ -18,6 +18,7 @@ import {
 	getBoundGallerySummaryFromEditor,
 } from '../utils/boundGalleryChromePolicy';
 import { openTakeoverVideoMediaLibrary } from '../utils/openTakeoverVideoMediaLibrary';
+import { useGalleryEditorChanges } from './useGalleryEditorChanges';
 import { resolveTakeoverPrimaryAddNewAction } from '../utils/resolveTakeoverPrimaryAddNewAction';
 
 const PREVIEW_IMPORT_REACT_FLOWS = new Set([
@@ -56,6 +57,7 @@ export function useTakeoverPreviewAddNewMenu({
 	galleryType = '',
 }) {
 	const isVideoGallery = galleryType === 'video';
+	const editorChanges = useGalleryEditorChanges();
 	const boundSummary = getBoundGallerySummaryFromEditor(editor);
 
 	const rows = useMemo(() => {
@@ -80,6 +82,8 @@ export function useTakeoverPreviewAddNewMenu({
 			galleryId,
 			uploadPosition,
 			runPersistTask,
+			// Lite 3.0.21: the picked videos become unsaved changes; an older Pro ignores it.
+			addItems: editorChanges.addItems,
 			onSuccess: () => onLibraryAdded?.(),
 			onError: (msg) => onLibraryError?.(msg),
 		});

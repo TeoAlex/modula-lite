@@ -48,14 +48,19 @@ export function parseUploadAttachmentId(raw) {
 }
 
 /**
- * @param {number}                                                                                                        galleryId
- * @param {string[]}                                                                                                      files
- * @param {{ deleteFiles: boolean, uploadPosition: string, onImportProgress?: (current: number, total: number) => void }} opts
+ * Create one attachment per server file (`import-file`, which may delete the
+ * source file). The files are in the Media Library at once, like an upload.
+ * Stops at the first failed file.
+ *
+ * @param {number}                                                                                galleryId
+ * @param {string[]}                                                                              files
+ * @param {{ deleteFiles: boolean, onImportProgress?: (current: number, total: number) => void }} opts
+ * @return {Promise<number[]>} Attachment ids, in file order.
  */
-export async function importServerFilesToGallery(
+async function importServerFilesToMediaLibrary(
 	galleryId,
 	files,
-	{ deleteFiles, uploadPosition, onImportProgress }
+	{ deleteFiles, onImportProgress }
 ) {
 	const total = files.length;
 	const ids = [];
@@ -70,25 +75,57 @@ export async function importServerFilesToGallery(
 			ids.push(aid);
 		}
 	}
-	if (ids.length) {
-		await galleryUploadPost(galleryId, 'add-images', {
-			ids,
-			upload_position: uploadPosition === 'start' ? 'start' : 'end',
-		});
-	}
+	return ids;
 }
 
 /**
- * Validate folder paths → list files → import (used by folder UI and ZIP extraction).
+ * Store imported attachments as gallery rows at once (`add-images`). Only the
+ * pipelines an older Pro calls do this; the editor adds them as unsaved changes.
  *
- * @param {number}                                                                                                                                                   galleryId
- * @param {string[]}                                                                                                                                                 folderPaths Absolute server paths under uploads.
- * @param {{ deleteFiles: boolean, uploadPosition: string, onImportProgress?: (c: number, t: number) => void, onPhase?: (phase: 'paths'|'files'|'import') => void }} opts
+ * @param {number}   galleryId
+ * @param {number[]} ids
+ * @param {string}   uploadPosition
  */
-export async function runFoldersToGalleryPipeline(
+async function storeImportedAttachments(galleryId, ids, uploadPosition) {
+	if (!ids.length) {
+		return;
+	}
+	await galleryUploadPost(galleryId, 'add-images', {
+		ids,
+		upload_position: uploadPosition === 'start' ? 'start' : 'end',
+	});
+}
+
+/**
+ * @param {number}                                                                                                        galleryId
+ * @param {string[]}                                                                                                      files
+ * @param {{ deleteFiles: boolean, uploadPosition: string, onImportProgress?: (current: number, total: number) => void }} opts
+ */
+export async function importServerFilesToGallery(
+	galleryId,
+	files,
+	{ deleteFiles, uploadPosition, onImportProgress }
+) {
+	const ids = await importServerFilesToMediaLibrary(galleryId, files, {
+		deleteFiles,
+		onImportProgress,
+	});
+	await storeImportedAttachments(galleryId, ids, uploadPosition);
+}
+
+/**
+ * Validate folder paths → list files → create the attachments. Writes no
+ * gallery row: the caller adds the ids as unsaved changes (ADR 0059).
+ *
+ * @param {number}                                                                                                                           galleryId
+ * @param {string[]}                                                                                                                         folderPaths Absolute server paths under uploads.
+ * @param {{ deleteFiles: boolean, onImportProgress?: (c: number, t: number) => void, onPhase?: (phase: 'paths'|'files'|'import') => void }} opts
+ * @return {Promise<number[]>} Attachment ids, in file order.
+ */
+export async function importFoldersToMediaLibrary(
 	galleryId,
 	folderPaths,
-	{ deleteFiles, uploadPosition, onImportProgress, onPhase }
+	{ deleteFiles, onImportProgress, onPhase }
 ) {
 	onPhase?.('paths');
 	const pathsRes = await galleryUploadPost(galleryId, 'check-paths', {
@@ -114,20 +151,33 @@ export async function runFoldersToGalleryPipeline(
 		);
 	}
 	onPhase?.('import');
-	await importServerFilesToGallery(galleryId, files, {
+	return importServerFilesToMediaLibrary(galleryId, files, {
 		deleteFiles,
-		uploadPosition,
 		onImportProgress,
 	});
 }
 
 /**
- * After a .zip is uploaded as an attachment, extract and import images.
+ * Folder import that stores the rows at once (`add-images`). Kept for an older
+ * Pro; the editor uses `importFoldersToMediaLibrary` (Lite 3.0.21).
  *
- * @param {number}                                                                                                                                                           galleryId
- * @param {number}                                                                                                                                                           attachmentId
- * @param {{ deleteFiles: boolean, uploadPosition: string, onImportProgress?: (c: number, t: number) => void, onPhase?: (phase: 'unzip'|'paths'|'files'|'import') => void }} opts
+ * @param {number}                                                                                                                                                   galleryId
+ * @param {string[]}                                                                                                                                                 folderPaths Absolute server paths under uploads.
+ * @param {{ deleteFiles: boolean, uploadPosition: string, onImportProgress?: (c: number, t: number) => void, onPhase?: (phase: 'paths'|'files'|'import') => void }} opts
  */
+export async function runFoldersToGalleryPipeline(
+	galleryId,
+	folderPaths,
+	{ deleteFiles, uploadPosition, onImportProgress, onPhase }
+) {
+	const ids = await importFoldersToMediaLibrary(galleryId, folderPaths, {
+		deleteFiles,
+		onImportProgress,
+		onPhase,
+	});
+	await storeImportedAttachments(galleryId, ids, uploadPosition);
+}
+
 /**
  * @param {number} galleryId
  * @param {number} index     Row index in modula-images (0-based, no page breaks).
@@ -251,10 +301,19 @@ export async function uploadBrowserImageFilesToMediaLibrary(files, opts) {
 	return { ids };
 }
 
-export async function runZipAttachmentPipeline(
+/**
+ * After a .zip is uploaded as an attachment, extract it and create the
+ * attachments. Writes no gallery row (ADR 0059).
+ *
+ * @param {number}                                                                                                                                   galleryId
+ * @param {number}                                                                                                                                   attachmentId
+ * @param {{ deleteFiles: boolean, onImportProgress?: (c: number, t: number) => void, onPhase?: (phase: 'unzip'|'paths'|'files'|'import') => void }} opts
+ * @return {Promise<number[]>} Attachment ids, in file order.
+ */
+export async function importZipToMediaLibrary(
 	galleryId,
 	attachmentId,
-	{ deleteFiles, uploadPosition, onImportProgress, onPhase }
+	{ deleteFiles, onImportProgress, onPhase }
 ) {
 	onPhase?.('unzip');
 	const unzipRes = await galleryUploadPost(galleryId, 'unzip', {
@@ -269,10 +328,30 @@ export async function runZipAttachmentPipeline(
 			)
 		);
 	}
-	await runFoldersToGalleryPipeline(galleryId, folders, {
+	return importFoldersToMediaLibrary(galleryId, folders, {
 		deleteFiles,
-		uploadPosition,
 		onImportProgress,
 		onPhase,
 	});
+}
+
+/**
+ * ZIP import that stores the rows at once (`add-images`). Kept for an older
+ * Pro; the editor uses `importZipToMediaLibrary` (Lite 3.0.21).
+ *
+ * @param {number}                                                                                                                                                           galleryId
+ * @param {number}                                                                                                                                                           attachmentId
+ * @param {{ deleteFiles: boolean, uploadPosition: string, onImportProgress?: (c: number, t: number) => void, onPhase?: (phase: 'unzip'|'paths'|'files'|'import') => void }} opts
+ */
+export async function runZipAttachmentPipeline(
+	galleryId,
+	attachmentId,
+	{ deleteFiles, uploadPosition, onImportProgress, onPhase }
+) {
+	const ids = await importZipToMediaLibrary(galleryId, attachmentId, {
+		deleteFiles,
+		onImportProgress,
+		onPhase,
+	});
+	await storeImportedAttachments(galleryId, ids, uploadPosition);
 }

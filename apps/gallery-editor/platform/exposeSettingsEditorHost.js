@@ -37,6 +37,8 @@ import {
 	parseUploadAttachmentId,
 	runFoldersToGalleryPipeline,
 	runZipAttachmentPipeline,
+	importFoldersToMediaLibrary,
+	importZipToMediaLibrary,
 } from '../api/galleryUploadApi';
 import {
 	previewCoreItemsToSaveMergedPayload,
@@ -73,6 +75,7 @@ import {
 
 import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';
 import { useModulaSettingsEditorConfig } from '../hooks/useModulaSettingsEditorConfig';
+import { useGalleryEditorChanges } from '../hooks/useGalleryEditorChanges';
 import {
 	applyGroupedFieldWrite,
 	resetGroupedFieldWrite,
@@ -146,6 +149,14 @@ export function exposeSettingsEditorHost() {
 		parseUploadAttachmentId,
 		runFoldersToGalleryPipeline,
 		runZipAttachmentPipeline,
+		/*
+		 * Since Lite 3.0.21 (explicit save, ADR 0059): a Pro flow adds its
+		 * result as unsaved changes. The two above still store rows at once;
+		 * they stay for an older Pro.
+		 */
+		useGalleryEditorChanges,
+		importFoldersToMediaLibrary,
+		importZipToMediaLibrary,
 		/* No controls: Pro compiles its own admin-ui and takes the scope here. */
 		GalleryModal,
 		AdminUiScope,

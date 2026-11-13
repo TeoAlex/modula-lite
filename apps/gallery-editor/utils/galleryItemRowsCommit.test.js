@@ -13,6 +13,7 @@ import * as galleryUploadApi from '../api/galleryUploadApi';
 import { applyGalleryItemHistoryOp } from './galleryItemHistory';
 import {
 	addAttachmentsToPreviewCatalog,
+	addBuiltItemsToPreviewCatalog,
 	replaceAttachmentsInPreviewCatalog,
 } from './galleryItemRowsCommit';
 
@@ -314,5 +315,102 @@ describe('replacing attachments', () => {
 			})
 		).rejects.toThrow('forbidden');
 		expect(store.getState().items.items).toBe(before);
+	});
+});
+
+/**
+ * A video row as the Video extension builds it in the browser
+ * (`buildVideoTemplateRow`): no attachment, a poster URL.
+ *
+ * @param {number} n Template number.
+ * @return {Object} Row.
+ */
+function videoRow(n) {
+	return {
+		id: `video_template_${n}`,
+		video_template: '1',
+		video_url: `https://youtu.be/v${n}`,
+		video_thumbnail: `https://example.test/poster-${n}.jpg`,
+		thumbnail: `https://example.test/poster-${n}.jpg`,
+		full: `https://example.test/poster-${n}.jpg`,
+		title: `Video ${n}`,
+		width: 2,
+		height: 2,
+	};
+}
+
+describe('adding rows an extension built', () => {
+	it('puts them at the insert position, ready to show, and writes nothing', () => {
+		const store = openStore();
+
+		const added = addBuiltItemsToPreviewCatalog({
+			store,
+			items: [videoRow(0), videoRow(1)],
+			position: 'end',
+			label: 'Add videos',
+			commitItemsStep: jest.fn(),
+		});
+
+		expect(added).toBe(2);
+		const catalog = asGalleryItemList(store.getState().items.items);
+		expect(catalog.map((row) => String(row.id))).toEqual([
+			'1',
+			'2',
+			'video_template_0',
+			'video_template_1',
+		]);
+		expect(catalog[2].src).toBe('https://example.test/poster-0.jpg');
+		expect(catalog[2].video_url).toBe('https://youtu.be/v0');
+		expect(galleryUploadApi.galleryUploadPost).not.toHaveBeenCalled();
+		expect(galleryUploadApi.saveMergedGalleryItems).not.toHaveBeenCalled();
+	});
+
+	it('is one history step under the given label that Undo takes back', () => {
+		const store = openStore();
+		const commitItemsStep = jest.fn();
+
+		addBuiltItemsToPreviewCatalog({
+			store,
+			items: [videoRow(0)],
+			position: 'start',
+			label: 'Add video',
+			commitItemsStep,
+		});
+
+		expect(commitItemsStep).toHaveBeenCalledTimes(1);
+		const { label, change } = commitItemsStep.mock.calls[0][0];
+		expect(label).toBe('Add video');
+		expect(ids(store)[1]).toBe(1);
+		const undone = applyGalleryItemHistoryOp(
+			asGalleryItemList(store.getState().items.items),
+			{ direction: 'undo', change }
+		);
+		expect(undone.map((row) => Number(row.id))).toEqual([1, 2]);
+	});
+
+	it('skips an image already in the gallery and adds nothing for an empty list', () => {
+		const store = openStore();
+		const commitItemsStep = jest.fn();
+
+		expect(
+			addBuiltItemsToPreviewCatalog({
+				store,
+				items: [{ id: 2, title: 'Porsche again' }],
+				position: 'end',
+				label: 'Add image',
+				commitItemsStep,
+			})
+		).toBe(0);
+		expect(
+			addBuiltItemsToPreviewCatalog({
+				store,
+				items: [],
+				position: 'end',
+				label: 'Add image',
+				commitItemsStep,
+			})
+		).toBe(0);
+		expect(ids(store)).toEqual([1, 2]);
+		expect(commitItemsStep).not.toHaveBeenCalled();
 	});
 });
