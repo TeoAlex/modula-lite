@@ -3,7 +3,6 @@ import {
 	getLayoutPolicy,
 	isGridItemLocked,
 	isTemplateProtectedEmbeddedRow,
-	modulaImagesRowIndexForPreviewWrite,
 	movePreviewItemToAdjacentPage,
 	normalizeGalleryItemLookupString,
 	previewItemRowLookupKey,
@@ -11,15 +10,16 @@ import {
 } from 'gallery-shared/preview';
 import { useCallback, useEffect, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { useUndoToastOffer } from 'editor-shell';
-import { galleryReplaceImageByIndex } from '../../api/galleryUploadApi';
-import { captionToPlainString } from '../../utils/captionToPlainString';
+import { useTakeoverToast, useUndoToastOffer } from 'editor-shell';
 import {
 	commitPreviewCatalog,
-	mergeModulaRowIntoPreviewItem,
 	removePreviewItemAtStoreIndex,
-	syncPreviewCoreToStoreAndBootstrap,
 } from '../../utils/previewItemsCommit';
+import {
+	replaceAttachmentsInPreviewCatalog,
+	workingTileLayout,
+} from '../../utils/galleryItemRowsCommit';
+import { applyGalleryItemHistoryOp } from '../../utils/galleryItemHistory';
 import {
 	isContentBlockGalleryItemRow,
 	isEmbeddedGalleryItemRow,
@@ -43,7 +43,6 @@ import {
 	restoreCatalogFromLayoutHistory,
 } from '../../utils/customGridLayoutHistory';
 import {
-	applyItemRemovalOp,
 	buildItemRemovalChange,
 	describeRemovedItem,
 } from '../../utils/galleryItemRemovalHistory';
@@ -76,17 +75,15 @@ function settleSelectionAfterRemoval(
 
 /**
  * Preview item admin actions (remove, replace, content blocks) and context value.
- * Removal, layout, lock, page moves and content block edits change the
- * preview store only: the items part of the editor save session stores them
- * on Save. Replace still writes at once through `runPreviewItemMutation`: the
- * server builds the new image's row (explicit-save ticket 04).
+ * Removal, replacement, layout, lock, page moves and content block edits
+ * change the preview store only: the items part of the editor save session
+ * stores them on Save. Replace reads the new image's row from the item-rows
+ * route, which stores nothing (explicit-save ticket 11).
  *
  * @param {{
  *   galleryId: number,
  *   galleryType: string,
- *   queryClient: import('@tanstack/react-query').QueryClient,
  *   storeRef: import('react').MutableRefObject<import('@reduxjs/toolkit').Store|null>,
- *   runPreviewItemMutation: (task: () => Promise<unknown>) => Promise<unknown>,
  *   contentBlockEdit: { storeIndex: number, row: Record<string, unknown> } | null,
  *   setContentBlockEdit: (value: { storeIndex: number, row: Record<string, unknown> } | null) => void,
  *   saveMetaModalReturnFocus: () => void,
@@ -96,16 +93,15 @@ function settleSelectionAfterRemoval(
 export function usePreviewItemAdminActions({
 	galleryId,
 	galleryType,
-	queryClient,
 	storeRef,
-	runPreviewItemMutation,
 	contentBlockEdit,
 	setContentBlockEdit,
 	saveMetaModalReturnFocus,
 	setMetaModalStoreIndex: _setMetaModalStoreIndex,
 }) {
 	const itemEditSidebar = useGalleryItemEditSidebar();
-	const { undoRedo } = useGallerySettingsFormBundle();
+	const { form, undoRedo } = useGallerySettingsFormBundle();
+	const toast = useTakeoverToast();
 	const {
 		adoptLayoutCheckpoint,
 		commitLayoutStep,
@@ -137,7 +133,7 @@ export function usePreviewItemAdminActions({
 			if (!st) {
 				return;
 			}
-			const next = applyItemRemovalOp(
+			const next = applyGalleryItemHistoryOp(
 				asGalleryItemList(st.getState().items.items),
 				op
 			);
@@ -341,62 +337,29 @@ export function usePreviewItemAdminActions({
 					}
 					let didReplace = false;
 					try {
-						const replaceOwner = `item-replace:${galleryId}:${indices.join(',')}`;
-						await runPreviewItemMutation(async () => {
-							for (let i = 0; i < toReplace.length; i++) {
-								const storeIndex = indices[i];
-								const sel = toReplace[i];
-								const newId = Number(sel.id);
-								const itemsSnap = st.getState().items.items;
-								const restRowIndex =
-									modulaImagesRowIndexForPreviewWrite(
-										itemsSnap,
-										storeIndex
-									);
-								const displayCoreIndex = storeIndexToCoreIndex(
-									itemsSnap,
-									storeIndex
-								);
-								if (restRowIndex < 0 || displayCoreIndex < 0) {
-									continue;
-								}
-								const res = await galleryReplaceImageByIndex(
-									galleryId,
-									restRowIndex,
-									newId
-								);
-								const row = res?.image;
-								const prev = itemsSnap[storeIndex];
-								const merged = row
-									? mergeModulaRowIntoPreviewItem(prev, row)
-									: mergeModulaRowIntoPreviewItem(prev, {
-											id: newId,
-											url: sel.url,
-											title: captionToPlainString(
-												sel.title
-											),
-											alt: sel.alt || '',
-											description:
-												captionToPlainString(
-													sel.caption
-												) || '',
-										});
-								const core = asGalleryItemList(itemsSnap);
-								if (displayCoreIndex < core.length) {
-									core[displayCoreIndex] = merged;
-									syncPreviewCoreToStoreAndBootstrap(
-										st,
-										queryClient,
-										galleryId,
-										core
-									);
-									didReplace = true;
-								}
-							}
-						}, replaceOwner);
+						// Shown once the route answers; stored by the editor save.
+						const replaced =
+							await replaceAttachmentsInPreviewCatalog({
+								store: st,
+								galleryId,
+								replacements: toReplace.map((sel, i) => ({
+									storeIndex: indices[i],
+									attachmentId: Number(sel.id),
+								})),
+								layout: workingTileLayout(form.state.values),
+								commitItemsStep,
+							});
+						didReplace = replaced > 0;
 					} catch (e) {
-						// eslint-disable-next-line no-console
-						console.error(e);
+						toast?.show({
+							message:
+								e?.message ||
+								__(
+									'Could not replace the image.',
+									'modula-best-grid-gallery'
+								),
+							tone: 'error',
+						});
 					} finally {
 						finish(didReplace);
 					}
@@ -405,7 +368,7 @@ export function usePreviewItemAdminActions({
 				frame.open();
 			});
 		},
-		[galleryId, queryClient, runPreviewItemMutation, storeRef]
+		[commitItemsStep, form, galleryId, storeRef, toast]
 	);
 
 	const toggleGridItemLock = useCallback(

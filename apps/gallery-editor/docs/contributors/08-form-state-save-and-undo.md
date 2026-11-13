@@ -1,6 +1,6 @@
 # Form state, save, and undo
 
-TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Settings and the items part (layout, order, sort mode, content blocks, removals, bulk edits and bulk removals, focus, added content blocks, the template seed and the Image panel's item metadata; see [09](./09-live-preview-and-takeover.md)) are stored only by the **editor save** (Save button or Cmd/Ctrl+S, ADR 0059); so are the title and status (the post fields part, below); replacing an image and adding images (library, upload, imports, Pro video) still write on their own until their tickets move them. A value derived from the stored state on open (Freeform placements reconciled with the catalog) goes through `reconcileDerivedSettings` and is not an unsaved change.
+TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Settings and the items part (layout, order, sort mode, content blocks, removals, bulk edits and bulk removals, focus, added content blocks, the template seed and the Image panel's item metadata; see [09](./09-live-preview-and-takeover.md)) are stored only by the **editor save** (Save button or Cmd/Ctrl+S, ADR 0059); so are the title and status (the post fields part, below); so are images added from the Media library or an upload and replaced images (ticket 11); the imports, Pro video and watermark still write on their own until ticket 12 moves them. A value derived from the stored state on open (Freeform placements reconciled with the catalog) goes through `reconcileDerivedSettings` and is not an unsaved change.
 
 ## Purpose
 
@@ -17,6 +17,7 @@ Form state shape: `Record<groupId, Record<camelKey, value>>` — e.g. `general.t
 | `form/useGallerySettingsUndoRedo.js`                     | Debounced settings commits into gallery editor history (400ms); layout steps via `commitLayoutStep` / preview applier; item steps via `commitItemsStep` / `registerItemsApplier` |
 | `editor-shell` `createEditorHistory`                     | Typed client-side stack (`settings` \| `layout` \| `items`), max 50 steps, drop layout, history jump, history clear; shared with the Albums editor |
 | `utils/galleryItemRemovalHistory.js`                     | Item removal as an item step: build the change, apply its undo (re-insert at its position) or redo, history/toast copy |
+| `utils/galleryItemAddReplace.js`, `utils/galleryItemHistory.js` | Added and replaced images as item steps; `applyGalleryItemHistoryOp` dispatches an item step by its change kind |
 | `utils/galleryEditorHistoryPresentation.js`              | Timeline helpers: settings from→to diffs, relative time, JUST NOW / EARLIER groups                                    |
 | `utils/customGridItemCells.js`                           | Snapshot/merge custom-grid item cells by gallery item id                                                              |
 | `utils/customGridLayoutHistory.js`                       | Drag/resize/lock step labels + commit/restore helpers for layout history                                              |
@@ -63,6 +64,8 @@ A new gallery is an auto-draft until its first editor save; nothing is written o
 Layout steps (custom-grid drag, resize, lock) share that stack. They are dropped — settings steps stay — when leaving custom-grid, or when a settings/effect repack mutates custom-grid item cells while type stays custom-grid (pagination on/off). Settings undo never restores cell coords: there are no coupled settings+layout entries.
 
 Item steps share it too. Removing an item (the tile trash, the Image panel) removes it from the preview store at once, sends nothing and commits one; it is a change, not a snapshot. Undo re-inserts the row at its old catalog position, Redo removes it again (found by identity if it moved); both change the preview store, and the editor save stores them. A jump applies the item changes it crosses, newest first going back. The removal toast's Undo undoes that step only while it is the current one; once another step is current, the toast goes.
+
+Adding images (Media library, upload) and replacing images are item steps as well (ticket 11), one per action, with no toast. Undo takes the added items out (by position, else by identity) and puts a replaced tile's old row back; Redo does it again.
 
 ## Server (PHP)
 

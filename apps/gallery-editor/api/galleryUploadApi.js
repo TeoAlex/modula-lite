@@ -139,18 +139,6 @@ export function galleryRemoveImageByIndex(galleryId, index) {
 }
 
 /**
- * @param {number} galleryId
- * @param {number} index        Row index in modula-images.
- * @param {number} attachmentId New WordPress attachment ID.
- */
-export function galleryReplaceImageByIndex(galleryId, index, attachmentId) {
-	return galleryUploadPost(galleryId, 'replace-image-by-index', {
-		index,
-		attachment_id: attachmentId,
-	});
-}
-
-/**
  * Full interleaved list (images + v2 embedded rows). Updates modula-images (images only) + modula_images_v2.
  *
  * @param {number}                    galleryId
@@ -230,20 +218,15 @@ export function uploadAttachmentFileViaWpRest(file) {
 }
 
 /**
- * Upload local image files: WP REST media for each file, then Modula `add-images` (same end state as legacy Plupload flow).
+ * Upload local image files to the Media Library (WP REST media, one file at a
+ * time). The files are stored at once; adding them to the gallery is the
+ * caller's unsaved change (ADR 0059).
  *
- * @param {number}                                                                                                  galleryId
- * @param {File[]|FileList}                                                                                         files
- * @param {{ uploadPosition: string, onProgress?: (current: number, total: number) => void, signal?: AbortSignal }} opts
- * @param {(fn: () => void | Promise<void>) => Promise<void>}                                                       runPersistTask Save-bar serialiser from TakeoverSaveStatusContext.
- * @return {Promise<{ ids: number[] }>} Attachment ids successfully added to the gallery.
+ * @param {File[]|FileList}                                                                 files
+ * @param {{ onProgress?: (current: number, total: number) => void, signal?: AbortSignal }} opts
+ * @return {Promise<{ ids: number[] }>} Attachment ids of the uploaded files.
  */
-export async function uploadBrowserImageFilesToGallery(
-	galleryId,
-	files,
-	opts,
-	runPersistTask
-) {
+export async function uploadBrowserImageFilesToMediaLibrary(files, opts) {
 	const list = Array.from(files).filter(
 		(f) =>
 			f instanceof File &&
@@ -265,41 +248,7 @@ export async function uploadBrowserImageFilesToGallery(
 			ids.push(id);
 		}
 	}
-	if (!ids.length) {
-		return { ids: [] };
-	}
-	await addAttachmentsToGallery(
-		galleryId,
-		ids,
-		opts.uploadPosition,
-		runPersistTask
-	);
 	return { ids };
-}
-
-/**
- * Add existing attachments to the gallery at the insert position, through
- * the save-bar serialiser. The server skips attachments already in it.
- *
- * @param {number}                                                            galleryId
- * @param {number[]}                                                          ids            Attachment ids.
- * @param {string}                                                            uploadPosition `start`; anything else adds at the end.
- * @param {(fn: () => void | Promise<void>, label?: string) => Promise<void>} runPersistTask Save-bar serialiser from TakeoverSaveStatusContext.
- * @return {Promise<void>}
- */
-export function addAttachmentsToGallery(
-	galleryId,
-	ids,
-	uploadPosition,
-	runPersistTask
-) {
-	const pos = uploadPosition === 'start' ? 'start' : 'end';
-	return runPersistTask(async () => {
-		await galleryUploadPost(galleryId, 'add-images', {
-			ids,
-			upload_position: pos,
-		});
-	}, 'gallery-add-images');
 }
 
 export async function runZipAttachmentPipeline(

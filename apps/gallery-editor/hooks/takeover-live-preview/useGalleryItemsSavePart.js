@@ -153,16 +153,18 @@ export function useGalleryItemsSavePart({ galleryId, store, queryClient }) {
 	}, [store, notifyChange]);
 
 	/*
-	 * Some item writes still run on their own: replacing an image and adding
-	 * attachments (the server builds the new rows), the import flows and the
-	 * Pro extensions' writes. They address rows by index or append to the
-	 * stored catalog, so they first store the unsaved items and the server's
-	 * rows match the canvas; what
-	 * they change is stored after them, so it becomes the baseline, and the
-	 * bootstrap cache's catalog (image counts, the next hydration) follows it.
-	 * Removal, bulk edit, focus, content blocks, the template seed (ticket 04)
-	 * and item metadata (ticket 05) are store changes and never come through
-	 * here.
+	 * Some item writes still run on their own: the folder/ZIP import (Lite
+	 * API, Pro dialogs; `add-images`), Instagram and content galleries, the
+	 * Pro video picker and link, watermark and anything else a Pro extension
+	 * queues (explicit-save ticket 12). They address rows by index or append
+	 * to the stored catalog, so they first store the unsaved items and the
+	 * server's rows match the canvas; what they change is stored after them,
+	 * so it becomes the baseline, and the bootstrap cache's catalog (image
+	 * counts, the next hydration) follows it. Removal, bulk edit, focus,
+	 * content blocks, the template seed (ticket 04), item metadata (ticket 05)
+	 * and adding or replacing images from the Media library or an upload
+	 * (ticket 11, through the read-only item-rows route) are store changes and
+	 * never come through here.
 	 */
 	useEffect(
 		() =>

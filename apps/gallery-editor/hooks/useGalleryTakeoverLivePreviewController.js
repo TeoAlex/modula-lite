@@ -3,7 +3,6 @@
  */
 import { useMemo, useRef } from '@wordpress/element';
 import { useQueryClient } from '@tanstack/react-query';
-import { useTakeoverSaveStatus } from 'editor-shell';
 import { useTakeoverPreviewStore } from './takeover-live-preview/useTakeoverPreviewStore';
 import { useGalleryItemsSavePart } from './takeover-live-preview/useGalleryItemsSavePart';
 import { usePreviewItemModals } from './takeover-live-preview/usePreviewItemModals';
@@ -37,7 +36,6 @@ export function useGalleryTakeoverLivePreviewController({
 			? groupedSettings.general.type
 			: '';
 	const { undoRedo } = useGallerySettingsFormBundle();
-	const { runPersistTask } = useTakeoverSaveStatus();
 	const queryClient = useQueryClient();
 	// Filled by the items part below, read by hydration after render.
 	const itemsBaselineRef = useRef({
@@ -103,12 +101,7 @@ export function useGalleryTakeoverLivePreviewController({
 		usePreviewItemAdminActions({
 			galleryId,
 			galleryType,
-			queryClient,
 			storeRef,
-			// Replacing an image still writes on its own (the server builds
-			// the new row); the items part's queue guard stores unsaved items
-			// before it. See explicit-save ticket 04.
-			runPreviewItemMutation: runPersistTask,
 			contentBlockEdit,
 			setContentBlockEdit,
 			saveMetaModalReturnFocus,
