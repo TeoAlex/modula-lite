@@ -1,0 +1,349 @@
+/**
+ * Seam: the editor save session, through its one interface with fake parts.
+ * Covers spec "Save contract": order, first-save order, skipping, failure,
+ * Retry and edits made while a save runs.
+ */
+
+import { createEditorSaveSession } from './editorSaveSession';
+
+const ORDER = ['items', 'settings', 'post-fields'];
+const FIRST_SAVE_ORDER = ['post-fields', 'items', 'settings'];
+
+/**
+ * A part as an editor would register it: a successful save adopts the state it
+ * sent as the baseline, so an edit made while its request is open stays
+ * unsaved. `sent` records every save request in the order the session made them.
+ *
+ * @param {string}   key
+ * @param {string[]} sent
+ * @param {Object}   [options]
+ * @param {boolean}  [options.dirty] Starts with unsaved changes.
+ */
+function fakePart(key, sent, { dirty = false } = {}) {
+	const part = {
+		key,
+		revision: dirty ? 1 : 0,
+		savedRevision: 0,
+		failNext: null,
+		gate: null,
+		hasUnsavedChanges: () => part.revision !== part.savedRevision,
+		edit() {
+			part.revision += 1;
+		},
+		/**
+		 * Hold the next save request open until the returned function is called.
+		 *
+		 * @return {Function} Lets the held save answer.
+		 */
+		hold() {
+			let release;
+			part.gate = new Promise((resolve) => {
+				release = resolve;
+			});
+			return release;
+		},
+		save: async () => {
+			sent.push(key);
+			const sentRevision = part.revision;
+			if (part.gate) {
+				const gate = part.gate;
+				part.gate = null;
+				await gate;
+			}
+			if (part.failNext) {
+				const error = part.failNext;
+				part.failNext = null;
+				throw error;
+			}
+			part.savedRevision = sentRevision;
+		},
+	};
+	return part;
+}
+
+/**
+ * Let pending promise callbacks run until `condition` holds.
+ *
+ * @param {Function} condition
+ */
+async function waitFor(condition) {
+	for (let turn = 0; turn < 20 && !condition(); turn++) {
+		await Promise.resolve();
+	}
+	expect(condition()).toBe(true);
+}
+
+/**
+ * @param {Object}   [options]
+ * @param {string[]} [options.dirty]     Keys that start with unsaved changes.
+ * @param {boolean}  [options.firstSave] Whether the document was never saved.
+ */
+function setup({ dirty = [], firstSave = false } = {}) {
+	const sent = [];
+	const session = createEditorSaveSession({
+		order: ORDER,
+		firstSaveOrder: FIRST_SAVE_ORDER,
+		isFirstSave: () => firstSave,
+	});
+	const parts = {};
+	for (const key of ORDER) {
+		parts[key] = fakePart(key, sent, { dirty: dirty.includes(key) });
+		session.registerPart(parts[key]);
+	}
+	return { session, parts, sent };
+}
+
+describe('editor save session', () => {
+	it('saves only the parts with unsaved changes, in the registered order', async () => {
+		const { session, sent } = setup({ dirty: ['post-fields', 'items'] });
+
+		await session.save();
+
+		expect(sent).toEqual(['items', 'post-fields']);
+	});
+
+	it('uses the first-save order when the editor says the document was never saved', async () => {
+		const { session, sent } = setup({
+			dirty: ORDER,
+			firstSave: true,
+		});
+
+		await session.save();
+
+		expect(sent).toEqual(['post-fields', 'items', 'settings']);
+	});
+
+	it('uses the registered order for every part of a saved document', async () => {
+		const { session, sent } = setup({ dirty: ORDER });
+
+		await session.save();
+
+		expect(sent).toEqual(['items', 'settings', 'post-fields']);
+	});
+
+	it('sends nothing and stays saved when no part has unsaved changes', async () => {
+		const { session, sent } = setup();
+
+		expect(session.getStatus()).toBe('saved');
+		await expect(session.save()).resolves.toBe('saved');
+
+		expect(sent).toEqual([]);
+		expect(session.getStatus()).toBe('saved');
+	});
+
+	it('is unsaved with unsaved changes, saving from the first request to the last response, then saved', async () => {
+		const { session, parts } = setup({ dirty: ['items', 'settings'] });
+		expect(session.getStatus()).toBe('unsaved');
+
+		const release = parts.settings.hold();
+		const run = session.save();
+		expect(session.getStatus()).toBe('saving');
+		await Promise.resolve();
+		expect(session.getStatus()).toBe('saving');
+
+		release();
+		await expect(run).resolves.toBe('saved');
+		expect(session.getStatus()).toBe('saved');
+	});
+
+	describe.each([
+		['a saved document', false, ORDER],
+		['a first save', true, FIRST_SAVE_ORDER],
+	])('when a part fails in %s', (_name, firstSave, runOrder) => {
+		it.each(runOrder.map((key, index) => [key, index]))(
+			'stops at %s, is error and keeps it and the parts after it unsaved',
+			async (failingKey, index) => {
+				const { session, parts, sent } = setup({
+					dirty: ORDER,
+					firstSave,
+				});
+				const failure = new Error(`${failingKey} failed`);
+				parts[failingKey].failNext = failure;
+
+				await expect(session.save()).resolves.toBe('error');
+
+				expect(sent).toEqual(runOrder.slice(0, index + 1));
+				expect(session.getStatus()).toBe('error');
+				expect(session.getError()).toEqual({
+					key: failingKey,
+					error: failure,
+				});
+				const stillUnsaved = runOrder.filter((key) =>
+					parts[key].hasUnsavedChanges()
+				);
+				expect(stillUnsaved).toEqual(runOrder.slice(index));
+			}
+		);
+
+		it.each(runOrder.map((key, index) => [key, index]))(
+			'after a failure at %s, retry sends only that part and the ones after it',
+			async (failingKey, index) => {
+				const { session, parts, sent } = setup({
+					dirty: ORDER,
+					firstSave,
+				});
+				parts[failingKey].failNext = new Error('Request failed');
+				await session.save();
+				sent.length = 0;
+
+				await expect(session.retry()).resolves.toBe('saved');
+
+				expect(sent).toEqual(runOrder.slice(index));
+				expect(session.getStatus()).toBe('saved');
+				expect(session.getError()).toBeNull();
+			}
+		);
+	});
+
+	it('retry leaves a part edited after the failure, ahead of it, for the next save', async () => {
+		const { session, parts, sent } = setup({ dirty: ORDER });
+		parts.settings.failNext = new Error('Settings failed');
+		await session.save();
+		parts.items.edit();
+		sent.length = 0;
+
+		await expect(session.retry()).resolves.toBe('unsaved');
+
+		expect(sent).toEqual(['settings', 'post-fields']);
+		expect(parts.items.hasUnsavedChanges()).toBe(true);
+	});
+
+	it('retry fails again at the same part and stays error', async () => {
+		const { session, parts, sent } = setup({ dirty: ORDER });
+		parts.settings.failNext = new Error('First');
+		await session.save();
+		const second = new Error('Second');
+		parts.settings.failNext = second;
+		sent.length = 0;
+
+		await expect(session.retry()).resolves.toBe('error');
+
+		expect(sent).toEqual(['settings']);
+		expect(session.getError()).toEqual({ key: 'settings', error: second });
+	});
+
+	it('a save or retry during a running save waits for it instead of starting another run', async () => {
+		const { session, parts, sent } = setup({
+			dirty: ['items', 'settings'],
+		});
+		const release = parts.items.hold();
+
+		const first = session.save();
+		const second = session.save();
+		const third = session.retry();
+		release();
+
+		await expect(Promise.all([first, second, third])).resolves.toEqual([
+			'saved',
+			'saved',
+			'saved',
+		]);
+		expect(sent).toEqual(['items', 'settings']);
+	});
+
+	it.each([
+		['the part being saved', ['items', 'settings'], 'settings'],
+		['a part already saved in this run', ['items', 'settings'], 'items'],
+		['a part skipped with nothing to save', ['settings'], 'items'],
+	])(
+		'is unsaved, not saved, after a run during which %s gained changes',
+		async (_name, dirty, editedKey) => {
+			const { session, parts, sent } = setup({ dirty });
+			const release = parts.settings.hold();
+			const run = session.save();
+			await waitFor(() => sent.includes('settings'));
+
+			parts[editedKey].edit();
+			release();
+
+			await expect(run).resolves.toBe('unsaved');
+			expect(session.getStatus()).toBe('unsaved');
+			expect(parts[editedKey].hasUnsavedChanges()).toBe(true);
+		}
+	);
+
+	it('tells subscribers each time the status changes, until they unsubscribe', async () => {
+		const { session, parts } = setup();
+		const seen = [];
+		const unsubscribe = session.subscribe(() =>
+			seen.push(session.getStatus())
+		);
+
+		parts.items.edit();
+		session.notifyChange();
+		session.notifyChange();
+		parts.settings.failNext = new Error('Settings failed');
+		parts.settings.edit();
+		session.notifyChange();
+		await session.save();
+		await session.retry();
+		unsubscribe();
+		parts.items.edit();
+		session.notifyChange();
+
+		expect(seen).toEqual(['unsaved', 'saving', 'error', 'saving', 'saved']);
+	});
+
+	it('neither saves nor counts a part after it unregisters', async () => {
+		const sent = [];
+		const session = createEditorSaveSession({
+			order: ORDER,
+			firstSaveOrder: FIRST_SAVE_ORDER,
+			isFirstSave: () => false,
+		});
+		const unregister = session.registerPart(
+			fakePart('items', sent, { dirty: true })
+		);
+		expect(session.getStatus()).toBe('unsaved');
+
+		unregister();
+		expect(session.getStatus()).toBe('saved');
+		await session.save();
+		expect(sent).toEqual([]);
+
+		session.registerPart(fakePart('items', sent, { dirty: true }));
+		await session.save();
+		expect(sent).toEqual(['items']);
+	});
+
+	it('rejects a part whose key is not in the order', () => {
+		const { session } = setup();
+
+		expect(() =>
+			session.registerPart(fakePart('template', [], { dirty: true }))
+		).toThrow('template');
+	});
+
+	it('rejects a second part under a key that is already registered', () => {
+		const { session } = setup();
+
+		expect(() => session.registerPart(fakePart('items', []))).toThrow(
+			'items'
+		);
+	});
+
+	it('rejects a first-save order that does not list the same parts as the order', () => {
+		expect(() =>
+			createEditorSaveSession({
+				order: ORDER,
+				firstSaveOrder: ['post-fields', 'items'],
+				isFirstSave: () => false,
+			})
+		).toThrow();
+		expect(() =>
+			createEditorSaveSession({
+				order: ORDER,
+				firstSaveOrder: ['post-fields', 'items', 'items'],
+				isFirstSave: () => false,
+			})
+		).toThrow();
+	});
+
+	it('retry without a failed save sends nothing', async () => {
+		const { session, sent } = setup({ dirty: ['items'] });
+
+		await expect(session.retry()).resolves.toBe('unsaved');
+
+		expect(sent).toEqual([]);
+	});
+});
