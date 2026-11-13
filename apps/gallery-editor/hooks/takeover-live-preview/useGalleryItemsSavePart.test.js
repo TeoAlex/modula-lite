@@ -288,6 +288,28 @@ describe('gallery items save part', () => {
 		editor.close();
 	});
 
+	it('a watermark burn shown on a tile (watermarkApplied, cache-busted URLs) is not an unsaved change and is not sent', async () => {
+		const editor = openEditor();
+		const burned = (row) => ({
+			...row,
+			watermarkApplied: true,
+			url: `https://example.test/${row.id}_w.webp?modula_wm=1`,
+			src: `https://example.test/${row.id}_w-300x200.webp?modula_wm=1`,
+		});
+		editor.edit(editor.items().map(burned));
+		await settle();
+		expect(editor.session.status).toBe('saved');
+
+		editor.moveFirstTile({ gridX: 8 });
+		editor.save();
+		await settle();
+		const sent = editor.itemRequests[0].args[1][0];
+		expect(sent).toMatchObject({ id: 1, gridX: 8 });
+		expect(sent).not.toHaveProperty('watermarkApplied');
+		expect(sent).not.toHaveProperty('url');
+		editor.close();
+	});
+
 	it('counts a reorder and a content block edit as unsaved changes', async () => {
 		const editor = openEditor();
 		const [first, second, third] = editor.items();
