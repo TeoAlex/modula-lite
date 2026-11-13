@@ -508,6 +508,30 @@ describe('gallery settings save part: recovery copy', () => {
 		editor.close();
 	});
 
+	it('Restore applies only settings the gallery has: unknown groups and keys in the copy are dropped', async () => {
+		writeRecoveryCopy(identity, {
+			payload: {
+				settings: {
+					layout: { gutter: 30, injected: '<script>' },
+					notAGroup: { anything: 1 },
+				},
+			},
+			savedMarker: 'm1',
+		});
+		const editor = openEditor({ recovery });
+
+		editor.clickButton('Restore');
+		await settle();
+
+		expect(editor.form.state.values.layout.gutter).toBe(30);
+		expect(editor.form.state.values.layout).not.toHaveProperty('injected');
+		expect(editor.form.state.values).not.toHaveProperty('notAGroup');
+		editor.save();
+		await settle();
+		expect(editor.requests[0].data).toEqual({ layout: { gutter: 30 } });
+		editor.close();
+	});
+
 	it('an immediate action that stored settings reports its marker, so a later copy is not "saved elsewhere"', async () => {
 		const editor = openEditor({ recovery });
 		act(() =>

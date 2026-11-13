@@ -8,6 +8,10 @@
  * @package
  */
 
+import { isEmbeddedGalleryItemRow } from 'gallery-shared/preview';
+import { isGallerySortMode } from './gallerySortingApply';
+import { isVideoTemplateRow } from './videoTemplateItems';
+
 /**
  * @typedef {Object} GalleryItemsRecoverySnapshot
  * @property {Object[]} catalog     Preview catalog (gallery items, display order).
@@ -22,6 +26,28 @@
  */
 
 /**
+ * A catalog row has an item identity the gallery can store: a content block
+ * or shortcode, a video template row, or an attachment (a positive integer id).
+ *
+ * @param {unknown} row A row from the recovery copy.
+ * @return {boolean} Whether the row is a well-formed gallery item.
+ */
+function isRecoverableItemRow(row) {
+	if (!row || typeof row !== 'object' || Array.isArray(row)) {
+		return false;
+	}
+	if (isEmbeddedGalleryItemRow(row) || isVideoTemplateRow(row)) {
+		return true;
+	}
+	const id = Number(row.id);
+	return Number.isInteger(id) && id > 0;
+}
+
+/**
+ * The copy comes from browser storage: it is used only when every row is a
+ * well-formed item and the sort mode is one the editor knows; otherwise
+ * Restore changes nothing.
+ *
  * @param {unknown} snapshot The items' state as the recovery copy holds it.
  * @return {GalleryItemsRecoverySnapshot|null} The snapshot, or null when it cannot be used.
  */
@@ -29,8 +55,8 @@ export function readItemsRecoverySnapshot(snapshot) {
 	const catalog = snapshot?.catalog;
 	const isUsable =
 		Array.isArray(catalog) &&
-		catalog.every((row) => row !== null && typeof row === 'object') &&
-		typeof snapshot.sortingMode === 'string';
+		catalog.every(isRecoverableItemRow) &&
+		isGallerySortMode(snapshot.sortingMode);
 	return isUsable ? { catalog, sortingMode: snapshot.sortingMode } : null;
 }
 

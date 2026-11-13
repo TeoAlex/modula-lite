@@ -701,6 +701,39 @@ describe('gallery items save part: recovery copy', () => {
 		editor.close();
 	});
 
+	it.each([
+		['a row without an item identity', [{ id: 1 }, { title: 'no id' }]],
+		['a row whose id is not an attachment', [{ id: 1 }, { id: -4 }]],
+		['an array as a row', [{ id: 1 }, [2]]],
+	])('ignores a copied catalog with %s', async (_label, catalog) => {
+		writeRecoveryCopy(identity, {
+			payload: { items: { catalog, sortingMode: 'manual' } },
+			savedMarker: 'm1',
+		});
+		const editor = openEditor({ recovery });
+
+		editor.clickButton('Restore');
+		await settle();
+
+		expect(editor.items().map((row) => row.id)).toEqual([1, 2, 3]);
+		expect(editor.commitItemsStep).not.toHaveBeenCalled();
+		editor.close();
+	});
+
+	it('ignores a copied catalog with an unknown sort mode', async () => {
+		writeRecoveryCopy(identity, {
+			payload: { items: { catalog: [{ id: 2 }], sortingMode: 'evil' } },
+			savedMarker: 'm1',
+		});
+		const editor = openEditor({ recovery });
+
+		editor.clickButton('Restore');
+		await settle();
+
+		expect(editor.items().map((row) => row.id)).toEqual([1, 2, 3]);
+		editor.close();
+	});
+
 	it('ignores copied items it cannot use', async () => {
 		writeRecoveryCopy(identity, {
 			payload: { items: { catalog: 'broken' } },

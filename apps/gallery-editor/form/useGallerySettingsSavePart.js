@@ -19,12 +19,16 @@ function isPlainObject(value) {
 
 /**
  * The fields a recovery snapshot sets: grouped settings, `{ group: { key: value } }`,
- * as `getPendingSettingsPatch` returns them.
+ * as `getPendingSettingsPatch` returns them. The copy comes from browser
+ * storage, so only fields the gallery's settings have are kept: the loaded
+ * settings carry every field of the settings schema (Pro's included).
+ * Values are checked by the save, like any edit.
  *
- * @param {unknown} snapshot
+ * @param {unknown}                                 snapshot
+ * @param {Record<string, Record<string, unknown>>} current  The form's settings.
  * @return {Array<[string, unknown]>} Field names (`group.key`) and values; none when the snapshot is not grouped settings.
  */
-function settingsRecoveryFields(snapshot) {
+function settingsRecoveryFields(snapshot, current) {
 	if (!isPlainObject(snapshot)) {
 		return [];
 	}
@@ -32,9 +36,13 @@ function settingsRecoveryFields(snapshot) {
 	if (!groups.every(([, fields]) => isPlainObject(fields))) {
 		return [];
 	}
-	return groups.flatMap(([group, fields]) =>
-		Object.entries(fields).map(([key, value]) => [`${group}.${key}`, value])
-	);
+	return groups
+		.filter(([group]) => isPlainObject(current?.[group]))
+		.flatMap(([group, fields]) =>
+			Object.entries(fields)
+				.filter(([key]) => Object.hasOwn(current[group], key))
+				.map(([key, value]) => [`${group}.${key}`, value])
+		);
 }
 
 /**
@@ -59,7 +67,7 @@ export function useGallerySettingsSavePart({
 
 	const restoreRecoverySnapshot = useCallback(
 		(snapshot) => {
-			const fields = settingsRecoveryFields(snapshot);
+			const fields = settingsRecoveryFields(snapshot, form.state.values);
 			if (fields.length === 0) {
 				return;
 			}
