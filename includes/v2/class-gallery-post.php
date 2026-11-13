@@ -138,10 +138,27 @@ class Gallery_Post {
 	 * Meta keys that hold a gallery's settings, items and sort mode, in both
 	 * the classic and the v2 forms. Bookkeeping meta (edit lock, repair
 	 * revisions, upload errors, the Beta flag) is not the gallery.
+	 * Extensions that store gallery state in meta of their own register it
+	 * with `modula_gallery_saved_state_meta_keys`.
 	 *
 	 * @return string[]
 	 */
 	public static function saved_state_meta_keys() {
+		$keys = self::core_saved_state_meta_keys();
+		/**
+		 * Meta keys whose writes change a gallery's saved-state marker (the
+		 * editor's "saved elsewhere" warning, ADR 0059).
+		 *
+		 * @param string[] $keys Gallery-state meta keys.
+		 */
+		$filtered = apply_filters( 'modula_gallery_saved_state_meta_keys', $keys );
+		return Saved_State_Marker::meta_key_list( $filtered, $keys );
+	}
+
+	/**
+	 * @return string[] The gallery-state meta keys Lite owns.
+	 */
+	private static function core_saved_state_meta_keys() {
 		return array(
 			'modula-settings',
 			'modula-images',

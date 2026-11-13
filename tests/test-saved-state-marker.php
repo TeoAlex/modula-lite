@@ -75,6 +75,15 @@ namespace {
 		return 7;
 	}
 
+	$GLOBALS['modula_marker_filters'] = array();
+
+	function apply_filters( $hook, $value, ...$args ) {
+		foreach ( $GLOBALS['modula_marker_filters'][ $hook ] ?? array() as $callback ) {
+			$value = $callback( $value, ...$args );
+		}
+		return $value;
+	}
+
 	/**
 	 * @param int    $id     Post ID.
 	 * @param string $status Post status.
@@ -192,6 +201,41 @@ namespace {
 	modula_marker_meta( 20, '_edit_lock', '1731500000:1' );
 	modula_marker_meta( 20, '_modula_filter_list_image_revision', 'abc' );
 	modula_marker_assert( $after_status === $marker(), 'bookkeeping meta that is not the gallery does not change it' );
+
+	// An extension registers its own gallery-state meta key.
+	modula_marker_meta( 20, 'my_extension_layer', 'a' );
+	$before_extension = $marker();
+	modula_marker_meta( 20, 'my_extension_layer', 'b' );
+	modula_marker_assert( $before_extension === $marker(), 'meta no one registered does not change it' );
+	$GLOBALS['modula_marker_filters']['modula_gallery_saved_state_meta_keys'] = array(
+		function ( $keys ) {
+			$keys[] = 'my_extension_layer';
+			return $keys;
+		},
+	);
+	$with_extension = $marker();
+	modula_marker_meta( 20, 'my_extension_layer', 'c' );
+	modula_marker_assert( $with_extension !== $marker(), 'a key an extension registers through modula_gallery_saved_state_meta_keys changes it' );
+	$GLOBALS['modula_marker_filters']['modula_gallery_saved_state_meta_keys'] = array(
+		function () {
+			return 'not a list';
+		},
+	);
+	modula_marker_assert( in_array( 'modula-images', Gallery_Post::saved_state_meta_keys(), true ), 'a filter that returns no list keeps the gallery keys' );
+	$GLOBALS['modula_marker_filters']['modula_gallery_saved_state_meta_keys'] = array(
+		function ( $keys ) {
+			return array_merge( $keys, array( '', 42, array( 'x' ) ) );
+		},
+	);
+	$filtered_keys = Gallery_Post::saved_state_meta_keys();
+	modula_marker_assert(
+		in_array( 'modula-images', $filtered_keys, true )
+			&& ! in_array( '', $filtered_keys, true )
+			&& ! in_array( 42, $filtered_keys, true )
+			&& ! in_array( array( 'x' ), $filtered_keys, true ),
+		'only non-empty string keys are kept'
+	);
+	$GLOBALS['modula_marker_filters'] = array();
 
 	modula_marker_post( 21, 'auto-draft', 'Auto Draft' );
 	modula_marker_assert( null === Gallery_Post::rest_response_meta( 21 )['savedState'], 'a never-saved gallery has no marker' );

@@ -28,6 +28,28 @@ defined( 'ABSPATH' ) || exit;
 class Saved_State_Marker {
 
 	/**
+	 * A document's meta keys after its `…_saved_state_meta_keys` filter: the
+	 * non-empty strings of the filtered list, each once; the document's own
+	 * keys when the filter returns no list.
+	 *
+	 * @param mixed    $filtered What the filter returned.
+	 * @param string[] $own      The document's own keys (the filter's input).
+	 * @return string[]
+	 */
+	public static function meta_key_list( $filtered, array $own ) {
+		if ( ! is_array( $filtered ) ) {
+			return $own;
+		}
+		$keys = array_filter(
+			$filtered,
+			static function ( $key ) {
+				return is_string( $key ) && '' !== $key;
+			}
+		);
+		return array_values( array_unique( $keys ) );
+	}
+
+	/**
 	 * The marker of a post's stored state.
 	 *
 	 * @param int      $post_id           Post ID.
