@@ -134,6 +134,7 @@
 		"test:preview-items-persist": "wp-scripts test-unit-js apps/gallery-editor/hooks/takeover-live-preview/usePreviewPersistCoordinator.test.js --watchAll=false",
 		"test:general-settings": "wp-scripts test-unit-js apps/general-settings --watchAll=false",
 		"test:new-image-row-fill": "php tests/test-new-image-row-fill.php",
+		"test:item-rows-route": "php tests/test-gallery-item-rows-route.php",
 		"test:beta-caption": "php tests/test-beta-caption-media-library.php && php tests/test-beta-visitor-caption.php && php tests/test-caption-move-on-save.php",
 		"test:move-to-caption": "php tests/test-move-to-caption.php && wp-scripts test-unit-js apps/gallery-editor/components/preview/move-to-caption --watchAll=false",
 		"test:smart-captions-caption-only": "php tests/test-smart-captions-caption-only.php",
