@@ -112,6 +112,41 @@ class Gallery_Post {
 	}
 
 	/**
+	 * Title and status the editor's first save stores for a new gallery: what
+	 * `ensure_persistable()` promotes the auto-draft to when no title fallback is
+	 * passed. The gallery editor writes them before any content write, so a
+	 * gallery saved as Draft is never promoted to Published (ADR 0059). Keep the
+	 * two in step; `ensure_persistable()` is left unchanged because the abilities
+	 * and the classic paths rely on it.
+	 *
+	 * @param int $post_id Gallery post ID.
+	 * @return array{title: string, status: string}|null Null unless the gallery is an auto-draft.
+	 */
+	public static function first_save_post_fields( $post_id ) {
+		$post_id = absint( $post_id );
+		$post    = $post_id ? get_post( $post_id ) : null;
+		if ( ! $post || 'auto-draft' !== $post->post_status ) {
+			return null;
+		}
+
+		$title = is_string( $post->post_title ) ? $post->post_title : '';
+		if ( self::is_placeholder_gallery_title( $title ) ) {
+			/* translators: %d: gallery post ID */
+			$title = sprintf( __( 'Gallery #%d', 'modula-best-grid-gallery' ), $post_id );
+		}
+
+		$status = current_user_can( 'publish_post', $post_id ) ? 'publish' : 'draft';
+
+		/** This filter is documented in includes/v2/class-gallery-post.php (ensure_persistable). */
+		$status = apply_filters( 'modula_gallery_auto_promote_status', $status, $post_id );
+
+		return array(
+			'title'  => $title,
+			'status' => is_string( $status ) ? $status : 'draft',
+		);
+	}
+
+	/**
 	 * @param string $title Post title.
 	 */
 	private static function is_placeholder_gallery_title( $title ) {

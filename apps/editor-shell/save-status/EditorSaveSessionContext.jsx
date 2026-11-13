@@ -132,10 +132,16 @@ export function useEditorSaveStatus() {
  * @param {string}              part.key               One of the provider's order keys.
  * @param {() => boolean}       part.hasUnsavedChanges
  * @param {() => Promise<void>} part.save              Rejects on failure.
+ * @param {boolean}             [part.saveOnFirstSave] Saved in every first save, even without unsaved changes of its own.
  * @return {() => void} Call when the part's unsaved changes may have changed.
  * @throws {Error} Outside an `EditorSaveSessionProvider`.
  */
-export function useEditorSavePart({ key, hasUnsavedChanges, save }) {
+export function useEditorSavePart({
+	key,
+	hasUnsavedChanges,
+	save,
+	saveOnFirstSave = false,
+}) {
 	const session = useContext(EditorSaveSessionContext);
 	if (!session) {
 		throw new Error(
@@ -151,8 +157,9 @@ export function useEditorSavePart({ key, hasUnsavedChanges, save }) {
 				key,
 				hasUnsavedChanges: () => latestRef.current.hasUnsavedChanges(),
 				save: () => latestRef.current.save(),
+				saveOnFirstSave,
 			}),
-		[session, key]
+		[session, key, saveOnFirstSave]
 	);
 
 	return session.notifyChange;

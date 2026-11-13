@@ -1,6 +1,6 @@
 # Form state, save, and undo
 
-TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Settings and the items part (layout, order, sort mode, content blocks, removals, bulk edits and bulk removals, focus, added content blocks, the template seed and the Image panel's item metadata; see [09](./09-live-preview-and-takeover.md)) are stored only by the **editor save** (Save button or Cmd/Ctrl+S, ADR 0059); replacing an image, adding images (library, upload, imports, Pro video), title and status still write on their own until their tickets move them. A value derived from the stored state on open (Freeform placements reconciled with the catalog) goes through `reconcileDerivedSettings` and is not an unsaved change.
+TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Settings and the items part (layout, order, sort mode, content blocks, removals, bulk edits and bulk removals, focus, added content blocks, the template seed and the Image panel's item metadata; see [09](./09-live-preview-and-takeover.md)) are stored only by the **editor save** (Save button or Cmd/Ctrl+S, ADR 0059); so are the title and status (the post fields part, below); replacing an image and adding images (library, upload, imports, Pro video) still write on their own until their tickets move them. A value derived from the stored state on open (Freeform placements reconciled with the catalog) goes through `reconcileDerivedSettings` and is not an unsaved change.
 
 ## Purpose
 
@@ -51,6 +51,12 @@ GET settings → useGallerySettingsForm(initial)
 ### Save path
 
 **Takeover:** the settings part saves only when the editor save runs it. An invalid value rejects the save with its message (Error, Retry); a failed PATCH keeps the change unsaved. The gallery-type confirmation (images with focus data) still clears the focus at once, an item write; the type change itself waits for Save.
+
+### Title, status and the first save
+
+`logic/galleryPostFields.js` holds the title and status the top bar shows; `hooks/useGalleryPostFieldsPart.js` registers it as the `post-fields` part. `GalleryTakeoverMount` creates it from the editor config (`postTitle`, `postStatus`, `postStatusChoices`, `postFirstSave`) and passes it down through `GalleryPostFieldsContext`. Renaming and the status menu change only the editor; Save writes the changed fields through core REST `PUT /wp/v2/modula-gallery/{id}`, after items and settings. The write runs through the takeover queue under the `post-fields` owner, which the items part's queue guard skips.
+
+A new gallery is an auto-draft until its first editor save; nothing is written on open. `postFirstSave` (from `Gallery_Post::first_save_post_fields()`, null once saved) is what that save stores without edits: the status `ensure_persistable()` would promote to (Published, or Draft for a user who cannot publish, after the `modula_gallery_auto_promote_status` filter) and the title, or `Gallery #<id>` for WordPress's placeholder. The status menu of a never-saved gallery shows that status, not Draft. The session's `isFirstSave` is the post fields' `isNeverSaved()`: true until a post fields save succeeds, or until a write that still saves on its own reports a stored status other than `auto-draft` (it promoted the gallery). The part is registered with `saveOnFirstSave`, so every first save writes title and status first, even when only content changed (spec decisions 9 and 11). If that write fails nothing else is sent and the gallery stays an auto-draft.
 
 **Undo/redo:** Client-only **gallery editor history** stack (settings + custom-grid layout steps on one stack). Does not PATCH; history continues across a save. Undoing back to the saved settings reports no unsaved changes. History jump restores a snapshot and truncates everything after it — status-bar last-step label opens the Settings history timeline popover (`HistoryJumpControl` in the editor shell). History clear empties the stack to the current checkpoint (ConfirmDialog) without changing form/preview content.
 

@@ -20,6 +20,7 @@
  * @property {string}              key               One of the session's order keys.
  * @property {() => boolean}       hasUnsavedChanges Whether the part differs from its saved baseline.
  * @property {() => Promise<void>} save              Writes the part; rejects on failure.
+ * @property {boolean}             [saveOnFirstSave] Saved in every run of a never-saved document, even without unsaved changes of its own (e.g. the post fields, which take the document out of auto-draft before any content write). It alone never makes a save start.
  */
 
 /**
@@ -124,12 +125,17 @@ export function createEditorSaveSession({
 	 * rejected save.
 	 *
 	 * @param {string[]} runOrder
+	 * @param {boolean}  firstSave Whether the document was never saved when the run started.
 	 */
-	async function run(runOrder) {
+	async function run(runOrder, firstSave) {
 		for (const [index, key] of runOrder.entries()) {
 			const part = parts.get(key);
+			if (!part) {
+				continue;
+			}
 			try {
-				if (!part?.hasUnsavedChanges()) {
+				const isRequired = firstSave && part.saveOnFirstSave === true;
+				if (!isRequired && !part.hasUnsavedChanges()) {
 					continue;
 				}
 				await part.save();
@@ -143,12 +149,13 @@ export function createEditorSaveSession({
 
 	/**
 	 * @param {string[]} runOrder
+	 * @param {boolean}  firstSave Whether the document was never saved, asked as the run starts.
 	 * @return {Promise<TakeoverSaveUiStatus>} The status after the run.
 	 */
-	function start(runOrder) {
+	function start(runOrder, firstSave) {
 		failure = null;
 		remaining = [];
-		running = run(runOrder).then(() => {
+		running = run(runOrder, firstSave).then(() => {
 			running = null;
 			publish();
 			return getStatus();
@@ -214,11 +221,14 @@ export function createEditorSaveSession({
 			if (!hasUnsavedChanges()) {
 				return Promise.resolve(getStatus());
 			}
-			return start(isFirstSave() ? firstSaveOrder : order);
+			const firstSave = isFirstSave();
+			return start(firstSave ? firstSaveOrder : order, firstSave);
 		},
 		/**
 		 * After a failed save, save the failed part and the parts after it in
 		 * that run's order, skipping any that no longer have unsaved changes.
+		 * Whether the document was never saved is asked again: a part that
+		 * succeeded before the failure may have saved it.
 		 *
 		 * @return {Promise<TakeoverSaveUiStatus>} The status after the run; never rejects.
 		 */
@@ -229,7 +239,7 @@ export function createEditorSaveSession({
 			if (!failure) {
 				return Promise.resolve(getStatus());
 			}
-			return start(remaining);
+			return start(remaining, isFirstSave());
 		},
 	};
 }

@@ -439,12 +439,12 @@ describe('gallery items save part', () => {
 		editor.close();
 	});
 
-	it('does not store unsaved items before a title write', async () => {
+	it('does not store unsaved items before a title and status write', async () => {
 		const editor = openEditor();
 		editor.moveFirstTile({ gridX: 8 });
 		const titleWrite = jest.fn(() => Promise.resolve());
 		await act(async () => {
-			await editor.queue.runPersistTask(titleWrite, 'post-title');
+			await editor.queue.runPersistTask(titleWrite, 'post-fields');
 		});
 		expect(titleWrite).toHaveBeenCalledTimes(1);
 		expect(editor.itemRequests).toHaveLength(0);

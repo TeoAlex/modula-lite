@@ -113,6 +113,62 @@ describe('editor save session', () => {
 		expect(sent).toEqual(['post-fields', 'items', 'settings']);
 	});
 
+	it('saves a part that opts in on every first save, even when only another part changed', async () => {
+		let firstSave = true;
+		const sent = [];
+		const session = createEditorSaveSession({
+			order: ORDER,
+			firstSaveOrder: FIRST_SAVE_ORDER,
+			isFirstSave: () => firstSave,
+		});
+		const items = fakePart('items', sent, { dirty: true });
+		const postFields = fakePart('post-fields', sent);
+		postFields.saveOnFirstSave = true;
+		const realSave = postFields.save;
+		postFields.save = async () => {
+			await realSave();
+			firstSave = false;
+		};
+		session.registerPart(items);
+		session.registerPart(postFields);
+
+		// A clean opted-in part alone gives nothing to save.
+		items.savedRevision = items.revision;
+		expect(session.hasUnsavedChanges()).toBe(false);
+		await session.save();
+		expect(sent).toEqual([]);
+
+		items.edit();
+		await session.save();
+		expect(sent).toEqual(['post-fields', 'items']);
+
+		// The editor now reports a saved document: the normal order, clean parts skipped.
+		items.edit();
+		await session.save();
+		expect(sent).toEqual(['post-fields', 'items', 'items']);
+	});
+
+	it('asks again on Retry whether the document was never saved', async () => {
+		const sent = [];
+		const session = createEditorSaveSession({
+			order: ORDER,
+			firstSaveOrder: FIRST_SAVE_ORDER,
+			isFirstSave: () => true,
+		});
+		const items = fakePart('items', sent, { dirty: true });
+		const postFields = fakePart('post-fields', sent);
+		postFields.saveOnFirstSave = true;
+		postFields.failNext = new Error('offline');
+		session.registerPart(items);
+		session.registerPart(postFields);
+
+		await expect(session.save()).resolves.toBe('error');
+		expect(sent).toEqual(['post-fields']);
+
+		await expect(session.retry()).resolves.toBe('saved');
+		expect(sent).toEqual(['post-fields', 'post-fields', 'items']);
+	});
+
 	it('uses the registered order for every part of a saved document', async () => {
 		const { session, sent } = setup({ dirty: ORDER });
 

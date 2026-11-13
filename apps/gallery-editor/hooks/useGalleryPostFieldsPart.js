@@ -1,0 +1,80 @@
+/**
+ * The gallery's title and status as the `post-fields` part of the editor save
+ * session (ADR 0059, explicit-save ticket 06). Renaming and the status menu
+ * change only the editor; the editor save writes them through the core REST
+ * route, last for a saved gallery and first for a new one (it is saved on
+ * every first save, so a new gallery leaves auto-draft with the status the
+ * menu shows before any content write can promote it).
+ */
+import {
+	useCallback,
+	useEffect,
+	useSyncExternalStore,
+} from '@wordpress/element';
+import { useEditorSavePart, useTakeoverSaveStatus } from 'editor-shell';
+import { patchModulaGalleryPost } from '../api/wpRestGalleryPostApi';
+import { GALLERY_SAVE_OWNERS } from '../constants/gallerySaveOwners';
+import { GALLERY_SAVE_PARTS } from '../constants/gallerySaveParts';
+import { useGalleryPostFields } from '../context/GalleryPostFieldsContext';
+
+/**
+ * @param {number} galleryId
+ * @return {{
+ *   title: string,
+ *   status: string,
+ *   statusLabel: string,
+ *   setTitle: (title: string) => void,
+ *   commitTitle: (title?: string) => void,
+ *   setStatus: (status: string, label: string) => void,
+ * }} The shown fields and their edits.
+ */
+export function useGalleryPostFieldsPart(galleryId) {
+	const postFields = useGalleryPostFields();
+	const { runPersistTask, registerPostStatusSync } = useTakeoverSaveStatus();
+	const fields = useSyncExternalStore(
+		postFields.subscribe,
+		postFields.getSnapshot
+	);
+
+	/*
+	 * Through the write queue, so it never overlaps a write that still saves
+	 * on its own. Its owner is one the items part's queue guard skips: storing
+	 * unsaved items first would promote a new gallery before its status write.
+	 */
+	const save = useCallback(
+		() =>
+			runPersistTask(
+				() =>
+					postFields.save((request) =>
+						patchModulaGalleryPost(galleryId, request)
+					),
+				GALLERY_SAVE_OWNERS.postFields
+			),
+		[galleryId, postFields, runPersistTask]
+	);
+
+	const notifyChange = useEditorSavePart({
+		key: GALLERY_SAVE_PARTS.postFields,
+		hasUnsavedChanges: postFields.hasUnsavedChanges,
+		save,
+		saveOnFirstSave: true,
+	});
+
+	useEffect(
+		() => postFields.subscribe(notifyChange),
+		[postFields, notifyChange]
+	);
+
+	// Writes that still save on their own report the stored status.
+	useEffect(() => {
+		registerPostStatusSync(postFields.adoptServerStatus);
+		return () => registerPostStatusSync(null);
+	}, [postFields, registerPostStatusSync]);
+
+	return {
+		...fields,
+		setTitle: postFields.setTitle,
+		commitTitle: postFields.commitTitle,
+		setStatus: postFields.setStatus,
+	};
+}

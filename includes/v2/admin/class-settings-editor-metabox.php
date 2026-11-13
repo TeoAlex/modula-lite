@@ -504,6 +504,8 @@ class Settings_Editor_Metabox {
 			'postStatus'                   => $post_status,
 			'postStatusLabel'              => ( $status_object && ! empty( $status_object->label ) ) ? $status_object->label : $post_status,
 			'postStatusChoices'            => $post_status_choices,
+			// A new gallery: the title and status its first editor save stores (null once saved).
+			'postFirstSave'                => $post_id ? \Modula\V2\Gallery_Post::first_save_post_fields( $post_id ) : null,
 			'canEditGalleryStatus'         => (bool) ( $post_id && current_user_can( 'edit_post', $post_id ) ),
 			'postSlug'                     => $permalink_pieces['slug'],
 			'permalinkPrefix'              => $permalink_pieces['permalinkPrefix'],

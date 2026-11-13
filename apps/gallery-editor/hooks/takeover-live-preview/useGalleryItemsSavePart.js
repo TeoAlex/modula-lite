@@ -34,8 +34,7 @@ import { patchBootstrapQueryItems } from '../../utils/patchBootstrapQueryItems';
  */
 const ITEMS_INDEPENDENT_OWNERS = new Set([
 	GALLERY_SAVE_OWNERS.previewItems,
-	GALLERY_SAVE_OWNERS.postTitle,
-	GALLERY_SAVE_OWNERS.postStatus,
+	GALLERY_SAVE_OWNERS.postFields,
 ]);
 
 /**
