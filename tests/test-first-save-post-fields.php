@@ -174,8 +174,13 @@ namespace {
 	$GLOBALS['modula_first_save_filter'] = function () {
 		return false;
 	};
-	modula_first_save_assert_same( false, modula_first_save_promotion( 12 )['status'], 'promotion passes a non-string filtered status on unchanged' );
+	modula_first_save_assert_same( 'draft', modula_first_save_promotion( 12 )['status'], 'promotion stores Draft for a non-string filtered status (what wp_update_post made of it)' );
 	modula_first_save_assert_same( 'draft', Gallery_Post::first_save_post_fields( 12 )['status'], 'the first save shows Draft for a non-string filtered status' );
+	$GLOBALS['modula_first_save_filter'] = function () {
+		return '';
+	};
+	modula_first_save_assert_same( 'draft', modula_first_save_promotion( 12 )['status'], 'promotion stores Draft for an empty filtered status' );
+	modula_first_save_assert_same( 'draft', Gallery_Post::first_save_post_fields( 12 )['status'], 'the first save shows Draft for an empty filtered status' );
 	$GLOBALS['modula_first_save_filter'] = null;
 
 	modula_first_save_assert_same( 'Trip', modula_first_save_promotion( 12, '  Trip  ' )['title'], 'promotion uses the trimmed title fallback for a placeholder title' );

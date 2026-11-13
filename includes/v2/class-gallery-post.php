@@ -210,20 +210,20 @@ class Gallery_Post {
 			return null;
 		}
 
-		$status = self::promoted_status( $post_id );
-
 		return array(
 			'title'  => self::persistable_title( $post_id, $post->post_title ),
-			'status' => is_string( $status ) ? $status : 'draft',
+			'status' => self::promoted_status( $post_id ),
 		);
 	}
 
 	/**
-	 * Status a new gallery is promoted to from auto-draft.
+	 * Status a new gallery is promoted to from auto-draft. The promotion and
+	 * the editor's first save share it.
 	 *
 	 * @param int $post_id Gallery post ID.
-	 * @return mixed `publish` when the user may publish, otherwise `draft`; filterable,
-	 *               and passed to `wp_update_post()` as the filter returns it.
+	 * @return string `publish` when the user may publish, otherwise `draft`;
+	 *                filterable. A filter result that is not a non-empty string
+	 *                reads as `draft`, which is what `wp_update_post()` stores for it.
 	 */
 	private static function promoted_status( $post_id ) {
 		$status = current_user_can( 'publish_post', $post_id ) ? 'publish' : 'draft';
@@ -234,7 +234,9 @@ class Gallery_Post {
 		 * @param string $status  `publish` or `draft` (and other public statuses if the user can set them).
 		 * @param int    $post_id Gallery post ID.
 		 */
-		return apply_filters( 'modula_gallery_auto_promote_status', $status, $post_id );
+		$filtered = apply_filters( 'modula_gallery_auto_promote_status', $status, $post_id );
+
+		return is_string( $filtered ) && '' !== $filtered ? $filtered : 'draft';
 	}
 
 	/**
