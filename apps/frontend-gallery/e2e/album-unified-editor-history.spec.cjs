@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { customGridTile, dragCustomGridTile } = require('./album-editor.cjs');
+const { saveButton, saveEditor, saveState } = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -9,8 +10,8 @@ const catalog = JSON.parse(
 
 /**
  * Unified Albums editor history: settings + custom-grid layout share one stack
- * with undo/redo, jump (truncates), and clear. Autosave echo must not wipe
- * valid history. Restored cells survive reopen.
+ * with undo/redo, jump (truncates), and clear. History continues across an
+ * editor save, with the unsaved-again rule. Restored cells survive reopen.
  */
 if (process.env.MODULA_E2E_MODE !== 'pro') {
 	test('Lite mode has no album unified editor history journey', async ({
@@ -126,6 +127,28 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		// member panel instead (album-frontend ticket 13).
 		await expect(responsiveToggle).toBeVisible();
 
+		// History continues across an editor save (explicit-save ticket 08):
+		// undoing past the save point leaves unsaved changes, and redoing back
+		// to it reads saved again.
+		await expect(saveState(page)).toHaveAttribute(
+			'data-save-status',
+			'unsaved'
+		);
+		await saveEditor(page);
+		await expect(undoBtn).toBeEnabled();
+		await undoBtn.click();
+		await expect(saveState(page)).toHaveAttribute(
+			'data-save-status',
+			'unsaved'
+		);
+		await expect(saveButton(page)).toBeEnabled();
+		await redoBtn.click();
+		await expect(saveState(page)).toHaveAttribute(
+			'data-save-status',
+			'saved'
+		);
+		await expect(saveButton(page)).toBeDisabled();
+
 		// History popover: open, jump to an earlier step, truncate later.
 		const historyTrigger = page.locator(
 			'.modula-takeover__topbar-history-trigger'
@@ -147,11 +170,15 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			responsiveBefore
 		);
 
-		// Make another settings change, wait briefly for autosave echo, history stays.
+		// Another settings change: nothing is sent, history stays.
 		await responsiveToggle.click();
 		await expect(undoBtn).toBeEnabled({ timeout: 5000 });
 		await page.waitForTimeout(1500);
 		await expect(undoBtn).toBeEnabled();
+		await expect(saveState(page)).toHaveAttribute(
+			'data-save-status',
+			'unsaved'
+		);
 
 		// Clear history.
 		await historyTrigger.click();
@@ -162,6 +189,8 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await confirm.getByRole('button', { name: 'Clear history' }).click();
 		await expect(undoBtn).toBeDisabled({ timeout: 5000 });
 		await expect(redoBtn).toBeDisabled();
+		// Clearing history keeps the unsaved changes; save before leaving.
+		await saveEditor(page);
 
 		// Persist a known layout via members PUT, reopen, cells survive.
 		await page.evaluate(
