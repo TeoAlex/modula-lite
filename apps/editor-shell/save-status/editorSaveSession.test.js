@@ -148,6 +148,35 @@ describe('editor save session', () => {
 		expect(sent).toEqual(['post-fields', 'items', 'items']);
 	});
 
+	it('stores a never-saved document without unsaved changes when asked to ensure it is saved', async () => {
+		let firstSave = true;
+		const sent = [];
+		const session = createEditorSaveSession({
+			order: ORDER,
+			firstSaveOrder: FIRST_SAVE_ORDER,
+			isFirstSave: () => firstSave,
+		});
+		const items = fakePart('items', sent);
+		const postFields = fakePart('post-fields', sent);
+		postFields.saveOnFirstSave = true;
+		const realSave = postFields.save;
+		postFields.save = async () => {
+			await realSave();
+			firstSave = false;
+		};
+		session.registerPart(items);
+		session.registerPart(postFields);
+		expect(session.isNeverSaved()).toBe(true);
+
+		await expect(session.ensureSaved()).resolves.toBe('saved');
+
+		expect(sent).toEqual(['post-fields']);
+		expect(session.isNeverSaved()).toBe(false);
+		// A saved document with nothing unsaved: nothing to send.
+		await session.ensureSaved();
+		expect(sent).toEqual(['post-fields']);
+	});
+
 	it('asks again on Retry whether the document was never saved', async () => {
 		const sent = [];
 		const session = createEditorSaveSession({

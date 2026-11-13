@@ -109,7 +109,7 @@ function useSessionSnapshot(session) {
 /**
  * The editor save session's state and actions, or null outside a provider.
  *
- * @return {{ status: string, hasUnsavedChanges: boolean, errorMessage: string, save: () => Promise<string>, retry: () => Promise<string> }|null} Session view; `save` and `retry` never reject.
+ * @return {{ status: string, hasUnsavedChanges: boolean, errorMessage: string, save: () => Promise<string>, retry: () => Promise<string>, isNeverSaved: () => boolean, ensureSaved: () => Promise<string> }|null} Session view; `save`, `retry` and `ensureSaved` never reject.
  */
 export function useEditorSaveSession() {
 	const session = useContext(EditorSaveSessionContext);
@@ -120,6 +120,8 @@ export function useEditorSaveSession() {
 				...snapshot,
 				save: session.save,
 				retry: session.retry,
+				isNeverSaved: session.isNeverSaved,
+				ensureSaved: session.ensureSaved,
 			},
 		[session, snapshot]
 	);

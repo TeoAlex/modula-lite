@@ -4,10 +4,12 @@
  * and 26): Pro's Instagram import and content galleries. Exposed to Pro
  * bundles as `window.modula.settingsEditorHost.useImmediateGalleryAction`.
  *
- * - `run(action)` starts the action at once when nothing is unsaved. With
- *   unsaved changes it holds the action and `notice` asks to save first; its
- *   "Save and continue" runs the editor Save and starts the action only when
- *   the save ends Saved. The editor never saves on its own before an action.
+ * - `run(action)` starts the action at once when nothing is unsaved and the
+ *   gallery was saved before. With unsaved changes, or on a never-saved
+ *   gallery, it holds the action and `notice` asks to save first; its "Save
+ *   and continue" runs the editor Save (the first save of a new gallery, even
+ *   without edits) and starts the action only when the save ends Saved. The
+ *   editor never saves on its own before an action.
  * - After the action's write, `adoptStoredGallery()` refetches the bootstrap
  *   (the catalog hydrates, as nothing is unsaved) and takes its saved-state
  *   marker, so the editor reads saved and a later recovery copy is not
@@ -36,6 +38,18 @@ import {
  */
 
 /**
+ * An immediate write needs the gallery stored as the editor shows it: no
+ * unsaved changes, and not a never-saved auto-draft (decision 11: a new
+ * gallery stays an auto-draft until its first editor save).
+ *
+ * @param {ReturnType<typeof useEditorSaveSession>} session
+ * @return {boolean} Whether the action has to wait for "Save and continue".
+ */
+function needsSaveFirst(session) {
+	return Boolean(session?.hasUnsavedChanges || session?.isNeverSaved());
+}
+
+/**
  * @param {number} galleryId The open gallery.
  * @return {ImmediateGalleryAction} Bound to the open editor.
  */
@@ -56,7 +70,7 @@ export function useImmediateGalleryAction(galleryId) {
 	}, []);
 
 	const run = useCallback((action) => {
-		if (!sessionRef.current?.hasUnsavedChanges) {
+		if (!needsSaveFirst(sessionRef.current)) {
 			action();
 			return;
 		}
@@ -68,14 +82,14 @@ export function useImmediateGalleryAction(galleryId) {
 			return;
 		}
 		setSaving(true);
-		const status = await sessionRef.current.save();
+		const status = await sessionRef.current.ensureSaved();
 		// A dialog closed during the save drops its action.
 		if (!mountedRef.current) {
 			return;
 		}
 		setSaving(false);
-		// Unsaved (an edit made during the save) or error: the offer stays.
-		if (status !== 'saved') {
+		// Unsaved (an edit made during the save), error or still never saved: the offer stays.
+		if (status !== 'saved' || sessionRef.current.isNeverSaved()) {
 			return;
 		}
 		setWaiting(null);
@@ -102,7 +116,7 @@ export function useImmediateGalleryAction(galleryId) {
 		<Notice tone="warning" role="alert">
 			<p>
 				{__(
-					'This writes to the gallery at once. Save your changes first.',
+					'This writes to the gallery at once. Save the gallery first.',
 					'modula-best-grid-gallery'
 				)}
 			</p>

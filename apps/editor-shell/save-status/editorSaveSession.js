@@ -62,7 +62,7 @@ function assertSameParts(order, firstSaveOrder) {
  * @param {string[]}      options.order          Part keys in save order for a saved document.
  * @param {string[]}      options.firstSaveOrder The same keys in save order for a never-saved document.
  * @param {() => boolean} options.isFirstSave    Asked when a save starts: whether the document was never saved.
- * @return {Object} The session: `registerPart`, `getStatus`, `hasUnsavedChanges`, `getError`, `subscribe`, `subscribeChanges`, `notifyChange`, `getRecoverySnapshot`, `restoreRecoverySnapshot`, `save`, `retry`.
+ * @return {Object} The session: `registerPart`, `getStatus`, `hasUnsavedChanges`, `getError`, `subscribe`, `subscribeChanges`, `notifyChange`, `getRecoverySnapshot`, `restoreRecoverySnapshot`, `save`, `isNeverSaved`, `ensureSaved`, `retry`.
  */
 export function createEditorSaveSession({
 	order,
@@ -255,6 +255,23 @@ export function createEditorSaveSession({
 		return running;
 	}
 
+	/**
+	 * Save every part with unsaved changes. During a running save, returns
+	 * that save instead of starting another.
+	 *
+	 * @return {Promise<TakeoverSaveUiStatus>} The status after the run; never rejects.
+	 */
+	function save() {
+		if (running) {
+			return running;
+		}
+		if (!hasUnsavedChanges()) {
+			return Promise.resolve(getStatus());
+		}
+		const firstSave = isFirstSave();
+		return start(firstSave ? firstSaveOrder : order, firstSave);
+	}
+
 	return {
 		/**
 		 * @param {EditorSavePart} part
@@ -315,21 +332,25 @@ export function createEditorSaveSession({
 		notifyChange,
 		getRecoverySnapshot,
 		restoreRecoverySnapshot,
+		save,
+		/** @return {boolean} Whether the document was never saved (asked now). */
+		isNeverSaved: () => isFirstSave(),
 		/**
-		 * Save every part with unsaved changes. During a running save, returns
-		 * that save instead of starting another.
+		 * Like `save()`, but a never-saved document is stored (its first
+		 * save) even without unsaved changes: for an action that writes the
+		 * document at once, which must not write a document no editor save
+		 * stored.
 		 *
 		 * @return {Promise<TakeoverSaveUiStatus>} The status after the run; never rejects.
 		 */
-		save() {
+		ensureSaved() {
 			if (running) {
 				return running;
 			}
-			if (!hasUnsavedChanges()) {
-				return Promise.resolve(getStatus());
+			if (isFirstSave()) {
+				return start(firstSaveOrder, true);
 			}
-			const firstSave = isFirstSave();
-			return start(firstSave ? firstSaveOrder : order, firstSave);
+			return save();
 		},
 		/**
 		 * After a failed save, save the failed part and the parts after it in

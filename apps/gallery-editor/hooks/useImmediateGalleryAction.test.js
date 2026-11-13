@@ -46,11 +46,14 @@ async function settle() {
  * An editor with one fake part (`settings`) whose unsaved state and save the
  * test drives, and a dialog that renders the hook's notice.
  *
+ * @param {Object}  [options]
+ * @param {boolean} [options.neverSaved] The gallery is a new auto-draft; its first save stores it.
  * @return {Object} Editor handle.
  */
-function openEditor() {
+function openEditor({ neverSaved = false } = {}) {
 	const handle = {
 		unsaved: false,
+		neverSaved,
 		saveResult: () => Promise.resolve(),
 		saves: 0,
 	};
@@ -65,7 +68,10 @@ function openEditor() {
 				handle.saves += 1;
 				await handle.saveResult();
 				handle.unsaved = false;
+				handle.neverSaved = false;
 			},
+			// Like the post fields: every first save stores it.
+			saveOnFirstSave: true,
 			getRecoverySnapshot: () => ({ edited: true }),
 			restoreRecoverySnapshot: () => {},
 		});
@@ -88,7 +94,7 @@ function openEditor() {
 					{
 						order: ['settings'],
 						firstSaveOrder: ['settings'],
-						isFirstSave: () => false,
+						isFirstSave: () => handle.neverSaved,
 						recovery: { identity, savedState: 'm1' },
 					},
 					createElement(FakeSettingsPart),
@@ -180,6 +186,22 @@ describe('an immediate action from inside the gallery editor', () => {
 		expect(action).not.toHaveBeenCalled();
 		expect(editor.button('Save and continue')).toBeTruthy();
 		expect(editor.container.textContent).toContain('Server unavailable');
+		editor.close();
+	});
+
+	it('on a never-saved gallery without edits it waits for the first save', async () => {
+		const editor = openEditor({ neverSaved: true });
+		const action = jest.fn();
+
+		act(() => editor.action.run(action));
+		await settle();
+		expect(action).not.toHaveBeenCalled();
+		expect(editor.saves).toBe(0);
+
+		await editor.click('Save and continue');
+
+		expect(editor.saves).toBe(1);
+		expect(action).toHaveBeenCalledTimes(1);
 		editor.close();
 	});
 
