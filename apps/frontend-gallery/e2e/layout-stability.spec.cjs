@@ -57,10 +57,8 @@ async function save(page, action, accepts) {
 			accepts(await response.json())
 	);
 	await action();
+	await saveEditor(page);
 	await saved;
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveAttribute('data-save-status', 'saved');
 }
 
 async function chooseLayout(page, next, type) {

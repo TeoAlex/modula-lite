@@ -16,7 +16,12 @@ const {
 	expectStatusMenuKeyboard,
 	writeCapture,
 } = require('./editor-shell-parity.cjs');
-const { openNewBetaAlbum, expectSaved } = require('./album-editor.cjs');
+const { openNewBetaAlbum } = require('./album-editor.cjs');
+const {
+	expectSaveStatus,
+	expectSaved,
+	saveEditor,
+} = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -293,16 +298,17 @@ test('Editor shell parity: album top bar behavior, copy and reopen', async ({
 		.getAttribute('data-status');
 	const renamed = `${originalTitle} (renamed)`;
 	try {
-		// Rename with Enter and change status, then reopen.
+		// Rename with Enter and change status: both are unsaved changes until
+		// Save (ADR 0059). Save, then reopen.
 		await rename.click();
 		await title.fill(renamed);
 		await title.press('Enter');
-		await expectSaved(page);
+		await expectSaveStatus(page, 'unsaved');
 		await chooseStatus(page, 'Private');
 		await expect(
 			page.getByTestId('editor-document-status')
 		).toHaveAttribute('data-status', 'private');
-		await expectSaved(page);
+		await saveEditor(page);
 
 		await page.reload();
 		await expectSaved(page);
@@ -311,9 +317,8 @@ test('Editor shell parity: album top bar behavior, copy and reopen', async ({
 			page.getByTestId('editor-document-status')
 		).toHaveAttribute('data-status', 'private');
 	} finally {
-		// Let any in-flight editor save land, then restore the shared fixture
-		// through the same REST route the editor uses.
-		await expectSaved(page);
+		// Restore the shared fixture through the same REST route the editor
+		// uses; this reads no editor state, so it runs after a failure too.
 		await page.evaluate(
 			([id, restoredTitle, restoredStatus]) =>
 				window.wp.apiFetch({
@@ -326,19 +331,23 @@ test('Editor shell parity: album top bar behavior, copy and reopen', async ({
 	}
 });
 
-test('Editor shell parity: a new album shows Draft, not auto-draft', async ({
+// The menu shows what the first save stores (explicit-save 08): Published for
+// an administrator, never the auto-draft the album stays until then.
+test('Editor shell parity: a new album shows Published, not auto-draft', async ({
 	page,
 }) => {
 	await withNewAlbum(page, async (albumId) => {
 		await page.goto(`/wp-admin/post.php?post=${albumId}&action=edit`);
 		const status = page.getByTestId('editor-document-status');
-		await expect(status).toHaveAttribute('data-status', 'draft', {
+		await expect(status).toHaveAttribute('data-status', 'publish', {
 			timeout: 60000,
 		});
 		await expect(status.getByRole('button', { name: 'Status' })).toHaveText(
-			/^Draft/
+			/^Published/
 		);
 		await expect(page.getByText('auto-draft')).toHaveCount(0);
+		// Opening writes nothing.
+		await expectSaved(page);
 	});
 });
 
@@ -547,22 +556,21 @@ test('Album member picker: server search and paging, picks across searches, add-
 		await picker.getByRole('button', { name: 'Add 2 galleries' }).click();
 		await expect(picker).toBeHidden();
 
-		// Insert keeps pick order and saves through the members autosave.
-		await expect
-			.poll(
-				() =>
-					page.evaluate(
-						async (id) =>
-							(
-								await window.wp.apiFetch({
-									path: `/modula/v2/album/${id}/members`,
-								})
-							).members.map((member) => member.id),
-						albumId
-					),
-				{ timeout: 30000 }
-			)
-			.toEqual([classic.id, custom.id]);
+		// Insert keeps pick order; the members are an unsaved change until Save.
+		const storedMembers = () =>
+			page.evaluate(
+				async (id) =>
+					(
+						await window.wp.apiFetch({
+							path: `/modula/v2/album/${id}/members`,
+						})
+					).members.map((member) => member.id),
+				albumId
+			);
+		await expectSaveStatus(page, 'unsaved');
+		expect(await storedMembers()).toEqual([]);
+		await saveEditor(page);
+		expect(await storedMembers()).toEqual([classic.id, custom.id]);
 
 		// After reopening, current members are marked and cannot be picked.
 		await page.reload();

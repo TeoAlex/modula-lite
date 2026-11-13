@@ -13,6 +13,10 @@ const {
 } = require('./settings-panel.cjs');
 const {
 	countSettingsWrites,
+	expectSaved,
+	pressSave,
+	retryButton,
+	retrySave,
 	saveButton,
 	saveEditor,
 	saveState,
@@ -172,8 +176,7 @@ async function expectHeaderHistory(page, savedColumns) {
 	await expectPaint(page.locator('main'), scenario.startingColumns);
 
 	await banner.getByRole('button', { name: /^Redo: / }).click();
-	await expect(saveState(page)).toHaveAttribute('data-save-status', 'saved');
-	await expect(saveButton(page)).toBeDisabled();
+	await expectSaved(page);
 	await expectPaint(page.locator('main'), savedColumns);
 	expect(writes.count()).toBe(0);
 }
@@ -290,14 +293,12 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 	await columns(page, rejectedColumns);
 	const failed = settingsResponse(page, 503);
 	// Cmd/Ctrl+S saves like the button, without the browser's save dialog.
-	await page.keyboard.press('ControlOrMeta+s');
+	await pressSave(page, { shortcut: true });
 	await failed;
 	await expect(saveState(page)).toHaveText(
 		'E2E: save unavailable; your edits are retained.'
 	);
-	const retry = page
-		.getByRole('banner')
-		.getByRole('button', { name: 'Retry', exact: true });
+	const retry = retryButton(page);
 	await expect(retry).toBeVisible();
 	await expectColumns(page, rejectedColumns);
 	await expectPaint(page.locator('main'), rejectedColumns);
@@ -308,7 +309,7 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 	await spacing(page).fill(String(gutter));
 	await spacing(page).press('Tab');
 	const retried = settingsResponse(page);
-	await retry.click();
+	await retrySave(page);
 	const response = await retried;
 	const persisted = await response.json();
 	expect(persisted.layout.gridType).toBe(String(rejectedColumns));
@@ -317,7 +318,6 @@ test('real editor save, failed-save retry, reopen, and anonymous visitor layout'
 		body: JSON.stringify(persisted, null, 2),
 		contentType: 'application/json',
 	});
-	await expect(saveState(page)).toHaveAttribute('data-save-status', 'saved');
 	await expect(retry).toBeHidden();
 	await openLayout(page);
 	await expectColumns(page, rejectedColumns);

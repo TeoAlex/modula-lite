@@ -11,6 +11,7 @@ const {
 	openSettingsSection,
 	settingSwitch,
 } = require('./settings-panel.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -29,10 +30,8 @@ async function save(page, action, matches) {
 			matches(await response.json())
 	);
 	await action();
+	await saveEditor(page);
 	await saved;
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveAttribute('data-save-status', 'saved');
 }
 
 async function state(root) {

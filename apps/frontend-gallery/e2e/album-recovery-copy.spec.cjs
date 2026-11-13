@@ -10,7 +10,12 @@ const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { customGridTile, dragCustomGridTile } = require('./album-editor.cjs');
 const { settingsPanel } = require('./settings-panel.cjs');
-const { saveEditor, saveState } = require('./editor-save.cjs');
+const {
+	expectSaved,
+	leaveEditor,
+	saveEditor,
+	saveState,
+} = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -51,17 +56,14 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			const gutter = otherGutter(original);
 			await makeUnsavedChanges(page, gutter);
 
-			await leaveAccepting(page, album.editor);
+			await leaveEditor(page, album.editor);
 			await openEditor(page);
 			const notice = recoveryNotice(page);
 			await expect(notice).toBeVisible();
 			await expect(notice).not.toContainText('saved elsewhere');
 			await evidence.capture(page, 'album-recovery-copy-offered');
 			// Nothing is restored without a choice: the editor shows the saved album.
-			await expect(saveState(page)).toHaveAttribute(
-				'data-save-status',
-				'saved'
-			);
+			await expectSaved(page);
 
 			const writes = countAlbumWrites(page, album.id);
 			await notice.getByRole('button', { name: 'Restore' }).click();
@@ -109,16 +111,13 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			await openEditor(page);
 			await makeUnsavedChanges(page, otherGutter(original));
 
-			await leaveAccepting(page, album.editor);
+			await leaveEditor(page, album.editor);
 			await openEditor(page);
 			const notice = recoveryNotice(page);
 			const writes = countAlbumWrites(page, album.id);
 			await notice.getByRole('button', { name: 'Discard' }).click();
 			await expect(notice).toBeHidden();
-			await expect(saveState(page)).toHaveAttribute(
-				'data-save-status',
-				'saved'
-			);
+			await expectSaved(page);
 
 			await page.reload();
 			await openEditor(page);
@@ -141,7 +140,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 
 			// Leave, then save the album from another path (the REST API, as
 			// an agent or another tab would).
-			await leaveAccepting(
+			await leaveEditor(
 				page,
 				'/wp-admin/edit.php?post_type=modula-album'
 			);
@@ -281,19 +280,6 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		);
 		// Longer than the copy's quiet time (1 s); leaving also writes it.
 		await page.waitForTimeout(1500);
-	}
-
-	/**
-	 * Leave the editor with unsaved changes, accepting the leave confirmation.
-	 *
-	 * @param {import('@playwright/test').Page} page
-	 * @param {string}                          url  Where to go.
-	 */
-	async function leaveAccepting(page, url) {
-		const accept = (dialog) => dialog.accept();
-		page.on('dialog', accept);
-		await page.goto(url);
-		page.off('dialog', accept);
 	}
 
 	/**

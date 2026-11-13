@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { chooseMenuSelectOption, menuSelect } = require('./menu-select.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -53,6 +54,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		await page.goto(gallery.editor);
 		const switched = saved();
 		await chooseMenuSelectOption(page, 'Type', 'Masonry');
+		await saveEditor(page);
 		await switched;
 		try {
 			await page
@@ -63,6 +65,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 				.click();
 			const enabled = saved();
 			await chooseMenuSelectOption(page, 'On click', 'Open in lightbox');
+			await saveEditor(page);
 			await enabled;
 			await page.reload();
 			await page
@@ -111,6 +114,7 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			await page.goto(gallery.editor);
 			const restored = saved();
 			await chooseMenuSelectOption(page, 'Type', 'Slider');
+			await saveEditor(page);
 			await restored;
 		}
 	});

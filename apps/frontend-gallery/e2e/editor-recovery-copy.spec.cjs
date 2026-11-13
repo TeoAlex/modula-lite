@@ -6,7 +6,12 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
-const { saveEditor, saveState } = require('./editor-save.cjs');
+const {
+	expectSaved,
+	leaveEditor,
+	saveEditor,
+	saveState,
+} = require('./editor-save.cjs');
 const { openSpacingSlider } = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
@@ -108,19 +113,6 @@ async function makeUnsavedChanges(page, gutter) {
 	await page.waitForTimeout(1500);
 }
 
-/**
- * Leave the editor with unsaved changes, accepting the leave confirmation.
- *
- * @param {import('@playwright/test').Page} page
- * @param {string}                          url  Where to go.
- */
-async function leaveAccepting(page, url) {
-	const accept = (dialog) => dialog.accept();
-	page.on('dialog', accept);
-	await page.goto(url);
-	page.off('dialog', accept);
-}
-
 test.describe('Recovery copy and the Restore / Discard notice (explicit-save 07)', () => {
 	let original = null;
 
@@ -145,7 +137,7 @@ test.describe('Recovery copy and the Restore / Discard notice (explicit-save 07)
 		const gutter = Number(original.settings.layout.gutter) + 4;
 		await makeUnsavedChanges(page, gutter);
 
-		await leaveAccepting(page, gallery.editor);
+		await leaveEditor(page, gallery.editor);
 		await expect(
 			page.getByRole('navigation', { name: 'Settings sections' })
 		).toBeVisible();
@@ -155,10 +147,7 @@ test.describe('Recovery copy and the Restore / Discard notice (explicit-save 07)
 		await evidence.capture(page, 'recovery-copy-offered');
 		// Nothing is restored without a choice: the editor shows the saved state.
 		await expect(page.locator(tileSelector)).toHaveCount(6);
-		await expect(saveState(page)).toHaveAttribute(
-			'data-save-status',
-			'saved'
-		);
+		await expectSaved(page);
 
 		await notice.getByRole('button', { name: 'Restore' }).click();
 		await expect(notice).toBeHidden();
@@ -200,15 +189,12 @@ test.describe('Recovery copy and the Restore / Discard notice (explicit-save 07)
 			Number(original.settings.layout.gutter) + 4
 		);
 
-		await leaveAccepting(page, gallery.editor);
+		await leaveEditor(page, gallery.editor);
 		const notice = recoveryNotice(page);
 		await notice.getByRole('button', { name: 'Discard' }).click();
 		await expect(notice).toBeHidden();
 		await expect(page.locator(tileSelector)).toHaveCount(6);
-		await expect(saveState(page)).toHaveAttribute(
-			'data-save-status',
-			'saved'
-		);
+		await expectSaved(page);
 
 		await page.reload();
 		await expect(page.locator(tileSelector)).toHaveCount(6);
@@ -233,10 +219,7 @@ test.describe('Recovery copy and the Restore / Discard notice (explicit-save 07)
 
 		// Leave, then save the gallery from another path (the REST API, as
 		// an agent or another tab would).
-		await leaveAccepting(
-			page,
-			'/wp-admin/edit.php?post_type=modula-gallery'
-		);
+		await leaveEditor(page, '/wp-admin/edit.php?post_type=modula-gallery');
 		await page.evaluate(
 			async ({ id, gutter }) =>
 				window.wp.apiFetch({

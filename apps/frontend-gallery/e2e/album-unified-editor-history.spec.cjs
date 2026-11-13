@@ -2,7 +2,12 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { customGridTile, dragCustomGridTile } = require('./album-editor.cjs');
-const { saveButton, saveEditor, saveState } = require('./editor-save.cjs');
+const {
+	expectSaved,
+	saveButton,
+	saveEditor,
+	saveState,
+} = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -143,11 +148,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		);
 		await expect(saveButton(page)).toBeEnabled();
 		await redoBtn.click();
-		await expect(saveState(page)).toHaveAttribute(
-			'data-save-status',
-			'saved'
-		);
-		await expect(saveButton(page)).toBeDisabled();
+		await expectSaved(page);
 
 		// History popover: open, jump to an earlier step, truncate later.
 		const historyTrigger = page.locator(

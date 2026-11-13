@@ -1,7 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
-const { saveButton, saveEditor, saveState } = require('./editor-save.cjs');
+const {
+	pressSave,
+	saveButton,
+	saveEditor,
+	saveState,
+} = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -230,7 +235,7 @@ test.describe('Custom Grid gestures and the editor save (ticket 75, explicit-sav
 		const unlockResponse = page.waitForResponse((response) =>
 			isItemsSave(response.request())
 		);
-		await page.keyboard.press('ControlOrMeta+s');
+		await pressSave(page, { shortcut: true });
 		await unlockResponse;
 		// Give the response time to land; the gesture is still held.
 		await page.waitForTimeout(500);

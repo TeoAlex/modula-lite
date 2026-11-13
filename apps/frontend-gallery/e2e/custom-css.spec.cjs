@@ -1,5 +1,5 @@
-// Custom CSS (ticket 73): typed in the editor's code field across an
-// autosave, Tab and Shift+Tab indent, Escape then Tab leaves the field, the
+// Custom CSS (ticket 73): typed in the editor's code field across a
+// Cmd/Ctrl+S save sent from the field, Tab and Shift+Tab indent, Escape then Tab leaves the field, the
 // CSS saves and reopens with its line breaks and prints unescaped for
 // visitors. The case restores the gallery's Custom CSS, since other specs
 // paint this catalog gallery.
@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { openSettingsSection } = require('./settings-panel.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -92,6 +93,8 @@ test('Custom CSS keeps its lines and caret, indents with Tab, and paints unescap
 		// cleanup would: the field must keep its own text and caret.
 		const firstSave = nextSave(page, gallery.id);
 		await page.keyboard.type(`/* a<b */\n${root} {\n`);
+		// Saved from inside the field: the shortcut works from text fields.
+		await saveEditor(page, { shortcut: true });
 		await firstSave;
 		await page.waitForTimeout(500);
 		await expect(field).toHaveValue(`/* a<b */\n${root} {\n`);
@@ -122,10 +125,8 @@ test('Custom CSS keeps its lines and caret, indents with Tab, and paints unescap
 		await page.keyboard.press('Escape');
 		await page.keyboard.press('Tab');
 		await expect(field).not.toBeFocused();
+		await saveEditor(page);
 		await expect(field).toHaveValue(saved);
-		await expect(
-			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveAttribute('data-save-status', 'saved');
 		expect(await storedCss(page, gallery.id)).toBe(saved);
 
 		await page.reload();

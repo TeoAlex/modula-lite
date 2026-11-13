@@ -7,6 +7,7 @@ const {
 } = require('./filter-bars.cjs');
 const { chooseMenuSelectOption, menuSelect } = require('./menu-select.cjs');
 const { openSettingsSection, settingsPanel } = require('./settings-panel.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -61,10 +62,8 @@ if (pro)
 				response.ok()
 		);
 		await chooseMenuSelectOption(field, 'Selected by default', 'Red');
+		await saveEditor(page);
 		await saved;
-		await expect(
-			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveAttribute('data-save-status', 'saved');
 		await openFilters();
 		await expect(
 			menuSelect(field, 'Selected by default')

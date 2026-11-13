@@ -2,7 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { takeoverSelector } = require('./editor-shell-regions.cjs');
-const { openNewBetaAlbum, expectSaved } = require('./album-editor.cjs');
+const { openNewBetaAlbum } = require('./album-editor.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 const { settingSwitch } = require('./settings-panel.cjs');
 
 const catalog = JSON.parse(
@@ -110,7 +111,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await evidence.capture(page, 'item9-lightbox-off');
 
 		await toggle.click();
-		await expectSaved(page);
+		await saveEditor(page);
 		const after = await sidebarControlLabels(page);
 		await evidence.capture(page, 'item9-lightbox-on');
 		const saved = await page.evaluate(
@@ -141,7 +142,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await expect(arrows).toBeChecked();
 		await evidence.capture(page, 'item9-lightbox-options');
 		await arrows.click();
-		await expectSaved(page);
+		await saveEditor(page);
 
 		await openAlbumEditor(page, album.editor);
 		await page
@@ -285,7 +286,8 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			await expect(picker).toBeVisible();
 			await picker.getByRole('checkbox').first().check();
 			await picker.getByRole('button', { name: 'Add 1 gallery' }).click();
-			await expectSaved(page);
+			// The first save stores the title and status, then the members.
+			await saveEditor(page);
 			await page.waitForLoadState('networkidle');
 			await evidence.capture(page, 'item17-saved');
 

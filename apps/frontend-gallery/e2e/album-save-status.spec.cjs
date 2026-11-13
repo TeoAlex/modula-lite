@@ -2,7 +2,13 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { openNewBetaAlbum } = require('./album-editor.cjs');
-const { saveButton, saveEditor, saveState } = require('./editor-save.cjs');
+const {
+	expectSaved,
+	pressSave,
+	retrySave,
+	saveEditor,
+	saveState,
+} = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -176,11 +182,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				await expect(
 					page.getByTestId('editor-document-status')
 				).toHaveAttribute('data-status', 'publish');
-				await expect(saveButton(page)).toBeDisabled();
-				await expect(saveState(page)).toHaveAttribute(
-					'data-save-status',
-					'saved'
-				);
+				await expectSaved(page);
 				// Nothing unsaved: leaving asks nothing.
 				await page.goto('/wp-admin/edit.php?post_type=modula-album');
 				expect((await readStoredAlbum(page, albumId)).status).toBe(
@@ -256,12 +258,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			try {
 				const writes = await recordWrites(page, albumId);
 				await rename(page, 'E2E album keyboard save');
-				await page.keyboard.press('ControlOrMeta+s');
-				await expect(saveState(page)).toHaveAttribute(
-					'data-save-status',
-					'saved',
-					{ timeout: 15000 }
-				);
+				await saveEditor(page, { shortcut: true });
 				// Title and status go through the core REST post write only (ADR 0053).
 				expect(writes.map((write) => write.kind)).toEqual([
 					'post-fields',
@@ -306,7 +303,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				);
 				await chooseStatus(page, 'Draft');
 				await toggleResponsive(page);
-				await saveButton(page).click();
+				await pressSave(page);
 				await expect(saveState(page)).toHaveText(POST_FIELDS_FAILURE, {
 					timeout: 15000,
 				});
@@ -319,15 +316,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				// Retry writes the post fields first, then the settings.
 				await page.unrouteAll({ behavior: 'ignoreErrors' });
 				const writes = await recordWrites(page, albumId);
-				await page
-					.getByRole('banner')
-					.getByRole('button', { name: 'Retry', exact: true })
-					.click();
-				await expect(saveState(page)).toHaveAttribute(
-					'data-save-status',
-					'saved',
-					{ timeout: 15000 }
-				);
+				await retrySave(page);
 				expect(writes.map((write) => write.kind)).toEqual([
 					'post-fields',
 					'settings',

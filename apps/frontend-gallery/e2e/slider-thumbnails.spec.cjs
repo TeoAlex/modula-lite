@@ -12,6 +12,7 @@ const {
 	openSettingsSection,
 	settingSwitch,
 } = require('./settings-panel.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 
 const NAV_SIZE = 'Thumbnail file size';
 
@@ -60,10 +61,8 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		const general = await openPanelAccordion(panel, 'General');
 		await dimensionInput(general, 'Width').fill('120');
 		await dimensionInput(general, 'Height').fill('80');
+		await saveEditor(page);
 		await dimensionsSaved;
-		await expect(
-			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveAttribute('data-save-status', 'saved');
 		const cropSwitch = settingSwitch(general, 'Crop thumbnails to fit');
 		const saved = page.waitForResponse(async (response) => {
 			if (
@@ -82,10 +81,8 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 			);
 		});
 		await cropSwitch.click();
+		await saveEditor(page);
 		await saved;
-		await expect(
-			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveAttribute('data-save-status', 'saved');
 		await expect
 			.poll(() =>
 				page
@@ -460,12 +457,10 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 					response.status() === 200
 			);
 			await chooseMenuSelectOption(panel, NAV_SIZE, choice);
+			await saveEditor(page);
 			expect((await (await saved).json()).slider.syncingNavSize).toBe(
 				value
 			);
-			await expect(
-				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveAttribute('data-save-status', 'saved');
 			await expect
 				.poll(() =>
 					page

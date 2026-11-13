@@ -14,9 +14,14 @@ const {
 const { openItemEditor, selectedItemToolbar } = require('./item-editor.cjs');
 const {
 	countSettingsWrites,
+	expectSaveStatus,
+	expectSaved,
+	pressSave,
+	retryButton,
 	saveButton,
 	saveEditor,
 	saveState,
+	waitForSave,
 } = require('./editor-save.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -200,7 +205,7 @@ test('Gallery save state keeps a Custom grid move and settings unsaved until Sav
 		expect(settingsWrites.count()).toBe(0);
 		expect((await readSettings(page)).layout.gutter).toBe(10);
 		heldSave = await holdNextSave(page);
-		await saveButton(page).click();
+		await pressSave(page);
 		await heldItems.received;
 		await expect(indicator).toHaveText('Saving…');
 		await expect(saveButton(page)).toBeDisabled();
@@ -209,7 +214,7 @@ test('Gallery save state keeps a Custom grid move and settings unsaved until Sav
 		await heldSave.received;
 		await expect(indicator).toHaveText('Saving…');
 		await heldSave.release();
-		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+		await waitForSave(page);
 		expect(settingsWrites.count()).toBe(1);
 		expect((await readSettings(page)).layout.gutter).toBe(24);
 		const latest = await rects(tiles);
@@ -236,13 +241,11 @@ test('Gallery save state keeps a Custom grid move and settings unsaved until Sav
 			});
 		};
 		await page.route(failureUrl, rejectOnce);
-		const retry = page
-			.getByRole('banner')
-			.getByRole('button', { name: 'Retry', exact: true });
+		const retry = retryButton(page);
 		try {
 			await gutter.fill('36');
 			await gutter.press('Tab');
-			await saveButton(page).click();
+			await pressSave(page);
 			await expect(indicator).toHaveText(failure);
 			await expect(retry).toBeVisible();
 		} finally {
@@ -329,7 +332,7 @@ test('Freeform Save acknowledgement preserves an active resize and the latest co
 		expect((await readSettings(page)).freeform.placements).toEqual(
 			placements
 		);
-		await page.keyboard.press('ControlOrMeta+s');
+		await pressSave(page, { shortcut: true });
 		await held.received;
 		const afterA = await rects(tiles);
 		const handle = await selectedTileHandle(page, tiles.first(), 'se');
@@ -377,16 +380,12 @@ test('Freeform Save acknowledgement preserves an active resize and the latest co
 		await page.getByRole('button', { name: /^Redo: Resize tile/ }).click();
 		await expect.poll(() => rects(tiles)).toEqual(completed);
 		// Back at the saved state: nothing to save.
-		await expect(saveState(page)).toHaveAttribute(
-			'data-save-status',
-			'saved'
-		);
-		await expect(saveButton(page)).toBeDisabled();
+		await expectSaved(page);
 		const dragAck = await holdNextSave(page);
 		try {
 			await holdDrag(page, tiles.nth(1), 0, 65);
 			await page.mouse.up();
-			await saveButton(page).click();
+			await pressSave(page);
 			await dragAck.received;
 			// The save of B is held; another move completes and C stays live across its acknowledgement.
 			await holdDrag(page, tiles.first(), 0, 65);
@@ -408,10 +407,7 @@ test('Freeform Save acknowledgement preserves an active resize and the latest co
 			await dragAck.close();
 		}
 		await holdDrag(page, tiles.first(), 0, 65);
-		await expect(saveState(page)).toHaveAttribute(
-			'data-save-status',
-			'saved'
-		);
+		await expectSaveStatus(page, 'saved');
 		await page.keyboard.press('Escape');
 		await page.mouse.up();
 		await expect.poll(() => rects(tiles)).toEqual(completed);
@@ -487,9 +483,9 @@ test('Freeform prompt release survives capture loss exactly once through history
 	const surface = page.locator('.modula-freeform');
 	const tiles = surface.locator('[data-modula-freeform-item]');
 	await expect(tiles).toHaveCount(3);
-	const indicator = page.locator('.modula-takeover__topbar-save-status');
+	const indicator = saveState(page);
 	const guide = page.locator('[data-modula-grid-guide]');
-	await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+	await expectSaved(page);
 	const held = await holdNextSave(page);
 	let completed;
 	try {
@@ -540,10 +536,7 @@ test('Freeform prompt release survives capture loss exactly once through history
 				await expect(guide).toBeVisible();
 			}
 			if (index === 0) {
-				await expect(indicator).toHaveAttribute(
-					'data-save-status',
-					'saved'
-				);
+				await expectSaveStatus(page, 'saved');
 				expect((await readSettings(page)).freeform.placements).toEqual(
 					placements
 				);
@@ -585,7 +578,7 @@ test('Freeform prompt release survives capture loss exactly once through history
 			completed = live;
 			if (index === 0) {
 				// Save the first release; its acknowledgement lands during a later gesture.
-				await page.keyboard.press('ControlOrMeta+s');
+				await pressSave(page, { shortcut: true });
 				await held.received;
 				await expect(indicator).toHaveText('Saving…');
 			}
@@ -633,16 +626,13 @@ test('Freeform prompt release survives capture loss exactly once through history
 			await page.mouse.up();
 			await expect(guide).toHaveCount(0);
 			await expect.poll(() => rects(tiles)).toEqual(completed);
-			await expect(indicator).toHaveAttribute(
-				'data-save-status',
-				'saved'
-			);
+			await expectSaved(page);
 		}
 		await page.getByRole('button', { name: /^Undo: Resize tile/ }).click();
 		expect((await rects(tiles))[0].w).toBeLessThan(completed[0].w);
 		await page.getByRole('button', { name: /^Redo: Resize tile/ }).click();
 		await expect.poll(() => rects(tiles)).toEqual(completed);
-		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+		await expectSaved(page);
 		await tiles.last().click();
 		await expect(
 			tiles
@@ -832,8 +822,7 @@ test('A Freeform gallery whose stored placements need reconciling opens with not
 	const settingsWrites = countSettingsWrites(page, gallery.id);
 	// Past the former autosave delays.
 	await page.waitForTimeout(1500);
-	await expect(saveState(page)).toHaveAttribute('data-save-status', 'saved');
-	await expect(saveButton(page)).toBeDisabled();
+	await expectSaved(page);
 	expect(settingsWrites.count()).toBe(0);
 	expect(itemsWrites).toEqual([]);
 	expect((await readSettings(page)).freeform.placements).toEqual([]);
@@ -1131,8 +1120,8 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 	await expect.poll(async () => (await rects(tiles))[0]).toEqual(proposed);
 	// An empty-row drop compacts back to the original position without history.
 	await expect.poll(() => rects(tiles)).toEqual(before);
-	const indicator = page.locator('.modula-takeover__topbar-save-status');
-	await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+	const indicator = saveState(page);
+	await expectSaved(page);
 	const originalRows = await catalogRows(page);
 	await holdDrag(page, tiles.first(), before[1].x - before[0].x, 0);
 	await expect(guide).toBeVisible();
@@ -1205,7 +1194,7 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 		await expect(guide).toHaveCount(0);
 		await expect.poll(() => rects(tiles)).toEqual(resized);
 		expect(await catalogRows(page)).toEqual(savedRows);
-		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+		await expectSaved(page);
 	}
 	await page.reload();
 	await expect.poll(() => rects(tiles)).toEqual(resized);

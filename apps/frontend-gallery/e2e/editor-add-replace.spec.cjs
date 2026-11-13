@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
-const { saveEditor, saveState } = require('./editor-save.cjs');
+const { expectSaved, saveEditor, saveState } = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -162,10 +162,7 @@ test.describe('Add, upload and replace wait for the editor save (explicit-save 1
 
 		await page.getByRole('button', { name: 'Undo: Add image' }).click();
 		await expect(tiles).toHaveCount(6);
-		await expect(saveState(page)).toHaveAttribute(
-			'data-save-status',
-			'saved'
-		);
+		await expectSaved(page);
 
 		await page.getByRole('button', { name: 'Redo: Add image' }).click();
 		await expect(tiles).toHaveCount(7);
@@ -263,10 +260,7 @@ test.describe('Add, upload and replace wait for the editor save (explicit-save 1
 		expect(Number((await catalogRows(page))[0].id)).toBe(replacedId);
 
 		await page.getByRole('button', { name: 'Undo: Replace image' }).click();
-		await expect(saveState(page)).toHaveAttribute(
-			'data-save-status',
-			'saved'
-		);
+		await expectSaved(page);
 		await page.getByRole('button', { name: 'Redo: Replace image' }).click();
 
 		await saveEditor(page);

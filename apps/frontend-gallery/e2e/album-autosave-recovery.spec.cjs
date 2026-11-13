@@ -1,14 +1,15 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
-const {
-	expectSaved,
-	customGridTile,
-	dragCustomGridTile,
-} = require('./album-editor.cjs');
+const { customGridTile, dragCustomGridTile } = require('./album-editor.cjs');
 const { settingsPanel } = require('./settings-panel.cjs');
 const { menuSelect, chooseMenuSelectOption } = require('./menu-select.cjs');
-const { saveButton, saveState } = require('./editor-save.cjs');
+const {
+	pressSave,
+	retrySave,
+	saveEditor,
+	saveState,
+} = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -107,7 +108,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 
 		// A failed Save keeps the edit and offers Retry.
 		const failed = settingsResponse(page, album.id, 503);
-		await saveButton(page).click();
+		await pressSave(page);
 		await failed;
 		await expect(saveState(page)).toHaveText(
 			'E2E: save unavailable; your edits are retained.'
@@ -123,10 +124,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		});
 		await chooseMenuSelectOption(page, 'Columns', '6 columns');
 		const retried = settingsResponse(page, album.id, 200);
-		await page
-			.getByRole('banner')
-			.getByRole('button', { name: 'Retry', exact: true })
-			.click();
+		await retrySave(page);
 		const response = await retried;
 		const persisted = await response.json();
 		expect(Number(persisted.layout.gutter)).toBe(rejectedGutter);
@@ -135,8 +133,6 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			body: JSON.stringify(persisted, null, 2),
 			contentType: 'application/json',
 		});
-		await expectSaved(page, 15000);
-		await expect(saveButton(page)).toBeDisabled();
 
 		await page.goto(album.editor);
 		await expect(
@@ -239,7 +235,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 
 		const settingsOk = settingsResponse(page, membersAlbum.id, 200);
 		const membersOk = membersResponse(page, membersAlbum.id, 200);
-		await page.keyboard.press('ControlOrMeta+s');
+		await saveEditor(page, { shortcut: true });
 		const [settingsBody, membersBody] = await Promise.all([
 			settingsOk.then((r) => r.json()),
 			membersOk.then((r) => r.json()),
@@ -252,8 +248,6 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			cellAfter.gridX !== cellBefore.gridX ||
 				cellAfter.gridY !== cellBefore.gridY
 		).toBe(true);
-
-		await expectSaved(page, 15000);
 
 		const settingsReopen = await page.evaluate(async (albumId) => {
 			return window.wp.apiFetch({

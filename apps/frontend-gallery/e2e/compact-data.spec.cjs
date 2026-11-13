@@ -7,6 +7,7 @@ const {
 	settingsPanel,
 	settingSwitch,
 } = require('./settings-panel.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -186,7 +187,6 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		evidence,
 	}, testInfo) => {
 		const gallery = catalog.galleries.compactControls;
-		const saveStatus = page.locator('.modula-takeover__topbar-save-status');
 		const save = () =>
 			page.waitForResponse(
 				(response) =>
@@ -217,8 +217,8 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		const saved = save();
 		await count.fill('3');
 		await count.press('Tab');
+		await saveEditor(page);
 		await saved;
-		await expect(saveStatus).toHaveAttribute('data-save-status', 'saved');
 		const pagesToggle = settingsPanel(page).getByRole('button', {
 			name: pagesTitle,
 			exact: true,
@@ -236,8 +236,8 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 		await expect(showCount).toBeChecked();
 		const filteredSave = save();
 		await showCount.click();
+		await saveEditor(page);
 		await filteredSave;
-		await expect(saveStatus).toHaveAttribute('data-save-status', 'saved');
 		count = await openPageCount();
 		await expect(count).toHaveValue('3');
 		await openSettingsSection(page, 'Filters');

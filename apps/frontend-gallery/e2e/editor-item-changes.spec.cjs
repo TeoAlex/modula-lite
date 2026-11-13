@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
-const { saveEditor, saveState } = require('./editor-save.cjs');
+const { expectSaved, saveEditor, saveState } = require('./editor-save.cjs');
 const { selectedItemToolbar } = require('./item-editor.cjs');
 const { openSpacingSlider } = require('./settings-panel.cjs');
 
@@ -108,10 +108,7 @@ test.describe('Item changes wait for the editor save (explicit-save 04)', () => 
 
 		await page.getByRole('button', { name: 'Undo: Remove image' }).click();
 		await expect(tiles).toHaveCount(6);
-		await expect(saveState(page)).toHaveAttribute(
-			'data-save-status',
-			'saved'
-		);
+		await expectSaved(page);
 
 		await page.getByRole('button', { name: 'Redo: Remove image' }).click();
 		await expect(tiles).toHaveCount(5);
@@ -365,10 +362,7 @@ test.describe('Item metadata waits for the editor save (explicit-save 05)', () =
 		expect(stored[0].title).toBe(title);
 		expect(stored[0].alt).toBe(alt);
 		await page.reload();
-		await expect(saveState(page)).toHaveAttribute(
-			'data-save-status',
-			'saved'
-		);
+		await expectSaved(page);
 	});
 
 	test('a row-only caption cleared and saved with a settings change does not come back', async ({

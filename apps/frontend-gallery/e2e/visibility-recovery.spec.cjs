@@ -6,6 +6,7 @@ const {
 	openSettingsSection,
 	settingSwitch,
 } = require('./settings-panel.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -341,10 +342,8 @@ test('saved lazy-loading choices survive preview and reopening and govern offscr
 				(await response.json()).performance.lazyLoad === lazy
 		);
 		await toggle.click();
+		await saveEditor(page);
 		await saved;
-		await expect(
-			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveAttribute('data-save-status', 'saved');
 		await expect(page.locator('main .modula-item')).toHaveCount(6);
 		await expect(await openLazyLoadSwitch()).toBeChecked({
 			checked: lazy,

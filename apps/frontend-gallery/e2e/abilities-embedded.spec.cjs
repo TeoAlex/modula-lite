@@ -3,6 +3,7 @@ const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { native, mcp, toolData } = require('./abilities-client.cjs');
 const { openSpacingSlider } = require('./settings-panel.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 const mode = process.env.MODULA_E2E_MODE;
 const runDir = process.env.MODULA_E2E_RUN_DIR;
 const result = JSON.parse(
@@ -76,10 +77,8 @@ test('native mixed content survives editor save and reopen with anonymous order 
 	);
 	await gutter.fill('12');
 	await gutter.press('Tab');
+	await saveEditor(page);
 	await save;
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveAttribute('data-save-status', 'saved');
 	await open(page);
 	const saved = await native(page, 'modula/read-gallery', { id });
 	expect(saved.items).toEqual(result.final.items);

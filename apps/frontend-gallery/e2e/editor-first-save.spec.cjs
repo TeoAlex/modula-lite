@@ -4,7 +4,13 @@
 // screen's editor choice and deletes it; the gallery is an auto-draft owned by
 // the run's administrator, so runner cleanup removes it if a test fails first.
 const { test, expect } = require('./evidence.cjs');
-const { saveButton, saveEditor, saveState } = require('./editor-save.cjs');
+const {
+	expectSaved,
+	pressSave,
+	retrySave,
+	saveEditor,
+	saveState,
+} = require('./editor-save.cjs');
 const { openSpacingSlider } = require('./settings-panel.cjs');
 
 /**
@@ -145,7 +151,8 @@ test.describe('The first save of a new gallery (explicit-save 06)', () => {
 		try {
 			const status = page.getByTestId('editor-document-status');
 			await expect(status).toHaveAttribute('data-status', 'publish');
-			await expect(saveButton(page)).toBeDisabled();
+			// Opening writes nothing, so leaving asks nothing.
+			await expectSaved(page);
 			await page.goto('/wp-admin/edit.php?post_type=modula-gallery');
 			expect((await readStoredPost(page, galleryId)).status).toBe(
 				'auto-draft'
@@ -273,7 +280,7 @@ test.describe('The first save of a new gallery (explicit-save 06)', () => {
 			);
 			await chooseStatus(page, 'Draft');
 			await changeSpacing(page);
-			await saveButton(page).click();
+			await pressSave(page);
 			await expect(saveState(page)).toHaveText(
 				'E2E: title and status unavailable.'
 			);
@@ -285,15 +292,7 @@ test.describe('The first save of a new gallery (explicit-save 06)', () => {
 			// Retry writes the post fields first, then the settings.
 			await page.unrouteAll({ behavior: 'ignoreErrors' });
 			const writes = await recordWrites(page, galleryId);
-			await page
-				.getByRole('banner')
-				.getByRole('button', { name: 'Retry', exact: true })
-				.click();
-			await expect(saveState(page)).toHaveAttribute(
-				'data-save-status',
-				'saved',
-				{ timeout: 15000 }
-			);
+			await retrySave(page);
 			expect(writes.map((write) => write.kind)).toEqual([
 				'post-fields',
 				'settings',
