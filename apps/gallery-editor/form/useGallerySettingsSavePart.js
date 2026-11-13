@@ -8,14 +8,11 @@ import { useCallback, useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useEditorSavePart, useEditorSavedStateSync } from 'editor-shell';
 import { GALLERY_SAVE_PARTS } from '../constants/gallerySaveParts';
-
-/**
- * @param {unknown} value
- * @return {boolean} Whether the value is a plain object (not an array).
- */
-function isPlainObject(value) {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
+import {
+	groupedSettingsFields,
+	hasSettingsField,
+	isSettingsGroup,
+} from '../logic/groupedSettingsFields';
 
 /**
  * The fields a recovery snapshot sets: grouped settings, `{ group: { key: value } }`,
@@ -29,20 +26,15 @@ function isPlainObject(value) {
  * @return {Array<[string, unknown]>} Field names (`group.key`) and values; none when the snapshot is not grouped settings.
  */
 function settingsRecoveryFields(snapshot, current) {
-	if (!isPlainObject(snapshot)) {
+	const isGrouped =
+		isSettingsGroup(snapshot) &&
+		Object.values(snapshot).every(isSettingsGroup);
+	if (!isGrouped) {
 		return [];
 	}
-	const groups = Object.entries(snapshot);
-	if (!groups.every(([, fields]) => isPlainObject(fields))) {
-		return [];
-	}
-	return groups
-		.filter(([group]) => isPlainObject(current?.[group]))
-		.flatMap(([group, fields]) =>
-			Object.entries(fields)
-				.filter(([key]) => Object.hasOwn(current[group], key))
-				.map(([key, value]) => [`${group}.${key}`, value])
-		);
+	return groupedSettingsFields(snapshot)
+		.filter(({ group, key }) => hasSettingsField(current, group, key))
+		.map(({ name, value }) => [name, value]);
 }
 
 /**

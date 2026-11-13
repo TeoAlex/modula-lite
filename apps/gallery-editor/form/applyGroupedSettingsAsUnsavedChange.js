@@ -8,14 +8,10 @@
 
 import { cloneGroupedSettings } from './useGallerySettingsForm';
 import { normalizeGroupedDefaults } from '../logic/groupedSettingsNormalize';
-
-/**
- * @param {unknown} value
- * @return {boolean} Whether the value is a plain settings group object.
- */
-function isGroup(value) {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-}
+import {
+	groupedSettingsFields,
+	isSettingsGroup,
+} from '../logic/groupedSettingsFields';
 
 /**
  * The `group.key` fields whose value differs from the form's.
@@ -25,19 +21,13 @@ function isGroup(value) {
  * @return {Array<[string, unknown]>} Field names and their new values.
  */
 function changedFields(current, next) {
-	const fields = [];
-	for (const [group, values] of Object.entries(next)) {
-		if (!isGroup(values)) {
-			continue;
-		}
-		const currentGroup = isGroup(current?.[group]) ? current[group] : {};
-		for (const [key, value] of Object.entries(values)) {
-			if (JSON.stringify(currentGroup[key]) !== JSON.stringify(value)) {
-				fields.push([`${group}.${key}`, value]);
-			}
-		}
-	}
-	return fields;
+	return groupedSettingsFields(next)
+		.filter(
+			({ group, key, value }) =>
+				JSON.stringify(current?.[group]?.[key]) !==
+				JSON.stringify(value)
+		)
+		.map(({ name, value }) => [name, value]);
 }
 
 /**
@@ -58,7 +48,7 @@ export function applyGroupedSettingsAsUnsavedChange({
 	settings,
 	label,
 }) {
-	if (!isGroup(settings)) {
+	if (!isSettingsGroup(settings)) {
 		return 0;
 	}
 	const next = cloneGroupedSettings(settings);

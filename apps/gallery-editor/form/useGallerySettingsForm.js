@@ -10,6 +10,11 @@ import { useForm } from '@tanstack/react-form';
 import { usePatchGallerySettingsV2Mutation } from '../query/usePatchGallerySettingsV2Mutation';
 import { buildPatchPayload } from '../logic/buildPatchPayload';
 import { adoptDerivedSettings } from '../logic/adoptDerivedSettings';
+import {
+	cloneSettingValue,
+	groupedSettingsFields,
+	hasSettingsField,
+} from '../logic/groupedSettingsFields';
 import { normalizeGroupedDefaults } from '../logic/groupedSettingsNormalize';
 import { collectPatchValidationErrors } from '../logic/collectPatchValidationErrors';
 import { useGallerySettingsUndoRedo } from './useGallerySettingsUndoRedo';
@@ -42,11 +47,7 @@ export function serializeGroupedForServerRef(grouped) {
 function adoptStoredValue(saved, group, key, value) {
 	return {
 		...saved,
-		[group]: {
-			...saved?.[group],
-			[key]:
-				value === undefined ? value : JSON.parse(JSON.stringify(value)),
-		},
+		[group]: { ...saved?.[group], [key]: cloneSettingValue(value) },
 	};
 }
 
@@ -205,13 +206,7 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 		(stored, response) => {
 			const unsaved = getPendingSettingsPatch();
 			const deferred = deferredAcknowledgementRef.current;
-			const fields = Object.entries(stored).flatMap(([group, keys]) =>
-				Object.entries(keys).map(([key, value]) => ({
-					group,
-					key,
-					value,
-				}))
-			);
+			const fields = groupedSettingsFields(stored);
 			for (const { group, key, value } of fields) {
 				baselineRef.current = adoptStoredValue(
 					baselineRef.current,
@@ -229,18 +224,11 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 				}
 			}
 			const fieldsWithoutUnsavedChanges = fields.filter(
-				({ group, key }) =>
-					!Object.prototype.hasOwnProperty.call(
-						unsaved[group] ?? {},
-						key
-					)
+				({ group, key }) => !hasSettingsField(unsaved, group, key)
 			);
 			undoRedo.reconcileSettingsCheckpoint(() => {
-				for (const field of fieldsWithoutUnsavedChanges) {
-					form.setFieldValue(
-						`${field.group}.${field.key}`,
-						field.value
-					);
+				for (const { name, value } of fieldsWithoutUnsavedChanges) {
+					form.setFieldValue(name, value);
 				}
 			});
 			for (const listener of storedWriteListenersRef.current) {

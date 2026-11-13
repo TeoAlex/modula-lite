@@ -13,14 +13,7 @@ import {
 	freeformOccurrenceIds,
 	placeFreeformLayoutSlots,
 } from 'gallery-shared/layoutRules';
-
-/**
- * @param {unknown} value
- * @return {boolean} Whether the value is a plain object.
- */
-function isPlainObject(value) {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-}
+import { isSettingsGroup } from './groupedSettingsFields';
 
 /**
  * @param {Record<string, Record<string, unknown>>} settings    Grouped preset settings from the server.
@@ -29,7 +22,7 @@ function isPlainObject(value) {
  * @return {Record<string, Record<string, unknown>>} Settings to apply: placements mapped onto the working catalog, or left out so the working ones stay.
  */
 export function presetSettingsForWorkingCatalog(settings, layoutSlots, items) {
-	if (!isPlainObject(settings?.freeform)) {
+	if (!isSettingsGroup(settings?.freeform)) {
 		return settings;
 	}
 	const { placements, ...freeform } = settings.freeform;

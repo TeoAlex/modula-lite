@@ -1,3 +1,9 @@
+import {
+	cloneSettingValue,
+	groupedSettingsFields,
+	hasSettingsField,
+} from './groupedSettingsFields';
+
 /**
  * A settings change derived from the stored state (not an author's edit, e.g.
  * Freeform placements reconciled with the catalog when a gallery opens) is
@@ -11,22 +17,12 @@
  * @return {Record<string, Record<string, unknown>>} New saved settings; `saved` is not modified.
  */
 export function adoptDerivedSettings(saved, derived, unsaved) {
-	const derivedFields = Object.entries(derived).flatMap(([group, fields]) =>
-		Object.entries(fields).map(([key, value]) => ({ group, key, value }))
-	);
 	const next = { ...saved };
-	for (const { group, key, value } of derivedFields) {
-		const hadUnsavedChange =
-			Boolean(unsaved[group]) &&
-			Object.prototype.hasOwnProperty.call(unsaved[group], key);
-		if (hadUnsavedChange) {
+	for (const { group, key, value } of groupedSettingsFields(derived)) {
+		if (hasSettingsField(unsaved, group, key)) {
 			continue;
 		}
-		next[group] = {
-			...next[group],
-			[key]:
-				value === undefined ? value : JSON.parse(JSON.stringify(value)),
-		};
+		next[group] = { ...next[group], [key]: cloneSettingValue(value) };
 	}
 	return next;
 }
