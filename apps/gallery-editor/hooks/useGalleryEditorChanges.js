@@ -14,6 +14,7 @@ import { useCallback, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';
 import { applyGroupedSettingsAsUnsavedChange } from '../form/applyGroupedSettingsAsUnsavedChange';
+import { presetSettingsForWorkingCatalog } from '../logic/presetFreeformPlacements';
 import {
 	addAttachmentsToPreviewCatalog,
 	addBuiltItemsToPreviewCatalog,
@@ -31,14 +32,16 @@ import { useModulaSettingsEditorConfig } from './useModulaSettingsEditorConfig';
  * @typedef {{
  *   addItems: (items: Object[], options?: GalleryItemsChangeOptions) => number,
  *   addAttachments: (attachmentIds: number[], options?: GalleryItemsChangeOptions) => Promise<number>,
- *   applySettings: (settings: Record<string, Record<string, unknown>>, options: { label: string, sorting?: string }) => number,
+ *   applySettings: (settings: Record<string, Record<string, unknown>>, options: { label: string, sorting?: string, layoutSlots?: Object[] }) => number,
  * }} GalleryEditorChanges
  * - `addItems`: rows built in the browser (video rows), as stored rows; returns how many were added.
  * - `addAttachments`: Media Library attachments; the server builds their rows
  *   (`item-rows`, writes nothing); rejects when that read fails, changing nothing.
  * - `applySettings`: grouped settings onto the form; fields left out keep their values.
  *   A valid `sorting` also becomes the working sort mode (not an undo step, as
- *   choosing a mode is not).
+ *   choosing a mode is not). With `layoutSlots` (a preset's Freeform layout,
+ *   empty without one) the placements follow the working catalog instead of
+ *   the server's mapping onto the stored one.
  * Items go to `position`, else the form's "New images go to" value.
  */
 
@@ -106,15 +109,23 @@ export function useGalleryEditorChanges() {
 	);
 
 	const applySettings = useCallback(
-		(settings, { label, sorting }) => {
+		(settings, { label, sorting, layoutSlots }) => {
+			const store = getGalleryPreviewReduxStore();
 			const changed = applyGroupedSettingsAsUnsavedChange({
 				form,
 				undoRedo,
-				settings,
+				// Without `layoutSlots` (an older Pro) the server's placements apply as sent.
+				settings:
+					layoutSlots === undefined
+						? settings
+						: presetSettingsForWorkingCatalog(
+								settings,
+								layoutSlots,
+								store?.getState().items.items ?? []
+							),
 				label,
 			});
 			// The mode only, as the stored Apply wrote it: the order is not re-sorted.
-			const store = getGalleryPreviewReduxStore();
 			if (store && isGallerySortMode(sorting)) {
 				setPreviewSortingMode(store, sorting);
 			}

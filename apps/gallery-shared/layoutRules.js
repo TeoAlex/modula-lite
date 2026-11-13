@@ -9,3 +9,7 @@
  */
 
 export { getLayoutPolicy } from './utils/getLayoutPolicy';
+export {
+	freeformOccurrenceIds,
+	placeFreeformLayoutSlots,
+} from './utils/freeformGeometry';
