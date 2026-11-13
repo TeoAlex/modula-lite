@@ -130,7 +130,7 @@ export function useGalleryItemsSavePart({
 		[galleryId, readSnapshot, syncSavedState]
 	);
 
-	// Through the queue, so it never overlaps a write that still autosaves.
+	// Through the queue, so it never overlaps a write a Pro flow still queues.
 	const save = useCallback(
 		() =>
 			runPersistTask(saveUnsavedItems, GALLERY_SAVE_OWNERS.previewItems),
@@ -213,18 +213,15 @@ export function useGalleryItemsSavePart({
 	}, [store, notifyChange]);
 
 	/*
-	 * Some item writes still run on their own: the folder/ZIP import (Lite
-	 * API, Pro dialogs; `add-images`), Instagram and content galleries, the
-	 * Pro video picker and link, watermark and anything else a Pro extension
-	 * queues (explicit-save ticket 12). They address rows by index or append
-	 * to the stored catalog, so they first store the unsaved items and the
-	 * server's rows match the canvas; what they change is stored after them,
-	 * so it becomes the baseline, and the bootstrap cache's catalog (image
-	 * counts, the next hydration) follows it. Removal, bulk edit, focus,
-	 * content blocks, the template seed (ticket 04), item metadata (ticket 05)
-	 * and adding or replacing images from the Media library or an upload
-	 * (ticket 11, through the read-only item-rows route) are store changes and
-	 * never come through here.
+	 * Writes a Pro extension still queues through the host's `runPersistTask`
+	 * run on their own: an older Pro (before 3.0.24) writes Apply preset, the
+	 * video picker and link, folder/ZIP import (`add-images`) and the watermark
+	 * settings this way. They address rows by index or append to the stored
+	 * catalog, so they first store the unsaved items and the server's rows
+	 * match the canvas; what they change is stored after them, so it becomes
+	 * the baseline, and the bootstrap cache's catalog (image counts, the next
+	 * hydration) follows it. Every editor change of this Lite and Pro 3.0.24
+	 * is a store change and never comes through here.
 	 */
 	useEffect(
 		() =>

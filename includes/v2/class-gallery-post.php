@@ -51,33 +51,11 @@ class Gallery_Post {
 		}
 
 		if ( 'auto-draft' === $post->post_status ) {
-			$title = is_string( $post->post_title ) ? $post->post_title : '';
-			if ( self::is_placeholder_gallery_title( $title ) ) {
-				$title = is_string( $title_fallback ) ? trim( $title_fallback ) : '';
-				if ( '' === $title ) {
-					/* translators: %d: gallery post ID */
-					$title = sprintf( __( 'Gallery #%d', 'modula-best-grid-gallery' ), $post_id );
-				}
-			}
-
-			$target_status = 'publish';
-			if ( ! current_user_can( 'publish_post', $post_id ) ) {
-				$target_status = 'draft';
-			}
-
-			/**
-			 * Status used when promoting a new gallery from auto-draft on the first v2 REST write.
-			 *
-			 * @param string $target_status `publish` or `draft` (and other public statuses if the user can set them).
-			 * @param int    $post_id       Gallery post ID.
-			 */
-			$target_status = apply_filters( 'modula_gallery_auto_promote_status', $target_status, $post_id );
-
 			$updated = wp_update_post(
 				array(
 					'ID'          => $post_id,
-					'post_status' => $target_status,
-					'post_title'  => $title,
+					'post_status' => self::promoted_status( $post_id ),
+					'post_title'  => self::persistable_title( $post_id, $post->post_title, $title_fallback ),
 				),
 				true
 			);
@@ -177,9 +155,8 @@ class Gallery_Post {
 	 * Title and status the editor's first save stores for a new gallery: what
 	 * `ensure_persistable()` promotes the auto-draft to when no title fallback is
 	 * passed. The gallery editor writes them before any content write, so a
-	 * gallery saved as Draft is never promoted to Published (ADR 0059). Keep the
-	 * two in step; `ensure_persistable()` is left unchanged because the abilities
-	 * and the classic paths rely on it.
+	 * gallery saved as Draft is never promoted to Published (ADR 0059). Reads
+	 * only; shares the promotion rule's helpers so the two stay in step.
 	 *
 	 * @param int $post_id Gallery post ID.
 	 * @return array{title: string, status: string}|null Null unless the gallery is an auto-draft.
@@ -191,21 +168,54 @@ class Gallery_Post {
 			return null;
 		}
 
-		$title = is_string( $post->post_title ) ? $post->post_title : '';
-		if ( self::is_placeholder_gallery_title( $title ) ) {
-			/* translators: %d: gallery post ID */
-			$title = sprintf( __( 'Gallery #%d', 'modula-best-grid-gallery' ), $post_id );
-		}
-
-		$status = current_user_can( 'publish_post', $post_id ) ? 'publish' : 'draft';
-
-		/** This filter is documented in includes/v2/class-gallery-post.php (ensure_persistable). */
-		$status = apply_filters( 'modula_gallery_auto_promote_status', $status, $post_id );
+		$status = self::promoted_status( $post_id );
 
 		return array(
-			'title'  => $title,
+			'title'  => self::persistable_title( $post_id, $post->post_title ),
 			'status' => is_string( $status ) ? $status : 'draft',
 		);
+	}
+
+	/**
+	 * Status a new gallery is promoted to from auto-draft.
+	 *
+	 * @param int $post_id Gallery post ID.
+	 * @return mixed `publish` when the user may publish, otherwise `draft`; filterable,
+	 *               and passed to `wp_update_post()` as the filter returns it.
+	 */
+	private static function promoted_status( $post_id ) {
+		$status = current_user_can( 'publish_post', $post_id ) ? 'publish' : 'draft';
+
+		/**
+		 * Status used when promoting a new gallery from auto-draft on the first v2 REST write.
+		 *
+		 * @param string $status  `publish` or `draft` (and other public statuses if the user can set them).
+		 * @param int    $post_id Gallery post ID.
+		 */
+		return apply_filters( 'modula_gallery_auto_promote_status', $status, $post_id );
+	}
+
+	/**
+	 * Title a new gallery is promoted with.
+	 *
+	 * @param int    $post_id        Gallery post ID.
+	 * @param mixed  $title          Stored title.
+	 * @param string $title_fallback Title sent with the write, used for a placeholder title.
+	 * @return string The stored title, else the trimmed fallback, else "Gallery #ID".
+	 */
+	private static function persistable_title( $post_id, $title, $title_fallback = '' ) {
+		$title = is_string( $title ) ? $title : '';
+		if ( ! self::is_placeholder_gallery_title( $title ) ) {
+			return $title;
+		}
+
+		$fallback = is_string( $title_fallback ) ? trim( $title_fallback ) : '';
+		if ( '' !== $fallback ) {
+			return $fallback;
+		}
+
+		/* translators: %d: gallery post ID */
+		return sprintf( __( 'Gallery #%d', 'modula-best-grid-gallery' ), $post_id );
 	}
 
 	/**

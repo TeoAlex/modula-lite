@@ -487,6 +487,26 @@ Use `--spec album-apply-preset.spec.cjs` (Compatible Pro) for listing/REST Apply
 preset overwrite of supported settings, members preserve, omitted protection staying
 gated anonymously, and visitor gutter CSS from the applied preset (opaque flat keys
 remain covered by the Pro CLI apply-preset seam).
+
+Explicit editor save (ADR 0059). The editors store nothing until Save, so every
+spec that edits in the gallery editor or the Albums editor saves through the
+shared step in `editor-save.cjs` (`saveEditor`, `saveButton`, `saveState`,
+`countSettingsWrites`) before it reloads or reads stored data.
+Use `--spec editor-item-changes.spec.cjs` for item changes as unsaved changes in
+the gallery editor: a removal, Image panel title/alt and a row-only caption cleared
+send no write before Save, Undo reads Saved, Save stores them (Pro: bulk title
+edit and bulk delete).
+Use `--spec editor-first-save.spec.cjs` for a new gallery: left without a save it
+stays an auto-draft; its first Save writes title and status first (a Draft is
+never public), and a failed status write sends nothing else and Retries in order.
+Use `--spec editor-add-replace.spec.cjs` for Media library add, upload and replace
+through the read-only `item-rows` route: shown at once, not stored before Save,
+Undo/Redo, then stored by Save (the uploaded file is in the Media Library at once).
+Use `--spec editor-recovery-copy.spec.cjs` for the gallery editor's recovery copy:
+leave with unsaved changes, reopen, Restore (shown as unsaved, nothing stored until
+Save) or Discard, and the "saved elsewhere" warning.
+Use `--spec album-recovery-copy.spec.cjs` (Compatible Pro) for the same recovery
+copy in the Albums editor (members, Spacing, title; Restore sends no write).
 Unavailable WordPress, login failures, build errors, and failed assertions exit
 nonzero. There is no mocked-success fallback.
 

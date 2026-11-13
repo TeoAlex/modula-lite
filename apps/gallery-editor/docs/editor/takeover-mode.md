@@ -56,10 +56,10 @@ Controlled from the footer (not a saved setting):
 | Tablet   | ~768px                |
 | Mobile   | ~375px                |
 
-## Autosave and saving
+## Saving
 
-- Editor save (ADR 0059) — settings, Freeform placements included, are stored only by the top bar's Save or Cmd/Ctrl+S (`EditorSaveSessionProvider`); leaving with unsaved settings asks first.
-- `TakeoverSaveStatusContext` — the writes that still autosave (items, metadata, title, status) and their status; the top bar merges it with the editor save (`useEditorSaveStatus`).
+- Editor save (ADR 0059) — settings, items (layout, order, metadata, added and removed images), title and status are stored only by the top bar's Save or Cmd/Ctrl+S (`EditorSaveSessionProvider`); leaving with unsaved changes asks first, and a recovery copy in the browser offers them back on reopen.
+- `TakeoverSaveStatusContext` — the write queue the parts' requests run through (and writes an older Pro still queues); the top bar merges its status with the editor save (`useEditorSaveStatus`).
 - Post publish status — editor document status in the takeover topbar (`publish` | `draft` | `private`).
 - Editor permalink — deferred; not currently shown in takeover (slug/view via listing Quick edit / View on site until remounted).
 

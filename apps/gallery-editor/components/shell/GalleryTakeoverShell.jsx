@@ -4,11 +4,7 @@
  */
 import { useState } from '@wordpress/element';
 import { useStore } from '@tanstack/react-form';
-import {
-	EditorRecoveryNotice,
-	TakeoverLayout,
-	useTakeoverSaveStatus,
-} from 'editor-shell';
+import { EditorRecoveryNotice, TakeoverLayout } from 'editor-shell';
 import { SETTINGS_EDITOR_CATEGORIES } from '../../constants/editorStructure';
 import { useModulaSettingsEditorConfig } from '../../hooks/useModulaSettingsEditorConfig';
 import { getTakeoverStateFromLocationHash } from '../../logic/settingsEditorHash';
@@ -50,7 +46,6 @@ export default function GalleryTakeoverShell() {
 	const config = useModulaSettingsEditorConfig();
 	const galleryId = resolveGalleryAdminPostId(config);
 	const { form, undoRedo } = useGallerySettingsFormBundle();
-	const { runPersistTask } = useTakeoverSaveStatus();
 	const { auxiliary, isAuxiliaryOpen, openFromCategory, closePanel } =
 		useTakeoverAuxiliaryPanel();
 	const { openSections } = useSettingsPanelSections();
@@ -138,7 +133,6 @@ export default function GalleryTakeoverShell() {
 									<GalleryPreviewCanvasToolbar
 										galleryId={galleryId}
 										galleryType={galleryType}
-										runPreviewItemMutation={runPersistTask}
 									/>
 									<LicenseExpiredBanner />
 									<EditorRecoveryNotice />

@@ -75,7 +75,7 @@ export default function GalleryTakeoverTopBar({
 	documentStatusBusy = false,
 	canEditDocumentStatus = false,
 }) {
-	// Settings save on Save, other parts still autosave: one state for both.
+	// The editor save session merged with writes a Pro flow still queues.
 	const { status, errorMessage } = useEditorSaveStatus();
 	const showDocumentStatus =
 		typeof onDocumentStatusChange === 'function' && canEditDocumentStatus;

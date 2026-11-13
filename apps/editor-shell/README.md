@@ -56,11 +56,12 @@ only the entries above.
 | `SettingsEditorErrorBoundary` | `classBlock` (the editor's content class block; default `modula-settings-editor`)     |
 | `SettingsEditorShellFallback`  | loading `className`, message                                                          |
 | `getSidebarRailNavLabel`    | category (shared short rail labels: Interact, Protect)                                   |
-| `TakeoverSaveStatusProvider`, `useTakeoverSaveStatus` | write owners (`runPersistTask(fn, owner)`, `setDirty(owner, dirty)`); the status, messages and dismissal are shared |
+| `TakeoverSaveStatusProvider`, `useTakeoverSaveStatus` | the write queue (`runPersistTask(fn, owner)`): serializes the session parts' requests and writes a Pro extension still queues; owner-keyed failures, messages and dismissal; `registerPersistTaskGuard`, `registerPostStatusSync`, `subscribeWriteResults` |
 | `EditorSaveSessionProvider` | the editor save (ADR 0059): part keys in save order, the first-save order, `isFirstSave()` (asked when a save or Retry starts). Mounting it opts the editor in: the top bar shows Save (and Retry after a failure), Cmd/Ctrl+S saves, and leaving with unsaved session parts asks first |
 | `useEditorSavePart`         | registers one part while mounted: `key`, `hasUnsavedChanges()`, `save()` (rejects on failure; a success makes the state it sent the baseline), optional `saveOnFirstSave` (saved in every first save even without changes of its own, e.g. post fields that take a new document out of auto-draft; it alone never starts a save). Returns `notifyChange`, to call whenever the part's unsaved changes may have changed |
 | `useEditorSaveSession`      | the session's `status`, `hasUnsavedChanges`, `errorMessage`, `save()`, `retry()`; null outside the provider |
-| `useEditorSaveStatus`       | what the save state shows while some parts still autosave: the session merged with the write queue (`mergeEditorSaveStatus`): a failure first (the session's offers Retry), then Saving if any write runs, then Unsaved changes if either has any |
+| `createEditorPostFields` (`logic`) | the title and status model of a `post-fields` part (rename, status menu, first save of an auto-draft, recovery snapshot); the gallery editor and the Albums editor share it |
+| `useEditorSaveStatus`       | what the save state shows: the session merged with the write queue (`mergeEditorSaveStatus`): a failure first (the session's offers Retry), then Saving if any write runs, then Unsaved changes if either has any |
 | `EditorSaveSessionProvider` `recovery` | opts in to the recovery copy (ADR 0059): `{ identity: { site, user, documentType, documentId }, savedState }` (the server's saved-state marker on open; null for a never-saved document). Parts registered with `getRecoverySnapshot()` / `restoreRecoverySnapshot(snapshot)` (both on `useEditorSavePart`) are kept in `localStorage` after edits pause, the copy is removed after a save that stored everything, and a copy found on open is offered |
 | `EditorRecoveryNotice`      | the Restore / Discard offer (with the saved-elsewhere warning); editors place it under their canvas toolbar; renders nothing without an offer |
 | `useEditorSavedStateSync`   | returns `(response) => void`: reports the `savedState` of a write that does not run through the write queue (queued writes are read automatically) |
@@ -70,9 +71,9 @@ The editor save session (`save-status/editorSaveSession.js`,
 parts with unsaved changes one after another in the registered order (or the
 first-save order), stops at a failure and keeps that part and the ones after it
 for Retry, and never runs two saves at once. A part whose `save()` rejects, or
-whose `hasUnsavedChanges()` throws during a save, is the failed part. Until
-every part has moved to it, the parts that still autosave keep the write queue
-below.
+whose `hasUnsavedChanges()` throws during a save, is the failed part. The
+write queue stays for the parts' own requests and for writes a Pro extension
+still queues through the host (an older Pro's flows).
 
 The recovery copy (`recovery/`) follows the session: `recoveryCopyStore` hides
 the storage key and failures, `recoveryCopyController` writes the session's

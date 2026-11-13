@@ -1,6 +1,7 @@
 /**
  * Align editor form + React Query after a gallery-defaults preset is applied on the server.
- * Mirrors the post-save sync contract used by takeover autosave / type-change confirm.
+ * Kept for an older Pro, whose Apply preset still stores the preset on the
+ * server; Pro 3.0.24 applies it as an unsaved change (`applySettings`).
  */
 import { useCallback } from '@wordpress/element';
 import { useQueryClient } from '@tanstack/react-query';

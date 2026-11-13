@@ -32,17 +32,15 @@ import GallerySortPopover from './GallerySortPopover';
  * @param {{
  *   galleryId?: number,
  *   galleryType?: string,
- *   runPreviewItemMutation?: (task: () => void | Promise<void>) => Promise<void>,
  * }} props
  */
 export default function GalleryPreviewCanvasToolbar({
 	galleryId = 0,
 	galleryType = '',
-	runPreviewItemMutation,
 }) {
 	const { form } = useGallerySettingsFormBundle();
+	// Handed to the Add menu's import flows; an older Pro still writes through it.
 	const { runPersistTask } = useTakeoverSaveStatus();
-	const persistItemMutation = runPreviewItemMutation ?? runPersistTask;
 	const { openBulkEdit } = useBulkEdit();
 	const tileSelection = useGalleryPreviewTileSelection();
 	const selectedCount = tileSelection?.modeActive
@@ -96,7 +94,7 @@ export default function GalleryPreviewCanvasToolbar({
 						galleryId,
 						uploadPosition,
 						invalidateBootstrap,
-						runPersistTask: persistItemMutation,
+						runPersistTask,
 						form,
 						config: editor,
 					}}
@@ -211,7 +209,7 @@ export default function GalleryPreviewCanvasToolbar({
 								galleryId={galleryId}
 								galleryType={galleryType}
 								uploadPosition={uploadPosition}
-								runPersistTask={persistItemMutation}
+								runPersistTask={runPersistTask}
 								onLibraryAdded={() => {
 									setMediaLibraryError('');
 									invalidateBootstrap();

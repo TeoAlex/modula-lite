@@ -1,14 +1,15 @@
 /**
- * The gallery's post fields (title and status, `logic/galleryPostFields.js`),
- * created once per editor by `GalleryTakeoverMount` so the editor save session
- * can ask whether the gallery was never saved, and read by the shell's top bar.
+ * The gallery's post fields (title and status, the shell's
+ * `createEditorPostFields`), created once per editor by `GalleryTakeoverMount`
+ * so the editor save session can ask whether the gallery was never saved, and
+ * read by the shell's top bar.
  */
 import { createContext, useContext } from '@wordpress/element';
 
 export const GalleryPostFieldsContext = createContext(null);
 
 /**
- * @return {ReturnType<typeof import('../logic/galleryPostFields').createGalleryPostFields>} The editor's post fields.
+ * @return {ReturnType<typeof import('editor-shell/logic').createEditorPostFields>} The editor's post fields.
  * @throws {Error} Outside `GalleryPostFieldsContext`.
  */
 export function useGalleryPostFields() {

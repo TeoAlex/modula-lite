@@ -127,7 +127,7 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 
 	const getPendingSettingsPatch = useCallback(
 		(values = form.store.state.values) => {
-			// Deferred normalization is confirmed work, not another edit to autosave mid-gesture.
+			// Deferred normalization is confirmed work, not another edit mid-gesture.
 			const comparison =
 				deferredAcknowledgementRef.current?.snapshot ??
 				baselineRef.current;

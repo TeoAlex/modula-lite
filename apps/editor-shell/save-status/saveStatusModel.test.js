@@ -9,7 +9,6 @@ import {
 	dismissSaveFailures,
 	finishWrite,
 	queueWrite,
-	setOwnerDirty,
 	startWrite,
 	writeFailed,
 	writeSucceeded,
@@ -48,14 +47,11 @@ describe('saveStatusModel', () => {
 		expect(deriveSaveStatus(state).savedAt).toBe(1000);
 	});
 
-	it('reports unsaved while an owner is dirty and saving while a write runs', () => {
+	it('reports saving while a write runs, then saved', () => {
 		const state = createSaveStatusState();
-		setOwnerDirty(state, 'settings', true);
-		expect(deriveSaveStatus(state).status).toBe('unsaved');
 		queueWrite(state);
 		startWrite(state);
 		expect(deriveSaveStatus(state).status).toBe('saving');
-		setOwnerDirty(state, 'settings', false);
 		writeSucceeded(state, 'settings');
 		finishWrite(state);
 		expect(deriveSaveStatus(state).status).toBe('saved');
@@ -93,16 +89,6 @@ describe('saveStatusModel', () => {
 			status: 'error',
 			saveErrorMessage: 'Members failed',
 		});
-	});
-
-	it('waits for newer edits of that owner before clearing its failure', () => {
-		const state = createSaveStatusState();
-		runWrite(state, 'settings', new Error('Settings failed'));
-		setOwnerDirty(state, 'settings', true);
-		runWrite(state, 'settings');
-		expect(deriveSaveStatus(state).status).toBe('error');
-		setOwnerDirty(state, 'settings', false);
-		expect(deriveSaveStatus(state).status).toBe('saved');
 	});
 
 	it('dismissal hides the notice but keeps the save failure until recovery', () => {

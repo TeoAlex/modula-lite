@@ -15,7 +15,7 @@ Users edit grouped settings on the left; the right column shows the gallery as v
 | `components/preview/GalleryPreviewCanvasToolbar.jsx`          | Canvas toolbar: Add split; Pro adds Sort, Bulk edit, Select multiple; hosts `ExtensionImportHostProvider` and the folder / ZIP / extension import modals |
 | `hooks/useGalleryTakeoverLivePreviewController.js`            | Orchestrates store, items save part, modals, admin actions                                     |
 | `hooks/takeover-live-preview/useTakeoverPreviewStore.js`      | Redux store for preview items + config; hydrates the catalog on open and on a bootstrap refetch, never over unsaved items |
-| `hooks/takeover-live-preview/useGalleryItemsSavePart.js`      | The `items` part of the editor save session: catalog + sort mode, stored on Save; queue guard for item writes that still write on their own |
+| `hooks/takeover-live-preview/useGalleryItemsSavePart.js`      | The `items` part of the editor save session: catalog + sort mode, stored on Save; queue guard for item writes an older Pro still queues |
 | `utils/galleryItemsSaveBaseline.js`                           | What the items part compares and sends (the `save-merged-items` payload and the sort mode)     |
 | `utils/previewSortingMode.js`                                 | The working sort mode in the preview store's gallery metadata                                  |
 | `utils/previewItemsLayoutFingerprint.js`                      | Catalog fingerprint: skips a hydration when a fetched catalog matches the store                |
@@ -68,7 +68,7 @@ Preview uses the same `gallery-shared` stack as the public frontend. See [20-gal
 
 ## Related docs
 
-- [08-form-state-save-and-undo.md](./08-form-state-save-and-undo.md) — settings autosave (separate from item persist)
+- [08-form-state-save-and-undo.md](./08-form-state-save-and-undo.md) — the editor save session, its parts and the recovery copy
 - [12-preview-item-modals.md](./12-preview-item-modals.md)
 - [13-bulk-edit-and-gallery-reorder.md](./13-bulk-edit-and-gallery-reorder.md)
 - [16-folder-and-zip-import.md](./16-folder-and-zip-import.md)

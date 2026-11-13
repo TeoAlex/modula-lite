@@ -13,7 +13,6 @@ import { createElement, createRoot } from '@wordpress/element';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createPreviewStore } from 'gallery-shared/utils/previewStoreFactory';
 import {
-	galleryApplySortingAndOrder,
 	gallerySetSortingMode,
 	saveMergedGalleryItems,
 } from '../api/galleryUploadApi';
@@ -38,7 +37,6 @@ jest.mock('editor-shell', () => ({
 	...jest.requireActual('editor-shell/save-status/TakeoverSaveStatusContext'),
 }));
 jest.mock('../api/galleryUploadApi', () => ({
-	galleryApplySortingAndOrder: jest.fn(),
 	gallerySetSortingMode: jest.fn(),
 	saveMergedGalleryItems: jest.fn(),
 }));
@@ -111,7 +109,6 @@ function openToolbar() {
 function expectNoWrites() {
 	expect(saveMergedGalleryItems).not.toHaveBeenCalled();
 	expect(gallerySetSortingMode).not.toHaveBeenCalled();
-	expect(galleryApplySortingAndOrder).not.toHaveBeenCalled();
 }
 
 describe('sort mode and manual order', () => {

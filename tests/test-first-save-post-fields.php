@@ -9,11 +9,26 @@
  * @package Modula
  */
 
+namespace Modula\V2 {
+	/**
+	 * Stub: ensure_persistable() seeds default settings after a promotion.
+	 */
+	class Meta_Sync {
+		/**
+		 * @param int $post_id Gallery post ID.
+		 * @return void
+		 */
+		public static function ensure_default_settings( $post_id ) {
+		}
+	}
+}
+
 namespace {
 	$GLOBALS['modula_first_save_failures'] = 0;
 	$GLOBALS['modula_first_save_posts']    = array();
 	$GLOBALS['modula_first_save_can']      = true;
 	$GLOBALS['modula_first_save_filter']   = null;
+	$GLOBALS['modula_first_save_updates']  = array();
 
 	if ( ! defined( 'ABSPATH' ) ) {
 		define( 'ABSPATH', true );
@@ -58,6 +73,19 @@ namespace {
 		return $value;
 	}
 
+	function get_post_type( $post_id ) {
+		return isset( $GLOBALS['modula_first_save_posts'][ $post_id ] ) ? 'modula-gallery' : false;
+	}
+
+	function is_wp_error( $value ) {
+		return false;
+	}
+
+	function wp_update_post( $postarr, $wp_error = false ) {
+		$GLOBALS['modula_first_save_updates'][] = $postarr;
+		return $postarr['ID'];
+	}
+
 	/**
 	 * @param int    $id     Post ID.
 	 * @param string $status Post status.
@@ -69,6 +97,26 @@ namespace {
 			'ID'          => $id,
 			'post_status' => $status,
 			'post_title'  => $title,
+		);
+	}
+
+	/**
+	 * Title and status ensure_persistable() stores when it promotes the post.
+	 *
+	 * @param int    $id             Post ID.
+	 * @param string $title_fallback Title fallback passed by the v2 write.
+	 * @return array{title: mixed, status: mixed}|null Null when nothing was written.
+	 */
+	function modula_first_save_promotion( $id, $title_fallback = '' ) {
+		$GLOBALS['modula_first_save_updates'] = array();
+		\Modula\V2\Gallery_Post::ensure_persistable( $id, $title_fallback );
+		if ( array() === $GLOBALS['modula_first_save_updates'] ) {
+			return null;
+		}
+		$update = $GLOBALS['modula_first_save_updates'][0];
+		return array(
+			'title'  => $update['post_title'],
+			'status' => $update['post_status'],
 		);
 	}
 
@@ -105,6 +153,35 @@ namespace {
 	modula_first_save_post( 15, 'draft', 'Saved' );
 	modula_first_save_assert_same( null, Gallery_Post::first_save_post_fields( 15 ), 'a saved gallery has no first save' );
 	modula_first_save_assert_same( null, Gallery_Post::first_save_post_fields( 99 ), 'a missing post has no first save' );
+
+	// One promotion rule: what the first save shows is what a v2 write promotes to.
+	foreach ( array( 12, 13, 14 ) as $modula_first_save_id ) {
+		foreach ( array( true, false ) as $modula_first_save_can_publish ) {
+			$GLOBALS['modula_first_save_can'] = $modula_first_save_can_publish;
+			modula_first_save_assert_same(
+				Gallery_Post::first_save_post_fields( $modula_first_save_id ),
+				modula_first_save_promotion( $modula_first_save_id ),
+				"gallery {$modula_first_save_id} (can publish: " . ( $modula_first_save_can_publish ? 'yes' : 'no' ) . ') is promoted to what its first save shows'
+			);
+		}
+	}
+	$GLOBALS['modula_first_save_can'] = true;
+
+	$GLOBALS['modula_first_save_filter'] = function () {
+		return 'pending';
+	};
+	modula_first_save_assert_same( 'pending', modula_first_save_promotion( 12 )['status'], 'promotion applies the auto-promote status filter' );
+	$GLOBALS['modula_first_save_filter'] = function () {
+		return false;
+	};
+	modula_first_save_assert_same( false, modula_first_save_promotion( 12 )['status'], 'promotion passes a non-string filtered status on unchanged' );
+	modula_first_save_assert_same( 'draft', Gallery_Post::first_save_post_fields( 12 )['status'], 'the first save shows Draft for a non-string filtered status' );
+	$GLOBALS['modula_first_save_filter'] = null;
+
+	modula_first_save_assert_same( 'Trip', modula_first_save_promotion( 12, '  Trip  ' )['title'], 'promotion uses the trimmed title fallback for a placeholder title' );
+	modula_first_save_assert_same( 'Gallery #12', modula_first_save_promotion( 12, '   ' )['title'], 'a blank title fallback gives the numbered title' );
+	modula_first_save_assert_same( 'Holidays', modula_first_save_promotion( 14, 'Trip' )['title'], 'a real title wins over the title fallback' );
+	modula_first_save_assert_same( null, modula_first_save_promotion( 15 ), 'a saved gallery is not promoted' );
 
 	if ( $GLOBALS['modula_first_save_failures'] > 0 ) {
 		echo "\n{$GLOBALS['modula_first_save_failures']} failure(s)\n";

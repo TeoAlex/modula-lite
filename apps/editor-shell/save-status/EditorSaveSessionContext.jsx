@@ -72,8 +72,8 @@ export function EditorSaveSessionProvider({
 /**
  * Leaving the page (close, reload, the back link, any navigation) asks first
  * while a session part has unsaved changes, a running save included (its
- * parts stay unsaved until the response). Writes that still autosave do not
- * ask, as before the editor save.
+ * parts stay unsaved until the response). A write queued outside the
+ * session (an older Pro's flows) does not ask.
  */
 function EditorLeaveGuard() {
 	const session = useSessionSnapshot(useContext(EditorSaveSessionContext));
@@ -127,7 +127,7 @@ export function useEditorSaveSession() {
 
 /**
  * The save state the top bar shows: the session merged with the write queue
- * of parts that still autosave. Outside a session provider it is the queue's.
+ * (`mergeEditorSaveStatus`). Outside a session provider it is the queue's.
  *
  * @return {import('./editorSaveStatusView').EditorSaveStatus} Status, error message and whether Retry applies.
  */

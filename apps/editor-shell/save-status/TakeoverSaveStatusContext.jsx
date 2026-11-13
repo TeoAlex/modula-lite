@@ -1,9 +1,14 @@
 /**
- * Takeover save status: one "Saved / Saving… / Unsaved changes / error" state, plus
- * the time of the latest success, for every write an editor makes (settings
- * autosave, items or members, title, status).
- * The rules live in `saveStatusModel`; this provider serializes writes and
- * re-renders on change.
+ * Takeover write queue: one "Saved / Saving… / error" state, plus the time of
+ * the latest success, for the writes an editor runs through `runPersistTask`.
+ * Unsaved changes and Save belong to the editor save session (ADR 0059,
+ * `EditorSaveSessionContext`); the top bar merges both views.
+ *
+ * Kept for its callers: the gallery editor's items and post-fields parts run
+ * their save requests through it, and the extension host exposes it to Pro
+ * flows (an older Pro still writes Apply preset, video, folder/ZIP import and
+ * the watermark settings through it). The rules live in `saveStatusModel`;
+ * this provider serializes writes and re-renders on change.
  */
 import {
 	createContext,
@@ -20,7 +25,6 @@ import {
 	dismissSaveFailures,
 	finishWrite,
 	queueWrite,
-	setOwnerDirty,
 	startWrite,
 	writeFailed,
 	writeSucceeded,
@@ -34,7 +38,7 @@ const INITIAL_VIEW = deriveSaveStatus(createSaveStatusState());
  * @param {{ children: import('react').ReactNode }} props
  */
 export function TakeoverSaveStatusProvider({ children }) {
-	/** Serializes writes so debounced autosaves of one document cannot race. */
+	/** Serializes writes so two writes of one document cannot race. */
 	const persistQueueRef = useRef(Promise.resolve());
 	const saveStateRef = useRef(createSaveStatusState());
 	const postStatusSyncRef = useRef(null);
@@ -56,22 +60,15 @@ export function TakeoverSaveStatusProvider({ children }) {
 		);
 	}, []);
 
-	const setDirty = useCallback(
-		(owner, dirty) => {
-			setOwnerDirty(saveStateRef.current, owner, dirty);
-			refreshStatus();
-		},
-		[refreshStatus]
-	);
-
 	const registerPostStatusSync = useCallback((fn) => {
 		postStatusSyncRef.current = typeof fn === 'function' ? fn : null;
 	}, []);
 
 	/*
-	 * While some parts save only on the editor save (ADR 0059) and others still
-	 * write on their own, an editor can wrap each queued write, e.g. to store
-	 * its unsaved items before a write that changes them on the server.
+	 * An editor can wrap each queued write, e.g. to store its unsaved items
+	 * before a write that changes them on the server. The gallery editor's items
+	 * part does, for the Pro flows that still write through the queue (an older
+	 * Pro's Apply preset, video, folder/ZIP import and watermark settings).
 	 */
 	const registerPersistTaskGuard = useCallback((guard) => {
 		persistTaskGuardRef.current = guard;
@@ -136,7 +133,6 @@ export function TakeoverSaveStatusProvider({ children }) {
 			runPersistTask,
 			...view,
 			clearError,
-			setDirty,
 			registerPostStatusSync,
 			registerPersistTaskGuard,
 			subscribeWriteResults,
@@ -145,7 +141,6 @@ export function TakeoverSaveStatusProvider({ children }) {
 			runPersistTask,
 			view,
 			clearError,
-			setDirty,
 			registerPostStatusSync,
 			registerPersistTaskGuard,
 			subscribeWriteResults,
@@ -179,7 +174,7 @@ export function TakeoverSaveStatusProvider({ children }) {
  * `subscribeWriteResults(listener)` hears each successful queued write's
  * result and returns its unsubscribe.
  *
- * @return {Object} Save status, `runPersistTask`, `setDirty(owner, dirty)`, `clearError`, `registerPostStatusSync`, `registerPersistTaskGuard`, `subscribeWriteResults`.
+ * @return {Object} Save status, `runPersistTask`, `clearError`, `registerPostStatusSync`, `registerPersistTaskGuard`, `subscribeWriteResults`.
  */
 export function useTakeoverSaveStatus() {
 	const ctx = useContext(TakeoverSaveStatusContext);
@@ -198,7 +193,6 @@ export function useTakeoverSaveStatus() {
 		() => ({
 			...INITIAL_VIEW,
 			clearError: () => {},
-			setDirty: () => {},
 			registerPostStatusSync: () => {},
 			registerPersistTaskGuard: () => () => {},
 			subscribeWriteResults: () => () => {},

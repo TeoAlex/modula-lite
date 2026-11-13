@@ -3,7 +3,6 @@
  * then settings, then the post fields (title and status). The first save of a
  * never-saved gallery writes the post fields first, so a gallery saved as
  * Draft is never promoted to Published by a content write (spec decision 9).
- * Parts register as they move off autosave; until then the session skips them.
  */
 export const GALLERY_SAVE_PARTS = Object.freeze({
 	items: 'items',

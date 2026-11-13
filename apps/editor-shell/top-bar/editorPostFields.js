@@ -1,26 +1,27 @@
 /**
- * The gallery's post fields, title and status, as a part of the editor save
- * session (ADR 0059, explicit-save ticket 06). A rename or a status choice
- * shows at once and stays an unsaved change until the editor save writes it.
+ * An editor document's post fields, title and status, as a part of the editor
+ * save session (ADR 0059). A rename or a status choice shows at once and stays
+ * an unsaved change until the editor save writes it. The gallery editor and
+ * the Albums editor share this model.
  *
- * A new gallery is an auto-draft until its first editor save. That save always
- * writes both fields, first (spec decision 9): the status shown in the menu
- * (what `Gallery_Post::ensure_persistable` would promote to, from the editor
- * config's `postFirstSave`) and the title, or the server's fallback title when
- * the author kept the placeholder. So the gallery leaves auto-draft with the
- * chosen status before any content write could promote it.
+ * A new document is an auto-draft until its first editor save. That save
+ * always writes both fields, first (the editor's first-save order): the status
+ * shown in the menu (what the server would promote the auto-draft to, from the
+ * editor config's `postFirstSave`) and the title, or the server's fallback
+ * title when the author kept the placeholder. So the document leaves
+ * auto-draft with the chosen status before any content write could promote it.
  */
-import { isAllowedEditorDocumentStatus } from 'editor-shell/logic';
+import { isAllowedEditorDocumentStatus } from './editorPostDocument';
 
 /**
- * @typedef {Object} GalleryPostFieldsSnapshot
+ * @typedef {Object} EditorPostFieldsSnapshot
  * @property {string} title       Title shown in the top bar, as typed.
  * @property {string} status      Status shown in the menu.
  * @property {string} statusLabel Its label.
  */
 
 /**
- * @typedef {Object} GalleryPostFieldsRequest
+ * @typedef {Object} EditorPostFieldsRequest
  * @property {string} [title]  Trimmed title to store.
  * @property {string} [status] Editor document status to store.
  */
@@ -43,13 +44,13 @@ function labelOf(status, fallback, choices) {
 /**
  * @param {Object}                                    args
  * @param {string}                                    args.title         Title the editor opened with.
- * @param {string}                                    args.status        Stored status (`auto-draft` for a new gallery).
+ * @param {string}                                    args.status        Stored status (`auto-draft` for a new document).
  * @param {string}                                    args.statusLabel   Its label.
  * @param {Array<{ value?: string, label?: string }>} args.statusChoices Status menu rows.
- * @param {{ title: string, status: string }|null}    args.firstSave     What the first save stores without edits; null once the gallery was saved.
+ * @param {{ title: string, status: string }|null}    args.firstSave     What the first save stores without edits; null once the document was saved.
  * @return {Object} Post fields: `getSnapshot`, `subscribe`, `setTitle`, `commitTitle`, `setStatus`, `hasUnsavedChanges`, `getRecoverySnapshot`, `restoreRecoverySnapshot`, `isNeverSaved`, `save`, `adoptServerStatus`.
  */
-export function createGalleryPostFields({
+export function createEditorPostFields({
 	title,
 	status,
 	statusLabel,
@@ -64,12 +65,12 @@ export function createGalleryPostFields({
 		: 'draft';
 	const openingStatus = neverSaved ? firstSaveStatus : String(status || '');
 
-	/** The stored values, or for a never-saved gallery what it opened with. */
+	/** The stored values, or for a never-saved document what it opened with. */
 	const saved = {
 		title: String(title || ''),
 		status: openingStatus,
 	};
-	/** @type {GalleryPostFieldsSnapshot} */
+	/** @type {EditorPostFieldsSnapshot} */
 	let snapshot = {
 		title: saved.title,
 		status: openingStatus,
@@ -81,7 +82,7 @@ export function createGalleryPostFields({
 	};
 	const listeners = new Set();
 
-	/** @param {Partial<GalleryPostFieldsSnapshot>} next */
+	/** @param {Partial<EditorPostFieldsSnapshot>} next */
 	function update(next) {
 		const merged = { ...snapshot, ...next };
 		if (
@@ -105,7 +106,7 @@ export function createGalleryPostFields({
 		return snapshot.status !== saved.status;
 	}
 
-	/** @return {GalleryPostFieldsRequest} What the next save writes; empty when nothing. */
+	/** @return {EditorPostFieldsRequest} What the next save writes; empty when nothing. */
 	function buildRequest() {
 		if (neverSaved) {
 			return {
@@ -113,7 +114,7 @@ export function createGalleryPostFields({
 				status: snapshot.status,
 			};
 		}
-		/** @type {GalleryPostFieldsRequest} */
+		/** @type {EditorPostFieldsRequest} */
 		const request = {};
 		if (isTitleChanged()) {
 			request.title = snapshot.title.trim();
@@ -125,7 +126,7 @@ export function createGalleryPostFields({
 	}
 
 	return {
-		/** @return {GalleryPostFieldsSnapshot} The shown fields; a new object after each change. */
+		/** @return {EditorPostFieldsSnapshot} The shown fields; a new object after each change. */
 		getSnapshot: () => snapshot,
 
 		/**
@@ -178,9 +179,9 @@ export function createGalleryPostFields({
 
 		/**
 		 * Restore: show the copied title and status as unsaved changes. The
-		 * saved fields and whether the gallery was ever saved come from the
-		 * server, never from the copy. A field the copy does not hold in a
-		 * usable form is left as it is.
+		 * saved fields and whether the document was ever saved come from the
+		 * server (`postFirstSave`), never from the copy. A field the copy does
+		 * not hold in a usable form is left as it is.
 		 *
 		 * @param {unknown} copied `{ title, status }` from `getRecoverySnapshot`.
 		 */
@@ -196,14 +197,14 @@ export function createGalleryPostFields({
 			}
 		},
 
-		/** @return {boolean} Whether the gallery is still an auto-draft that no save took out. */
+		/** @return {boolean} Whether the document is still an auto-draft that no save took out. */
 		isNeverSaved: () => neverSaved,
 
 		/**
 		 * Write what is unsaved (on a first save, both fields). The values sent
 		 * become the saved ones; an edit made during the request stays unsaved.
 		 *
-		 * @param {(request: GalleryPostFieldsRequest) => Promise<unknown>} writePost Rejects on failure.
+		 * @param {(request: EditorPostFieldsRequest) => Promise<unknown>} writePost Rejects on failure.
 		 * @return {Promise<void>} Rejects with the write's error; nothing changes then.
 		 */
 		async save(writePost) {
@@ -227,11 +228,13 @@ export function createGalleryPostFields({
 		},
 
 		/**
-		 * A write that still saves on its own reported the stored status. Any
-		 * status but `auto-draft` means the server took the gallery out of
-		 * auto-draft (with the fallback title when the title was a placeholder).
-		 * A status or title the author has not changed follows the stored one;
-		 * an unsaved choice stays unsaved.
+		 * A write that saves on its own (outside the editor save) reported the
+		 * stored status. Any status but `auto-draft` means the server took the
+		 * document out of auto-draft (with the fallback title when the title
+		 * was a placeholder). A status or title the author has not changed
+		 * follows the stored one; an unsaved choice stays unsaved. Only an
+		 * editor with such writes calls it (the gallery editor, for the
+		 * queued writes it still runs); the Albums editor has none.
 		 *
 		 * @param {string} slug  Stored post status.
 		 * @param {string} label Its label.

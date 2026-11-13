@@ -1,6 +1,6 @@
 # The editors save on an explicit Save, not by autosave
 
-Decided 2026-11-13. Not implemented yet: until it is, both editors still autosave.
+Decided 2026-11-13. Implemented on release/3.0.21 (Lite) and release/3.0.24 (Pro), 2026-11-13; not yet released.
 
 The gallery editor and the Albums editor wrote every change to the database by themselves: settings after 700 ms, custom-grid layout after 1200 ms as the whole item catalog, and removals, replacements, uploads, bulk edits, the title and the status as writes the UI waited for. Every write shared one queue, and each response re-hydrated the preview store. A gesture itself never waited for the server, but the writes around it did: a save landing mid-gesture could cancel the gesture, and the canvas re-laid itself after each response. A published gallery also changed for visitors while it was still being edited.
 
@@ -15,6 +15,16 @@ Now the editors keep unsaved changes in memory and store them only on an editor 
 - History continues across an editor save and is not part of the recovery copy.
 - Two saves of one gallery from different places are not reconciled: the last save wins, as before. There is no post lock.
 - Both editors change in one release, through the takeover shell (ADR 0042). The autosave code is removed, with no filter to bring it back. ADR 0053's "by save or autosave" becomes "by an editor save".
+
+Decided after this record was first written, during implementation (2026-11-13):
+
+- Adding from the Media Library, uploading and replacing need rows that only the server builds (Pro EXIF and licensing fill, Custom grid default spans). A new read-only route builds them for given attachments exactly as the storing paths do and stores nothing in the gallery; the editor puts the rows in its store as unsaved changes. This keeps the spirit of "no endpoint changes": a new route, and every existing endpoint's contract unchanged.
+- The "saved elsewhere" warning compares a saved-state marker: a fingerprint of the stored title, status and content meta, computed when it is read and returned with every write response and in the editor config. It stores nothing, so every writer (an editor save, the abilities, Quick edit, the classic editor) changes it without a hook of its own.
+- Pro flows in the gallery editor become unsaved changes too: Apply preset, the video picker and link, and folder and ZIP import (its files reach the Media Library at once, like an upload). What is immediate by nature stays immediate: a watermark burn of the image files, and writes to attachments only (the AI text report, Move to Caption, the EXIF lens read while building rows).
+- Watermark Apply and Remove send the editor's working watermark settings with the request; the gallery is not written until Save.
+- The Instagram and content galleries imports stay immediate: their server sync writes the gallery without the editor (a background job, cron, a post save). The proofing lock stays immediate too: it is a step of the proofing workflow, not an edit; the editor takes the stored value as its saved state.
+- An immediate action is blocked while the editor has unsaved changes, with a message and "Save and continue". The editor never saves on its own before such an action.
+- Known gap: a folder or ZIP import creates its attachments through an endpoint that also takes a never-saved gallery out of auto-draft, so such a gallery is stored, Published by default, before its first editor save. Removing that needs an endpoint change, which this decision left out; it is open.
 
 Considered:
 - Keeping autosave and making it cheaper (partial item writes, one queue per owner). Rejected: visitors would still see a published gallery mid-edit, and every interaction would still end in a write.

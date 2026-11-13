@@ -179,16 +179,6 @@ export async function runFoldersToGalleryPipeline(
 }
 
 /**
- * @param {number} galleryId
- * @param {number} index     Row index in modula-images (0-based, no page breaks).
- */
-export function galleryRemoveImageByIndex(galleryId, index) {
-	return galleryUploadPost(galleryId, 'remove-image-by-index', {
-		index,
-	});
-}
-
-/**
  * Full interleaved list (images + v2 embedded rows). Updates modula-images (images only) + modula_images_v2.
  *
  * @param {number}                    galleryId
@@ -200,51 +190,12 @@ export function saveMergedGalleryItems(galleryId, items) {
 }
 
 /**
- * @param {number}                  galleryId
- * @param {number}                  index     Row index in modula-images.
- * @param {Record<string, unknown>} fields    Partial modula-images row.
- */
-export function galleryPatchImageByIndex(galleryId, index, fields) {
-	return galleryUploadPost(galleryId, 'patch-image-by-index', {
-		index,
-		fields,
-	});
-}
-
-/**
  * @param {number} galleryId
  * @param {string} sorting   Whitelisted `modulaSorting` key.
  */
 export function gallerySetSortingMode(galleryId, sorting) {
 	return /** @type {Promise<{ ok?: boolean, sorting?: string }>} */ (
 		galleryUploadPost(galleryId, 'set-gallery-sorting', { sorting })
-	);
-}
-
-/**
- * @param {number}   galleryId
- * @param {number[]} order     Attachment IDs in the new order (multiset must match modula-images).
- */
-export function galleryReorderImages(galleryId, order) {
-	return /** @type {Promise<{ ok?: boolean }>} */ (
-		galleryUploadPost(galleryId, 'reorder-images', { order })
-	);
-}
-
-/**
- * Single request: update `modulaSorting` and optionally reorder `modula-images` (avoids split REST calls).
- *
- * @param {number}                                galleryId
- * @param {{ sorting: string, order?: number[] }} payload
- */
-export function galleryApplySortingAndOrder(galleryId, payload) {
-	const { sorting, order } = payload;
-	const data =
-		order !== undefined && order !== null
-			? { sorting, order }
-			: { sorting };
-	return /** @type {Promise<{ ok?: boolean, sorting?: string }>} */ (
-		galleryUploadPost(galleryId, 'apply-sorting-and-order', data)
 	);
 }
 

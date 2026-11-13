@@ -1,14 +1,9 @@
 /**
- * Seam: the gallery's post fields (title and status) as a part of the editor
- * save session, through `createGalleryPostFields` (explicit-save ticket 06).
+ * Seam: an editor document's post fields (title and status) as a part of the
+ * editor save session, through `createEditorPostFields` (ADR 0059). The
+ * gallery editor and the Albums editor use the same model.
  */
-import { createEditorSaveSession } from 'editor-shell/logic';
-import {
-	GALLERY_FIRST_SAVE_ORDER,
-	GALLERY_SAVE_ORDER,
-	GALLERY_SAVE_PARTS,
-} from '../constants/gallerySaveParts';
-import { createGalleryPostFields } from './galleryPostFields';
+import { createEditorPostFields } from './editorPostFields';
 
 const CHOICES = [
 	{ value: 'publish', label: 'Published' },
@@ -16,9 +11,9 @@ const CHOICES = [
 	{ value: 'private', label: 'Private' },
 ];
 
-/** A gallery that was saved before, as the editor config describes it. */
-function savedGallery() {
-	return createGalleryPostFields({
+/** A document that was saved before, as the editor config describes it. */
+function savedDocument() {
+	return createEditorPostFields({
 		title: 'Summer',
 		status: 'publish',
 		statusLabel: 'Published',
@@ -28,12 +23,12 @@ function savedGallery() {
 }
 
 /**
- * A new gallery: an auto-draft with WordPress's placeholder title.
+ * A new document: an auto-draft with WordPress's placeholder title.
  *
  * @param {string} [firstSaveStatus] Status its first save stores without edits.
  */
-function newGallery(firstSaveStatus = 'publish') {
-	return createGalleryPostFields({
+function newDocument(firstSaveStatus = 'publish') {
+	return createEditorPostFields({
 		title: 'Auto Draft',
 		status: 'auto-draft',
 		statusLabel: 'Auto Draft',
@@ -51,9 +46,9 @@ function recorder() {
 	return { sent, write };
 }
 
-describe('gallery post fields', () => {
-	it('a never-saved gallery shows the status its first save stores, with nothing unsaved', () => {
-		const fields = newGallery();
+describe('editor post fields', () => {
+	it('a never-saved document shows the status its first save stores, with nothing unsaved', () => {
+		const fields = newDocument();
 
 		expect(fields.getSnapshot()).toMatchObject({
 			title: 'Auto Draft',
@@ -64,15 +59,17 @@ describe('gallery post fields', () => {
 		expect(fields.hasUnsavedChanges()).toBe(false);
 	});
 
-	it('shows Draft to a user who cannot publish', () => {
-		const fields = newGallery('draft');
-
-		expect(fields.getSnapshot().status).toBe('draft');
-		expect(fields.hasUnsavedChanges()).toBe(false);
+	it('shows Draft to a user who cannot publish, or for a promote status the menu cannot write', () => {
+		expect(newDocument('draft').getSnapshot().status).toBe('draft');
+		expect(newDocument('draft').hasUnsavedChanges()).toBe(false);
+		expect(newDocument('pending').getSnapshot()).toMatchObject({
+			status: 'draft',
+			statusLabel: 'Draft',
+		});
 	});
 
 	it('a rename and a status choice are unsaved changes until saved', async () => {
-		const fields = savedGallery();
+		const fields = savedDocument();
 		const { sent, write } = recorder();
 
 		fields.setTitle('Summer 2026 ');
@@ -94,7 +91,7 @@ describe('gallery post fields', () => {
 	});
 
 	it('sends only what changed on a later save', async () => {
-		const fields = savedGallery();
+		const fields = savedDocument();
 		const { sent, write } = recorder();
 
 		fields.setStatus('private', 'Private');
@@ -104,7 +101,7 @@ describe('gallery post fields', () => {
 	});
 
 	it('an emptied title is not a change and commits back to the saved title', () => {
-		const fields = savedGallery();
+		const fields = savedDocument();
 
 		fields.setTitle('   ');
 		expect(fields.hasUnsavedChanges()).toBe(false);
@@ -114,7 +111,7 @@ describe('gallery post fields', () => {
 	});
 
 	it('changing back to the saved values leaves nothing unsaved', () => {
-		const fields = savedGallery();
+		const fields = savedDocument();
 
 		fields.setStatus('draft', 'Draft');
 		fields.setStatus('publish', 'Published');
@@ -124,8 +121,17 @@ describe('gallery post fields', () => {
 		expect(fields.hasUnsavedChanges()).toBe(false);
 	});
 
+	it('ignores a status the editor menu cannot write', () => {
+		const fields = savedDocument();
+
+		fields.setStatus('trash', 'Trash');
+
+		expect(fields.getSnapshot().status).toBe('publish');
+		expect(fields.hasUnsavedChanges()).toBe(false);
+	});
+
 	it('the first save writes title and status even when neither changed, with the fallback title', async () => {
-		const fields = newGallery();
+		const fields = newDocument();
 		const { sent, write } = recorder();
 
 		await fields.save(write);
@@ -137,7 +143,7 @@ describe('gallery post fields', () => {
 	});
 
 	it('the first save stores the chosen status and a renamed title', async () => {
-		const fields = newGallery();
+		const fields = newDocument();
 		const { sent, write } = recorder();
 
 		fields.setStatus('draft', 'Draft');
@@ -147,8 +153,8 @@ describe('gallery post fields', () => {
 		expect(sent).toEqual([{ title: 'Holidays', status: 'draft' }]);
 	});
 
-	it('a failed first save keeps the gallery never saved and its edits unsaved', async () => {
-		const fields = newGallery();
+	it('a failed first save keeps the document never saved and its edits unsaved', async () => {
+		const fields = newDocument();
 		fields.setStatus('draft', 'Draft');
 
 		await expect(
@@ -163,7 +169,7 @@ describe('gallery post fields', () => {
 	});
 
 	it('an edit made while the save runs stays unsaved', async () => {
-		const fields = savedGallery();
+		const fields = savedDocument();
 		let answer;
 		fields.setTitle('One');
 		const saving = fields.save(
@@ -180,8 +186,8 @@ describe('gallery post fields', () => {
 		expect(fields.hasUnsavedChanges()).toBe(true);
 	});
 
-	it('a gallery promoted by a write that still saves on its own is no longer never saved', () => {
-		const fields = newGallery();
+	it('a document promoted by a write that saves on its own is no longer never saved', () => {
+		const fields = newDocument();
 
 		fields.adoptServerStatus('auto-draft', 'Auto Draft');
 		expect(fields.isNeverSaved()).toBe(true);
@@ -197,7 +203,7 @@ describe('gallery post fields', () => {
 	});
 
 	it('a stored status reported by the server keeps an unsaved status choice', () => {
-		const fields = newGallery();
+		const fields = newDocument();
 		fields.setStatus('draft', 'Draft');
 		fields.setTitle('Holidays');
 
@@ -210,101 +216,8 @@ describe('gallery post fields', () => {
 		expect(fields.hasUnsavedChanges()).toBe(true);
 	});
 
-	describe('in the editor save session', () => {
-		/**
-		 * The gallery's session as the editor mounts it: the post fields
-		 * part (saved on every first save) and an items part.
-		 *
-		 * @param {ReturnType<typeof createGalleryPostFields>} fields
-		 * @param {Object}                                     [options]
-		 * @param {boolean}                                    [options.failPostWrite]
-		 */
-		function gallerySession(fields, { failPostWrite = false } = {}) {
-			const sent = [];
-			let itemsDirty = true;
-			const session = createEditorSaveSession({
-				order: GALLERY_SAVE_ORDER,
-				firstSaveOrder: GALLERY_FIRST_SAVE_ORDER,
-				isFirstSave: fields.isNeverSaved,
-			});
-			session.registerPart({
-				key: GALLERY_SAVE_PARTS.postFields,
-				hasUnsavedChanges: fields.hasUnsavedChanges,
-				save: () =>
-					fields.save(async (request) => {
-						if (failPostWrite) {
-							throw new Error('offline');
-						}
-						sent.push(['post-fields', request]);
-					}),
-				saveOnFirstSave: true,
-			});
-			session.registerPart({
-				key: GALLERY_SAVE_PARTS.items,
-				hasUnsavedChanges: () => itemsDirty,
-				save: async () => {
-					sent.push(['items']);
-					itemsDirty = false;
-				},
-			});
-			return {
-				session,
-				sent,
-				editItems: () => {
-					itemsDirty = true;
-				},
-			};
-		}
-
-		it('a first save in which only content changed writes the post fields first', async () => {
-			const fields = newGallery();
-			fields.setStatus('draft', 'Draft');
-			fields.setStatus('publish', 'Published');
-			const { session, sent, editItems } = gallerySession(fields);
-
-			await session.save();
-
-			expect(sent).toEqual([
-				['post-fields', { title: 'Gallery #12', status: 'publish' }],
-				['items'],
-			]);
-
-			// Later saves use the normal order and skip unchanged post fields.
-			editItems();
-			fields.setStatus('draft', 'Draft');
-			await session.save();
-			expect(sent.slice(2)).toEqual([
-				['items'],
-				['post-fields', { status: 'draft' }],
-			]);
-		});
-
-		it('a failed post fields write on a first save writes nothing else', async () => {
-			const fields = newGallery();
-			fields.setStatus('draft', 'Draft');
-			const { session, sent } = gallerySession(fields, {
-				failPostWrite: true,
-			});
-
-			await expect(session.save()).resolves.toBe('error');
-
-			expect(sent).toEqual([]);
-			expect(fields.isNeverSaved()).toBe(true);
-		});
-
-		it('a gallery promoted by another write saves in the normal order', async () => {
-			const fields = newGallery();
-			fields.adoptServerStatus('publish', 'Published');
-			const { session, sent } = gallerySession(fields);
-
-			await session.save();
-
-			expect(sent).toEqual([['items']]);
-		});
-	});
-
 	it('tells subscribers when the shown fields change', () => {
-		const fields = savedGallery();
+		const fields = savedDocument();
 		const listener = jest.fn();
 		const unsubscribe = fields.subscribe(listener);
 
@@ -316,14 +229,14 @@ describe('gallery post fields', () => {
 	});
 });
 
-describe('gallery post fields: recovery copy', () => {
+describe('editor post fields: recovery copy', () => {
 	it('restores a copied rename and status as unsaved changes; Save writes them', async () => {
-		const edited = savedGallery();
+		const edited = savedDocument();
 		edited.setTitle('Summer 2026');
 		edited.setStatus('draft', 'Draft');
 		const copied = JSON.parse(JSON.stringify(edited.getRecoverySnapshot()));
 
-		const reopened = savedGallery();
+		const reopened = savedDocument();
 		reopened.restoreRecoverySnapshot(copied);
 
 		expect(reopened.getSnapshot()).toEqual({
@@ -337,8 +250,8 @@ describe('gallery post fields: recovery copy', () => {
 		expect(sent).toEqual([{ title: 'Summer 2026', status: 'draft' }]);
 	});
 
-	it('a never-saved gallery stays never saved after Restore: its first save still writes both fields', async () => {
-		const reopened = newGallery();
+	it('a never-saved document stays never saved after Restore: its first save still writes both fields', async () => {
+		const reopened = newDocument();
 		reopened.restoreRecoverySnapshot({ title: 'Trip', status: 'draft' });
 
 		expect(reopened.isNeverSaved()).toBe(true);
@@ -348,7 +261,7 @@ describe('gallery post fields: recovery copy', () => {
 	});
 
 	it('ignores a copied status the menu cannot set and a copy that is not the post fields', () => {
-		const reopened = savedGallery();
+		const reopened = savedDocument();
 		reopened.restoreRecoverySnapshot({ title: 7, status: 'pending' });
 		reopened.restoreRecoverySnapshot(null);
 

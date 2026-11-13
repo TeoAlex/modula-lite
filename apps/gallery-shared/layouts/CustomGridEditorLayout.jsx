@@ -106,10 +106,6 @@ function CustomGridEditorRglLayout({
 	const [guide, setGuide] = useState(null);
 	const [gestureEpoch, setGestureEpoch] = useState(0);
 	const previewAdmin = useContext(GalleryPreviewAdminActionsContext);
-	// Cancel reads the latest actions without changing identity: its listeners
-	// and the cancel-on-layout-change effect must not re-run on a new context value.
-	const previewAdminRef = useRef(previewAdmin);
-	previewAdminRef.current = previewAdmin;
 	const { scale: customGridPreviewScale } =
 		useGalleryPreviewCustomGridScale();
 	/**
@@ -159,7 +155,6 @@ function CustomGridEditorRglLayout({
 				layout,
 				chunks
 			);
-			previewAdmin?.schedulePersistPreviewItems?.();
 			if (kind === 'drag' || kind === 'resize') {
 				previewAdmin?.onCustomGridLayoutCommit?.({ kind });
 			}
@@ -217,10 +212,8 @@ function CustomGridEditorRglLayout({
 			if (gridEditable && Array.isArray(finalLayout)) {
 				commitSectionLayout(sectionIndex, finalLayout, kind);
 			}
-			// After the commit, so the held save includes the gesture's result.
-			previewAdmin?.onCustomGridLayoutInteractionEnd?.();
 		},
-		[gridEditable, commitSectionLayout, previewAdmin]
+		[gridEditable, commitSectionLayout]
 	);
 
 	const cancelInteraction = useCallback(() => {
@@ -235,9 +228,8 @@ function CustomGridEditorRglLayout({
 		setGuide(null);
 		// RGL owns its live layout; remount from the unchanged committed catalog.
 		setGestureEpoch((value) => value + 1);
-		previewAdminRef.current?.onCustomGridLayoutInteractionEnd?.();
 	}, []);
-	// Unmounting mid-gesture (e.g. a viewport switch) must not keep saves held.
+	// Unmounting mid-gesture (e.g. a viewport switch) ends the gesture.
 	useEffect(() => cancelInteraction, [cancelInteraction]);
 	useEffect(() => {
 		const onKey = (event) => {
@@ -296,15 +288,8 @@ function CustomGridEditorRglLayout({
 		if (!consumeCustomGridRepackPending()) {
 			return;
 		}
-		const didRepack = repackCustomGridPreviewItems(
-			store,
-			config,
-			gridLayoutWidth
-		);
-		if (didRepack) {
-			previewAdmin?.schedulePersistPreviewItems?.();
-		}
-	}, [gridEditable, gridLayoutWidth, config, store, previewAdmin, chunks]);
+		repackCustomGridPreviewItems(store, config, gridLayoutWidth);
+	}, [gridEditable, gridLayoutWidth, config, store, chunks]);
 
 	useLayoutEffect(() => {
 		if (!gridEditable || gridLayoutWidth <= 0) {
