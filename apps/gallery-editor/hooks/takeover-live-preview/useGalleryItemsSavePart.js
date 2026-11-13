@@ -1,0 +1,190 @@
+/**
+ * The gallery's items as a part of the editor save session (ADR 0059): the
+ * preview store is the working catalog. Custom grid moves, resizes, locks,
+ * page moves, repacks, reorders, the sort mode and content block edits change
+ * it at once and stay unsaved changes until the editor save, which stores the
+ * catalog through `save-merged-items` and the sort mode through
+ * `set-gallery-sorting`. Nothing here touches the store on a save, so a save
+ * never re-lays the canvas or cancels a gesture.
+ */
+import {
+	asGalleryItemList,
+	commitPreviewCatalog,
+} from 'gallery-shared/preview';
+import { useCallback, useEffect, useRef } from '@wordpress/element';
+import { useEditorSavePart, useTakeoverSaveStatus } from 'editor-shell';
+import {
+	gallerySetSortingMode,
+	saveMergedGalleryItems,
+} from '../../api/galleryUploadApi';
+import { GALLERY_SAVE_PARTS } from '../../constants/gallerySaveParts';
+import { GALLERY_SAVE_OWNERS } from '../../constants/gallerySaveOwners';
+import {
+	createGalleryItemsSaveBaseline,
+	galleryItemsSnapshot,
+	saveGalleryItemsChanges,
+} from '../../utils/galleryItemsSaveBaseline';
+import { readPreviewSortingMode } from '../../utils/previewSortingMode';
+import { patchBootstrapQueryItems } from '../../utils/patchBootstrapQueryItems';
+
+/**
+ * Queued writes that never change the items: they need no items save first.
+ * `previewItems` is this part's own save.
+ */
+const ITEMS_INDEPENDENT_OWNERS = new Set([
+	GALLERY_SAVE_OWNERS.previewItems,
+	GALLERY_SAVE_OWNERS.postTitle,
+	GALLERY_SAVE_OWNERS.postStatus,
+]);
+
+/**
+ * @param {{
+ *   galleryId: number,
+ *   store: import('@reduxjs/toolkit').Store,
+ *   queryClient: import('@tanstack/react-query').QueryClient,
+ * }} args
+ * @return {{
+ *   hasUnsavedChanges: () => boolean,
+ *   adoptStoredItems: () => void,
+ *   commitDerivedItems: (catalog: Object[]) => void,
+ * }} Hydration and normalization hooks for the preview store.
+ */
+export function useGalleryItemsSavePart({ galleryId, store, queryClient }) {
+	const { runPersistTask, registerPersistTaskGuard } =
+		useTakeoverSaveStatus();
+	const baselineRef = useRef(null);
+	const snapshotCacheRef = useRef({
+		rows: null,
+		sortingMode: '',
+		value: null,
+	});
+
+	/** The store's catalog and sort mode, re-serialized only when they change. */
+	const readSnapshot = useCallback(() => {
+		const state = store.getState();
+		const rows = state?.items?.items ?? [];
+		const sortingMode = readPreviewSortingMode(store);
+		const cache = snapshotCacheRef.current;
+		if (cache.rows !== rows || cache.sortingMode !== sortingMode) {
+			snapshotCacheRef.current = {
+				rows,
+				sortingMode,
+				value: galleryItemsSnapshot(
+					asGalleryItemList(rows),
+					sortingMode
+				),
+			};
+		}
+		return snapshotCacheRef.current.value;
+	}, [store]);
+
+	// The store opens with the stored catalog: that is the first baseline.
+	if (baselineRef.current === null) {
+		baselineRef.current = createGalleryItemsSaveBaseline();
+		baselineRef.current.adopt(readSnapshot());
+	}
+
+	const hasUnsavedChanges = useCallback(
+		() => baselineRef.current.hasUnsavedChanges(readSnapshot()),
+		[readSnapshot]
+	);
+
+	/** Store what is unsaved now; an edit made during the request stays unsaved. */
+	const saveUnsavedItems = useCallback(
+		() =>
+			saveGalleryItemsChanges({
+				snapshot: readSnapshot(),
+				baseline: baselineRef.current,
+				writeItems: (items) => saveMergedGalleryItems(galleryId, items),
+				writeSortingMode: (mode) =>
+					gallerySetSortingMode(galleryId, mode),
+			}),
+		[galleryId, readSnapshot]
+	);
+
+	// Through the queue, so it never overlaps a write that still autosaves.
+	const save = useCallback(
+		() =>
+			runPersistTask(saveUnsavedItems, GALLERY_SAVE_OWNERS.previewItems),
+		[runPersistTask, saveUnsavedItems]
+	);
+
+	const notifyChange = useEditorSavePart({
+		key: GALLERY_SAVE_PARTS.items,
+		hasUnsavedChanges,
+		save,
+	});
+
+	const adoptStoredItems = useCallback(() => {
+		baselineRef.current.adopt(readSnapshot());
+		notifyChange();
+	}, [readSnapshot, notifyChange]);
+
+	/**
+	 * Commit a catalog change derived from the stored one (not an author's
+	 * edit, e.g. Freeform occurrence ids): opening a gallery never leaves
+	 * unsaved changes. With unsaved changes already, it joins them.
+	 */
+	const commitDerivedItems = useCallback(
+		(catalog) => {
+			const hadUnsavedChanges = hasUnsavedChanges();
+			commitPreviewCatalog(store, catalog);
+			if (!hadUnsavedChanges) {
+				adoptStoredItems();
+			}
+		},
+		[store, hasUnsavedChanges, adoptStoredItems]
+	);
+
+	// Every catalog or sort mode change may add or remove unsaved changes.
+	useEffect(() => {
+		let rows = store.getState()?.items?.items;
+		let sortingMode = readPreviewSortingMode(store);
+		return store.subscribe(() => {
+			const nextRows = store.getState()?.items?.items;
+			const nextSortingMode = readPreviewSortingMode(store);
+			if (nextRows === rows && nextSortingMode === sortingMode) {
+				return;
+			}
+			rows = nextRows;
+			sortingMode = nextSortingMode;
+			notifyChange();
+		});
+	}, [store, notifyChange]);
+
+	/*
+	 * Until removals, replacements, additions, bulk and metadata edits become
+	 * unsaved changes (explicit-save tickets 04–05), they write on their own,
+	 * by row index or against the stored catalog. They first store the unsaved
+	 * items, so the server's rows match the canvas; what they change is stored
+	 * after them, so it becomes the baseline, and the bootstrap cache's
+	 * catalog (image counts, the next hydration) follows it.
+	 */
+	useEffect(
+		() =>
+			registerPersistTaskGuard(async (task, owner) => {
+				if (ITEMS_INDEPENDENT_OWNERS.has(owner)) {
+					return task();
+				}
+				await saveUnsavedItems();
+				const result = await task();
+				adoptStoredItems();
+				patchBootstrapQueryItems(
+					queryClient,
+					galleryId,
+					asGalleryItemList(store.getState().items.items)
+				);
+				return result;
+			}),
+		[
+			registerPersistTaskGuard,
+			saveUnsavedItems,
+			adoptStoredItems,
+			queryClient,
+			galleryId,
+			store,
+		]
+	);
+
+	return { hasUnsavedChanges, adoptStoredItems, commitDerivedItems };
+}

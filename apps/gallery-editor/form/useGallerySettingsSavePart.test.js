@@ -80,6 +80,7 @@ function openEditor() {
 		const bundle = useGallerySettingsForm(STORED, GALLERY_ID);
 		useGallerySettingsSavePart(bundle);
 		handle.form = bundle.form;
+		handle.reconcileDerivedSettings = bundle.reconcileDerivedSettings;
 		handle.session = useEditorSaveSession();
 		return null;
 	}
@@ -220,6 +221,48 @@ describe('gallery settings save part', () => {
 		expect(editor.requests).toHaveLength(0);
 		expect(editor.session.errorMessage).toMatch(/^general\.type: /);
 		expect(editor.session.hasUnsavedChanges).toBe(true);
+		editor.close();
+	});
+
+	it('a normalization derived on open (Freeform placements) is not an unsaved change', async () => {
+		const editor = openEditor();
+		const placements = [{ id: '1:0', x: 0, y: 0, w: 8, h: 6, z: 1 }];
+		act(() =>
+			editor.reconcileDerivedSettings('freeform.placements', placements)
+		);
+		await settle();
+		expect(editor.form.state.values.freeform.placements).toEqual(
+			placements
+		);
+		expect(editor.session.status).toBe('saved');
+		expect(editor.session.hasUnsavedChanges).toBe(false);
+
+		// A later edit reads unsaved and sends only itself.
+		editor.edit('layout.gutter', 24);
+		await settle();
+		expect(editor.session.status).toBe('unsaved');
+		editor.save();
+		await settle();
+		expect(editor.requests[0].data).toEqual({ layout: { gutter: 24 } });
+		editor.close();
+	});
+
+	it('a derived normalization of a field with unsaved changes stays unsaved, other fields untouched', async () => {
+		const editor = openEditor();
+		editor.edit('freeform.placements', [
+			{ id: '1:0', x: 2, y: 0, w: 8, h: 6, z: 1 },
+		]);
+		act(() =>
+			editor.reconcileDerivedSettings('freeform.placements', [
+				{ id: '1:0', x: 2, y: 0, w: 8, h: 6, z: 1 },
+				{ id: '2:0', x: 0, y: 6, w: 8, h: 6, z: 2 },
+			])
+		);
+		await settle();
+		expect(editor.session.status).toBe('unsaved');
+		editor.save();
+		await settle();
+		expect(editor.requests[0].data.freeform.placements).toHaveLength(2);
 		editor.close();
 	});
 

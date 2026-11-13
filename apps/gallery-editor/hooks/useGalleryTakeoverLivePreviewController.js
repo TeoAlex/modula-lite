@@ -1,15 +1,16 @@
 /**
  * State, effects, and admin callbacks for the takeover live preview mounted body.
  */
-import { useCallback, useRef } from '@wordpress/element';
+import { useMemo, useRef } from '@wordpress/element';
+import { useQueryClient } from '@tanstack/react-query';
+import { useTakeoverSaveStatus } from 'editor-shell';
 import { useTakeoverPreviewStore } from './takeover-live-preview/useTakeoverPreviewStore';
-import { usePreviewPersistCoordinator } from './takeover-live-preview/usePreviewPersistCoordinator';
+import { useGalleryItemsSavePart } from './takeover-live-preview/useGalleryItemsSavePart';
 import { usePreviewItemModals } from './takeover-live-preview/usePreviewItemModals';
 import { usePreviewItemAdminActions } from './takeover-live-preview/usePreviewItemAdminActions';
 import { useCustomGridPaginationLayoutEffect } from './takeover-live-preview/useCustomGridPaginationLayoutEffect';
 import { useFitGridClearImageFocus } from './useFitGridClearImageFocus';
 import { useTemplateLayoutSideEffects } from './useTemplateLayoutSideEffects';
-import { runCustomGridPreviewItemMutation } from '../utils/customGridPreviewItemMutation';
 import { useGallerySettingsFormBundle } from '../form/GallerySettingsFormContext';
 
 /**
@@ -36,7 +37,13 @@ export function useGalleryTakeoverLivePreviewController({
 			? groupedSettings.general.type
 			: '';
 	const { undoRedo } = useGallerySettingsFormBundle();
-	const preservePreviewItemsRef = useRef(() => false);
+	const { runPersistTask } = useTakeoverSaveStatus();
+	const queryClient = useQueryClient();
+	// Filled by the items part below, read by hydration after render.
+	const itemsBaselineRef = useRef({
+		hasUnsavedChanges: () => false,
+		adoptStoredItems: () => {},
+	});
 
 	const { store, storeRef } = useTakeoverPreviewStore({
 		galleryId,
@@ -44,47 +51,19 @@ export function useGalleryTakeoverLivePreviewController({
 		groupedSettings,
 		previewViewport,
 		galleryTitle,
-		shouldPreservePreviewItemsRef: preservePreviewItemsRef,
+		itemsBaselineRef,
 	});
 
-	const {
-		queryClient,
-		bootstrapQueryKey,
-		runPersistTaskWithDeferredRefresh,
-		schedulePersistPreviewItems,
-		holdScheduledPreviewPersist,
-		flushPreviewItemsPersistNow,
-		resetPreviewPersistDirty,
-		isPreviewItemsPersistPending,
-	} = usePreviewPersistCoordinator({
-		galleryId,
-		storeRef,
-		preservePreviewItemsRef,
-	});
+	const { hasUnsavedChanges, adoptStoredItems, commitDerivedItems } =
+		useGalleryItemsSavePart({ galleryId, store, queryClient });
+	itemsBaselineRef.current = { hasUnsavedChanges, adoptStoredItems };
 
 	useCustomGridPaginationLayoutEffect({
 		store,
 		galleryType,
 		enablePagination: groupedSettings?.pagination?.enablePagination,
-		schedulePersistPreviewItems,
 		dropLayoutSteps: undoRedo.dropLayoutSteps,
 	});
-
-	const runPreviewItemMutation = useCallback(
-		(task, owner) =>
-			runCustomGridPreviewItemMutation({
-				isPersistPending: isPreviewItemsPersistPending,
-				flushPersist: flushPreviewItemsPersistNow,
-				runMutation: (pendingTask) =>
-					runPersistTaskWithDeferredRefresh(pendingTask, owner),
-				task,
-			}),
-		[
-			isPreviewItemsPersistPending,
-			flushPreviewItemsPersistNow,
-			runPersistTaskWithDeferredRefresh,
-		]
-	);
 
 	const {
 		metaModalStoreIndex,
@@ -105,7 +84,7 @@ export function useGalleryTakeoverLivePreviewController({
 		galleryId,
 		galleryType,
 		storeRef,
-		runPersistTask: runPersistTaskWithDeferredRefresh,
+		runPersistTask,
 	});
 
 	const templateLayout =
@@ -119,7 +98,7 @@ export function useGalleryTakeoverLivePreviewController({
 		store,
 		galleryType,
 		templateLayout,
-		runPersistTask: runPersistTaskWithDeferredRefresh,
+		runPersistTask,
 	});
 
 	const { handleSaveContentBlock, previewAdminValue } =
@@ -128,29 +107,27 @@ export function useGalleryTakeoverLivePreviewController({
 			galleryType,
 			queryClient,
 			storeRef,
-			runPreviewItemMutation,
+			// Removal and replacement still write on their own until
+			// explicit-save ticket 04; the items part's queue guard stores
+			// unsaved items before them.
+			runPreviewItemMutation: runPersistTask,
 			contentBlockEdit,
 			setContentBlockEdit,
 			saveMetaModalReturnFocus,
 			setMetaModalStoreIndex,
-			schedulePersistPreviewItems,
-			holdScheduledPreviewPersist,
 		});
 
-	const previewItemPersistApi = {
-		runPersistTaskWithDeferredRefresh,
-		flushPreviewItemsPersistNow,
-		resetPreviewPersistDirty,
-	};
+	const previewItemsPart = useMemo(
+		() => ({ commitDerivedItems }),
+		[commitDerivedItems]
+	);
 
 	return {
 		store,
 		galleryType,
 		previewGalleryShellStyle,
 		galleryWidthOverflow,
-		queryClient,
-		bootstrapQueryKey,
-		previewItemPersistApi,
+		previewItemsPart,
 		metaModalStoreIndex,
 		setMetaModalStoreIndex,
 		closeMetaModal,

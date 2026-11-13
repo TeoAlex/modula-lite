@@ -153,7 +153,7 @@ async function holdNextSave(page, endpoint = 'settings') {
 	};
 }
 
-test('Gallery save state keeps unsaved settings beside item autosave and recovers a failed Save with Retry', async ({
+test('Gallery save state keeps a Custom grid move and settings unsaved until Save and recovers a failed Save with Retry', async ({
 	page,
 	evidence,
 }) => {
@@ -187,8 +187,8 @@ test('Gallery save state keeps unsaved settings beside item autosave and recover
 		await expect(indicator).toHaveText('Unsaved changes');
 		await gutter.fill('24');
 		await gutter.press('Tab');
-		// Items still autosave: their write reads Saving…, and the unsaved
-		// settings keep the state Unsaved once it is done.
+		// A Custom grid move is an unsaved change too (explicit-save 03):
+		// nothing is sent until Save, which stores items, then settings.
 		heldItems = await holdNextSave(page, 'upload/save-merged-items');
 		const beforeItems = await rects(tiles);
 		await holdDrag(page, tiles.first(), 70, 0);
@@ -196,17 +196,18 @@ test('Gallery save state keeps unsaved settings beside item autosave and recover
 		await expect
 			.poll(async () => (await rects(tiles))[0].x)
 			.toBeGreaterThan(beforeItems[0].x);
-		await heldItems.received;
-		await expect(indicator).toHaveText('Saving…');
-		await heldItems.release();
 		await expect(indicator).toHaveText('Unsaved changes');
 		expect(settingsWrites.count()).toBe(0);
 		expect((await readSettings(page)).layout.gutter).toBe(10);
 		heldSave = await holdNextSave(page);
 		await saveButton(page).click();
-		await heldSave.received;
+		await heldItems.received;
 		await expect(indicator).toHaveText('Saving…');
 		await expect(saveButton(page)).toBeDisabled();
+		expect(settingsWrites.count()).toBe(0);
+		await heldItems.release();
+		await heldSave.received;
+		await expect(indicator).toHaveText('Saving…');
 		await heldSave.release();
 		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
 		expect(settingsWrites.count()).toBe(1);
@@ -248,20 +249,9 @@ test('Gallery save state keeps unsaved settings beside item autosave and recover
 			await page.unroute(failureUrl, rejectOnce);
 		}
 		await expect(gutter).toHaveValue('36');
-		const itemSave = page.waitForResponse(
-			(response) =>
-				response
-					.url()
-					.includes(
-						`/modula/v2/gallery/${gallery.id}/upload/save-merged-items`
-					) &&
-				response.request().method() !== 'GET' &&
-				response.ok()
-		);
 		await holdDrag(page, tiles.last(), 70, 0);
 		await page.mouse.up();
-		// An item autosave does not clear the failed editor save.
-		await itemSave;
+		// A move after the failure sends nothing and keeps the failure shown.
 		await expect(indicator).toHaveText(failure);
 		// The drag only selects the tile (ticket 51); the settings panel stays.
 		await openSettingsSection(page, 'Layout');
@@ -269,11 +259,13 @@ test('Gallery save state keeps unsaved settings beside item autosave and recover
 		await gutter.press('Tab');
 		await expect(indicator).toHaveText(failure);
 		expect((await readSettings(page)).layout.gutter).toBe(24);
-		// Retry sends the settings as they are now.
+		// Retry sends the settings as they are now, from the failed part on;
+		// the move (items, saved before settings) waits for the next Save.
 		await retry.click();
-		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+		await expect(indicator).toHaveAttribute('data-save-status', 'unsaved');
 		await expect(retry).toBeHidden();
 		expect((await readSettings(page)).layout.gutter).toBe(48);
+		await saveEditor(page);
 		const recovered = await rects(tiles);
 		await evidence.capture(page, 'save-status-recovered-current-document');
 		await page.reload();
@@ -805,6 +797,55 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 	}
 });
 
+test('A Freeform gallery whose stored placements need reconciling opens with nothing unsaved (explicit-save 03)', async ({
+	page,
+}) => {
+	await openEditor(page);
+	if (process.env.MODULA_E2E_MODE !== 'pro') {
+		return;
+	}
+	// Rows without occurrence ids and no placements: the editor derives both.
+	const rows = (await catalogRows(page)).slice(0, 3).map((row) => {
+		const next = { ...row };
+		delete next.freeformId;
+		return next;
+	});
+	await catalogRows(page, rows);
+	await settings(page, {
+		general: { type: 'freeform', width: '100%', shuffle: false },
+		responsive: { enableResponsive: false },
+		freeform: { placements: [] },
+	});
+	await page.reload();
+	await expect(page.locator('[data-modula-freeform-item]')).toHaveCount(3);
+	const itemsWrites = [];
+	page.on('request', (request) => {
+		if (
+			request.method() === 'POST' &&
+			request.url().includes('/upload/save-merged-items')
+		) {
+			itemsWrites.push(request.url());
+		}
+	});
+	const settingsWrites = countSettingsWrites(page, gallery.id);
+	// Past the former autosave delays.
+	await page.waitForTimeout(1500);
+	await expect(saveState(page)).toHaveAttribute('data-save-status', 'saved');
+	await expect(saveButton(page)).toBeDisabled();
+	expect(settingsWrites.count()).toBe(0);
+	expect(itemsWrites).toEqual([]);
+	expect((await readSettings(page)).freeform.placements).toEqual([]);
+	// Nothing unsaved: reloading asks nothing.
+	let leaveAsked = false;
+	page.on('dialog', async (dialog) => {
+		leaveAsked = true;
+		await dialog.dismiss();
+	});
+	await page.reload();
+	await expect(page.locator('[data-modula-freeform-item]')).toHaveCount(3);
+	expect(leaveAsked).toBe(false);
+});
+
 test('Freeform availability restores composition after a controlled Pro off and on cycle', async ({
 	page,
 	evidence,
@@ -1144,7 +1185,10 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 	await page.getByRole('button', { name: /^Redo: Move tile/ }).click();
 	await page.getByRole('button', { name: /^Redo: Resize tile/ }).click();
 	await expect.poll(() => rects(tiles)).toEqual(resized);
-	await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+	// The moves and resizes are unsaved changes until the editor save.
+	await expect(indicator).toHaveAttribute('data-save-status', 'unsaved');
+	expect(await catalogRows(page)).toEqual(originalRows);
+	await saveEditor(page);
 	const savedRows = await catalogRows(page);
 	for (const cancellation of ['pointercancel', 'blur']) {
 		await holdDrag(page, tiles.first(), 80, 0);

@@ -6,6 +6,7 @@ import {
 } from '@wordpress/element';
 import { isAllowedEditorDocumentStatus } from 'editor-shell/logic';
 import { patchModulaGalleryPost } from '../api/wpRestGalleryPostApi';
+import { GALLERY_SAVE_OWNERS } from '../constants/gallerySaveOwners';
 
 /**
  * Manages takeover post title / status state and persistence.
@@ -74,7 +75,7 @@ export function useTakeoverPostMeta({
 			try {
 				await runPersistTask(async () => {
 					await patchModulaGalleryPost(galleryId, { title: trimmed });
-				}, 'post-title');
+				}, GALLERY_SAVE_OWNERS.postTitle);
 				savedTitleRef.current = trimmed;
 				setLiveTitle(trimmed);
 			} catch {
@@ -100,7 +101,7 @@ export function useTakeoverPostMeta({
 					await patchModulaGalleryPost(galleryId, {
 						status: slug,
 					});
-				}, 'post-status');
+				}, GALLERY_SAVE_OWNERS.postStatus);
 				setLivePostStatus(slug);
 				setLivePostStatusLabel(label);
 			} catch {

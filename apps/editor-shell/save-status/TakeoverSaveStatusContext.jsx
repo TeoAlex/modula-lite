@@ -38,6 +38,8 @@ export function TakeoverSaveStatusProvider({ children }) {
 	const persistQueueRef = useRef(Promise.resolve());
 	const saveStateRef = useRef(createSaveStatusState());
 	const postStatusSyncRef = useRef(null);
+	/** @type {import('react').MutableRefObject<PersistTaskGuard|null>} */
+	const persistTaskGuardRef = useRef(null);
 	const [view, setView] = useState(INITIAL_VIEW);
 
 	const refreshStatus = useCallback(() => {
@@ -64,6 +66,20 @@ export function TakeoverSaveStatusProvider({ children }) {
 		postStatusSyncRef.current = typeof fn === 'function' ? fn : null;
 	}, []);
 
+	/*
+	 * While some parts save only on the editor save (ADR 0059) and others still
+	 * write on their own, an editor can wrap each queued write, e.g. to store
+	 * its unsaved items before a write that changes them on the server.
+	 */
+	const registerPersistTaskGuard = useCallback((guard) => {
+		persistTaskGuardRef.current = guard;
+		return () => {
+			if (persistTaskGuardRef.current === guard) {
+				persistTaskGuardRef.current = null;
+			}
+		};
+	}, []);
+
 	/** An acknowledgement recovers only its own owner; other failures remain visible. */
 	const runPersistTask = useCallback(
 		async (fn, owner) => {
@@ -74,7 +90,8 @@ export function TakeoverSaveStatusProvider({ children }) {
 				startWrite(state);
 				refreshStatus();
 				try {
-					const result = await fn();
+					const guard = persistTaskGuardRef.current;
+					const result = await (guard ? guard(fn, owner) : fn());
 					applyRestPostStatus(result, postStatusSyncRef.current);
 					writeSucceeded(state, owner);
 					return result;
@@ -107,8 +124,16 @@ export function TakeoverSaveStatusProvider({ children }) {
 			clearError,
 			setDirty,
 			registerPostStatusSync,
+			registerPersistTaskGuard,
 		}),
-		[runPersistTask, view, clearError, setDirty, registerPostStatusSync]
+		[
+			runPersistTask,
+			view,
+			clearError,
+			setDirty,
+			registerPostStatusSync,
+			registerPersistTaskGuard,
+		]
 	);
 
 	return (
@@ -119,12 +144,24 @@ export function TakeoverSaveStatusProvider({ children }) {
 }
 
 /**
+ * Runs a queued write in place of calling it directly; resolves or rejects
+ * with the write's result.
+ *
+ * @callback PersistTaskGuard
+ * @param {() => unknown | Promise<unknown>} task  The queued write.
+ * @param {string|symbol}                    owner Its save status owner.
+ * @return {Promise<unknown>} The write's result.
+ */
+
+/**
  * Save status and the `runPersistTask(fn, owner)` wrapper. A write with an
  * explicit owner recovers only that owner. Without one, the calling hook
  * instance is the owner, so retries from the same producer still recover.
  * Outside a provider, writes run directly and the status stays saved.
+ * `registerPersistTaskGuard(guard)` makes one guard run each queued write
+ * (the latest registered wins) and returns its unregister.
  *
- * @return {Object} Save status, `runPersistTask`, `setDirty(owner, dirty)`, `clearError`, `registerPostStatusSync`.
+ * @return {Object} Save status, `runPersistTask`, `setDirty(owner, dirty)`, `clearError`, `registerPostStatusSync`, `registerPersistTaskGuard`.
  */
 export function useTakeoverSaveStatus() {
 	const ctx = useContext(TakeoverSaveStatusContext);
@@ -145,6 +182,7 @@ export function useTakeoverSaveStatus() {
 			clearError: () => {},
 			setDirty: () => {},
 			registerPostStatusSync: () => {},
+			registerPersistTaskGuard: () => () => {},
 			...ctx,
 			runPersistTask,
 		}),

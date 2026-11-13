@@ -1,6 +1,6 @@
 # Form state, save, and undo
 
-TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Settings are stored only by the **editor save** (Save button or Cmd/Ctrl+S, ADR 0059); items, metadata, title and status still autosave until their tickets move them.
+TanStack Form holds **grouped v2 settings**; saves send a **minimal PATCH diff** against the last server baseline. Settings and the items part (layout, order, sort mode, content blocks; see [09](./09-live-preview-and-takeover.md)) are stored only by the **editor save** (Save button or Cmd/Ctrl+S, ADR 0059); removals, replacements, additions, bulk edits, metadata, title and status still write on their own until their tickets move them. A value derived from the stored state on open (Freeform placements reconciled with the catalog) goes through `reconcileDerivedSettings` and is not an unsaved change.
 
 ## Purpose
 
@@ -56,7 +56,7 @@ GET settings → useGallerySettingsForm(initial)
 
 Layout steps (custom-grid drag, resize, lock) share that stack. They are dropped — settings steps stay — when leaving custom-grid, or when a settings/effect repack mutates custom-grid item cells while type stays custom-grid (pagination on/off). Settings undo never restores cell coords: there are no coupled settings+layout entries.
 
-Item steps share it too. Removing an item (the tile trash, the Image panel) commits one after the removal is saved; it is a change, not a snapshot. Undo re-inserts the row at its old catalog position, Redo removes it again (found by identity if it moved), and both persist through the debounced item save. A jump applies the item changes it crosses, newest first going back. The removal toast's Undo undoes that step only while it is the current one; once another step is current, the toast goes.
+Item steps share it too. Removing an item (the tile trash, the Image panel) commits one after the removal is saved; it is a change, not a snapshot. Undo re-inserts the row at its old catalog position, Redo removes it again (found by identity if it moved); both change the preview store, and the editor save stores them. A jump applies the item changes it crosses, newest first going back. The removal toast's Undo undoes that step only while it is the current one; once another step is current, the toast goes.
 
 ## Server (PHP)
 
@@ -66,7 +66,7 @@ Item steps share it too. Removing an item (the tile trash, the Image panel) comm
 
 1. New validation rule: extend `validateFieldValue.js` for the JSON Schema subset, or add sanitizer rules in PHP (server is authoritative).
 2. New save side-effect after PATCH: prefer mutation `onSuccess` in `usePatchGallerySettingsV2Mutation.js` or caller hook — avoid duplicate PATCH calls.
-3. New persist path in preview (items, not settings): use upload API via `runPersistTask` / `TakeoverSaveStatusContext`, not settings PATCH.
+3. New item change in preview (items, not settings): change the preview store; the items part stores it on Save (see [09](./09-live-preview-and-takeover.md)). Not a settings PATCH.
 4. New settings/effect path that mutates custom-grid item cells while type stays custom-grid: call `dropGalleryEditorLayoutStepsIfNeeded`. Do not couple cell coords into a settings step.
 
 ## Related docs

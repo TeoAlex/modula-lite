@@ -31,7 +31,7 @@ import MoveToCaptionNotice from './move-to-caption/MoveToCaptionNotice';
 import GallerySelectionGrid from './selection-grid/GallerySelectionGrid';
 import { galleryHasPreviewContent } from './galleryPreviewContent';
 import { useGalleryTakeoverLivePreviewController } from '../../hooks/useGalleryTakeoverLivePreviewController';
-import { PreviewItemPersistProvider } from '../../context/PreviewItemPersistContext';
+import { PreviewItemsPartProvider } from '../../context/PreviewItemsPartContext';
 import HoverEffectBuilderCard from '../hover-effect-builder/HoverEffectBuilderCard';
 import { buildPreviewHoverTile } from 'gallery-shared/hover/hoverTile';
 import { editorCaptionsAreBelowImage } from '../../utils/editorCaptionsAreBelowImage';
@@ -219,7 +219,7 @@ function GalleryTakeoverLivePreviewMounted({
 		galleryType,
 		previewGalleryShellStyle,
 		galleryWidthOverflow,
-		previewItemPersistApi,
+		previewItemsPart,
 		previewAdminValue,
 	} = useGalleryTakeoverLivePreviewController({
 		galleryId,
@@ -434,8 +434,8 @@ function GalleryTakeoverLivePreviewMounted({
 										: ''
 								}`}
 							>
-								<PreviewItemPersistProvider
-									value={previewItemPersistApi}
+								<PreviewItemsPartProvider
+									value={previewItemsPart}
 								>
 									<Provider store={store}>
 										<GalleryPreviewEagerLayoutsContext.Provider
@@ -466,7 +466,7 @@ function GalleryTakeoverLivePreviewMounted({
 											</div>
 										</GalleryPreviewEagerLayoutsContext.Provider>
 									</Provider>
-								</PreviewItemPersistProvider>
+								</PreviewItemsPartProvider>
 							</div>
 						</>
 					)}

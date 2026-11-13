@@ -35,7 +35,7 @@ The panels are on admin-ui (`ItemEditCard`, `ItemEditField`, admin-ui `SettingsR
 | File                                                                    | Role                                                               |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `components/gallery-item-edit-panel/GalleryItemContentBlockPanel.jsx`   | Item header and Remove, then Content / Spacing & font / Colors cards |
-| `hooks/useGalleryItemContentBlockAutosave.js`                           | Debounced `saveMergedGalleryItems`                                 |
+| `hooks/useGalleryItemContentBlockEdits.js`                              | Each edit goes into the preview store; stored by the editor save   |
 | `components/gallery-item-edit-modal/ContentBlockEditSectionContent.jsx` | Shared field bodies for the content-block **panel**                |
 | `hooks/takeover-live-preview/usePreviewItemAdminActions.js`             | `openEditContentBlock` → same `itemEditSidebar.open(idx)`          |
 
@@ -67,7 +67,8 @@ toolbar "Edit image"
 tile click → select(storeIndex); toolbar "Edit content block"
   → GalleryItemEditSidebarContext.open(storeIndex)
   → SettingsPanel → GalleryItemContentBlockPanel
-  → field change → autosave → saveMergedGalleryItems
+  → field change → preview store (an unsaved change of the items part)
+  → Save / Cmd+S → saveMergedGalleryItems
 ```
 
 From the Reorder dialog: pencil on a content block closes the dialog and opens the same sidebar panel.
@@ -84,7 +85,7 @@ From the Reorder dialog: pencil on a content block closes the dialog and opens t
 
 1. Extend `contentBlockEditState` + `contentBlockStateToSaveFields`.
 2. Add control in `ContentBlockEditSectionContent` (or a new section in `contentBlockModalSections.js`).
-3. Autosave already persists via `saveMergedGalleryItems`.
+3. The editor save already stores it via `saveMergedGalleryItems` (the items part sends the whole catalog).
 
 ## Related docs
 
@@ -101,6 +102,6 @@ From the Reorder dialog: pencil on a content block closes the dialog and opens t
 - [ ] Filters chips (Pro) persist
 - [ ] Focus point nested panel still works
 - [ ] Click content-block tile opens Content block sidebar (not a modal)
-- [ ] Content block autosave updates preview tile
+- [ ] A content block edit updates the preview tile at once, reads Unsaved and sends nothing until Save
 - [ ] Sort list pencil on content block closes Sort and opens sidebar
 - [ ] Concurrent settings autosave does not clash with item patch

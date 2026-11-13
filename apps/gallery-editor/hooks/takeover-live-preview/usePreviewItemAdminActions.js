@@ -9,7 +9,7 @@ import {
 	previewItemRowLookupKey,
 	storeIndexToCoreIndex,
 } from 'gallery-shared/preview';
-import { useCallback, useEffect, useMemo, useRef } from '@wordpress/element';
+import { useCallback, useEffect, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useUndoToastOffer } from 'editor-shell';
 import {
@@ -81,6 +81,8 @@ function settleSelectionAfterRemoval(
 
 /**
  * Preview item admin actions (remove, replace, content blocks) and context value.
+ * Layout, lock, page moves and content block edits change the preview store
+ * only: the items part of the editor save session stores them on Save.
  *
  * @param {{
  *   galleryId: number,
@@ -92,8 +94,6 @@ function settleSelectionAfterRemoval(
  *   setContentBlockEdit: (value: { storeIndex: number, row: Record<string, unknown> } | null) => void,
  *   saveMetaModalReturnFocus: () => void,
  *   setMetaModalStoreIndex: (idx: number | null) => void,
- *   schedulePersistPreviewItems: () => void,
- *   holdScheduledPreviewPersist: () => (() => void),
  * }} args
  */
 export function usePreviewItemAdminActions({
@@ -106,8 +106,6 @@ export function usePreviewItemAdminActions({
 	setContentBlockEdit,
 	saveMetaModalReturnFocus,
 	setMetaModalStoreIndex: _setMetaModalStoreIndex,
-	schedulePersistPreviewItems,
-	holdScheduledPreviewPersist,
 }) {
 	const itemEditSidebar = useGalleryItemEditSidebar();
 	const { undoRedo } = useGallerySettingsFormBundle();
@@ -121,10 +119,6 @@ export function usePreviewItemAdminActions({
 		undo,
 	} = undoRedo;
 	const offerRemovalUndo = useUndoToastOffer({ undo, currentStepId });
-	// Releases the save hold of the Custom Grid gesture in progress.
-	const releaseGesturePersistRef = useRef(
-		/** @type {(() => void)|null} */ (null)
-	);
 
 	useEffect(() => {
 		return registerLayoutApplier((layout) => {
@@ -137,9 +131,8 @@ export function usePreviewItemAdminActions({
 				st,
 				restoreCatalogFromLayoutHistory(core, layout)
 			);
-			schedulePersistPreviewItems();
 		});
-	}, [registerLayoutApplier, schedulePersistPreviewItems, storeRef]);
+	}, [registerLayoutApplier, storeRef]);
 
 	useEffect(() => {
 		return registerItemsApplier((op) => {
@@ -164,15 +157,13 @@ export function usePreviewItemAdminActions({
 				itemEditSidebar.close();
 			}
 			commitPreviewCatalog(st, reanchorEmbeddedRowsInMergedList(next));
-			schedulePersistPreviewItems();
 		});
-	}, [
-		itemEditSidebar,
-		registerItemsApplier,
-		schedulePersistPreviewItems,
-		storeRef,
-	]);
+	}, [itemEditSidebar, registerItemsApplier, storeRef]);
 
+	/*
+	 * The layout buffers a drag or resize and writes the store only on
+	 * release, so a save during the gesture stores the state before it.
+	 */
 	const onCustomGridLayoutInteractionStart = useCallback(
 		(_args) => {
 			const st = storeRef.current;
@@ -181,20 +172,9 @@ export function usePreviewItemAdminActions({
 			}
 			const core = asGalleryItemList(st.getState().items.items);
 			adoptLayoutCheckpoint(snapshotCustomGridItemCells(core));
-			if (!releaseGesturePersistRef.current) {
-				releaseGesturePersistRef.current =
-					holdScheduledPreviewPersist();
-			}
 		},
-		[adoptLayoutCheckpoint, holdScheduledPreviewPersist, storeRef]
+		[adoptLayoutCheckpoint, storeRef]
 	);
-
-	// Drag/resize released or cancelled: saves held back since its start go now.
-	const onCustomGridLayoutInteractionEnd = useCallback(() => {
-		const release = releaseGesturePersistRef.current;
-		releaseGesturePersistRef.current = null;
-		release?.();
-	}, []);
 
 	const onCustomGridLayoutCommit = useCallback(
 		({ kind }) => {
@@ -247,8 +227,9 @@ export function usePreviewItemAdminActions({
 							galleryId,
 							previewCoreItemsToSaveMergedPayload(core)
 						);
+						// Inside the write, so the stored removal becomes the items baseline.
+						commitPreviewCatalog(st, core);
 					}, removeOwner);
-					commitPreviewCatalog(st, core);
 					settleSelectionAfterRemoval(
 						itemEditSidebar,
 						wasEditingThis,
@@ -277,7 +258,7 @@ export function usePreviewItemAdminActions({
 			try {
 				await runPreviewItemMutation(async () => {
 					await galleryRemoveImageByIndex(galleryId, restRowIndex);
-					// Update Redux before deferred bootstrap patch (runPersistTaskWithDeferredRefresh).
+					// Inside the write, so the stored removal becomes the items baseline.
 					removePreviewItemAtStoreIndex(st, storeIndex);
 				}, removeOwner);
 				settleSelectionAfterRemoval(
@@ -528,14 +509,8 @@ export function usePreviewItemAdminActions({
 					}
 				);
 			}
-			schedulePersistPreviewItems();
 		},
-		[
-			adoptLayoutCheckpoint,
-			commitLayoutStep,
-			schedulePersistPreviewItems,
-			storeRef,
-		]
+		[adoptLayoutCheckpoint, commitLayoutStep, storeRef]
 	);
 
 	const openEditContentBlock = useCallback(
@@ -553,9 +528,10 @@ export function usePreviewItemAdminActions({
 		[itemEditSidebar, saveMetaModalReturnFocus, storeRef]
 	);
 
+	// A content block edit changes the store; the editor save stores it.
 	const handleSaveContentBlock = useCallback(
-		async (fields) => {
-			if (!contentBlockEdit || !galleryId) {
+		(fields) => {
+			if (!contentBlockEdit) {
 				return;
 			}
 			const st = storeRef.current;
@@ -575,55 +551,30 @@ export function usePreviewItemAdminActions({
 					? mergeContentBlockSaveFieldsIntoRow(r, fields)
 					: r
 			);
-			const reanchored = reanchorEmbeddedRowsInMergedList(next);
-			await runPreviewItemMutation(async () => {
-				await saveMergedGalleryItems(
-					galleryId,
-					previewCoreItemsToSaveMergedPayload(reanchored)
-				);
-			}, `item-content:${galleryId}:${eidNorm}`);
-			commitPreviewCatalog(st, reanchored);
+			commitPreviewCatalog(st, reanchorEmbeddedRowsInMergedList(next));
 			setContentBlockEdit(null);
 		},
-		[
-			contentBlockEdit,
-			galleryId,
-			runPreviewItemMutation,
-			setContentBlockEdit,
-			storeRef,
-		]
+		[contentBlockEdit, setContentBlockEdit, storeRef]
 	);
 
 	const moveItemToPreviousPage = useCallback(
 		(storeIndex) => {
 			const st = storeRef.current;
-			if (!st) {
-				return;
-			}
-			const moved = movePreviewItemToAdjacentPage(
-				st,
-				storeIndex,
-				'previous'
-			);
-			if (moved) {
-				schedulePersistPreviewItems();
+			if (st) {
+				movePreviewItemToAdjacentPage(st, storeIndex, 'previous');
 			}
 		},
-		[schedulePersistPreviewItems, storeRef]
+		[storeRef]
 	);
 
 	const moveItemToNextPage = useCallback(
 		(storeIndex) => {
 			const st = storeRef.current;
-			if (!st) {
-				return;
-			}
-			const moved = movePreviewItemToAdjacentPage(st, storeIndex, 'next');
-			if (moved) {
-				schedulePersistPreviewItems();
+			if (st) {
+				movePreviewItemToAdjacentPage(st, storeIndex, 'next');
 			}
 		},
-		[schedulePersistPreviewItems, storeRef]
+		[storeRef]
 	);
 
 	const previewAdminValue = useMemo(() => {
@@ -650,7 +601,6 @@ export function usePreviewItemAdminActions({
 			openEditContentBlock,
 			moveItemToPreviousPage,
 			moveItemToNextPage,
-			schedulePersistPreviewItems,
 			onCustomGridLayoutInteractionStart:
 				galleryType === 'custom-grid'
 					? onCustomGridLayoutInteractionStart
@@ -658,10 +608,6 @@ export function usePreviewItemAdminActions({
 			onCustomGridLayoutCommit:
 				galleryType === 'custom-grid'
 					? onCustomGridLayoutCommit
-					: undefined,
-			onCustomGridLayoutInteractionEnd:
-				galleryType === 'custom-grid'
-					? onCustomGridLayoutInteractionEnd
 					: undefined,
 			selectItem: (idx) => itemEditSidebar?.select(idx),
 			// Double-click runs the tile toolbar's Edit (same panel, same `open`).
@@ -691,10 +637,8 @@ export function usePreviewItemAdminActions({
 		openEditContentBlock,
 		moveItemToPreviousPage,
 		moveItemToNextPage,
-		schedulePersistPreviewItems,
 		onCustomGridLayoutInteractionStart,
 		onCustomGridLayoutCommit,
-		onCustomGridLayoutInteractionEnd,
 		saveMetaModalReturnFocus,
 		itemEditSidebar,
 		storeRef,

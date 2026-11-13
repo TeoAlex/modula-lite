@@ -9,6 +9,7 @@ import { stripRestPostMeta } from 'editor-shell/logic';
 import { useForm } from '@tanstack/react-form';
 import { usePatchGallerySettingsV2Mutation } from '../query/usePatchGallerySettingsV2Mutation';
 import { buildPatchPayload } from '../logic/buildPatchPayload';
+import { adoptDerivedSettings } from '../logic/adoptDerivedSettings';
 import { normalizeGroupedDefaults } from '../logic/groupedSettingsNormalize';
 import { collectPatchValidationErrors } from '../logic/collectPatchValidationErrors';
 import { useGallerySettingsUndoRedo } from './useGallerySettingsUndoRedo';
@@ -118,6 +119,45 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 	);
 
 	/**
+	 * Apply a settings change derived from the stored state rather than made
+	 * by the author (e.g. Freeform placements reconciled with the catalog on
+	 * open). It is not an unsaved change and not an undo step: opening a
+	 * gallery never leaves unsaved changes. See `adoptDerivedSettings`.
+	 * The saved value is adopted before the form changes, so the change
+	 * notification already reports the final unsaved state.
+	 *
+	 * @param {string}  name  Grouped field name, `group.key`.
+	 * @param {unknown} value The derived value.
+	 */
+	const reconcileDerivedSettings = useCallback(
+		(name, value) => {
+			const [group, key, ...rest] = String(name).split('.');
+			if (!group || !key || rest.length > 0) {
+				return;
+			}
+			const derived = { [group]: { [key]: value } };
+			const unsaved = getPendingSettingsPatch();
+			baselineRef.current = adoptDerivedSettings(
+				baselineRef.current,
+				derived,
+				unsaved
+			);
+			const deferred = deferredAcknowledgementRef.current;
+			if (deferred) {
+				deferred.snapshot = adoptDerivedSettings(
+					deferred.snapshot,
+					derived,
+					unsaved
+				);
+			}
+			undoRedo.reconcileSettingsCheckpoint(() =>
+				form.setFieldValue(name, value)
+			);
+		},
+		[form, getPendingSettingsPatch, undoRedo]
+	);
+
+	/**
 	 * PATCH the settings that differ from the saved baseline. The values sent
 	 * become the baseline (normalized by the server), so an edit made while the
 	 * request is open stays an unsaved change.
@@ -186,6 +226,7 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 		acknowledgeSettingsSave,
 		beginSettingsGesture,
 		getPendingSettingsPatch,
+		reconcileDerivedSettings,
 		saveSettings,
 	};
 }
