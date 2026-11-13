@@ -166,6 +166,22 @@ describe('gallery settings save part', () => {
 		editor.close();
 	});
 
+	it('works out the changed fields once per form state', async () => {
+		const editor = openEditor();
+		editor.edit('layout.gutter', 24);
+		await settle();
+
+		const pending = editor.bundle.getPendingSettingsPatch();
+		expect(pending).toEqual({ layout: { gutter: 24 } });
+		expect(editor.bundle.getPendingSettingsPatch()).toBe(pending);
+
+		editor.edit('layout.gutter', 30);
+		expect(editor.bundle.getPendingSettingsPatch()).toEqual({
+			layout: { gutter: 30 },
+		});
+		editor.close();
+	});
+
 	it('Save sends one settings PATCH with only the changed fields, then reads saved', async () => {
 		const editor = openEditor();
 		editor.edit('layout.gutter', 24);

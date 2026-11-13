@@ -91,6 +91,13 @@ export function createEditorSaveSession({
 	let remaining = [];
 	let publishedStatus = 'saved';
 	let publishedUnsaved = false;
+	/**
+	 * Whether any part is unsaved, asked once per change a part reports (and
+	 * per registration and run): readers (the top bar, the leave guard, the
+	 * recovery copy) are served from it, so an interaction pays for the
+	 * parts' checks once.
+	 */
+	let knownUnsaved = false;
 
 	/**
 	 * Outside a run, a part whose check throws counts as unsaved: the next run
@@ -107,8 +114,14 @@ export function createEditorSaveSession({
 		}
 	}
 
-	function hasUnsavedChanges() {
+	/** @return {boolean} Whether any part is unsaved, asking every part now. */
+	function askPartsForUnsavedChanges() {
 		return Array.from(parts.values()).some(partMayBeUnsaved);
+	}
+
+	/** @return {boolean} Whether any part was unsaved at the last change reported. */
+	function hasUnsavedChanges() {
+		return knownUnsaved;
 	}
 
 	/**
@@ -121,13 +134,14 @@ export function createEditorSaveSession({
 		if (failure) {
 			return 'error';
 		}
-		return hasUnsavedChanges() ? 'unsaved' : 'saved';
+		return knownUnsaved ? 'unsaved' : 'saved';
 	}
 
-	/** Tells subscribers when the status or whether anything is unsaved changes. */
+	/** Asks the parts once, then tells subscribers when the status or whether anything is unsaved changed. */
 	function publish() {
+		knownUnsaved = askPartsForUnsavedChanges();
 		const status = getStatus();
-		const unsaved = hasUnsavedChanges();
+		const unsaved = knownUnsaved;
 		if (status === publishedStatus && unsaved === publishedUnsaved) {
 			return;
 		}
@@ -265,7 +279,8 @@ export function createEditorSaveSession({
 		if (running) {
 			return running;
 		}
-		if (!hasUnsavedChanges()) {
+		// An action asks the parts now, not the last reported state.
+		if (!askPartsForUnsavedChanges()) {
 			return Promise.resolve(getStatus());
 		}
 		const firstSave = isFirstSave();
@@ -306,8 +321,9 @@ export function createEditorSaveSession({
 		},
 		getStatus,
 		/**
-		 * Whether any part has unsaved changes. Unlike the status, it stays
-		 * true or false through a run and after a failure.
+		 * Whether any part has unsaved changes, as of the last change a part
+		 * reported (`notifyChange`), a registration or a run. Unlike the
+		 * status, it stays true or false through a run and after a failure.
 		 */
 		hasUnsavedChanges,
 		/** @return {EditorSaveFailure|null} The failure of the latest run, if it failed. */

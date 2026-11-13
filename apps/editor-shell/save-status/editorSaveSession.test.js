@@ -134,6 +134,7 @@ describe('editor save session', () => {
 
 		// A clean opted-in part alone gives nothing to save.
 		items.savedRevision = items.revision;
+		session.notifyChange();
 		expect(session.hasUnsavedChanges()).toBe(false);
 		await session.save();
 		expect(sent).toEqual([]);
@@ -146,6 +147,21 @@ describe('editor save session', () => {
 		items.edit();
 		await session.save();
 		expect(sent).toEqual(['post-fields', 'items', 'items']);
+	});
+
+	it('asks each part once per change, however often the status is read', () => {
+		const { session, parts } = setup();
+		const asked = jest.spyOn(parts.settings, 'hasUnsavedChanges');
+
+		parts.settings.edit();
+		session.notifyChange();
+		for (let read = 0; read < 5; read++) {
+			session.getStatus();
+			session.hasUnsavedChanges();
+		}
+
+		expect(asked).toHaveBeenCalledTimes(1);
+		expect(session.getStatus()).toBe('unsaved');
 	});
 
 	it('stores a never-saved document without unsaved changes when asked to ensure it is saved', async () => {
@@ -464,6 +480,7 @@ describe('editor save session', () => {
 
 		// Undoing back to the saved state leaves nothing to save; the failure still shows.
 		parts.settings.revision = parts.settings.savedRevision;
+		session.notifyChange();
 		expect(session.hasUnsavedChanges()).toBe(false);
 		expect(session.getStatus()).toBe('error');
 	});

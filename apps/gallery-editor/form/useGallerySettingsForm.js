@@ -125,13 +125,26 @@ export function useGallerySettingsForm(groupedPayload, galleryId) {
 		};
 	}, []);
 
+	/*
+	 * The diff is asked for on every change (the save session, the recovery
+	 * copy, Freeform reconciles): compute it once per form state. Form values
+	 * and the baseline are replaced, never mutated, so identity is the key.
+	 * Callers must not mutate the returned patch.
+	 */
+	const pendingPatchCacheRef = useRef(null);
 	const getPendingSettingsPatch = useCallback(
 		(values = form.store.state.values) => {
 			// Deferred normalization is confirmed work, not another edit mid-gesture.
 			const comparison =
 				deferredAcknowledgementRef.current?.snapshot ??
 				baselineRef.current;
-			return buildPatchPayload(values, comparison);
+			const cached = pendingPatchCacheRef.current;
+			if (cached?.values === values && cached.comparison === comparison) {
+				return cached.patch;
+			}
+			const patch = buildPatchPayload(values, comparison);
+			pendingPatchCacheRef.current = { values, comparison, patch };
+			return patch;
 		},
 		[form]
 	);
