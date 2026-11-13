@@ -255,6 +255,8 @@ class Modula_Gallery_Upload {
 
 	/**
 	 * REST: import one file into the media library (replaces ajax_import_file).
+	 * A failed upload is also recorded on the gallery (the upload-error meta
+	 * the classic import notice reads).
 	 *
 	 * @param int    $gallery_id Gallery ID (for error meta).
 	 * @param string $file Server file path.
@@ -262,6 +264,27 @@ class Modula_Gallery_Upload {
 	 * @return int|\WP_Error Attachment ID.
 	 */
 	public function rest_import_file( $gallery_id, $file, $delete_file ) {
+		$attachment_id = $this->import_file_to_media_library( $file, $delete_file );
+		$gallery_id    = absint( $gallery_id );
+		if ( is_wp_error( $attachment_id ) && 'modula_import_failed' === $attachment_id->get_error_code() && $gallery_id > 0 ) {
+			$prev_uploaded_files       = $this->get_uploaded_error_files( $gallery_id );
+			$uploaded_files['files'][] = wp_unslash( $file );
+			$this->update_uploaded_error_files( $gallery_id, array_merge( $prev_uploaded_files, $uploaded_files ) );
+		}
+		return $attachment_id;
+	}
+
+	/**
+	 * Import one server file into the Media Library and nothing else: no
+	 * gallery is read or written. Upload rights, the path under uploads and
+	 * the attachment authorization of ADR 0031 are checked first; a failure
+	 * is only returned.
+	 *
+	 * @param string $file        Server file path.
+	 * @param bool   $delete_file Whether Delete after import was requested (unlinks source after a temp sideload).
+	 * @return int|\WP_Error Attachment ID.
+	 */
+	public function import_file_to_media_library( $file, $delete_file ) {
 		if ( ! $this->check_user_upload_rights() ) {
 			return new \WP_Error(
 				'modula_forbidden',
@@ -303,14 +326,8 @@ class Modula_Gallery_Upload {
 			return $authorized;
 		}
 
-		$gallery_id    = absint( $gallery_id );
 		$attachment_id = $this->upload_image( $real_path, (bool) $delete_file );
 		if ( ! $attachment_id ) {
-			if ( $gallery_id > 0 ) {
-				$prev_uploaded_files       = $this->get_uploaded_error_files( $gallery_id );
-				$uploaded_files['files'][] = $file;
-				$this->update_uploaded_error_files( $gallery_id, array_merge( $prev_uploaded_files, $uploaded_files ) );
-			}
 			return new \WP_Error(
 				'modula_import_failed',
 				__( 'The file could not be uploaded.', 'modula-best-grid-gallery' ),

@@ -200,6 +200,18 @@ class Gallery_Upload_Controller {
 			)
 		);
 
+		// Media Library only: the editor's folder/ZIP import (ADR 0059). The gallery is not written.
+		register_rest_route(
+			self::NAMESPACE,
+			$base . '/import-media-file',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'import_media_file' ),
+				'permission_callback' => $edit_perm,
+				'args'                => self::import_media_file_args(),
+			)
+		);
+
 		register_rest_route(
 			self::NAMESPACE,
 			$base . '/add-images',
@@ -551,6 +563,49 @@ class Gallery_Upload_Controller {
 			return $result;
 		}
 		return self::write_response( $id, array( 'attachment_id' => $result ) );
+	}
+
+	/**
+	 * Args of the import-media-file route: one server file under uploads.
+	 *
+	 * @return array
+	 */
+	private static function import_media_file_args() {
+		return array_merge(
+			self::gallery_id_args(),
+			array(
+				'file'         => array(
+					'required'  => true,
+					'type'      => 'string',
+					'minLength' => 1,
+				),
+				'delete_files' => array(
+					'type'    => 'boolean',
+					'default' => false,
+				),
+			)
+		);
+	}
+
+	/**
+	 * Import one server file into the Media Library for the gallery editor's
+	 * folder and ZIP import. Shares the import (rights, path under uploads,
+	 * the attachment authorization of ADR 0031) with `import-file`, and touches
+	 * no gallery: no promotion of a never-saved gallery, no gallery meta, no
+	 * upload-error meta. A failure is the response.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error `{ attachment_id }`.
+	 */
+	public static function import_media_file( $request ) {
+		$attachment_id = \Modula_Gallery_Upload::get_instance()->import_file_to_media_library(
+			$request->get_param( 'file' ),
+			(bool) $request->get_param( 'delete_files' )
+		);
+		if ( is_wp_error( $attachment_id ) ) {
+			return $attachment_id;
+		}
+		return new \WP_REST_Response( array( 'attachment_id' => $attachment_id ), 200 );
 	}
 
 	/**

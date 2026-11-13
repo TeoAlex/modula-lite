@@ -38,7 +38,7 @@ function answerUploadRoutes({ failSecond = false } = {}) {
 				return Promise.resolve({
 					files: ['/up/a.jpg', '/up/b.jpg', '/up/c.jpg'],
 				});
-			case 'import-file': {
+			case 'import-media-file': {
 				const id = {
 					'/up/a.jpg': 31,
 					'/up/b.jpg': 32,
@@ -77,9 +77,10 @@ describe('folder import into the Media Library', () => {
 		expect(calls).toEqual([
 			'check-paths',
 			'check-files',
-			'import-file',
-			'import-file',
-			'import-file',
+			// Media Library only: the route that never promotes or writes the gallery.
+			'import-media-file',
+			'import-media-file',
+			'import-media-file',
 		]);
 		expect(apiFetch.mock.calls[2][0].data).toEqual({
 			file: '/up/a.jpg',

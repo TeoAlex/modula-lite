@@ -48,9 +48,10 @@ export function parseUploadAttachmentId(raw) {
 }
 
 /**
- * Create one attachment per server file (`import-file`, which may delete the
- * source file). The files are in the Media Library at once, like an upload.
- * Stops at the first failed file.
+ * Create one attachment per server file (`import-media-file`, which may
+ * delete the source file). The files are in the Media Library at once, like
+ * an upload; the gallery is not touched, so a never-saved gallery stays an
+ * auto-draft (spec decision 30). Stops at the first failed file.
  *
  * @param {number}                                                                                galleryId
  * @param {string[]}                                                                              files
@@ -66,7 +67,7 @@ async function importServerFilesToMediaLibrary(
 	const ids = [];
 	for (let i = 0; i < total; i++) {
 		onImportProgress?.(i + 1, total);
-		const row = await galleryUploadPost(galleryId, 'import-file', {
+		const row = await galleryUploadPost(galleryId, 'import-media-file', {
 			file: files[i],
 			delete_files: Boolean(deleteFiles),
 		});
