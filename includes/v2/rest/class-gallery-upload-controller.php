@@ -66,9 +66,8 @@ class Gallery_Upload_Controller {
 					),
 				),
 				'type'    => array(
-					'type'      => 'string',
-					'pattern'   => '^[a-z0-9-]+$',
-					'maxLength' => 64,
+					'type'              => 'string',
+					'validate_callback' => array( __CLASS__, 'is_registered_gallery_type' ),
 				),
 				'columns' => array(
 					'type'    => 'integer',
@@ -77,6 +76,19 @@ class Gallery_Upload_Controller {
 				),
 			)
 		);
+	}
+
+	/**
+	 * `type` of the item-rows route: one of the registered gallery types. The
+	 * settings schema owns the list (Pro's types included); it is read when
+	 * the route is called, not on every REST request.
+	 *
+	 * @param mixed $type Request value.
+	 * @return bool
+	 */
+	public static function is_registered_gallery_type( $type ) {
+		$types = \Modula\V2\Settings\Registry::get_schema()['general']['type']['enum'] ?? array();
+		return is_string( $type ) && in_array( $type, (array) $types, true );
 	}
 
 	/**

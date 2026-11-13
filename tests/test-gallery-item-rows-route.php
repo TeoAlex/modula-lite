@@ -54,6 +54,25 @@ namespace Modula\V2 {
 	}
 }
 
+namespace Modula\V2\Settings {
+
+	/**
+	 * Stub: the settings schema, which owns the registered gallery types.
+	 */
+	class Registry {
+		public static function get_schema() {
+			return array(
+				'general' => array(
+					'type' => array(
+						'type' => 'string',
+						'enum' => array( 'grid', 'custom-grid', 'freeform' ),
+					),
+				),
+			);
+		}
+	}
+}
+
 namespace Modula\V2\Shortcode {
 
 	/**
@@ -393,6 +412,11 @@ namespace {
 	modula_item_rows_assert_same( 'integer', $modula_item_rows_route['args']['ids']['items']['type'] ?? null, 'each id is an integer' );
 	modula_item_rows_assert_same( 1, $modula_item_rows_route['args']['ids']['items']['minimum'] ?? null, 'each id is positive' );
 	modula_item_rows_assert_same( 12, $modula_item_rows_route['args']['columns']['maximum'] ?? null, 'columns are bounded' );
+	$modula_item_rows_type_check = $modula_item_rows_route['args']['type']['validate_callback'] ?? null;
+	modula_item_rows_assert_same( true, is_callable( $modula_item_rows_type_check ), 'the layout type is validated' );
+	modula_item_rows_assert_same( true, call_user_func( $modula_item_rows_type_check, 'freeform' ), 'a registered gallery type passes' );
+	modula_item_rows_assert_same( false, call_user_func( $modula_item_rows_type_check, 'not-a-type' ), 'a type the settings schema does not register is rejected' );
+	modula_item_rows_assert_same( false, call_user_func( $modula_item_rows_type_check, array( 'grid' ) ), 'a non-string type is rejected' );
 
 	// The rows equal what add-images stores, for a Custom grid gallery (spans from the working layout).
 	$GLOBALS['modula_item_rows_settings'][6] = array(
