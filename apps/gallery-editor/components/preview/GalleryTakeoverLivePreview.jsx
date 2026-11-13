@@ -28,6 +28,7 @@ import '../../styles/takeover/preview/_hover-effect-builder.scss';
 import { __, sprintf } from '@wordpress/i18n';
 import { Notice, Spinner } from 'admin-ui';
 import { AdminUiScope } from 'editor-shell';
+import { editorDocumentQueryPhase } from 'editor-shell/logic';
 import { Provider } from 'react-redux';
 import { useGallerySettingsFormBundle } from '../../form/GallerySettingsFormContext';
 import { useGalleryBootstrapQuery } from '../../query/useGalleryBootstrapQuery';
@@ -108,12 +109,9 @@ export default function GalleryTakeoverLivePreview({
 	paginationPreviewActive = false,
 	postTitle = '',
 }) {
-	const {
-		data: bootstrap,
-		isPending,
-		isError,
-		error,
-	} = useGalleryBootstrapQuery(galleryId);
+	const bootstrapQuery = useGalleryBootstrapQuery(galleryId);
+	const { data: bootstrap, error } = bootstrapQuery;
+	const phase = editorDocumentQueryPhase(bootstrapQuery);
 	const { form } = useGallerySettingsFormBundle();
 
 	if (!galleryId) {
@@ -131,7 +129,7 @@ export default function GalleryTakeoverLivePreview({
 		);
 	}
 
-	if (isPending) {
+	if (phase === 'loading') {
 		return (
 			<div
 				className="modula-gallery-takeover__preview-loading"
@@ -149,7 +147,9 @@ export default function GalleryTakeoverLivePreview({
 		);
 	}
 
-	if (isError) {
+	// A failed background refetch keeps the mounted preview: unmounting it
+	// would discard the unsaved items in its store.
+	if (phase === 'error') {
 		const msg =
 			error?.message ||
 			error?.data?.message ||
