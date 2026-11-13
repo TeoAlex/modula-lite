@@ -93,10 +93,19 @@ class Gallery_Post {
 	}
 
 	/**
-	 * REST payload fragment: current post status + label (for React top bar sync).
+	 * Hooks: a core REST write of a gallery returns its saved-state marker.
+	 */
+	public static function init() {
+		add_filter( 'rest_prepare_modula-gallery', array( __CLASS__, 'add_saved_state_to_rest_write' ), 10, 3 );
+	}
+
+	/**
+	 * REST payload fragment: current post status + label (for React top bar
+	 * sync) and the saved-state marker (for the editor's recovery copy). Every
+	 * v2 gallery write response carries it.
 	 *
 	 * @param int $post_id Gallery post ID.
-	 * @return array{postStatus: string, postStatusLabel: string}
+	 * @return array{postStatus: string, postStatusLabel: string, savedState: string|null}
 	 */
 	public static function rest_response_meta( $post_id ) {
 		$post_id = absint( $post_id );
@@ -108,7 +117,60 @@ class Gallery_Post {
 		return array(
 			'postStatus'      => $status,
 			'postStatusLabel' => $label,
+			'savedState'      => self::saved_state_marker( $post_id ),
 		);
+	}
+
+	/**
+	 * The gallery's saved-state marker (see Saved_State_Marker).
+	 *
+	 * @param int $post_id Gallery post ID.
+	 * @return string|null Null for a never-saved gallery.
+	 */
+	public static function saved_state_marker( $post_id ) {
+		return Saved_State_Marker::for_post( $post_id, self::saved_state_meta_keys(), self::saved_state_meta_key_prefixes() );
+	}
+
+	/**
+	 * Meta keys that hold a gallery's settings, items and sort mode, in both
+	 * the classic and the v2 forms. Bookkeeping meta (edit lock, repair
+	 * revisions, upload errors, the Beta flag) is not the gallery.
+	 *
+	 * @return string[]
+	 */
+	public static function saved_state_meta_keys() {
+		return array(
+			'modula-settings',
+			'modula-images',
+			'modulaSorting',
+			Meta_Sync::SETTINGS_V2_META_KEY,
+			Meta_Sync::IMAGES_V2_META_KEY,
+			Meta_Sync::IMAGES_V2_EMBEDDED_META_KEY,
+			Meta_Sync::IMAGES_V2_MANIFEST_META_KEY,
+			Freeform_Catalog::PLACEMENTS_META_KEY,
+		);
+	}
+
+	/**
+	 * Prefixes of the gallery's chunked item meta keys.
+	 *
+	 * @return string[]
+	 */
+	public static function saved_state_meta_key_prefixes() {
+		return array( Images\Chunked_Storage::CHUNK_KEY_PREFIX );
+	}
+
+	/**
+	 * `rest_prepare_modula-gallery`: the editor's title and status save (core
+	 * REST) returns the marker like the v2 writes.
+	 *
+	 * @param \WP_REST_Response $response Response.
+	 * @param \WP_Post          $post     Gallery post.
+	 * @param \WP_REST_Request  $request  Request.
+	 * @return \WP_REST_Response
+	 */
+	public static function add_saved_state_to_rest_write( $response, $post, $request ) {
+		return Saved_State_Marker::add_to_write_response( $response, $post, $request, self::saved_state_meta_keys(), self::saved_state_meta_key_prefixes() );
 	}
 
 	/**
