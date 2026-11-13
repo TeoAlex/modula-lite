@@ -94,6 +94,26 @@
 }
 
 /*
+ * Bottom thumbnail strip: restore Fancybox's own height cap. The classic
+ * lightbox's `fancybox.css` lifts it with `.modula-best-grid-gallery
+ * .fancybox__thumbs { max-height: initial !important }` for its side strips,
+ * and it reaches this lightbox too when a page also has a classic gallery.
+ * Uncapped, the strip's `flex: 0 1 100%` takes the column from the carousel.
+ *
+ * The child combinator keeps this to the Fancybox 6 bottom strip: the classic
+ * lightbox shares `.modula-fancybox-container` but nests its strip in
+ * `.fancybox__footer`, and the side strip (own rule below) sits in
+ * `.fancybox__sidebar`.
+ */
+.modula-fancybox-container > .fancybox__thumbs.is-horizontal {
+	max-height: calc(var(--f-carousel-slide-height) + var(--f-thumbs-padding-y) * 2) !important;
+
+	&.is-hidden {
+		max-height: 0 !important;
+	}
+}
+
+/*
  * Captioned image slide, from 768px of lightbox width up: the image and its
  * caption are one block centred in the slide: the caption below at the image's
  * width, as tall as its text up to `--modula-lightbox-caption-share` of the
