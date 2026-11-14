@@ -202,15 +202,20 @@ async function changeColumnsThenSave(page, nextColumns) {
 	expect(writes.count()).toBe(0);
 	expect((await readStoredSettings(page)).layout.gridType).toBe(stored);
 
-	// Leaving with unsaved changes asks; staying keeps the edit.
-	const leave = page.waitForEvent('dialog');
+	// Leaving with unsaved changes asks; staying keeps the edit. The dialog is
+	// answered in its listener: while a listened-to dialog is open, the click
+	// that opened it does not finish.
+	let asked = null;
+	const stay = async (dialog) => {
+		asked = dialog.type();
+		await dialog.dismiss();
+	};
+	page.once('dialog', stay);
 	await page
 		.getByRole('banner')
 		.getByRole('link', { name: 'Back to Galleries' })
 		.click({ noWaitAfter: true });
-	const dialog = await leave;
-	expect(dialog.type()).toBe('beforeunload');
-	await dialog.dismiss();
+	await expect.poll(() => asked).toBe('beforeunload');
 	await expect(saveState(page)).toHaveAttribute(
 		'data-save-status',
 		'unsaved'
