@@ -286,12 +286,16 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 						contentWrites.push(kind);
 					}
 				});
+				// Only the write fails: the stored album is still read below.
 				await page.route(
 					(url) =>
 						albumWriteKind(url.toString(), albumId) ===
 						'post-fields',
-					(route) =>
-						route.fulfill({
+					(route) => {
+						if (isRead(route.request())) {
+							return route.continue();
+						}
+						return route.fulfill({
 							status: 503,
 							contentType: 'application/json',
 							body: JSON.stringify({
@@ -299,7 +303,8 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 								message: POST_FIELDS_FAILURE,
 								data: { status: 503 },
 							}),
-						})
+						});
+					}
 				);
 				await chooseStatus(page, 'Draft');
 				await toggleResponsive(page);
