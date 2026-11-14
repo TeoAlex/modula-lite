@@ -851,14 +851,23 @@ test('Freeform availability restores composition after a controlled Pro off and 
 		{ ...rows[0] },
 		rows[1],
 	]);
-	const placements = fallbackRows.map((row, i) => ({
-		id: row.freeformId || `${row.id}:0`,
-		x: i * 3,
-		y: i * 2,
-		w: 8,
-		h: 6,
-		z: 4 - i,
-	}));
+	// The previous test leaves rows without stored occurrence ids and no
+	// placements, so the catalog read projects none: number each attachment's
+	// occurrences as the editor does, or the duplicate shares the first id.
+	const occurrences = new Map();
+	const placements = fallbackRows.map((row, i) => {
+		const key = String(row.id);
+		const ordinal = occurrences.get(key) || 0;
+		occurrences.set(key, ordinal + 1);
+		return {
+			id: row.freeformId || `${key}:${ordinal}`,
+			x: i * 3,
+			y: i * 2,
+			w: 8,
+			h: 6,
+			z: 4 - i,
+		};
+	});
 	await settings(page, {
 		general: { type: 'freeform', shuffle: false },
 		layout: { gutter: 10 },
