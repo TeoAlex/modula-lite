@@ -4,8 +4,9 @@ const { takeoverSelector } = require('./editor-shell-regions.cjs');
 const { expectSaved } = require('./editor-save.cjs');
 
 /**
- * Open a new Beta album as a site owner does: the listing's "+ New album",
- * then "Try the new editor" in the editor choice (ADR 0054: only an album that
+ * Open a new Beta album as a site owner does: the Content header's New album
+ * (its plus is an icon, not part of the name; content-page ticket 06), then
+ * "Try the new editor" in the editor choice (ADR 0054: only an album that
  * stores `_modula_beta` opens the Albums editor). The album is an auto-draft
  * owned by the run's administrator, so run cleanup removes it if a test does not.
  *
@@ -14,10 +15,14 @@ const { expectSaved } = require('./editor-save.cjs');
  */
 async function openNewBetaAlbum(page) {
 	await page.goto('/wp-admin/edit.php?post_type=modula-gallery');
-	await page.getByRole('button', { name: '+ New album' }).first().click();
+	// An empty listing repeats New album under its message; the header's comes first.
 	await page
-		.getByRole('button', { name: /Try the new editor/ })
+		.getByRole('button', { name: 'New album', exact: true })
 		.first()
+		.click();
+	await page
+		.getByRole('dialog', { name: 'The editor, rebuilt from scratch' })
+		.getByRole('button', { name: 'Try the new editor' })
 		.click();
 	await expect(page.locator(takeoverSelector('shell')).first()).toBeVisible({
 		timeout: 60000,
