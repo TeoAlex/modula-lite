@@ -32,6 +32,14 @@ async function catalogRows(page, rows) {
 	);
 }
 
+/**
+ * Opens the editor and waits until its canvas shows the gallery's tiles. Each
+ * beforeEach opens it this way: navigating again while the canvas still loads
+ * its lazy chunks leaves their served bytes unverifiable (evidence.cjs).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<import('@playwright/test').Locator>} The canvas tiles.
+ */
 async function openEditor(page) {
 	await page.goto(gallery.editor);
 	await expect(
@@ -77,7 +85,7 @@ test.describe('Item changes wait for the editor save (explicit-save 04)', () => 
 	let originalRows = null;
 
 	test.beforeEach(async ({ page }) => {
-		await page.goto(gallery.editor);
+		await openEditor(page);
 		originalRows = await catalogRows(page);
 	});
 
@@ -91,7 +99,7 @@ test.describe('Item changes wait for the editor save (explicit-save 04)', () => 
 		page,
 		evidence,
 	}) => {
-		const tiles = await openEditor(page);
+		const tiles = page.locator(tileSelector);
 		const writes = countItemWrites(page);
 
 		await selectTile(tiles.nth(1));
@@ -133,7 +141,7 @@ test.describe('Item changes wait for the editor save (explicit-save 04)', () => 
 			process.env.MODULA_E2E_MODE !== 'pro',
 			'Bulk edit is a Pro feature.'
 		);
-		const tiles = await openEditor(page);
+		const tiles = page.locator(tileSelector);
 		const writes = countItemWrites(page);
 		const bulkEdit = page.getByRole('button', {
 			name: 'Bulk edit',
@@ -164,7 +172,10 @@ test.describe('Item changes wait for the editor save (explicit-save 04)', () => 
 		await dialog.getByRole('checkbox').last().check();
 		await dialog.getByRole('button', { name: /^Delete selected/ }).click();
 		await page.getByRole('button', { name: /^(Delete|Hide)$/ }).click();
-		await dialog.getByRole('button', { name: 'Close' }).click();
+		await dialog
+			.getByRole('button', { name: 'Close', exact: true })
+			.click();
+		await expect(dialog).toHaveCount(0);
 		await expect(tiles).toHaveCount(5);
 		expect(writes()).toBe(0);
 		expect(await catalogRows(page)).toHaveLength(6);
@@ -286,7 +297,7 @@ test.describe('Item metadata waits for the editor save (explicit-save 05)', () =
 	let originalGutter = null;
 
 	test.beforeEach(async ({ page }) => {
-		await page.goto(gallery.editor);
+		await openEditor(page);
 		originalRows = await catalogRows(page);
 		originalMedia = await mediaText(page, Number(originalRows[0].id));
 		originalGutter = await page.evaluate(
@@ -325,7 +336,7 @@ test.describe('Item metadata waits for the editor save (explicit-save 05)', () =
 		evidence,
 	}) => {
 		const attachmentId = Number(originalRows[0].id);
-		const tiles = await openEditor(page);
+		const tiles = page.locator(tileSelector);
 		const writes = countItemWrites(page);
 		const panel = await openImagePanel(page, tiles.nth(0));
 		const title = `Panel title ${process.env.MODULA_E2E_MODE}`;

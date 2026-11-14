@@ -7,28 +7,44 @@ const assets = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'assets.json'))
 );
 
-async function captureResponse(response, pathname) {
-	const request = response.request();
-	await response.finished();
-	const captured = {
-		timing: request.timing(),
-		sizes: await request.sizes(),
-	};
+/**
+ * The recorded build a served plugin script or style comes from.
+ *
+ * @param {import('@playwright/test').Response} response
+ * @param {string}                               pathname Decoded URL path.
+ * @return {{ plugin: string, file: string }|null} Null for anything else.
+ */
+function servedBuildFile(response, pathname) {
+	if (!response.ok() || !/\.(js|css)$/.test(pathname)) {
+		return null;
+	}
 	for (const plugin of ['lite', 'pro']) {
 		const prefix = `/wp-content/plugins/${path.posix.dirname(assets.plugins[plugin])}/`;
-		if (
-			!pathname.startsWith(prefix) ||
-			!/\.(js|css)$/.test(pathname) ||
-			!response.ok()
-		) {
-			continue;
+		if (pathname.startsWith(prefix)) {
+			return { plugin, file: pathname.slice(prefix.length) };
 		}
-		const file = pathname.slice(prefix.length);
+	}
+	return null;
+}
+
+async function captureResponse(response, pathname) {
+	const request = response.request();
+	const build = servedBuildFile(response, pathname);
+	// Ask for the body at once rather than after the sizes: Chromium drops a
+	// response body when its page navigates, so every round trip before the
+	// read widens the window in which a plugin asset becomes unverifiable.
+	const [body, sizes] = await Promise.all([
+		build ? response.body() : null,
+		response.finished().then(() => request.sizes()),
+	]);
+	const captured = { timing: request.timing(), sizes };
+	if (build) {
 		captured.sha256 = crypto
 			.createHash('sha256')
-			.update(await response.body())
+			.update(body)
 			.digest('hex');
-		captured.matchesBuild = captured.sha256 === assets[plugin][file];
+		captured.matchesBuild =
+			captured.sha256 === assets[build.plugin][build.file];
 	}
 	return captured;
 }
@@ -72,13 +88,7 @@ const test = base.extend({
 						new URL(response.url()).pathname
 					);
 					const pluginAsset =
-						response.ok() &&
-						/\.(js|css)$/.test(pathname) &&
-						Object.values(assets.plugins).some((file) =>
-							pathname.startsWith(
-								`/wp-content/plugins/${path.posix.dirname(file)}/`
-							)
-						);
+						servedBuildFile(response, pathname) !== null;
 					const record = {
 						type: 'response',
 						method: request.method(),

@@ -66,6 +66,13 @@ async function storedGallery(page, restore = null) {
 	);
 }
 
+/**
+ * Opens the editor and waits until its canvas shows the gallery's tiles. The
+ * beforeEach opens it this way: navigating again while the canvas still loads
+ * its lazy chunks leaves their served bytes unverifiable (evidence.cjs).
+ *
+ * @param {import('@playwright/test').Page} page
+ */
 async function openEditor(page) {
 	await page.goto(gallery.editor);
 	await expect(
@@ -117,7 +124,7 @@ test.describe('Recovery copy and the Restore / Discard notice (explicit-save 07)
 	let original = null;
 
 	test.beforeEach(async ({ page }) => {
-		await page.goto(gallery.editor);
+		await openEditor(page);
 		original = await storedGallery(page);
 	});
 
@@ -133,7 +140,6 @@ test.describe('Recovery copy and the Restore / Discard notice (explicit-save 07)
 		page,
 		evidence,
 	}) => {
-		await openEditor(page);
 		const gutter = Number(original.settings.layout.gutter) + 4;
 		await makeUnsavedChanges(page, gutter);
 
@@ -183,7 +189,6 @@ test.describe('Recovery copy and the Restore / Discard notice (explicit-save 07)
 	test('Discard removes the copy and leaves the saved gallery', async ({
 		page,
 	}) => {
-		await openEditor(page);
 		await makeUnsavedChanges(
 			page,
 			Number(original.settings.layout.gutter) + 4
@@ -211,7 +216,6 @@ test.describe('Recovery copy and the Restore / Discard notice (explicit-save 07)
 		page,
 		evidence,
 	}) => {
-		await openEditor(page);
 		await makeUnsavedChanges(
 			page,
 			Number(original.settings.layout.gutter) + 4

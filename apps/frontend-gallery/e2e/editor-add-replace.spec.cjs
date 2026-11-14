@@ -35,6 +35,14 @@ async function catalogRows(page, rows) {
 	);
 }
 
+/**
+ * Opens the editor and waits until its canvas shows the gallery's tiles. Each
+ * beforeEach opens it this way: navigating again while the canvas still loads
+ * its lazy chunks leaves their served bytes unverifiable (evidence.cjs).
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<import('@playwright/test').Locator>} The canvas tiles.
+ */
 async function openEditor(page) {
 	await page.goto(gallery.editor);
 	await expect(
@@ -68,12 +76,14 @@ function countItemWrites(page) {
 }
 
 /**
- * A run attachment that is not in the gallery yet, with its Media Library title.
+ * A run attachment that is not in the gallery yet, with its Media Library
+ * title (what the picker's search matches) and file name (what names its
+ * picker tile).
  *
  * @param {import('@playwright/test').Page} page
  * @param {Object[]}                        rows Stored gallery rows.
  * @param {number}                          skip How many such attachments to pass over.
- * @return {Promise<{ id: number, title: string }>} The attachment.
+ * @return {Promise<{ id: number, title: string, fileName: string, fileStem: string }>} The attachment.
  */
 async function attachmentOutsideGallery(page, rows, skip = 0) {
 	const inGallery = new Set(rows.map((row) => Number(row.id)));
@@ -85,9 +95,10 @@ async function attachmentOutsideGallery(page, rows, skip = 0) {
 			window.wp.apiFetch({ path: `/wp/v2/media/${attachmentId}` }),
 		id
 	);
+	const fileName = path.basename(url);
 	// Every size of the file shares this stem (image-3.jpg, image-3-300x225.jpg).
-	const fileStem = path.basename(url).replace(/\.[a-z]+$/i, '');
-	return { id, title: media.title.rendered, fileStem };
+	const fileStem = fileName.replace(/\.[a-z]+$/i, '');
+	return { id, title: media.title.rendered, fileName, fileStem };
 }
 
 function addMediaDialog(page) {
@@ -104,7 +115,7 @@ test.describe('Add, upload and replace wait for the editor save (explicit-save 1
 	let uploadedId = 0;
 
 	test.beforeEach(async ({ page }) => {
-		await page.goto(gallery.editor);
+		await openEditor(page);
 		originalRows = await catalogRows(page);
 		uploadedId = 0;
 	});
@@ -129,7 +140,7 @@ test.describe('Add, upload and replace wait for the editor save (explicit-save 1
 		page,
 		evidence,
 	}) => {
-		const tiles = await openEditor(page);
+		const tiles = page.locator(tileSelector);
 		const writes = countItemWrites(page);
 		const attachment = await attachmentOutsideGallery(page, originalRows);
 
@@ -138,7 +149,10 @@ test.describe('Add, upload and replace wait for the editor save (explicit-save 1
 		await dialog
 			.getByRole('searchbox', { name: 'Search media' })
 			.fill(attachment.title);
-		await dialog.getByRole('checkbox', { name: attachment.title }).click();
+		// Picker tiles are named by file, as on the canvas.
+		await dialog
+			.getByRole('checkbox', { name: attachment.fileName, exact: true })
+			.click();
 		const rowsRead = page.waitForResponse(
 			(response) =>
 				response
@@ -178,7 +192,7 @@ test.describe('Add, upload and replace wait for the editor save (explicit-save 1
 	test('an uploaded file is in the Media Library at once and in the gallery only after Save', async ({
 		page,
 	}) => {
-		const tiles = await openEditor(page);
+		const tiles = page.locator(tileSelector);
 		const writes = countItemWrites(page);
 
 		await page.getByRole('button', { name: 'Add', exact: true }).click();
@@ -223,7 +237,7 @@ test.describe('Add, upload and replace wait for the editor save (explicit-save 1
 	test('replacing an image shows it at once and stores it only on Save; Undo restores the old one', async ({
 		page,
 	}) => {
-		const tiles = await openEditor(page);
+		const tiles = page.locator(tileSelector);
 		const writes = countItemWrites(page);
 		const attachment = await attachmentOutsideGallery(
 			page,
