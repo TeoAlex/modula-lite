@@ -87,6 +87,17 @@ function galleryWriteKind(url, galleryId) {
 }
 
 /**
+ * @param {import('@playwright/test').Request} request
+ * @return {boolean} A read: a GET that apiFetch did not turn into a write.
+ */
+function isRead(request) {
+	return (
+		request.method() === 'GET' &&
+		!request.headers()['x-http-method-override']
+	);
+}
+
+/**
  * Let every write of the gallery through, and read the stored post status
  * right after each one answers, before the editor sends the next.
  *
@@ -100,10 +111,7 @@ async function recordWrites(page, galleryId) {
 		(url) => galleryWriteKind(url.toString(), galleryId) !== null,
 		async (route) => {
 			const request = route.request();
-			const isRead =
-				request.method() === 'GET' &&
-				!request.headers()['x-http-method-override'];
-			if (isRead) {
+			if (isRead(request)) {
 				return route.continue();
 			}
 			const response = await route.fetch();
@@ -263,12 +271,16 @@ test.describe('The first save of a new gallery (explicit-save 06)', () => {
 					settingsWrites.push(request.method());
 				}
 			});
+			// Only the write fails: the stored post is still read below.
 			await page.route(
 				(url) =>
 					galleryWriteKind(url.toString(), galleryId) ===
 					'post-fields',
-				(route) =>
-					route.fulfill({
+				(route) => {
+					if (isRead(route.request())) {
+						return route.continue();
+					}
+					return route.fulfill({
 						status: 503,
 						contentType: 'application/json',
 						body: JSON.stringify({
@@ -276,7 +288,8 @@ test.describe('The first save of a new gallery (explicit-save 06)', () => {
 							message: 'E2E: title and status unavailable.',
 							data: { status: 503 },
 						}),
-					})
+					});
+				}
 			);
 			await chooseStatus(page, 'Draft');
 			await changeSpacing(page);
