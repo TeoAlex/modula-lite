@@ -40,6 +40,12 @@ export function mergeEditorSaveStatus(queue, session) {
 			canRetry: true,
 		};
 	}
+	// A session part's write leaves its failure in the queue until that part's
+	// next write succeeds. During Retry the failure would otherwise read on
+	// while the part is sent again, and hide Retry's own Saving.
+	if (session?.status === 'saving') {
+		return { status: 'saving', errorMessage: '', canRetry: false };
+	}
 	if (queue.status === 'error') {
 		return {
 			status: 'error',

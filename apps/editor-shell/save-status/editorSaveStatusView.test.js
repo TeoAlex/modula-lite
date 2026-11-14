@@ -81,6 +81,15 @@ describe('mergeEditorSaveStatus', () => {
 		).toEqual({ status: 'error', errorMessage: 'Offline', canRetry: true });
 	});
 
+	it('shows Saving during Retry, not the queue failure the retried part left', () => {
+		expect(
+			mergeEditorSaveStatus(
+				{ status: 'error', saveErrorMessage: 'Title failed' },
+				session('saving')
+			)
+		).toEqual({ status: 'saving', errorMessage: '', canRetry: false });
+	});
+
 	it('shows a failed autosave write without Retry; the next edit retries it', () => {
 		expect(
 			mergeEditorSaveStatus(
