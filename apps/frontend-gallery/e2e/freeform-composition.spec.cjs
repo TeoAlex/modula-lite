@@ -846,14 +846,16 @@ test('Freeform availability restores composition after a controlled Pro off and 
 		return;
 	}
 	const rows = await catalogRows(page);
+	// Earlier tests may leave pinned identities; copying one would duplicate an
+	// occurrence. With no placements stored (the previous test clears them),
+	// the save keeps the rows as sent and the read projects no ids, so number
+	// each attachment's occurrences as the editor does.
+	rows.forEach((row) => delete row.freeformId);
 	const fallbackRows = await catalogRows(page, [
 		rows[0],
 		{ ...rows[0] },
 		rows[1],
 	]);
-	// The previous test leaves rows without stored occurrence ids and no
-	// placements, so the catalog read projects none: number each attachment's
-	// occurrences as the editor does, or the duplicate shares the first id.
 	const occurrences = new Map();
 	const placements = fallbackRows.map((row, i) => {
 		const key = String(row.id);
