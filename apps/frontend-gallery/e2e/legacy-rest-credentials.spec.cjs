@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { openSpacingSlider } = require('./settings-panel.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 const fixtures = JSON.parse(
 	fs.readFileSync(
 		path.join(
@@ -384,10 +385,8 @@ test('protected editor saves reopen without changing credentials', async ({
 	);
 	await gutter.fill('23');
 	await gutter.press('Tab');
+	await saveEditor(page);
 	await saved;
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveAttribute('data-save-status', 'saved');
 	await page.reload();
 	await expect(
 		page.getByRole('navigation', { name: 'Settings sections' })

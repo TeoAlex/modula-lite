@@ -105,6 +105,23 @@ describe('snapshotCaptionFromImageMetadataEditor', () => {
 			snapshotCaptionFromImageMetadataEditor(EDITOR_KEY)
 		).toBeUndefined();
 	});
+
+	it('returns undefined, not the stale Visual content, once the editor left the document', () => {
+		// The panel's unmount flush: the DOM is gone, TinyMCE is not removed
+		// yet and still holds the caption from before a Code tab edit.
+		installTinyMce('Row only caption');
+
+		expect(
+			snapshotCaptionFromImageMetadataEditor(EDITOR_KEY)
+		).toBeUndefined();
+		expect(
+			collectImageMetadataEditValues(
+				formWithValues({ description: '' }),
+				STORE_INDEX,
+				ATTACHMENT_ID
+			).description
+		).toBe('');
+	});
 });
 
 describe('isImageMetadataEditDirty with the Code tab active', () => {

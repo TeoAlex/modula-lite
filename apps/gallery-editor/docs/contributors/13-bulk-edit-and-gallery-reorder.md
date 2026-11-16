@@ -4,7 +4,7 @@ Two takeover workflows for **many items at once**: bulk metadata editing (fullsc
 
 ## Purpose
 
-Bulk edit edits title/caption/alt/etc. across filtered rows. Reorder changes item order and optional sort mode, persisting via upload REST rather than settings PATCH.
+Bulk edit edits title/caption/alt/etc. across filtered rows; "Save all and close", "Delete selected" and a row's remove change the preview store at once, and the editor save stores them with the items (ADR 0059). Reorder changes item order and optional sort mode in the preview store; the editor save stores them via upload REST (`save-merged-items`, `set-gallery-sorting`) rather than settings PATCH.
 
 ## Key files — bulk edit
 
@@ -15,7 +15,7 @@ Bulk edit edits title/caption/alt/etc. across filtered rows. Reorder changes ite
 | `components/bulk-edit/BulkEditTable.jsx`              | Virtualized table                               |
 | `components/bulk-edit/BulkEditRow.jsx`                | Single editable row                             |
 | `components/bulk-edit/useBulkEditDraft.js`            | Draft state per item                            |
-| `components/bulk-edit/bulkEditSave.js`                | Persist drafts → upload API → bootstrap refresh |
+| `components/bulk-edit/bulkEditSave.js`                | Compare drafts with the store; apply them to it |
 | `components/bulk-edit/bulkEditUtils.js`               | Filters, column visibility, AI alt helpers, watermark targets |
 | `components/preview/GalleryPreviewCanvasToolbar.jsx`  | Opens bulk edit from toolbar                    |
 
@@ -34,19 +34,23 @@ Bulk edit edits title/caption/alt/etc. across filtered rows. Reorder changes ite
 ```text
 chrome → BulkEditModal
   → draft edits in memory
-  → bulkEditSave → galleryUploadApi (patch/save merged)
-  → previewItemsCommit + invalidateBootstrap
+  → Save all and close / Delete selected → commitBulkEditDraft
+     (preview store; new filter names into the settings form; no write)
+  → editor Save / Cmd+S → save-merged-items (then settings)
 ```
 
 ## Data flow — reorder
 
 ```text
 canvas toolbar Sort → GallerySortPopover
-  → choose sort mode (galleryApplySortingAndOrder / saveMergedGalleryItems)
+  → choose sort mode: reads the attachments' dates and titles, sorts the
+     preview store's catalog and sets the working sort mode (no write)
      or new-image position (settings form)
   → Drag and drop reorder, or Open drag-and-drop reorder → GalleryReorderDialog
+     (rows from the preview store's catalog)
      → draft order (drag or arrows) → Save order
-     → saveMergedGalleryItems → invalidateBootstrap on failure
+     → preview store order + sort mode `manual` (no write)
+  → editor Save / Cmd+S → save-merged-items, then set-gallery-sorting
 ```
 
 The dialog is modal and mounted only while open, so Cancel, Close and Escape drop the draft. Opening it closes image edit: a saved order moves the items under an open image panel. Keyboard reordering is the arrows on each tile; the tiles drag with the pointer only.
@@ -78,6 +82,6 @@ Pencil on a content-block tile closes the Reorder dialog (dropping its draft) an
 - [ ] Bulk edit: no preview selection lists every image
 - [ ] Bulk edit (Pro + Watermark extension): Apply / Remove watermark act on the ticked rows, or on every row in the dialog when none is ticked
 - [ ] Sort: settings column swaps; preview width unchanged
-- [ ] Reorder: DnD order persists after refresh
+- [ ] Reorder: DnD order reads Unsaved, sends nothing, and persists after Save and a refresh
 - [ ] Reorder: apply sort by date/title works
 - [ ] Sort and image edit exclude each other; Escape / rail category closes Sort

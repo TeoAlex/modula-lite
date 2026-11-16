@@ -11,6 +11,7 @@ const {
 	openSettingsSection,
 	settingSwitch,
 } = require('./settings-panel.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 
 const OPTIMIZATION = 'Use smaller modern image files';
 const LAZY_LOAD = 'Load images as people scroll';
@@ -49,10 +50,8 @@ async function saveChange(page, change, expected, target = gallery) {
 		return expected(await response.json());
 	});
 	await change();
+	await saveEditor(page);
 	await saved;
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveAttribute('data-save-status', 'saved');
 }
 
 // The external CDN cannot fetch localhost. Only its transport is substituted:

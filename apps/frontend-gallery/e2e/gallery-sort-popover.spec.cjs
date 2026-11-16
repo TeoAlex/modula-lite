@@ -13,6 +13,7 @@ const {
 	reorderTileArrows,
 } = require('./gallery-reorder.cjs');
 const { openItemEditor } = require('./item-editor.cjs');
+const { saveEditor, saveState } = require('./editor-save.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -29,17 +30,38 @@ async function openEditor(page) {
 }
 
 /**
- * Moves the first tile one place forward and saves; the dialog closes.
+ * Moves the first tile one place forward and saves the order; the dialog
+ * closes. The order is an unsaved change (ADR 0059) until the editor save,
+ * which stores it.
  *
  * @param {import('@playwright/test').Page} page
  * @return {Promise<string[]>} The order before the move.
  */
 async function swapFirstTwoAndSave(page) {
+	const itemWrites = [];
+	const onRequest = (request) => {
+		if (
+			request.method() === 'POST' &&
+			/\/upload\/(save-merged-items|set-gallery-sorting|apply-sorting-and-order)/.test(
+				decodeURIComponent(request.url())
+			)
+		) {
+			itemWrites.push(request.url());
+		}
+	};
+	page.on('request', onRequest);
 	const dialog = await openGalleryReorder(page);
 	const before = await reorderTitles(dialog);
 	await moveReorderTile(dialog, before[0], 'forward');
 	await dialog.getByRole('button', { name: 'Save order' }).click();
 	await expect(dialog).toBeHidden();
+	await expect(saveState(page)).toHaveAttribute(
+		'data-save-status',
+		'unsaved'
+	);
+	expect(itemWrites).toEqual([]);
+	page.off('request', onRequest);
+	await saveEditor(page);
 	return before;
 }
 

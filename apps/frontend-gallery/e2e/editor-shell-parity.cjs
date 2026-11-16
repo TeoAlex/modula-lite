@@ -5,6 +5,7 @@
 const fs = require('fs');
 const { expect } = require('./evidence.cjs');
 const { takeoverSelector } = require('./editor-shell-regions.cjs');
+const { expectSaved } = require('./editor-save.cjs');
 
 const APPEARANCE_KEY = 'modula-settings-editor-appearance';
 const APPEARANCES = ['light', 'dark'];
@@ -29,9 +30,8 @@ async function openEditor(page, url, appearance) {
 	await expect(
 		page.locator(takeoverSelector('canvas-device-pill')).first()
 	).toBeVisible({ timeout: 60000 });
-	await expect(
-		page.locator(takeoverSelector('topbar-save-status')).first()
-	).toHaveAttribute('data-save-status', 'saved', { timeout: 30000 });
+	// Opening writes nothing: the editor opens with nothing unsaved.
+	await expectSaved(page);
 	// Lazy editor chunks must finish before navigating on, so served assets verify.
 	await page.waitForLoadState('networkidle');
 }

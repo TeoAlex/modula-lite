@@ -3,6 +3,7 @@ const path = require('path');
 const { gzipSync } = require('zlib');
 const { test, expect } = require('./evidence.cjs');
 const { chooseMenuSelectOption, menuSelect } = require('./menu-select.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -87,10 +88,8 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 					(await response.json()).general.type === type
 			);
 			await chooseMenuSelectOption(page, 'Type', next);
+			await saveEditor(page);
 			await saved;
-			await expect(
-				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveAttribute('data-save-status', 'saved');
 		}
 		await page.goto(gallery.editor);
 		await chooseLayout('Parallax', 'parallax-masonry');

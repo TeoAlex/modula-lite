@@ -25,7 +25,7 @@ Key components:
 | `GallerySidebarRail`         | Category rail + settings column (`SettingsPanel`)            |
 | `GalleryTakeoverLivePreview` | React gallery preview using the same runtime as the frontend |
 | `TakeoverAuxiliaryPanelHost` | Middle panel for Hover Builder, reorder, etc.                |
-| `TakeoverSettingsAutosave`   | Settings autosave                                            |
+| `GallerySettingsSavePart`    | Registers the settings with the editor save (Save button)    |
 
 ### 2. Proofing manager
 
@@ -75,10 +75,10 @@ See [image-management.md](./image-management.md).
 
 `CustomCssAiModal` — AI assistant for generating custom gallery CSS (`style.customCss`).
 
-### Undo / Redo / Autosave
+### Undo / Redo / Save
 
-- Undo/redo for changes in the current session (form state).
-- Autosave persists settings without an explicit post publish (server-side behavior).
+- Undo/redo for changes in the current session; history continues across a save.
+- Changes are unsaved until Save in the top bar (or Cmd/Ctrl+S) stores them (ADR 0059). Unsaved changes are kept in this browser and offered back on reopen.
 
 ### Gallery type change
 
@@ -101,5 +101,5 @@ See [image-management.md](./image-management.md).
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | "I don't see the Lightbox tab"          | Gallery type is Slider, Story, or Video — lightbox does not apply to those layouts (saved click mode is kept for when you switch back). |
 | "I don't see Filters"                   | Incompatible type (slider, story, showcase, template, Freeform, video, BnB, parallax-masonry).                                          |
-| "Setting won't save"                    | Check autosave, user permissions, Network tab errors; the server sanitizes and may reset invalid values.                                |
+| "Setting won't save"                    | Press Save (the editor does not save by itself); check the save state, user permissions, Network tab errors; the server sanitizes and may reset invalid values.                                |
 | "Preview looks different from the site" | Theme may add CSS; check `style.customCss`, cache, and whether Pro add-ons are active on the frontend.                                  |

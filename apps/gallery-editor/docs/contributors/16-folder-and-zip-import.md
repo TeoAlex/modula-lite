@@ -24,10 +24,14 @@ Let users add many images from disk without the media library picker. Success ad
 ```text
 Add New → openFlow = 'folder' | 'zip'
   → modal UI selects paths/files
-  → galleryUploadApi (check → import/unzip)
-  → invalidateBootstrap + close modal
-  → preview store picks up new items from refetched bootstrap
+  → importFoldersToMediaLibrary / importZipToMediaLibrary (check → unzip → import-file):
+    the attachments are created at once, like an upload
+  → useGalleryEditorChanges().addAttachments(ids): item-rows route, rows into the
+    preview store as an unsaved change (one history step)
+  → close modal; the editor Save stores the rows (ADR 0059)
 ```
+
+`import-file` still runs `ensure_persistable` (a never-saved gallery is promoted by its first imported file) and records failed files in the gallery's upload-error meta. An older Pro calls `runFoldersToGalleryPipeline` / `runZipAttachmentPipeline`, which also store the rows with `add-images`; the host still refetches the bootstrap after an import for it.
 
 Upload position (`start` | `end`) comes from **`ExtensionImportHostProvider`** / preview chrome context.
 

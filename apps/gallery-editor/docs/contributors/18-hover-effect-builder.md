@@ -48,7 +48,7 @@ Hover menu → motion.hover; its coupling applies the preset to hover.builder (+
   → Customize (hidden for now) → the builder column (seeded with the preset the choice plays)
   → HoverEffectBuilderAuxiliaryPanel edits hover.builder
   → useMotionHoverChoiceSync: motion.hover becomes Custom (or the preset the builder now plays)
-  → autosave PATCH (PHP applies the same rule to builder-only saves)
+  → editor save PATCH (PHP applies the same rule to builder-only saves)
 ```
 
 ## How to extend

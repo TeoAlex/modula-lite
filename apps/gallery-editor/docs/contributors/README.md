@@ -22,7 +22,7 @@ This folder contains **contributor guides** (numbered `.md` files) for humans an
 | Guide                                                              | Topics                                                   |
 | ------------------------------------------------------------------ | -------------------------------------------------------- |
 | [07-upsells-and-pro-gating.md](./07-upsells-and-pro-gating.md)     | Pro, extension entitlements, Lite upsells, `optionGates` |
-| [08-form-state-save-and-undo.md](./08-form-state-save-and-undo.md) | TanStack Form, PATCH, validation, autosave, undo/redo    |
+| [08-form-state-save-and-undo.md](./08-form-state-save-and-undo.md) | TanStack Form, editor save session, recovery copy, undo/redo |
 
 ### Takeover preview and workflows
 

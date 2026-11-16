@@ -1,6 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const {
+	pressSave,
+	saveButton,
+	saveEditor,
+	saveState,
+} = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -92,7 +98,7 @@ async function unlock(tile) {
  *
  * @param {import('@playwright/test').Page}    page
  * @param {import('@playwright/test').Locator} tile
- * @return {Promise<{ x: number, y: number, pressedAt: number }>} Pointer position and press time.
+ * @return {Promise<{ x: number, y: number }>} Pointer position.
  */
 async function beginSlowResize(page, tile) {
 	const handle = tile.locator('.react-resizable-handle-se');
@@ -100,30 +106,61 @@ async function beginSlowResize(page, tile) {
 	const x = box.x + box.width / 2;
 	const y = box.y + box.height / 2;
 	await page.mouse.move(x, y);
-	const pressedAt = Date.now();
 	await page.mouse.down();
 	for (let step = 1; step <= 6; step++) {
 		await page.mouse.move(x + step * 15, y + step * 12);
 		await page.waitForTimeout(150);
 	}
-	return { x: x + 90, y: y + 72, pressedAt };
+	return { x: x + 90, y: y + 72 };
+}
+
+/**
+ * Counts the gallery's items writes from now on.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {() => number} How many were sent so far.
+ */
+function countItemsSaves(page) {
+	let saves = 0;
+	page.on('request', (request) => {
+		if (isItemsSave(request)) {
+			saves++;
+		}
+	});
+	return () => saves;
+}
+
+/**
+ * The stored first row: still locked at 4×3 means nothing was stored.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<{ width: number, height: number, locked: boolean }>} Its cell.
+ */
+async function storedFirstCell(page) {
+	const [first] = await catalogRows(page);
+	return {
+		width: Number(first.width),
+		height: Number(first.height),
+		locked: Number(first.gridLocked) === 1,
+	};
 }
 
 async function expectSavedSize(page, tiles, resized) {
-	const indicator = page.locator('.modula-takeover__topbar-save-status');
-	await expect(indicator).toHaveAttribute('data-save-status', 'saved', {
-		timeout: 30000,
-	});
-	const [first] = await catalogRows(page);
-	expect(Number(first.width) > 4 || Number(first.height) > 3).toBe(true);
-	expect(Number(first.gridLocked) || 0).toBe(0);
+	await saveEditor(page);
+	const stored = await storedFirstCell(page);
+	expect(stored.width > 4 || stored.height > 3).toBe(true);
+	expect(stored.locked).toBe(false);
 	await page.unrouteAll({ behavior: 'wait' });
 	await page.reload();
 	await expect(tiles).toHaveCount(6);
 	await expect.poll(() => tileSize(tiles.first())).toEqual(resized);
 }
 
-test.describe('Custom Grid resize during a slow save (ticket 75)', () => {
+/*
+ * The editor saves only on Save (ADR 0059): a Custom grid unlock and resize
+ * are unsaved changes, and a save started mid-gesture never cancels it.
+ */
+test.describe('Custom Grid gestures and the editor save (ticket 75, explicit-save 03)', () => {
 	let originalRows = null;
 
 	test.beforeEach(async ({ page }) => {
@@ -151,7 +188,40 @@ test.describe('Custom Grid resize during a slow save (ticket 75)', () => {
 		}
 	});
 
-	test('a save in flight when the resize starts lands without undoing it', async ({
+	test('an unlock and a resize send nothing and are not stored before Save', async ({
+		page,
+	}) => {
+		const tiles = await openEditor(page);
+		const guide = page.locator('[data-modula-grid-guide]');
+		const before = await tileSize(tiles.first());
+		const itemsSaves = countItemsSaves(page);
+
+		await unlock(tiles.first());
+		const pointer = await beginSlowResize(page, tiles.first());
+		await page.mouse.move(pointer.x + 15, pointer.y + 12);
+		await page.mouse.up();
+		await expect(guide).toHaveCount(0);
+		const resized = await tileSize(tiles.first());
+		expect(resized.w).toBeGreaterThan(before.w);
+
+		// Past the old 1.2s autosave debounce: nothing was sent or stored.
+		await page.waitForTimeout(2000);
+		expect(itemsSaves()).toBe(0);
+		await expect(saveState(page)).toHaveAttribute(
+			'data-save-status',
+			'unsaved'
+		);
+		expect(await storedFirstCell(page)).toEqual({
+			width: 4,
+			height: 3,
+			locked: true,
+		});
+
+		await expectSavedSize(page, tiles, resized);
+		expect(itemsSaves()).toBe(1);
+	});
+
+	test('Cmd/Ctrl+S during a held resize stores the state before it and does not cancel it', async ({
 		page,
 		evidence,
 	}) => {
@@ -159,16 +229,15 @@ test.describe('Custom Grid resize during a slow save (ticket 75)', () => {
 		const guide = page.locator('[data-modula-grid-guide]');
 		const before = await tileSize(tiles.first());
 
-		const unlockSave = page.waitForRequest(isItemsSave);
 		await unlock(tiles.first());
-		await unlockSave;
+		const pointer = await beginSlowResize(page, tiles.first());
+		await expect(guide).toBeVisible();
 		const unlockResponse = page.waitForResponse((response) =>
 			isItemsSave(response.request())
 		);
-		const pointer = await beginSlowResize(page, tiles.first());
-		await expect(guide).toBeVisible();
+		await pressSave(page, { shortcut: true });
 		await unlockResponse;
-		// Give the response's cache patch and re-render time to land.
+		// Give the response time to land; the gesture is still held.
 		await page.waitForTimeout(500);
 		await expect(guide).toBeVisible();
 		await page.mouse.move(pointer.x + 15, pointer.y + 12);
@@ -179,44 +248,17 @@ test.describe('Custom Grid resize during a slow save (ticket 75)', () => {
 		const resized = await tileSize(tiles.first());
 		expect(resized.w).toBeGreaterThan(before.w);
 		expect(resized.h).toBeGreaterThan(before.h);
-		await expectSavedSize(page, tiles, resized);
-	});
-
-	test('a save scheduled before the resize waits for it and then saves both changes', async ({
-		page,
-	}) => {
-		const tiles = await openEditor(page);
-		const guide = page.locator('[data-modula-grid-guide]');
-		const before = await tileSize(tiles.first());
-		const saveTimes = [];
-		page.on('request', (request) => {
-			if (isItemsSave(request)) {
-				saveTimes.push(Date.now());
-			}
+		// The save stored the unlock only; the resize is still unsaved.
+		expect(await storedFirstCell(page)).toEqual({
+			width: 4,
+			height: 3,
+			locked: false,
 		});
-		const savesSince = (time) =>
-			saveTimes.filter((savedAt) => savedAt >= time).length;
-
-		await unlock(tiles.first());
-		const pointer = await beginSlowResize(page, tiles.first());
-		// Hold past the autosave debounce (1.2s) that the unlock armed. A slow
-		// runner may start that save before the press; none may start after it.
-		await page.waitForTimeout(2000);
-		expect(savesSince(pointer.pressedAt)).toBe(0);
-		await expect(guide).toBeVisible();
-		await page.mouse.move(pointer.x + 15, pointer.y + 12);
-		const releasedAt = Date.now();
-		await page.mouse.up();
-		await expect(guide).toHaveCount(0);
-
-		const resized = await tileSize(tiles.first());
-		expect(resized.w).toBeGreaterThan(before.w);
-		await expect
-			.poll(() => savesSince(releasedAt), { timeout: 10000 })
-			.toBe(1);
-		// The commit's own debounce passes without a second save.
-		await page.waitForTimeout(1500);
-		expect(savesSince(releasedAt)).toBe(1);
+		await expect(saveState(page)).toHaveAttribute(
+			'data-save-status',
+			'unsaved'
+		);
+		await expect(saveButton(page)).toBeEnabled();
 		await expectSavedSize(page, tiles, resized);
 	});
 });

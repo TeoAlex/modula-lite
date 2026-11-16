@@ -6,6 +6,7 @@ const {
 	settingSwitch,
 	settingsPanel,
 } = require('./settings-panel.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -202,10 +203,8 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 					) === enabled
 			);
 			await toggle.click();
+			await saveEditor(page);
 			await saved;
-			await expect(
-				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveAttribute('data-save-status', 'saved');
 			await openEditor();
 			await expect(toggle).toHaveAttribute(
 				'aria-checked',

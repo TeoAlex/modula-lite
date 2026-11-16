@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { native, mcp, toolData } = require('./abilities-client.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 const {
 	chooseMenuSelectOption,
 	menuSelect,
@@ -78,10 +79,8 @@ test('native settings persist in the editor and anonymous appearance; real edito
 	);
 	await gutter.fill('29');
 	await gutter.press('Tab');
+	await saveEditor(page);
 	await savedResponse;
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveAttribute('data-save-status', 'saved');
 	expect(
 		await patch(page, 'editor-stale', before.gallery.revision, {
 			layout: { gutter: 44 },
@@ -116,10 +115,8 @@ test('native settings persist in the editor and anonymous appearance; real edito
 		MOTION_HOVER_SETTING,
 		'Center hero'
 	);
+	await saveEditor(page);
 	await hoverSaved;
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveAttribute('data-save-status', 'saved');
 	await open(page);
 	const reopenedHover = await openMotionHover(page);
 	await expect(

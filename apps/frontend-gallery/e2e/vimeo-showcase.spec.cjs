@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test, expect } = require('./evidence.cjs');
 const { native, mcp, toolData } = require('./abilities-client.cjs');
+const { expectSaveStatus, saveEditor } = require('./editor-save.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -178,6 +179,10 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		await dialog.getByLabel('Playlist URL', { exact: true }).fill(source);
 		await dialog.getByRole('button', { name: 'Add', exact: true }).click();
 		await expect(dialog).toBeHidden();
+		// The playlist's rows are unsaved changes until Save (explicit-save 12).
+		await expectSaveStatus(page, 'unsaved');
+		expect((await read(page)).items.length).toBe(before.items.length);
+		await saveEditor(page);
 		await page.reload();
 		await expect(
 			page.getByRole('navigation', { name: 'Settings sections' })

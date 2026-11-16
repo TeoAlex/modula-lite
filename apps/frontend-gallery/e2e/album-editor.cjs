@@ -1,10 +1,12 @@
 // Steps shared by the Albums editor specs.
 const { expect } = require('./evidence.cjs');
 const { takeoverSelector } = require('./editor-shell-regions.cjs');
+const { expectSaved } = require('./editor-save.cjs');
 
 /**
- * Open a new Beta album as a site owner does: the listing's "+ New album",
- * then "Try the new editor" in the editor choice (ADR 0054: only an album that
+ * Open a new Beta album as a site owner does: the Content header's New album
+ * (its plus is an icon, not part of the name; content-page ticket 06), then
+ * "Try the new editor" in the editor choice (ADR 0054: only an album that
  * stores `_modula_beta` opens the Albums editor). The album is an auto-draft
  * owned by the run's administrator, so run cleanup removes it if a test does not.
  *
@@ -13,10 +15,14 @@ const { takeoverSelector } = require('./editor-shell-regions.cjs');
  */
 async function openNewBetaAlbum(page) {
 	await page.goto('/wp-admin/edit.php?post_type=modula-gallery');
-	await page.getByRole('button', { name: '+ New album' }).first().click();
+	// An empty listing repeats New album under its message; the header's comes first.
 	await page
-		.getByRole('button', { name: /Try the new editor/ })
+		.getByRole('button', { name: 'New album', exact: true })
 		.first()
+		.click();
+	await page
+		.getByRole('dialog', { name: 'The editor, rebuilt from scratch' })
+		.getByRole('button', { name: 'Try the new editor' })
 		.click();
 	await expect(page.locator(takeoverSelector('shell')).first()).toBeVisible({
 		timeout: 60000,
@@ -24,19 +30,6 @@ async function openNewBetaAlbum(page) {
 	const albumId = Number(await page.locator('#post_ID').inputValue());
 	expect(albumId).toBeGreaterThan(0);
 	return albumId;
-}
-
-/**
- * Wait until the top bar reports every change saved. It reads the state, not
- * the copy ("All changes saved" since gallery ticket 28), as the gallery specs do.
- *
- * @param {import('@playwright/test').Page} page
- * @param {number}                          [timeout] Milliseconds.
- */
-async function expectSaved(page, timeout = 30000) {
-	await expect(
-		page.locator(takeoverSelector('topbar-save-status')).first()
-	).toHaveAttribute('data-save-status', 'saved', { timeout });
 }
 
 /** A Custom grid tile on the canvas, which is the visitor's (album-frontend ticket 13). */
@@ -66,6 +59,7 @@ async function dragCustomGridTile(page, tile, dx, dy) {
 
 module.exports = {
 	openNewBetaAlbum,
+	// Kept for the album specs that import it from here.
 	expectSaved,
 	customGridTile,
 	dragCustomGridTile,

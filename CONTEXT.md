@@ -133,7 +133,7 @@ A gallery opted into the modern stack for itself only: gallery editor in wp-admi
 _Avoid_: v2 gallery (that is grouped settings), modern beta option (removed site-wide toggle), touched gallery (one-time migration probe, not the runtime gate), Beta album (album uses the same meta key with different meaning)
 
 **Beta album**:
-An album opted into the Albums editor takeover for itself only (`_modula_beta` on `modula-album`). Only a stored `_modula_beta` also switches the visitor to the **Album visitor frontend**, as a Beta gallery does. Try the beta, Convert, the editor choice and a new Beta album store it, and so does a save in the Albums editor (save or autosave; ADR 0053). Opening the editor stores nothing. Only a stored `_modula_beta` makes an album Beta, in the editor as for visitors; no filter does (ADR 0054). A classic album opens the Open gallery editor choice, as a classic gallery does. Not a site-wide setting. Albums editor takeover is available by default wherever Pro albums run: the New album editor choice, the Open album editor choice, Try the beta and Convert are offered. `modula_enable_modern_settings_editor` false is the site-wide force-OFF, as for galleries; albums have no filter of their own. It hides those entry points and keeps Beta albums on the classic edit screen without clearing `_modula_beta`.
+An album opted into the Albums editor takeover for itself only (`_modula_beta` on `modula-album`). Only a stored `_modula_beta` also switches the visitor to the **Album visitor frontend**, as a Beta gallery does. Try the beta, Convert, the editor choice and a new Beta album store it, and so does an editor save in the Albums editor that stores members, sorting or settings (ADR 0053, ADR 0059). Opening the editor stores nothing. Only a stored `_modula_beta` makes an album Beta, in the editor as for visitors; no filter does (ADR 0054). A classic album opens the Open gallery editor choice, as a classic gallery does. Not a site-wide setting. Albums editor takeover is available by default wherever Pro albums run: the New album editor choice, the Open album editor choice, Try the beta and Convert are offered. `modula_enable_modern_settings_editor` false is the site-wide force-OFF, as for galleries; albums have no filter of their own. It hides those entry points and keeps Beta albums on the classic edit screen without clearing `_modula_beta`.
 _Avoid_: Beta gallery (that also flips the visitor stack), v3 album, modern album
 
 **Album filter**:
@@ -178,7 +178,19 @@ _Avoid_: Multi-undo, scrub, time-travel with redo
 
 **History clear**:
 Emptying gallery editor history or Albums editor history while keeping the current document as the sole checkpoint. Does not change form or preview content by itself. Confirm before clearing.
-_Avoid_: Reset gallery, discard unsaved, sync checkpoint (that is the save/refetch path)
+_Avoid_: Reset gallery, discard unsaved (it keeps unsaved changes), sync checkpoint
+
+**Editor save**:
+The explicit Save in the gallery editor or Albums editor top bar (the Save button, or Cmd/Ctrl+S). It is the only way the editor's changes reach the stored gallery or album, and so its visitors. Save is disabled while there are no unsaved changes. The editor does not save by itself (ADR 0059). Gallery editor history and Albums editor history continue across an editor save: undoing past it leaves unsaved changes again.
+_Avoid_: Autosave, sync, Publish / Update (the status menu sets the status; Save stores it), submit
+
+**Unsaved changes**:
+Everything changed in the gallery editor or Albums editor since the last editor save: settings, items or members, their order and layout, image title, alt and caption, the title and the editor document status. They show at once in the editor and nowhere else. An uploaded or imported file reaches the Media Library right away; its place in the gallery is an unsaved change. Leaving the editor with unsaved changes asks for confirmation. A few Pro actions still act on the stored gallery at once: the Instagram and content galleries imports, which wait for "Save and continue" while there are unsaved changes, and the proofing lock; a watermark burn changes the image files at once, using the editor's settings as shown.
+_Avoid_: Draft (that is a publish status), dirty state, pending edits, working copy
+
+**Recovery copy**:
+This browser's copy of a gallery's or album's unsaved changes, kept so a crash or a closed tab does not lose them. Reopening the editor offers it with Restore or Discard, and warns when the gallery or album was saved elsewhere since the copy was made. It is removed once an editor save stores everything. It holds the changes only, not the history, and never reaches the site by itself.
+_Avoid_: Local draft, autosave, backup, revision (there are no WordPress revisions), offline mode
 
 **Custom-grid item cell**:
 The custom-grid placement of a gallery item on the settings-editor preview: origin (`gridX`, `gridY`), span (`width` × `height`), and lock (`gridLocked`). Floor for gallery tiles stays 2×2. Not an album member cell.
@@ -201,6 +213,7 @@ The fixed interval at which Bento makes a tile large: the first visible item, th
 _Avoid_: featured image, hero setting
 
 **Creative tile engine**:
+The Creative type is shown to authors as "Tiles" (since 2026-11-16); its stored id stays `creative-gallery`, and code and this glossary keep "Creative".
 How a Beta Creative gallery arranges its tiles: `general.creativeEngine`, shown as "Tile engine", either Classic tiles or Mosaic. Schema default Classic tiles (existing galleries unchanged); new Beta galleries are stamped Mosaic on create; the select works both ways (ADR 0056). Classic frontend unaffected.
 _Avoid_: layout type (the engine is inside the Creative type), gallery type, Jetpack mode
 
@@ -269,7 +282,7 @@ The live members authoring surface in the Albums editor. It follows `general.alb
 _Avoid_: Settings-editor preview, live preview, placeholder canvas, Packery canvas (that is visitor / classic admin), previewer
 
 **Takeover shell**:
-The editor chrome shared by the gallery editor and the Albums editor (`apps/editor-shell`): top bar, takeover sidebar chrome, canvas toolbar frame, the dark stage with the artboard and the floating device pill ("Preview on": Desktop, Tablet, Mobile), empty state (a message, optionally with the Add split's primary action as a button), the editor toast (bottom right of the canvas; a removal toast offers Undo), desktop-only notice and pre-React boot shell. There is no status bar. The top bar's columns line up with the rail, the settings panel and the canvas: the back link; the save state with its History popover (history jump), Undo and Redo; then the title with Rename, the status menu and the Embed popover. The rail footer holds only the appearance menu. Each editor supplies only its document content: copy, embed rows, listing destination, canvas body, toolbar actions, its preview viewport, and its undo stack and history scope. Lite owns it; the Albums editor compiles it into its Pro bundle, so both editors look and behave the same except for deliberate album exceptions (no Bulk edit, no Public result).
+The editor chrome shared by the gallery editor and the Albums editor (`apps/editor-shell`): top bar, takeover sidebar chrome, canvas toolbar frame, the dark stage with the artboard and the floating device pill ("Preview on": Desktop, Tablet, Mobile), empty state (a message, optionally with the Add split's primary action as a button), the editor toast (bottom right of the canvas; a removal toast offers Undo), desktop-only notice and pre-React boot shell. There is no status bar. The top bar's columns line up with the rail, the settings panel and the canvas: the back link; the save state with its History popover (history jump), Undo and Redo, and the Save button (editor save) beside them; then the title with Rename, the status menu and the Embed popover. The rail footer holds only the appearance menu. Each editor supplies only its document content: copy, embed rows, listing destination, canvas body, toolbar actions, its preview viewport, and its undo stack and history scope. Lite owns it; the Albums editor compiles it into its Pro bundle, so both editors look and behave the same except for deliberate album exceptions (no Bulk edit, no Public result).
 _Avoid_: Album shell / gallery shell (there is one shell), settings-editor host (that is the runtime extension host), forked takeover
 
 **Takeover sidebar**:

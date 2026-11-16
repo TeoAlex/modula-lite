@@ -129,6 +129,16 @@ $modula_engine_create_read = Meta_Sync::get_settings_v2( 1, false );
 modula_engine_create_assert_same( false, isset( $modula_engine_create_read['general']['creativeEngine'] ), 'reading a gallery stored without the key stamps nothing (only create paths do)' );
 modula_engine_create_assert_same( 'packery', Sanitizer::sanitize_grouped( $modula_engine_create_read )['general']['creativeEngine'] ?? null, 'its hydrate reads packery, not the create default' );
 
+// --- The Video playlist create patch follows the same rule: bottom for new galleries, right for the rest. ---
+
+$modula_playlist_create_patch  = Meta_Sync::video_playlist_create_defaults();
+$modula_playlist_create_schema = Settings_Schema_Document::get_document()['settings']['video']['playlistPosition'] ?? array();
+modula_engine_create_assert_same( array( 'video' => array( 'playlistPosition' => 'bottom' ) ), $modula_playlist_create_patch, 'a new Beta gallery is stamped video.playlistPosition = bottom' );
+modula_engine_create_assert_same( true, in_array( Meta_Sync::VIDEO_PLAYLIST_CREATE_DEFAULT, $modula_playlist_create_schema['enum'] ?? array(), true ), 'the stamped playlist position is one the schema allows' );
+modula_engine_create_assert_same( 'right', $modula_playlist_create_schema['default'] ?? null, 'the schema default stays right, so existing galleries keep the playlist beside the player' );
+modula_engine_create_assert_same( 'bottom', Sanitizer::sanitize_grouped( $modula_playlist_create_patch )['video']['playlistPosition'] ?? null, 'the save after the stamp stores bottom' );
+modula_engine_create_assert_same( 'right', Sanitizer::sanitize_grouped( $modula_engine_create_read )['video']['playlistPosition'] ?? null, 'a gallery stored without the key still reads right' );
+
 if ( $modula_engine_create_failures > 0 ) {
 	echo "\n{$modula_engine_create_failures} failure(s)\n";
 	exit( 1 );

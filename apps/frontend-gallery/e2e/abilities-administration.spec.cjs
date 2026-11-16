@@ -1,6 +1,7 @@
 const { test, expect } = require('./evidence.cjs');
 const { native, mcp, toolData } = require('./abilities-client.cjs');
 const { openSpacingSlider } = require('./settings-panel.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 const fs = require('fs');
 const path = require('path');
 const dir = process.env.MODULA_E2E_RUN_DIR;
@@ -260,10 +261,8 @@ test('MCP upload and ZIP survive Media Library, editor save/reopen and anonymous
 	);
 	await gutter.fill('27');
 	await gutter.press('Tab');
+	await saveEditor(page);
 	await saved;
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveAttribute('data-save-status', 'saved');
 	await page.reload();
 	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
 	expect(await galleryIds()).toEqual(expectedIds);

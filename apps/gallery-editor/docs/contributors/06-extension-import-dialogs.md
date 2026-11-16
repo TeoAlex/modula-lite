@@ -44,6 +44,22 @@ Workflows read services via `useExtensionImportHost()`:
 
 Provider wraps modals in `GalleryPreviewCanvasToolbar` (inside `form.Subscribe`).
 
+`invalidateBootstrap` and `runPersistTask` are kept for an older Pro. Since Lite 3.0.21 the editor saves only on Save (ADR 0059), so a flow brings its result in as unsaved changes instead (next section) and neither stores nor refetches.
+
+## Adding results as unsaved changes (Lite 3.0.21)
+
+`window.modula.settingsEditorHost.useGalleryEditorChanges()` (hook; call it inside the gallery editor) returns:
+
+| Function | Use | Result |
+| --- | --- | --- |
+| `addItems(rows, { label?, position? })` | Rows built in the browser (video template rows), in the stored row shape | Number added. Inserted at `position` (else the form's "New images go to"), one `add` history step named `label`; a video row gets its poster as the tile image; an image already in the gallery is skipped |
+| `addAttachments(ids, { position? })` | Media Library attachments (imported, downloaded, uploaded files) | Promise of the number added. The `item-rows` route builds the rows (stores nothing), then as above with the label "Add image(s)". Rejects without changing anything when the read fails |
+| `applySettings(grouped, { label, sorting? })` | Grouped settings computed for the gallery (Apply preset) | Number of fields changed. One settings history step named `label`; fields left out keep their values; Undo restores the previous values. A valid `sorting` becomes the working sort mode without re-sorting (not an undo step, like choosing a mode) |
+
+Nothing is sent: the items and settings parts of the editor save store them on Save. Files a flow must create (imported files, posters) are still created at once, like an upload; folder and ZIP import create theirs with `importFoldersToMediaLibrary(galleryId, paths, { deleteFiles, onImportProgress, onPhase })` and `importZipToMediaLibrary(galleryId, zipAttachmentId, opts)`, which return the attachment ids for `addAttachments`. The older `runFoldersToGalleryPipeline` / `runZipAttachmentPipeline` still store the rows (`add-images`) for an older Pro.
+
+The Video gallery's Media Library picker is opened by Lite (`openTakeoverVideoMediaLibrary`), outside React: its options carry `addItems` as well.
+
 Open state: **`useTakeoverPreviewImportFlows()`** (folder, zip, and extension flows share one `openFlow`). Mount: **`TakeoverPreviewImportModals`** (folder/ZIP + delegates extensions to **`TakeoverExtensionImportModals`**). Add New: **`onOpenPreviewImport(reactFlow)`**.
 
 ## Runtime API (Phase C hook)

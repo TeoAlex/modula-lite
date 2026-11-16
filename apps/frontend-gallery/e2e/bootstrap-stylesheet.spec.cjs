@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { openSpacingSlider } = require('./settings-panel.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -302,10 +303,8 @@ test('saved editor preview and mixed-page visitor retain layout and the same CSS
 	);
 	await gutter.fill(String(nextGutter));
 	await gutter.press('Tab');
+	await saveEditor(page);
 	await saved;
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveAttribute('data-save-status', 'saved');
 	await expect(page.locator('main .modula-masonry-react')).toHaveCSS(
 		'gap',
 		`${nextGutter}px`

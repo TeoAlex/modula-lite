@@ -106,7 +106,7 @@ Follow [06-extension-import-dialogs.md](./06-extension-import-dialogs.md) regist
 - [ ] No duplicated product rules only in React
 - [ ] Takeover smoke-tested
 - [ ] Category/field visibility correct for relevant gallery types
-- [ ] Save/autosave works; undo if settings changed
+- [ ] The change is unsaved until Save and stored by it; undo if settings changed
 - [ ] Preview/bootstrap refresh after item-level changes
 - [ ] Lite vs Pro behaviour verified if gated
 - [ ] Light and dark appearance readable if new chrome/styles added ([19](./19-appearance-light-dark.md)); visual work matches [23](./23-style-guide.md)

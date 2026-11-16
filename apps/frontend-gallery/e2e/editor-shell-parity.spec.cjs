@@ -18,6 +18,7 @@ const {
 	expectStatusMenuKeyboard,
 	writeCapture,
 } = require('./editor-shell-parity.cjs');
+const { expectSaveStatus, saveEditor } = require('./editor-save.cjs');
 
 // The Albums editor half lives in album-editor-shell-parity.spec.cjs.
 
@@ -227,9 +228,9 @@ function textRowLabelTest(appearance) {
 				})
 			).toBeVisible();
 			expect(await textRowGeometry(message)).toEqual(atDefault);
-			await expect(
-				page.locator(takeoverSelector('topbar-save-status')).first()
-			).toHaveAttribute('data-save-status', 'saved', { timeout: 30000 });
+			// Left unsaved on purpose: the test ends without leaving the page,
+			// and `finally` puts the stored values back.
+			await expectSaveStatus(page, 'unsaved');
 
 			const licensing = await openPanelAccordion(
 				panel,
@@ -397,11 +398,10 @@ async function expectEmbedRows(page) {
 	await expect(embed).toBeFocused();
 }
 
-test('Editor shell parity: gallery rename saves on Enter and blur, Escape cancels', async ({
+test('Editor shell parity: gallery rename applies on Enter and blur and is stored by Save, Escape cancels', async ({
 	page,
 }) => {
 	await openEditor(page, gallery.editor, 'light');
-	const saveState = page.locator(takeoverSelector('topbar-save-status'));
 	const heading = page.getByRole('banner').getByRole('heading', { level: 1 });
 	const rename = page.getByRole('button', { name: 'Rename gallery' });
 	const input = page.getByRole('textbox', { name: 'Gallery title' });
@@ -430,19 +430,21 @@ test('Editor shell parity: gallery rename saves on Enter and blur, Escape cancel
 	await page.keyboard.press('Enter');
 	await expect(heading).toHaveText(renamed);
 	await expect(rename).toBeFocused();
+	// The rename is an unsaved change until Save (ADR 0059).
+	await expectSaveStatus(page, 'unsaved');
+	await saveEditor(page);
 	await renameSaved;
-	await expect(saveState).toHaveAttribute('data-save-status', 'saved');
 	await page.reload();
 	await expect(heading).toHaveText(renamed, { timeout: 60000 });
 
-	// Blur saves too; this also restores the fixture's title.
+	// Blur applies it too; this also restores the fixture's title.
 	await rename.click();
 	await input.fill(original);
 	const restoreSaved = titleWrite();
 	await page.getByRole('link', { name: 'Back to Galleries' }).focus();
 	await expect(heading).toHaveText(original);
+	await saveEditor(page);
 	await restoreSaved;
-	await expect(saveState).toHaveAttribute('data-save-status', 'saved');
 	await page.reload();
 	await expect(heading).toHaveText(original, { timeout: 60000 });
 });

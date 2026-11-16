@@ -96,6 +96,73 @@ describe('lightbox open facade', () => {
 		expect(Fancybox.close).toHaveBeenCalled();
 	});
 
+	describe('grid image decoded at thumbnail size (Safari, support #51396)', () => {
+		const fullUrl = 'https://example.com/seeds-02.jpg?mip=1';
+
+		/**
+		 * @param {number} naturalWidth Width the browser decoded the grid image at.
+		 * @return {HTMLElement} Gallery host whose tile shares the slide URL.
+		 */
+		function renderSharedUrlGallery(naturalWidth) {
+			const host = document.createElement('div');
+			host.className = 'modula modula-gallery';
+			host.innerHTML = `<div class="modula-item"><a class="modula-item-link" data-image-id="42"></a><img class="pic wp-image-42" src="${fullUrl}" width="1200"></div>`;
+			const img = host.querySelector('img.pic');
+			Object.defineProperty(img, 'naturalWidth', { value: naturalWidth });
+			Object.defineProperty(img, 'complete', { value: true });
+			return host;
+		}
+
+		/**
+		 * @param {HTMLElement} host
+		 * @param {Object}      [context]
+		 * @return {Promise<Object>} The slide Fancybox received.
+		 */
+		async function openAndReadShownSlide(host, context = {}) {
+			const { openModulaLightbox, closeModulaLightbox } = await import(
+				'./lightboxOpenFacade.session'
+			);
+			openModulaLightbox(
+				[{ src: fullUrl, opts: { image_id: '42', thumb: fullUrl } }],
+				{},
+				0,
+				{ galleryHostEl: host, ...context }
+			);
+			const [shownSlides] = Fancybox.show.mock.calls[0];
+			closeModulaLightbox();
+			return shownSlides[0];
+		}
+
+		it('leaves a correctly decoded slide unchanged', async () => {
+			const slide = await openAndReadShownSlide(
+				renderSharedUrlGallery(1200)
+			);
+
+			expect(slide.src).toBe(fullUrl);
+			expect(slide.downloadSrc).toBeUndefined();
+		});
+
+		it('displays an undersized slide from a fresh URL and downloads the original', async () => {
+			const slide = await openAndReadShownSlide(
+				renderSharedUrlGallery(255)
+			);
+
+			expect(slide.src).toBe(`${fullUrl}&modula-fresh=1`);
+			expect(slide.downloadSrc).toBe(fullUrl);
+			expect(slide.thumbSrc).toBe(fullUrl);
+			expect(slide.image_id).toBe('42');
+		});
+
+		it('leaves the editor preview unchanged', async () => {
+			const slide = await openAndReadShownSlide(
+				renderSharedUrlGallery(255),
+				{ editorPreview: true }
+			);
+
+			expect(slide.src).toBe(fullUrl);
+		});
+	});
+
 	it('opens the selected video identity when column DOM order differs from catalog order', async () => {
 		const { openModulaGalleryLightboxFromClick } = await import(
 			'./modulaGalleryLightbox'

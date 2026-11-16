@@ -1,7 +1,12 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
-const { openNewBetaAlbum, expectSaved } = require('./album-editor.cjs');
+const { openNewBetaAlbum } = require('./album-editor.cjs');
+const {
+	expectSaveStatus,
+	expectSaved,
+	saveEditor,
+} = require('./editor-save.cjs');
 const {
 	sortButton,
 	sortPopover,
@@ -89,20 +94,21 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 
 		try {
 			const modes = await openSortPopover(page);
-			// New items position is a settings write; it persists like the mode.
+			// New items position is a setting; it is stored by Save with the mode.
 			await page
 				.getByRole('group', {
 					name: 'Where to add new items in the album',
 				})
 				.getByRole('button', { name: positionLabel[otherPosition] })
 				.click();
-			await expectSaved(page, 15000);
 			await modes.getByRole('radio', { name: 'Title Z–A' }).click();
 			await expect(
 				modes.getByRole('radio', { name: 'Title Z–A' })
 			).toBeChecked({ timeout: 15000 });
-			await expectSaved(page, 15000);
 			await expect(page.locator(tileTitles)).toHaveText(descending);
+			await expectSaveStatus(page, 'unsaved');
+			await page.keyboard.press('Escape');
+			await saveEditor(page);
 			await evidence.capture(page, 'album-sort-title-za');
 
 			await openAlbum(page, album);
@@ -126,7 +132,8 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			const dialog = reorderDialog(page);
 			await expect(dialog).toBeVisible({ timeout: 15000 });
 			await expect(dialog.getByRole('listitem').first()).toBeVisible();
-			await expectSaved(page, 15000);
+			// Whatever the mode change leaves unsaved stays unsaved: the test
+			// ends on this page and `finally` restores the stored album.
 			await dialog.getByRole('button', { name: 'Cancel' }).click();
 			await expect(dialog).toBeHidden();
 		} finally {
@@ -182,7 +189,9 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			await expect(
 				modes.getByRole('radio', { name: 'Title A–Z' })
 			).toBeChecked({ timeout: 15000 });
-			await expectSaved(page, 15000);
+			// The first save stores title and status, then the sort mode.
+			await page.keyboard.press('Escape');
+			await saveEditor(page);
 			const saved = await page.evaluate(
 				(id) =>
 					window.wp.apiFetch({

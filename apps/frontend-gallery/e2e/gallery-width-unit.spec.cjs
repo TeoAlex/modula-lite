@@ -2,6 +2,11 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { openSettingsSection } = require('./settings-panel.cjs');
+const {
+	expectSaveStatus,
+	expectSaved,
+	saveEditor,
+} = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -10,7 +15,6 @@ const catalog = JSON.parse(
 // back in `finally`, so later specs see it unchanged.
 const gallery = catalog.galleries.visible;
 const customGrid = catalog.galleries.betaCustomGrid;
-const saveStatus = '.modula-takeover__topbar-save-status';
 
 async function openEditor(page, target = gallery) {
 	await page.goto(target.editor);
@@ -100,24 +104,23 @@ test('Gallery width switches between px and %, undoes, reopens and reaches visit
 			.getByRole('button', { name: 'px', exact: true })
 			.click();
 		await expectWidth(width, '100', 'px');
-		await expect.poll(() => readWidth(page)).toBe('100px');
+		// An unsaved change until Save (ADR 0059): nothing is stored yet.
+		await expectSaveStatus(page, 'unsaved');
+		expect(await readWidth(page)).toBe('100%');
 
 		await page
 			.getByRole('banner')
 			.getByRole('button', { name: /^Undo: / })
 			.click();
 		await expectWidth(width, '100', '%');
-		await expect.poll(() => readWidth(page)).toBe('100%');
+		await expectSaved(page);
 
 		await width.unit
 			.getByRole('button', { name: 'px', exact: true })
 			.click();
 		await width.number.fill('600');
-		await expect.poll(() => readWidth(page)).toBe('600px');
-		await expect(page.locator(saveStatus)).toHaveAttribute(
-			'data-save-status',
-			'saved'
-		);
+		await saveEditor(page);
+		expect(await readWidth(page)).toBe('600px');
 
 		await openEditor(page);
 		width = await openGalleryWidth(page);
@@ -156,14 +159,11 @@ test('A Custom grid gallery shows Gallery width and applies it in the canvas and
 		await expect(canvas).toBeVisible();
 		await expect.poll(() => widthShare(canvas)).toBeCloseTo(1, 2);
 
-		// The canvas follows the row before the save lands.
+		// The canvas follows the row before Save.
 		await width.number.fill('50');
 		await expect.poll(() => widthShare(canvas)).toBeCloseTo(0.5, 2);
-		await expect.poll(() => readWidth(page, customGrid)).toBe('50%');
-		await expect(page.locator(saveStatus)).toHaveAttribute(
-			'data-save-status',
-			'saved'
-		);
+		await saveEditor(page);
+		expect(await readWidth(page, customGrid)).toBe('50%');
 		await evidence.capture(page, 'custom-grid-width-canvas');
 
 		const visitor = await evidence.anonymous({ width: 1440, height: 1000 });

@@ -2,12 +2,14 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { openItemEditor } = require('./item-editor.cjs');
+const { saveEditor, saveState } = require('./editor-save.cjs');
 
 /*
  * Beta gallery captions are the Media Library Caption (beta-caption-media-library
  * ticket 06, support #51578):
- * 1. a caption typed in the gallery editor is the Media Library Caption, and a
- *    classic and a Beta album lightbox show it with the title;
+ * 1. a caption typed in the gallery editor is the Media Library Caption once the
+ *    editor saves (not before), and a classic and a Beta album lightbox show it
+ *    with the title;
  * 2. a gallery saved before the remap (caption only in the Description) still
  *    shows it, its editor offers Move to Caption, and after the move the albums
  *    show it too;
@@ -192,7 +194,7 @@ test('a caption typed in the gallery editor is the Media Library Caption, and bo
 			.first()
 	);
 	// Typed as HTML in the caption's Code tab, "Edited" in italics, and left
-	// there: the autosave reads the active tab (caption-code-tab-save 01).
+	// there: the edit reads the active tab (caption-code-tab-save 01).
 	const wrap = page.locator(
 		'.wp-editor-wrap[id^="wp-modula-img-meta-caption-"]'
 	);
@@ -200,25 +202,44 @@ test('a caption typed in the gallery editor is the Media Library Caption, and bo
 	await wrap.locator('.wp-switch-editor.switch-html').click();
 	await expect(wrap).toHaveClass(/html-active/);
 	const code = wrap.locator('textarea[id^="modula-img-meta-caption-"]');
-	const saved = page.waitForResponse(
-		(response) =>
-			response.url().includes('patch-image-by-index') &&
-			response.request().method() === 'POST'
-	);
+	const before = await mediaText(page, id);
+	let itemWrites = 0;
+	page.on('request', (request) => {
+		if (
+			request.method() === 'POST' &&
+			decodeURIComponent(request.url()).includes('/upload/')
+		) {
+			itemWrites++;
+		}
+	});
 	await code.click();
 	await code.press('ControlOrMeta+a');
 	await code.press('Delete');
 	await code.pressSequentially(
 		`<em>Edited</em> caption ${process.env.MODULA_E2E_MODE}`
 	);
-	expect((await saved).ok()).toBe(true);
 	await expect(wrap).toHaveClass(/html-active/);
 
-	// The autosave may land in more than one PATCH while typing; wait for the last.
-	await expect
-		.poll(async () => captionText((await mediaText(page, id)).caption))
-		.toBe(EDITED_TEXT);
+	// Item text waits for the editor save (explicit-save 05): past the former
+	// 1000 ms autosave nothing was sent and the Media Library, which every
+	// gallery and album reads, still has the old Caption.
+	await expect(saveState(page)).toHaveAttribute(
+		'data-save-status',
+		'unsaved'
+	);
+	await page.waitForTimeout(1500);
+	expect(itemWrites).toBe(0);
+	expect(await mediaText(page, id)).toEqual(before);
+
+	const saved = page.waitForResponse(
+		(response) =>
+			response.url().includes('save-merged-items') &&
+			response.request().method() === 'POST'
+	);
+	await saveEditor(page);
+	expect((await saved).ok()).toBe(true);
 	const media = await mediaText(page, id);
+	expect(captionText(media.caption)).toBe(EDITED_TEXT);
 	expect(media.caption).toContain('<em>Edited</em>');
 	expect(media.description).toBe('');
 	if (!isPro) {

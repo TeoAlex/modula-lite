@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { openSpacingSlider } = require('./settings-panel.cjs');
+const { expectSaveStatus, saveEditor } = require('./editor-save.cjs');
 const { SIDE_STRIP_GAP, sideStripGap } = require('./thumb-strip.cjs');
 
 const catalog = JSON.parse(
@@ -442,10 +443,8 @@ test('lightbox settings save and reopen, and the preview releases focus for furt
 		await page
 			.getByRole('switch', { name: 'Prev and next arrows', exact: true })
 			.click();
+		await saveEditor(page);
 		await saved;
-		await expect(
-			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveAttribute('data-save-status', 'saved');
 	}
 	await openEditor();
 	for (const enabled of [false, true]) {
@@ -499,9 +498,9 @@ test('lightbox settings save and reopen, and the preview releases focus for furt
 	const next = starting === '20' ? '24' : '20';
 	await gutter.fill(next);
 	await gutter.press('Tab');
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveAttribute('data-save-status', 'saved');
+	// The canvas shows the edit before Save; it is left unsaved on purpose
+	// (the test ends without leaving the page), so the stored gallery is unchanged.
+	await expectSaveStatus(page, 'unsaved');
 	await expect(page.locator('main .modula-masonry-react')).toHaveCSS(
 		'gap',
 		`${next}px`
@@ -881,10 +880,8 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 					(await response.json()).lightbox.showThumbnails === enabled
 			);
 			await toggle.click();
+			await saveEditor(page);
 			await saved;
-			await expect(
-				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveAttribute('data-save-status', 'saved');
 		}
 		await openEditor();
 		for (const enabled of [false, true]) {

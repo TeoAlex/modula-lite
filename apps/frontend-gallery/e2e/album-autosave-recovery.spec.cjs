@@ -1,24 +1,26 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
-const {
-	expectSaved,
-	customGridTile,
-	dragCustomGridTile,
-} = require('./album-editor.cjs');
+const { customGridTile, dragCustomGridTile } = require('./album-editor.cjs');
 const { settingsPanel } = require('./settings-panel.cjs');
 const { menuSelect, chooseMenuSelectOption } = require('./menu-select.cjs');
+const {
+	pressSave,
+	retrySave,
+	saveEditor,
+	saveState,
+} = require('./editor-save.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
 
-const saveStatus = '.modula-takeover__topbar-save-status';
-
 /**
- * Albums editor autosave recovery: failed settings PATCH retains edits, retry
- * via a further edit persists the latest values, reopen + anonymous visitor
- * match. Rapid settings + members updates do not cross-clobber.
+ * Albums editor save recovery (explicit-save ticket 08; the file keeps its
+ * autosave-era name): an edit sends nothing before Save; a failed settings
+ * PATCH keeps the edits and offers Retry, which stores them with a later
+ * edit; reopen + anonymous visitor match. A settings edit and a Custom grid
+ * move are stored by one Save, members first, without cross-clobber.
  */
 if (process.env.MODULA_E2E_MODE !== 'pro') {
 	test('Lite mode has no album autosave recovery journey', async ({
@@ -90,24 +92,39 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			});
 		});
 
-		const failed = settingsResponse(page, album.id, 503);
+		// An edit stays in the editor: nothing is sent before Save.
+		const settingsWrites = countWrites(page, album.id, 'settings');
 		await gutterInput.fill(String(rejectedGutter));
 		await gutterInput.press('Tab');
+		await expect(saveState(page)).toHaveAttribute(
+			'data-save-status',
+			'unsaved'
+		);
+		await page.waitForTimeout(1500);
+		expect(settingsWrites.count()).toBe(0);
+		expect(
+			Number((await storedSettings(page, album.id)).layout.gutter)
+		).toBe(startingGutter);
+
+		// A failed Save keeps the edit and offers Retry.
+		const failed = settingsResponse(page, album.id, 503);
+		await pressSave(page);
 		await failed;
-		await expect(page.locator(saveStatus)).toHaveText(
+		await expect(saveState(page)).toHaveText(
 			'E2E: save unavailable; your edits are retained.'
 		);
 		await expect(gutterInput).toHaveValue(String(rejectedGutter));
 		await evidence.capture(page, 'retained-edits-after-save-failure');
 		await page.unroute(settingsUrl);
 
-		// Retry via a distinct field while retaining the failed gutter value.
+		// A further edit joins the unsaved settings; Retry stores both.
 		// Columns is the shared menu select, as the gallery's.
 		await expect(menuSelect(page, 'Columns')).toBeVisible({
 			timeout: 15000,
 		});
-		const retried = settingsResponse(page, album.id, 200);
 		await chooseMenuSelectOption(page, 'Columns', '6 columns');
+		const retried = settingsResponse(page, album.id, 200);
+		await retrySave(page);
 		const response = await retried;
 		const persisted = await response.json();
 		expect(Number(persisted.layout.gutter)).toBe(rejectedGutter);
@@ -116,7 +133,6 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			body: JSON.stringify(persisted, null, 2),
 			contentType: 'application/json',
 		});
-		await expectSaved(page, 15000);
 
 		await page.goto(album.editor);
 		await expect(
@@ -175,8 +191,22 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 		const mixedGutter =
 			Number(await membersGutter.inputValue()) === 22 ? 24 : 22;
 
-		const settingsOk = settingsResponse(page, membersAlbum.id, 200);
-		const membersOk = membersResponse(page, membersAlbum.id, 200);
+		const writeOrder = [];
+		page.on('request', (request) => {
+			const url = request.url();
+			if (
+				url.includes(`/modula/v2/album/${membersAlbum.id}/members`) &&
+				isMembersWrite(request)
+			) {
+				writeOrder.push('members');
+			}
+			if (
+				url.includes(`/modula/v2/album/${membersAlbum.id}/settings`) &&
+				isSettingsWrite(request)
+			) {
+				writeOrder.push('settings');
+			}
+		});
 
 		await membersGutter.fill(String(mixedGutter));
 		await membersGutter.press('Tab');
@@ -195,10 +225,22 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				: page.locator(customGridTile).nth(1);
 		await dragCustomGridTile(page, dragTarget, 140, 50);
 
+		// Both wait for Save; Save stores members first, then settings.
+		await expect(saveState(page)).toHaveAttribute(
+			'data-save-status',
+			'unsaved'
+		);
+		await page.waitForTimeout(1500);
+		expect(writeOrder).toEqual([]);
+
+		const settingsOk = settingsResponse(page, membersAlbum.id, 200);
+		const membersOk = membersResponse(page, membersAlbum.id, 200);
+		await saveEditor(page, { shortcut: true });
 		const [settingsBody, membersBody] = await Promise.all([
 			settingsOk.then((r) => r.json()),
 			membersOk.then((r) => r.json()),
 		]);
+		expect(writeOrder).toEqual(['members', 'settings']);
 		expect(Number(settingsBody.layout.gutter)).toBe(mixedGutter);
 		const cellAfter = cellFor(membersBody, membersAlbum.galleryA);
 		expect(cellAfter).toBeTruthy();
@@ -206,8 +248,6 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 			cellAfter.gridX !== cellBefore.gridX ||
 				cellAfter.gridY !== cellBefore.gridY
 		).toBe(true);
-
-		await expectSaved(page, 15000);
 
 		const settingsReopen = await page.evaluate(async (albumId) => {
 			return window.wp.apiFetch({
@@ -246,6 +286,40 @@ function isMembersWrite(request) {
 	return (
 		request.method() === 'PUT' ||
 		request.headers()['x-http-method-override'] === 'PUT'
+	);
+}
+
+/**
+ * Count writes to one album route; `count()` reads how many were sent so far.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number}                          albumId
+ * @param {'settings'|'members'}            route
+ * @return {{ count: () => number }} Writes counter.
+ */
+function countWrites(page, albumId, route) {
+	const isWrite = route === 'settings' ? isSettingsWrite : isMembersWrite;
+	let writes = 0;
+	page.on('request', (request) => {
+		if (
+			request.url().includes(`/modula/v2/album/${albumId}/${route}`) &&
+			isWrite(request)
+		) {
+			writes++;
+		}
+	});
+	return { count: () => writes };
+}
+
+/**
+ * @param {import('@playwright/test').Page} page
+ * @param {number}                          albumId
+ * @return {Promise<Object>} The stored grouped settings.
+ */
+function storedSettings(page, albumId) {
+	return page.evaluate(
+		(id) => window.wp.apiFetch({ path: `/modula/v2/album/${id}/settings` }),
+		albumId
 	);
 }
 

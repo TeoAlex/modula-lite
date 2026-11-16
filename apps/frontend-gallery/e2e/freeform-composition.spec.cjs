@@ -12,6 +12,17 @@ const {
 	openSpacingSlider,
 } = require('./settings-panel.cjs');
 const { openItemEditor, selectedItemToolbar } = require('./item-editor.cjs');
+const {
+	countSettingsWrites,
+	expectSaveStatus,
+	expectSaved,
+	pressSave,
+	retryButton,
+	saveButton,
+	saveEditor,
+	saveState,
+	waitForSave,
+} = require('./editor-save.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -147,7 +158,7 @@ async function holdNextSave(page, endpoint = 'settings') {
 	};
 }
 
-test('Gallery save indicator retains pending settings, item changes and failures through recovery', async ({
+test('Gallery save state keeps a Custom grid move and settings unsaved until Save and recovers a failed Save with Retry', async ({
 	page,
 	evidence,
 }) => {
@@ -167,27 +178,22 @@ test('Gallery save indicator retains pending settings, item changes and failures
 	await catalogRows(page, rows);
 	await page.reload();
 	const gutter = await openSpacingSlider(page);
-	const indicator = page.locator('.modula-takeover__topbar-save-status');
+	const indicator = saveState(page);
 	const tiles = page.locator(
 		'.modula-custom-grid__rgl .react-grid-item:not(.react-grid-placeholder)'
 	);
 	await expect(tiles).toHaveCount(3);
-	const heldA = await holdNextSave(page);
-	let heldB;
+	const settingsWrites = countSettingsWrites(page, gallery.id);
 	let heldItems;
+	let heldSave;
 	try {
 		await gutter.fill('12');
 		await gutter.press('Tab');
-		await expect(indicator).toHaveText('Unsaved changes', { timeout: 500 });
-		await heldA.received;
-		await expect(indicator).toHaveText('Saving…');
+		await expect(indicator).toHaveText('Unsaved changes');
 		await gutter.fill('24');
 		await gutter.press('Tab');
-		heldB = await holdNextSave(page);
-		await heldA.release();
-		await expect(indicator).toHaveText('Unsaved changes', { timeout: 500 });
-		await heldB.received;
-		await expect(indicator).toHaveText('Saving…');
+		// A Custom grid move is an unsaved change too (explicit-save 03):
+		// nothing is sent until Save, which stores items, then settings.
 		heldItems = await holdNextSave(page, 'upload/save-merged-items');
 		const beforeItems = await rects(tiles);
 		await holdDrag(page, tiles.first(), 70, 0);
@@ -195,18 +201,23 @@ test('Gallery save indicator retains pending settings, item changes and failures
 		await expect
 			.poll(async () => (await rects(tiles))[0].x)
 			.toBeGreaterThan(beforeItems[0].x);
-		// The item write queues behind B; a settings acknowledgement cannot report Saved.
-		await heldB.release();
+		await expect(indicator).toHaveText('Unsaved changes');
+		expect(settingsWrites.count()).toBe(0);
+		expect((await readSettings(page)).layout.gutter).toBe(10);
+		heldSave = await holdNextSave(page);
+		await pressSave(page);
 		await heldItems.received;
 		await expect(indicator).toHaveText('Saving…');
-		await holdDrag(page, tiles.nth(1), 70, 0);
-		await page.mouse.up();
-		const latest = await rects(tiles);
-		expect(latest[1].x).toBeGreaterThan(beforeItems[1].x);
+		await expect(saveButton(page)).toBeDisabled();
+		expect(settingsWrites.count()).toBe(0);
 		await heldItems.release();
-		await expect(indicator).toHaveText('Unsaved changes', { timeout: 350 });
-		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+		await heldSave.received;
+		await expect(indicator).toHaveText('Saving…');
+		await heldSave.release();
+		await waitForSave(page);
+		expect(settingsWrites.count()).toBe(1);
 		expect((await readSettings(page)).layout.gutter).toBe(24);
+		const latest = await rects(tiles);
 		await page.reload();
 		await expect.poll(() => rects(tiles)).toEqual(latest);
 		await openSettingsSection(page, 'Layout');
@@ -230,34 +241,34 @@ test('Gallery save indicator retains pending settings, item changes and failures
 			});
 		};
 		await page.route(failureUrl, rejectOnce);
+		const retry = retryButton(page);
 		try {
 			await gutter.fill('36');
 			await gutter.press('Tab');
+			await pressSave(page);
 			await expect(indicator).toHaveText(failure);
+			await expect(retry).toBeVisible();
 		} finally {
 			await page.unroute(failureUrl, rejectOnce);
 		}
 		await expect(gutter).toHaveValue('36');
-		const itemSave = page.waitForResponse(
-			(response) =>
-				response
-					.url()
-					.includes(
-						`/modula/v2/gallery/${gallery.id}/upload/save-merged-items`
-					) &&
-				response.request().method() !== 'GET' &&
-				response.ok()
-		);
 		await holdDrag(page, tiles.last(), 70, 0);
 		await page.mouse.up();
-		await itemSave;
+		// A move after the failure sends nothing and keeps the failure shown.
 		await expect(indicator).toHaveText(failure);
 		// The drag only selects the tile (ticket 51); the settings panel stays.
 		await openSettingsSection(page, 'Layout');
 		await gutter.fill('48');
 		await gutter.press('Tab');
-		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+		await expect(indicator).toHaveText(failure);
+		expect((await readSettings(page)).layout.gutter).toBe(24);
+		// Retry sends the settings as they are now, from the failed part on;
+		// the move (items, saved before settings) waits for the next Save.
+		await retry.click();
+		await expect(indicator).toHaveAttribute('data-save-status', 'unsaved');
+		await expect(retry).toBeHidden();
 		expect((await readSettings(page)).layout.gutter).toBe(48);
+		await saveEditor(page);
 		const recovered = await rects(tiles);
 		await evidence.capture(page, 'save-status-recovered-current-document');
 		await page.reload();
@@ -265,9 +276,8 @@ test('Gallery save indicator retains pending settings, item changes and failures
 		await openSettingsSection(page, 'Layout');
 		await expect(gutter).toHaveValue('48');
 	} finally {
-		await heldA.close();
-		await heldB?.close();
 		await heldItems?.close();
+		await heldSave?.close();
 	}
 });
 
@@ -295,7 +305,7 @@ async function prepareThreeTileFreeform(page) {
 	return placements;
 }
 
-test('Freeform autosave acknowledgement preserves an active resize and the latest composition', async ({
+test('Freeform Save acknowledgement preserves an active resize and the latest composition', async ({
 	page,
 	evidence,
 }) => {
@@ -303,14 +313,26 @@ test('Freeform autosave acknowledgement preserves an active resize and the lates
 	if (process.env.MODULA_E2E_MODE !== 'pro') {
 		return;
 	}
-	await prepareThreeTileFreeform(page);
+	const placements = await prepareThreeTileFreeform(page);
 	const surface = page.locator('.modula-freeform');
 	const tiles = surface.locator('[data-modula-freeform-item]');
 	await expect(tiles).toHaveCount(3);
+	const settingsWrites = countSettingsWrites(page, gallery.id);
 	const held = await holdNextSave(page);
 	try {
 		await holdDrag(page, tiles.last(), -50, 70);
 		await page.mouse.up();
+		// A move is an unsaved change: nothing is sent until Save.
+		await expect(saveState(page)).toHaveAttribute(
+			'data-save-status',
+			'unsaved'
+		);
+		await page.waitForTimeout(1500);
+		expect(settingsWrites.count()).toBe(0);
+		expect((await readSettings(page)).freeform.placements).toEqual(
+			placements
+		);
+		await pressSave(page, { shortcut: true });
 		await held.received;
 		const afterA = await rects(tiles);
 		const handle = await selectedTileHandle(page, tiles.first(), 'se');
@@ -331,35 +353,41 @@ test('Freeform autosave acknowledgement preserves an active resize and the lates
 		let completed = await rects(tiles);
 		expect(completed[0].w).toBeGreaterThan(live[0].w);
 		await page.mouse.up();
+		// The resize made during the save stays unsaved; the save stored A only.
+		await expect(saveState(page)).toHaveAttribute(
+			'data-save-status',
+			'unsaved'
+		);
+		expect((await readSettings(page)).freeform.placements[0]).toEqual(
+			placements[0]
+		);
+		await saveEditor(page);
 		const pitch = ((await surface.boundingBox()).width + 10) / 24;
-		await expect
-			.poll(async () => {
-				const saved = await readSettings(page);
-				return {
-					w: saved.freeform.placements[0].w,
-					h: saved.freeform.placements[0].h,
-				};
-			})
-			.toEqual({
-				w: 6 + Math.round(105 / pitch),
-				h: 4 + Math.round(120 / pitch),
-			});
-		await expect(
-			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveAttribute('data-save-status', 'saved');
+		const savedResize = (await readSettings(page)).freeform.placements[0];
+		expect({ w: savedResize.w, h: savedResize.h }).toEqual({
+			w: 6 + Math.round(105 / pitch),
+			h: 4 + Math.round(120 / pitch),
+		});
 		await page.getByRole('button', { name: /^Undo: Resize tile/ }).click();
+		await expect(saveState(page)).toHaveAttribute(
+			'data-save-status',
+			'unsaved'
+		);
 		await expect.poll(() => rects(tiles)).toEqual(afterA);
 		await expect(
 			page.getByRole('button', { name: /^Undo: Move tile/ })
 		).toBeEnabled();
 		await page.getByRole('button', { name: /^Redo: Resize tile/ }).click();
 		await expect.poll(() => rects(tiles)).toEqual(completed);
+		// Back at the saved state: nothing to save.
+		await expectSaved(page);
 		const dragAck = await holdNextSave(page);
 		try {
 			await holdDrag(page, tiles.nth(1), 0, 65);
 			await page.mouse.up();
+			await pressSave(page);
 			await dragAck.received;
-			// B completes while A is still awaiting acknowledgement; C stays live across it.
+			// The save of B is held; another move completes and C stays live across its acknowledgement.
 			await holdDrag(page, tiles.first(), 0, 65);
 			await page.mouse.up();
 			await holdDrag(page, tiles.last(), -50, 65);
@@ -370,16 +398,16 @@ test('Freeform autosave acknowledgement preserves an active resize and the lates
 			await expect.poll(() => rects(tiles)).toEqual(liveDrag);
 			await page.mouse.up();
 			completed = await rects(tiles);
-			await expect(
-				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveAttribute('data-save-status', 'saved');
+			await expect(saveState(page)).toHaveAttribute(
+				'data-save-status',
+				'unsaved'
+			);
+			await saveEditor(page);
 		} finally {
 			await dragAck.close();
 		}
 		await holdDrag(page, tiles.first(), 0, 65);
-		await expect(
-			page.locator('.modula-takeover__topbar-save-status')
-		).toHaveAttribute('data-save-status', 'saved');
+		await expectSaveStatus(page, 'saved');
 		await page.keyboard.press('Escape');
 		await page.mouse.up();
 		await expect.poll(() => rects(tiles)).toEqual(completed);
@@ -396,10 +424,7 @@ test('Freeform autosave acknowledgement preserves an active resize and the lates
 				saved.freeform.placements,
 				'desktop'
 			);
-			await evidence.capture(
-				publicPage,
-				'freeform-autosave-latest-visitor'
-			);
+			await evidence.capture(publicPage, 'freeform-save-latest-visitor');
 		} finally {
 			await evidence.closeVisitor(visitor);
 		}
@@ -458,9 +483,9 @@ test('Freeform prompt release survives capture loss exactly once through history
 	const surface = page.locator('.modula-freeform');
 	const tiles = surface.locator('[data-modula-freeform-item]');
 	await expect(tiles).toHaveCount(3);
-	const indicator = page.locator('.modula-takeover__topbar-save-status');
+	const indicator = saveState(page);
 	const guide = page.locator('[data-modula-grid-guide]');
-	await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+	await expectSaved(page);
 	const held = await holdNextSave(page);
 	let completed;
 	try {
@@ -511,10 +536,7 @@ test('Freeform prompt release survives capture loss exactly once through history
 				await expect(guide).toBeVisible();
 			}
 			if (index === 0) {
-				await expect(indicator).toHaveAttribute(
-					'data-save-status',
-					'saved'
-				);
+				await expectSaveStatus(page, 'saved');
 				expect((await readSettings(page)).freeform.placements).toEqual(
 					placements
 				);
@@ -555,11 +577,15 @@ test('Freeform prompt release survives capture loss exactly once through history
 			await expect.poll(() => rects(tiles)).toEqual(live);
 			completed = live;
 			if (index === 0) {
+				// Save the first release; its acknowledgement lands during a later gesture.
+				await pressSave(page, { shortcut: true });
 				await held.received;
 				await expect(indicator).toHaveText('Saving…');
 			}
 		}
-		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+		// The releases after the first save are unsaved changes until the next one.
+		await expect(indicator).toHaveAttribute('data-save-status', 'unsaved');
+		await saveEditor(page);
 		const saved = await readSettings(page);
 		expect(saved.freeform.placements[0]).toEqual({
 			...placements[0],
@@ -600,16 +626,13 @@ test('Freeform prompt release survives capture loss exactly once through history
 			await page.mouse.up();
 			await expect(guide).toHaveCount(0);
 			await expect.poll(() => rects(tiles)).toEqual(completed);
-			await expect(indicator).toHaveAttribute(
-				'data-save-status',
-				'saved'
-			);
+			await expectSaved(page);
 		}
 		await page.getByRole('button', { name: /^Undo: Resize tile/ }).click();
 		expect((await rects(tiles))[0].w).toBeLessThan(completed[0].w);
 		await page.getByRole('button', { name: /^Redo: Resize tile/ }).click();
 		await expect.poll(() => rects(tiles)).toEqual(completed);
-		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+		await expectSaved(page);
 		await tiles.last().click();
 		await expect(
 			tiles
@@ -659,12 +682,8 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 	await catalogRows(page, [original[0], { ...original[0] }, original[1]]);
 	await page.reload();
 	await chooseMenuSelectOption(page, 'Type', 'Freeform');
-	await expect
-		.poll(async () => (await readSettings(page)).freeform.placements.length)
-		.toBe(3);
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveAttribute('data-save-status', 'saved');
+	await saveEditor(page);
+	expect((await readSettings(page)).freeform.placements).toHaveLength(3);
 	const firstSession = (await readSettings(page)).freeform.placements;
 	await page
 		.locator('[data-modula-freeform-item]')
@@ -676,12 +695,13 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 		.getByRole('button', { name: 'Remove from gallery', exact: true })
 		.click();
 	await expect(page.locator('[data-modula-freeform-item]')).toHaveCount(2);
-	await expect
-		.poll(async () => (await readSettings(page)).freeform.placements)
-		.toEqual(firstSession.slice(1));
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveAttribute('data-save-status', 'saved');
+	// The removal and the pruned placements wait for Save (explicit-save 04).
+	expect(await catalogRows(page)).toHaveLength(3);
+	await saveEditor(page);
+	expect(await catalogRows(page)).toHaveLength(2);
+	expect((await readSettings(page)).freeform.placements).toEqual(
+		firstSession.slice(1)
+	);
 	// The pruned placement adds no settings step of its own.
 	await expect(page.getByRole('button', { name: /^Undo:/ })).toHaveAttribute(
 		'aria-label',
@@ -769,6 +789,54 @@ test('Freeform lifecycle preserves surviving duplicate geometry across catalog c
 	}
 });
 
+test('A Freeform gallery whose stored placements need reconciling opens with nothing unsaved (explicit-save 03)', async ({
+	page,
+}) => {
+	await openEditor(page);
+	if (process.env.MODULA_E2E_MODE !== 'pro') {
+		return;
+	}
+	// Rows without occurrence ids and no placements: the editor derives both.
+	const rows = (await catalogRows(page)).slice(0, 3).map((row) => {
+		const next = { ...row };
+		delete next.freeformId;
+		return next;
+	});
+	await catalogRows(page, rows);
+	await settings(page, {
+		general: { type: 'freeform', width: '100%', shuffle: false },
+		responsive: { enableResponsive: false },
+		freeform: { placements: [] },
+	});
+	await page.reload();
+	await expect(page.locator('[data-modula-freeform-item]')).toHaveCount(3);
+	const itemsWrites = [];
+	page.on('request', (request) => {
+		if (
+			request.method() === 'POST' &&
+			request.url().includes('/upload/save-merged-items')
+		) {
+			itemsWrites.push(request.url());
+		}
+	});
+	const settingsWrites = countSettingsWrites(page, gallery.id);
+	// Past the former autosave delays.
+	await page.waitForTimeout(1500);
+	await expectSaved(page);
+	expect(settingsWrites.count()).toBe(0);
+	expect(itemsWrites).toEqual([]);
+	expect((await readSettings(page)).freeform.placements).toEqual([]);
+	// Nothing unsaved: reloading asks nothing.
+	let leaveAsked = false;
+	page.on('dialog', async (dialog) => {
+		leaveAsked = true;
+		await dialog.dismiss();
+	});
+	await page.reload();
+	await expect(page.locator('[data-modula-freeform-item]')).toHaveCount(3);
+	expect(leaveAsked).toBe(false);
+});
+
 test('Freeform availability restores composition after a controlled Pro off and on cycle', async ({
 	page,
 	evidence,
@@ -778,19 +846,30 @@ test('Freeform availability restores composition after a controlled Pro off and 
 		return;
 	}
 	const rows = await catalogRows(page);
+	// Earlier tests may leave pinned identities; copying one would duplicate an
+	// occurrence. With no placements stored (the previous test clears them),
+	// the save keeps the rows as sent and the read projects no ids, so number
+	// each attachment's occurrences as the editor does.
+	rows.forEach((row) => delete row.freeformId);
 	const fallbackRows = await catalogRows(page, [
 		rows[0],
 		{ ...rows[0] },
 		rows[1],
 	]);
-	const placements = fallbackRows.map((row, i) => ({
-		id: row.freeformId || `${row.id}:0`,
-		x: i * 3,
-		y: i * 2,
-		w: 8,
-		h: 6,
-		z: 4 - i,
-	}));
+	const occurrences = new Map();
+	const placements = fallbackRows.map((row, i) => {
+		const key = String(row.id);
+		const ordinal = occurrences.get(key) || 0;
+		occurrences.set(key, ordinal + 1);
+		return {
+			id: row.freeformId || `${key}:${ordinal}`,
+			x: i * 3,
+			y: i * 2,
+			w: 8,
+			h: 6,
+			z: 4 - i,
+		};
+	});
 	await settings(page, {
 		general: { type: 'freeform', shuffle: false },
 		layout: { gutter: 10 },
@@ -1052,8 +1131,8 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 	await expect.poll(async () => (await rects(tiles))[0]).toEqual(proposed);
 	// An empty-row drop compacts back to the original position without history.
 	await expect.poll(() => rects(tiles)).toEqual(before);
-	const indicator = page.locator('.modula-takeover__topbar-save-status');
-	await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+	const indicator = saveState(page);
+	await expectSaved(page);
 	const originalRows = await catalogRows(page);
 	await holdDrag(page, tiles.first(), before[1].x - before[0].x, 0);
 	await expect(guide).toBeVisible();
@@ -1108,7 +1187,10 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 	await page.getByRole('button', { name: /^Redo: Move tile/ }).click();
 	await page.getByRole('button', { name: /^Redo: Resize tile/ }).click();
 	await expect.poll(() => rects(tiles)).toEqual(resized);
-	await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+	// The moves and resizes are unsaved changes until the editor save.
+	await expect(indicator).toHaveAttribute('data-save-status', 'unsaved');
+	expect(await catalogRows(page)).toEqual(originalRows);
+	await saveEditor(page);
 	const savedRows = await catalogRows(page);
 	for (const cancellation of ['pointercancel', 'blur']) {
 		await holdDrag(page, tiles.first(), 80, 0);
@@ -1123,7 +1205,7 @@ test('Custom Grid guides follow held gestures, cancellation and grouped Undo', a
 		await expect(guide).toHaveCount(0);
 		await expect.poll(() => rects(tiles)).toEqual(resized);
 		expect(await catalogRows(page)).toEqual(savedRows);
-		await expect(indicator).toHaveAttribute('data-save-status', 'saved');
+		await expectSaved(page);
 	}
 	await page.reload();
 	await expect.poll(() => rects(tiles)).toEqual(resized);
@@ -1244,33 +1326,20 @@ test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same 
 	await expect(
 		surface.getByText('Freeform shortcode', { exact: true })
 	).toBeVisible();
-	await expect
-		.poll(async () => {
-			const saved = await readSettings(page);
-			return {
-				type: saved.general.type,
-				count: saved.freeform.placements.length,
-			};
-		})
-		.toEqual({ type: 'freeform', count: 6 });
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toContainText(/saved/i);
+	// The type and its first composition are stored by Save.
+	expect((await readSettings(page)).general.type).toBe('grid');
+	await saveEditor(page);
+	const chosen = await readSettings(page);
+	expect({
+		type: chosen.general.type,
+		count: chosen.freeform.placements.length,
+	}).toEqual({ type: 'freeform', count: 6 });
 	const before = await rects(tiles);
 	expect(before[0].x).toBeLessThan(before[1].x);
 	expect(before[1].x).toBeLessThan(before[2].x);
-	let writes = 0;
-	page.on('request', (req) => {
-		if (
-			req.url().includes(`/modula/v2/gallery/${gallery.id}/settings`) &&
-			(req.method() === 'PATCH' ||
-				req.headers()['x-http-method-override'] === 'PATCH')
-		) {
-			writes++;
-		}
-	});
+	const settingsWrites = countSettingsWrites(page, gallery.id);
 	await holdDrag(page, tiles.nth(1), before[0].x - before[1].x + 30, 50);
-	expect(writes).toBe(0);
+	expect(settingsWrites.count()).toBe(0);
 	const during = await rects(tiles);
 	expect(during[1].x).toBeLessThan(before[1].x);
 	expect(during.filter((_, i) => i !== 1)).toEqual(
@@ -1327,21 +1396,14 @@ test('Pro Freeform composes a mixed catalog, saves, reopens and paints the same 
 		w: Math.round((r.w + 10) / editorPitch),
 		h: Math.round((r.h + 10) / editorPitch),
 	}));
-	await expect
-		.poll(async () => {
-			const saved = await readSettings(page);
-			return saved.freeform.placements.map(({ x, y, w, h }) => ({
-				x,
-				y,
-				w,
-				h,
-			}));
-		})
-		.toEqual(expectedCells);
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toContainText(/saved/i);
+	// Moves and resizes send nothing until Save.
+	expect(settingsWrites.count()).toBe(0);
+	await saveEditor(page);
+	expect(settingsWrites.count()).toBe(1);
 	const saved = await readSettings(page);
+	expect(
+		saved.freeform.placements.map(({ x, y, w, h }) => ({ x, y, w, h }))
+	).toEqual(expectedCells);
 	expect(saved.freeform.placements).toHaveLength(6);
 	expect(new Set(saved.freeform.placements.map((p) => p.id)).size).toBe(6);
 	const imageRows = await page.evaluate(
@@ -1544,11 +1606,10 @@ test('Freeform stacking, helper and automatic device output preserve the authore
 		)
 		.toEqual([6, 1, 2, 3, 4, 5]);
 	await expect.poll(() => rects(tiles)).toEqual(before);
-	await expect
-		.poll(async () =>
-			(await readSettings(page)).freeform.placements.map((p) => p.z)
-		)
-		.toEqual([5, 0, 1, 2, 3, 4]);
+	await saveEditor(page);
+	expect(
+		(await readSettings(page)).freeform.placements.map((p) => p.z)
+	).toEqual([5, 0, 1, 2, 3, 4]);
 	await page.setViewportSize({ width: 1440, height: 500 });
 	await holdDrag(page, tiles.last(), -100, -50);
 	const guide = page.locator('[data-modula-grid-guide]');

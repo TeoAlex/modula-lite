@@ -8,6 +8,7 @@ const {
 	reorderTitles,
 } = require('./gallery-reorder.cjs');
 const { chooseMenuSelectOption, menuSelect } = require('./menu-select.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 const {
 	openPanelAccordion,
 	openSettingsSection,
@@ -56,10 +57,8 @@ async function save(page, action, accepts) {
 			accepts(await response.json())
 	);
 	await action();
+	await saveEditor(page);
 	await saved;
-	await expect(
-		page.locator('.modula-takeover__topbar-save-status')
-	).toHaveAttribute('data-save-status', 'saved');
 }
 
 async function chooseLayout(page, next, type) {
@@ -690,6 +689,8 @@ if (process.env.MODULA_E2E_MODE === 'pro') {
 					.getByRole('button', { name: 'Save order' })
 					.click();
 				await expect(dialog).toBeHidden();
+				// The order is an unsaved change until the editor save.
+				await saveEditor(page);
 			};
 			await swapFirstTwoAndSave();
 			try {

@@ -7,6 +7,7 @@ const {
 	settingSwitch,
 	settingsPanel,
 } = require('./settings-panel.cjs');
+const { saveEditor } = require('./editor-save.cjs');
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
 );
@@ -169,7 +170,7 @@ test('saved lightbox zoom master and Trigger on hover control fitted-image gestu
 			page.locator('.modula-gallery-takeover__lightbox-preview-container')
 		).toBeVisible();
 	}
-	// Resolves once the editor's autosave stores a zoom group matching `matches`.
+	// Resolves once an editor save stores a zoom group matching `matches`.
 	function zoomSaved(matches) {
 		return page.waitForResponse(
 			async (response) =>
@@ -201,10 +202,8 @@ test('saved lightbox zoom master and Trigger on hover control fitted-image gestu
 			);
 			const saved = zoomSaved((zoom) => zoom.enableZoom === enabled);
 			await master.click();
+			await saveEditor(page);
 			await saved;
-			await expect(
-				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveAttribute('data-save-status', 'saved');
 			await openEditor();
 			await expect(master).toHaveAttribute(
 				'aria-checked',
@@ -217,10 +216,8 @@ test('saved lightbox zoom master and Trigger on hover control fitted-image gestu
 			await expect(hover).toHaveAttribute('aria-checked', 'true');
 			const saved = zoomSaved((zoom) => zoom.zoomOnHover === false);
 			await hover.click();
+			await saveEditor(page);
 			await saved;
-			await expect(
-				page.locator('.modula-takeover__topbar-save-status')
-			).toHaveAttribute('data-save-status', 'saved');
 			await openEditor();
 			await expect(await openHoverTriggerSwitch()).toHaveAttribute(
 				'aria-checked',

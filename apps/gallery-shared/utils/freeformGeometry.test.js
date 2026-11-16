@@ -6,7 +6,26 @@ import {
 	constrainFreeformPlacement,
 	changeFreeformStacking,
 	freeformPaint,
+	placeFreeformLayoutSlots,
 } from './freeformGeometry';
+
+test('a preset layout puts slot N on the working catalog item N, kept on the surface', () => {
+	const slots = [
+		{ x: 30, y: 0, w: 30, h: 6, z: 0 },
+		{ x: 2, y: 1, w: 8, h: 4, z: 1 },
+		{ x: 0, y: 9, w: 8, h: 4, z: 2 },
+	];
+
+	expect(placeFreeformLayoutSlots(['new:0', '12:0'], slots)).toEqual([
+		{ id: 'new:0', x: 0, y: 0, w: 24, h: 6, z: 0 },
+		{ id: '12:0', x: 2, y: 1, w: 8, h: 4, z: 1 },
+	]);
+	// Items beyond the slots get none (the composition appends them).
+	expect(
+		placeFreeformLayoutSlots(['a:0', 'b:0', 'c:0', 'd:0'], slots)
+	).toHaveLength(3);
+	expect(placeFreeformLayoutSlots(['a:0'], [])).toEqual([]);
+});
 
 test('catalog additions start below surviving authored tiles and removals leave survivors intact', () => {
 	const items = [{ id: 12 }, { id: 14 }, { id: 16 }, { id: 18 }];
