@@ -374,7 +374,11 @@ function CustomGridEditorRglLayout({
 										rectangle={guide?.rectangle}
 									/>
 									<GridLayout
-										key={`${section.rglKey || si}-${gestureEpoch}`}
+										// Not keyed by the page's items: adding or
+										// removing one must leave the other tiles
+										// mounted. The grid takes the new layout
+										// from its `layout` prop.
+										key={`${si}-${gestureEpoch}`}
 										width={gridLayoutWidth}
 										gridConfig={section.gridConfig}
 										layout={section.layout}
