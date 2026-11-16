@@ -54,7 +54,8 @@ return array(
 					'grid'             => 'Masonry',
 					'uniform-grid'     => 'Uniform grid',
 					'fit-grid'         => 'Fit grid',
-					'creative-gallery' => 'Creative',
+					// Shown as "Tiles"; the stored id stays `creative-gallery`.
+					'creative-gallery' => 'Tiles',
 					'custom-grid'      => 'Custom grid',
 					'polaroid'         => 'Polaroid',
 					'slider'           => 'Slider',

@@ -213,6 +213,7 @@ The fixed interval at which Bento makes a tile large: the first visible item, th
 _Avoid_: featured image, hero setting
 
 **Creative tile engine**:
+The Creative type is shown to authors as "Tiles" (since 2026-11-16); its stored id stays `creative-gallery`, and code and this glossary keep "Creative".
 How a Beta Creative gallery arranges its tiles: `general.creativeEngine`, shown as "Tile engine", either Classic tiles or Mosaic. Schema default Classic tiles (existing galleries unchanged); new Beta galleries are stamped Mosaic on create; the select works both ways (ADR 0056). Classic frontend unaffected.
 _Avoid_: layout type (the engine is inside the Creative type), gallery type, Jetpack mode
 
