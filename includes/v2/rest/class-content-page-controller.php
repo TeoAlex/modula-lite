@@ -1873,6 +1873,8 @@ class Content_Page_Controller {
 				'rows' => $shortcode_rows,
 			),
 			'updatedAt'              => gmdate( 'c', strtotime( $post->post_modified_gmt . ' UTC' ) ),
+			'date'                   => str_replace( ' ', 'T', $post->post_date ),
+			'timezone'               => wp_timezone_string(),
 			'createdAt'              => gmdate( 'c', strtotime( $post->post_date_gmt . ' UTC' ) ),
 			'author'                 => $author,
 			'editUrl'                => get_edit_post_link( $id, 'raw' ) ? get_edit_post_link( $id, 'raw' ) : '',

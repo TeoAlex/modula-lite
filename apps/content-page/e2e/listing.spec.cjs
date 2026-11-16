@@ -725,7 +725,7 @@ test('03: refresh failure retries only the read and page movement is not blamed 
 	expect(writes).toBe(1);
 });
 
-test('08: Quick edit sends only the changed fields and never a publication date', async ({
+test('08: Quick edit shows the publication date and sends only the changed fields, without an untouched date', async ({
 	page,
 }) => {
 	const writes = [];
@@ -738,7 +738,10 @@ test('08: Quick edit sends only the changed fields and never a publication date'
 	const panel = await openQuickEdit(page, 'City lights');
 	await expect(
 		panel.getByLabel('Publication date', { exact: true })
-	).toHaveCount(0);
+	).toHaveValue('2001-07-15T14:35:27');
+	await expect(
+		panel.getByText(/^Site timezone: Europe\/Bucharest\./)
+	).toBeVisible();
 	await panel
 		.getByRole('textbox', { name: 'Link', exact: true })
 		.fill('night-city');

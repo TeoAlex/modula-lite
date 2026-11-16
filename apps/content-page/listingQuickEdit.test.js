@@ -102,25 +102,22 @@ describe('getListingQuickEditSavedMessage', () => {
 		);
 	});
 
-	it('explains a scheduled gallery, listed or not', () => {
-		const scheduled = expect.stringContaining('This gallery is scheduled');
-		for (const isListed of [true, false]) {
-			expect(
-				getListingQuickEditSavedMessage({
-					item: row(),
-					saved: { status: 'future' },
-					isListed,
-					viewStatuses: live,
-				})
-			).toEqual(scheduled);
+	it('explains a scheduled gallery or album, listed or not', () => {
+		const scheduledByType = {
+			gallery: expect.stringContaining('This gallery is scheduled'),
+			album: expect.stringContaining('This album is scheduled'),
+		};
+		for (const [type, scheduled] of Object.entries(scheduledByType)) {
+			for (const isListed of [true, false]) {
+				expect(
+					getListingQuickEditSavedMessage({
+						item: row({ type }),
+						saved: { status: 'future' },
+						isListed,
+						viewStatuses: live,
+					})
+				).toEqual(scheduled);
+			}
 		}
-		expect(
-			getListingQuickEditSavedMessage({
-				item: row({ type: 'album' }),
-				saved: { status: 'future' },
-				isListed: true,
-				viewStatuses: live,
-			})
-		).toBe('Changes saved.');
 	});
 });
