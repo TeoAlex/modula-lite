@@ -278,4 +278,73 @@ class Gallery_Post {
 
 		return false;
 	}
+
+	/**
+	 * Slug and the permalink text around it, for the Link field of Quick edit
+	 * (listing) and of the editor.
+	 *
+	 * @param \WP_Post|null $post Gallery or album post.
+	 * @return array{slug:string,permalinkPrefix:string,permalinkSuffix:string}
+	 */
+	public static function permalink_pieces( $post ) {
+		$pieces = array(
+			'slug'            => '',
+			'permalinkPrefix' => '',
+			'permalinkSuffix' => '',
+		);
+		if ( ! ( $post instanceof \WP_Post ) ) {
+			return $pieces;
+		}
+
+		$pieces['slug'] = (string) $post->post_name;
+		if ( (int) $post->ID < 1 ) {
+			return $pieces;
+		}
+
+		if ( ! function_exists( 'get_sample_permalink' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/post.php';
+		}
+
+		$sample = get_sample_permalink( (int) $post->ID );
+		if ( ! is_array( $sample ) ) {
+			return $pieces;
+		}
+		if ( '' === $pieces['slug'] && isset( $sample[1] ) && is_string( $sample[1] ) ) {
+			$pieces['slug'] = $sample[1];
+		}
+
+		$template = isset( $sample[0] ) ? (string) $sample[0] : '';
+
+		return array_merge( $pieces, self::split_sample_permalink( $template, $pieces['slug'] ) );
+	}
+
+	/**
+	 * Splits a sample permalink around the slug.
+	 *
+	 * With plain permalinks the sample has no slug placeholder. It is the real
+	 * URL, which ends in the slug (`?modula-gallery=my-gallery`) or does not
+	 * carry it at all (`?post_type=modula-gallery&p=12` for a draft). Using
+	 * that URL as the prefix would show the slug twice.
+	 *
+	 * @param string $template Sample permalink from `get_sample_permalink()`.
+	 * @param string $slug     Post slug.
+	 * @return array{permalinkPrefix:string,permalinkSuffix:string}
+	 */
+	private static function split_sample_permalink( $template, $slug ) {
+		$parts = preg_split( '/%(?:postname|pagename)%/', $template, 2 );
+		if ( is_array( $parts ) && 2 === count( $parts ) ) {
+			return array(
+				'permalinkPrefix' => $parts[0],
+				'permalinkSuffix' => $parts[1],
+			);
+		}
+
+		$slug_value   = '=' . $slug;
+		$ends_in_slug = '' !== $slug && substr( $template, -strlen( $slug_value ) ) === $slug_value;
+
+		return array(
+			'permalinkPrefix' => $ends_in_slug ? substr( $template, 0, -strlen( $slug ) ) : '',
+			'permalinkSuffix' => '',
+		);
+	}
 }

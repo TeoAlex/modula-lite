@@ -402,6 +402,7 @@ namespace {
 		return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $key ) );
 	}
 
+	require dirname( __DIR__ ) . '/includes/v2/class-gallery-post.php';
 	require dirname( __DIR__ ) . '/includes/v2/images/class-adapter.php';
 	require dirname( __DIR__ ) . '/includes/v2/rest/class-listing-gallery-item-counts.php';
 	require dirname( __DIR__ ) . '/includes/v2/rest/class-listing-gallery-miniature.php';

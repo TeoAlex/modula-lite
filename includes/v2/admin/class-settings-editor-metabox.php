@@ -126,51 +126,6 @@ class Settings_Editor_Metabox {
 	}
 
 	/**
-	 * Slug + classic-style permalink pieces for editor permalink seeding.
-	 *
-	 * Mirrors listing Quick edit permalink chrome (prefix + slug + suffix).
-	 *
-	 * @param \WP_Post|null $post Gallery post.
-	 * @return array{slug:string,permalinkPrefix:string,permalinkSuffix:string}
-	 */
-	private static function editor_permalink_pieces( $post ) {
-		$slug   = ( $post instanceof \WP_Post ) ? (string) $post->post_name : '';
-		$prefix = '';
-		$suffix = '';
-
-		if ( ! ( $post instanceof \WP_Post ) || (int) $post->ID < 1 ) {
-			return array(
-				'slug'            => $slug,
-				'permalinkPrefix' => $prefix,
-				'permalinkSuffix' => $suffix,
-			);
-		}
-
-		if ( ! function_exists( 'get_sample_permalink' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/post.php';
-		}
-
-		$sample = get_sample_permalink( (int) $post->ID );
-		if ( is_array( $sample ) ) {
-			$template = isset( $sample[0] ) ? (string) $sample[0] : '';
-			if ( '' === $slug && isset( $sample[1] ) && is_string( $sample[1] ) ) {
-				$slug = (string) $sample[1];
-			}
-			$parts = preg_split( '/%(?:postname|pagename)%/', $template, 2 );
-			if ( is_array( $parts ) ) {
-				$prefix = isset( $parts[0] ) ? (string) $parts[0] : '';
-				$suffix = isset( $parts[1] ) ? (string) $parts[1] : '';
-			}
-		}
-
-		return array(
-			'slug'            => $slug,
-			'permalinkPrefix' => $prefix,
-			'permalinkSuffix' => $suffix,
-		);
-	}
-
-	/**
 	 * The Lite paywall's plan data (`Modula_Extension_Catalog::paywall()`)
 	 * and where "I already have a license key" goes.
 	 *
@@ -452,7 +407,7 @@ class Settings_Editor_Metabox {
 		 */
 		$post_status_choices = apply_filters( 'modula_settings_editor_post_status_choices', $post_status_choices, $post_id );
 
-		$permalink_pieces = self::editor_permalink_pieces(
+		$permalink_pieces = \Modula\V2\Gallery_Post::permalink_pieces(
 			$post_id ? get_post( $post_id ) : null
 		);
 	$view_permalink = $post_id ? get_permalink( $post_id ) : false;
