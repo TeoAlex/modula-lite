@@ -30,6 +30,7 @@ import {
 import { splitCustomGridDisplayChunks } from '../utils/customGridDisplayChunks';
 import { getCustomGridEditorDragCancelSelector } from '../utils/customGridEditorDrag';
 import { applyCustomGridLayoutSectionToStore } from '../utils/applyCustomGridLayoutSectionToStore';
+import { startGestureEdgeAutoScroll } from '../utils/gestureEdgeAutoScroll';
 import {
 	consumeCustomGridRepackPending,
 	repackCustomGridPreviewItems,
@@ -178,11 +179,19 @@ function CustomGridEditorRglLayout({
 		[gridEditable]
 	);
 
+	const stopEdgeAutoScrollRef = useRef(() => {});
+	const stopEdgeAutoScroll = useCallback(() => {
+		stopEdgeAutoScrollRef.current();
+		stopEdgeAutoScrollRef.current = () => {};
+	}, []);
+
 	const beginInteraction = useCallback(
-		(kind, sectionIndex, item) => {
+		(kind, sectionIndex, item, tile) => {
 			if (!gridEditable) {
 				return;
 			}
+			stopEdgeAutoScroll();
+			stopEdgeAutoScrollRef.current = startGestureEdgeAutoScroll(tile);
 			setGuide({ kind, sectionIndex, rectangle: item });
 			previewAdmin?.onCustomGridLayoutInteractionStart?.({ kind });
 			interactionRef.current = {
@@ -191,12 +200,13 @@ function CustomGridEditorRglLayout({
 				layout: null,
 			};
 		},
-		[gridEditable, previewAdmin]
+		[gridEditable, previewAdmin, stopEdgeAutoScroll]
 	);
 
 	const endInteraction = useCallback(
 		(sectionIndex, layout) => {
 			const interaction = interactionRef.current;
+			stopEdgeAutoScroll();
 			setGuide(null);
 			const kind = interaction.kind;
 			if (!kind || interaction.sectionIndex !== sectionIndex) {
@@ -213,10 +223,11 @@ function CustomGridEditorRglLayout({
 				commitSectionLayout(sectionIndex, finalLayout, kind);
 			}
 		},
-		[gridEditable, commitSectionLayout]
+		[gridEditable, commitSectionLayout, stopEdgeAutoScroll]
 	);
 
 	const cancelInteraction = useCallback(() => {
+		stopEdgeAutoScroll();
 		if (!interactionRef.current.kind) {
 			return;
 		}
@@ -228,7 +239,7 @@ function CustomGridEditorRglLayout({
 		setGuide(null);
 		// RGL owns its live layout; remount from the unchanged committed catalog.
 		setGestureEpoch((value) => value + 1);
-	}, []);
+	}, [stopEdgeAutoScroll]);
 	// Unmounting mid-gesture (e.g. a viewport switch) ends the gesture.
 	useEffect(() => cancelInteraction, [cancelInteraction]);
 	useEffect(() => {
@@ -386,8 +397,20 @@ function CustomGridEditorRglLayout({
 												nextLayout
 											)
 										}
-										onDragStart={(_layout, _old, item) =>
-											beginInteraction('drag', si, item)
+										onDragStart={(
+											_layout,
+											_old,
+											item,
+											_placeholder,
+											_event,
+											tile
+										) =>
+											beginInteraction(
+												'drag',
+												si,
+												item,
+												tile
+											)
 										}
 										onDrag={(nextLayout, _old, item) =>
 											updateGuide(
@@ -400,8 +423,20 @@ function CustomGridEditorRglLayout({
 										onDragStop={(nextLayout) =>
 											endInteraction(si, nextLayout)
 										}
-										onResizeStart={(_layout, _old, item) =>
-											beginInteraction('resize', si, item)
+										onResizeStart={(
+											_layout,
+											_old,
+											item,
+											_placeholder,
+											_event,
+											tile
+										) =>
+											beginInteraction(
+												'resize',
+												si,
+												item,
+												tile
+											)
 										}
 										onResize={(nextLayout, _old, item) =>
 											updateGuide(
