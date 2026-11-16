@@ -248,7 +248,19 @@ eval(
 	}'
 );
 
+/**
+ * Options the test sets; a missing one reads as its default.
+ *
+ * @param string $name     Option name.
+ * @param mixed  $fallback Value when the option is missing.
+ * @return mixed
+ */
+function get_option( $name, $fallback = false ) {
+	return $GLOBALS['modula_route_gate_options'][ $name ] ?? $fallback;
+}
+
 require dirname( __DIR__ ) . '/includes/v2/mcp/class-adapter.php';
+require dirname( __DIR__ ) . '/includes/v2/mcp/class-connection-switch.php';
 require dirname( __DIR__ ) . '/includes/v2/abilities/class-integration.php';
 
 use Modula\V2\Abilities\Integration;
@@ -420,6 +432,11 @@ function modula_route_gate_test_run() {
 	$served = modula_route_gate_test_filter( $route, null, modula_route_gate_test_message( 'tools/call', array( 'name' => 7 ) ) );
 	modula_route_gate_test_assert( $listed === $served['tools'], 'a tools/call without a string name lists every Modula tool' );
 
+	$GLOBALS['modula_route_gate_options'] = array( Modula\V2\Mcp\Connection_Switch::OPTION => '0' );
+	$served                               = modula_route_gate_test_filter( $route, null, modula_route_gate_test_message( 'tools/list' ) );
+	modula_route_gate_test_assert( $unchanged === $served, 'with AI connections off, the server route keeps the adapter tools and description' );
+	$GLOBALS['modula_route_gate_options'] = array();
+
 	define( 'WP_CLI', true );
 	$cli = modula_route_gate_test_filter( null );
 	modula_route_gate_test_assert( $listed === $cli['tools'], 'WP-CLI lists the tools without a REST route' );
@@ -427,6 +444,10 @@ function modula_route_gate_test_run() {
 	modula_route_gate_test_assert( $listed === $cli['tools'], 'WP-CLI lists every tool whatever the input holds' );
 	$cli = modula_route_gate_test_filter( null, null, modula_route_gate_test_message( 'tools/list' ) );
 	modula_route_gate_test_assert( $listed === $cli['tools'], 'WP-CLI lists the registered tools, not listing views' );
+
+	$GLOBALS['modula_route_gate_options'] = array( Modula\V2\Mcp\Connection_Switch::OPTION => '0' );
+	modula_route_gate_test_assert( modula_route_gate_test_filter( null ) === $unchanged, 'with AI connections off, WP-CLI leaves the configuration unchanged' );
+	$GLOBALS['modula_route_gate_options'] = array();
 }
 
 modula_route_gate_test_run();
