@@ -83,13 +83,13 @@ $modula_type = Settings_Schema_Document::get_settings_tree_raw()['general']['typ
 modula_fallback_assert_same( true, in_array( 'bento', $modula_type['enum'], true ), 'bento is a general.type enum value' );
 modula_fallback_assert_same( 'Bento', $modula_type['enumOptionLabels']['bento'] ?? null, 'bento is labelled "Bento"' );
 
-$modula_creative = array();
+$modula_automatic = array();
 foreach ( $modula_type['editorOptionGroups'] as $modula_group ) {
-	if ( 'creative' === $modula_group['id'] ) {
-		$modula_creative = $modula_group['values'];
+	if ( 'automatic' === $modula_group['id'] ) {
+		$modula_automatic = $modula_group['values'];
 	}
 }
-modula_fallback_assert_same( true, in_array( 'bento', $modula_creative, true ), 'bento sits in the Creative layouts group' );
+modula_fallback_assert_same( true, in_array( 'bento', $modula_automatic, true ), 'bento sits in the Automatic layouts group' );
 modula_fallback_assert_same( true, in_array( 'bento', $modula_type['proEnhancements']['base'], true ), 'bento is a base Pro enhancement' );
 modula_fallback_assert_same(
 	true,
