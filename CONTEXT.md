@@ -168,6 +168,10 @@ _Avoid_: Settings history (chrome label only), WP revisions, undo stack (too gen
 Gallery editor multi-select (Pro): Select multiple in the canvas toolbar replaces the preview with a grid of checkbox thumbnails, one per image. The toolbar then shows Done selecting, Select all, "N selected · Clear" and Bulk edit (N). Bulk edit opens on the selection and holds the actions on it (filters, remove, watermark). Escape or Done selecting leaves the mode. The Albums editor has the same mode over its members (editor-shell's grid and count), with Remove from album (N) in place of Bulk edit (N): one removal step with an Undo toast, disabled while nothing is selected; there, Shift+click on a canvas tile starts the mode with that member.
 _Avoid_: Selection bar (removed in both editors), tile selection (gallery preview tiles do not select), listing selection (that is the gallery listing)
 
+**Gallery sorting**:
+The Sort choice in the gallery editor. Picking a mode reorders the gallery's items once, in the editor; the gallery keeps that order and remembers the mode, and visitors see the stored order. Modes: Custom order (drag and drop), date created, date modified, title, file name, random. File name compares the uploaded file's name in natural order (`IMG_2` before `IMG_10`), ignoring letter case, the extension and the "-scaled" suffix WordPress adds to large images; items with no file go last, and items with the same name keep their previous order. The mode travels with a Preset; where a mode is not known (a classic gallery, an album) it counts as Custom order. Custom grid and Freeform have no Sort.
+_Avoid_: Live sorting, frontend sorting (visitors never re-sort), listing Sort (that orders the Content page table), album sorting (orders an album's galleries)
+
 **Albums editor history**:
 The client-side undo/redo stack in the Albums editor for the current session: album settings steps and custom-grid member layout steps on one stack, with the same history jump and history clear as the gallery editor. Separate from gallery editor history. Chrome labels it “Editor history”. Not WordPress revisions.
 _Avoid_: Settings history, WP revisions, gallery editor history (that is the gallery's stack)
@@ -581,6 +585,10 @@ _Avoid_: Classic hover effect, hover effect (ambiguous), effect slug
 How Hover Effect Builder paints the item media on hover: `none`, `zoom`, `lift`, or `grayscale`. Stored on the builder document; visitor chrome follows the class `modula-hover-card--{treatment}`.
 _Avoid_: Zoom on hover (that is the product name for the zoom treatment control), enableZoom
 
+**Hover graphic element**:
+A shape Hover Effect Builder draws over the item media: `none`, Frame (`frame`), Diamond (`diamond`) or Corner frame (`corner-frame`). Corner frame is a solid frame that slides over the image edges from two opposite corners, thin along the top and left, thick along the right and bottom; it takes the Dim color while Darken on hover is on. Stored on the builder document as `graphicElement`, shown on hover or always (`graphicVisibility`); visitor chrome follows the class `modula-hover-graphic--{id}`. A graphic element has no colour or size option.
+_Avoid_: Hover frame (ambiguous between Frame and Corner frame), border, overlay
+
 **Zoom on hover**:
 Soft scale of the gallery-item image on pointer hover — the Hover card treatment value `zoom`. Controlled from Interact → On Hover in the gallery editor (Lite core). Not lightbox magnify and not the Modula ZOOM add-on.
 _Avoid_: enableZoom, Zoom options, lightbox zoom, Modula ZOOM
@@ -590,7 +598,7 @@ The optional add-on that magnifies inside the lightbox (window / lens / inner, t
 _Avoid_: Zoom on hover, Hover card treatment, lightbox.zoom (that is the built-in Fancybox toolbar zoom)
 
 **Hover effect family**:
-A bucket of classic hover effect names that share one approximate Hover Effect Builder starting point when a gallery moves to Beta. Approximate means editable starting point, not visual parity.
+A bucket of classic hover effect names that share one approximate Hover Effect Builder starting point when a gallery moves to Beta. Approximate means editable starting point, not visual parity. Terry is the exception: its family (`corner-frame`) is the Corner frame hover choice itself, so a classic gallery with Terry moves to that choice and not to its own (`custom`) hover.
 _Avoid_: Hover preset (UI templates inside the builder), 1:1 effect map
 
 **Gallery config**:

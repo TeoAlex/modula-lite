@@ -111,7 +111,7 @@ modula_animation_catalog_assert_same(
 	),
 	'Tilt and Pan follow the pointer'
 );
-modula_animation_catalog_assert_same( array( 'none', 'frame', 'diamond' ), Animation_Catalog::builder_field_ids( 'graphicElement' ), 'graphic elements keep their stored ids and order' );
+modula_animation_catalog_assert_same( array( 'none', 'frame', 'diamond', 'corner-frame' ), Animation_Catalog::builder_field_ids( 'graphicElement' ), 'graphic elements keep their stored ids and order, then Corner frame' );
 modula_animation_catalog_assert_same( array( 'none', 'fade', 'slide-up', 'slide-down', 'slide-left', 'slide-right', 'blur-in', 'scale' ), Animation_Catalog::builder_field_ids( 'titleEnter' ), 'layer animations keep their stored ids and order' );
 modula_animation_catalog_assert_same( array(), Animation_Catalog::builder_field_ids( 'titleVisibility' ), 'a builder key no primitive kind owns has no catalog ids' );
 modula_animation_catalog_assert_same( array(), Animation_Catalog::primitives( 'unknown' ), 'an unknown primitive kind is empty' );
@@ -354,6 +354,33 @@ modula_animation_catalog_assert_keeps(
 );
 modula_animation_catalog_assert_same( true, Hover_Builder_Policy::preset_available_in_editor( 'portfolio-lift' ), 'a free preset is available in Lite' );
 modula_animation_catalog_assert_same( false, Hover_Builder_Policy::preset_available_in_editor( 'caption-spotlight' ), 'a Pro preset is locked in Lite' );
+
+// Corner frame: the classic Terry effect as a Pro hover choice, on every gallery type.
+$modula_corner_frame = $modula_presets['corner-frame'];
+modula_animation_catalog_assert_same( true, $modula_corner_frame['pro'], 'Corner frame is a Pro hover choice' );
+modula_animation_catalog_assert_same( false, Hover_Builder_Policy::preset_available_in_editor( 'corner-frame' ), 'Corner frame is locked in Lite' );
+modula_animation_catalog_assert_same( Animation_Catalog::ALL_TYPES, $modula_corner_frame['galleryTypes'], 'Corner frame is offered on every gallery type' );
+modula_animation_catalog_assert_same(
+	array( 'corner-frame', 'on-hover', 'none' ),
+	array( $modula_corner_frame['composition']['builder']['graphicElement'], $modula_corner_frame['composition']['builder']['graphicVisibility'], $modula_corner_frame['composition']['builder']['cardTreatment'] ),
+	'Corner frame draws its graphic on hover and leaves the image unscaled'
+);
+modula_animation_catalog_assert_same( true, $modula_corner_frame['composition']['builder']['dimOverlay'], 'Corner frame darkens on hover, so its frame takes the Dim color' );
+$modula_corner_frame_slots = $modula_corner_frame['composition']['builder']['slotPositions'];
+modula_animation_catalog_assert_same( true, $modula_corner_frame_slots['title']['x'] < 50 && $modula_corner_frame_slots['caption']['x'] < 50 && $modula_corner_frame_slots['title']['y'] < $modula_corner_frame_slots['caption']['y'] && $modula_corner_frame_slots['title']['y'] > 80, 'Corner frame puts the title, then the caption, at the bottom left' );
+modula_animation_catalog_assert_same( true, $modula_corner_frame_slots['social']['x'] > 50, 'Corner frame puts the social icons on the right' );
+modula_animation_catalog_assert_same(
+	array( 'corner-frame' ),
+	array_keys(
+		array_filter(
+			Animation_Catalog::hover_builders(),
+			static function ( array $builder ): bool {
+				return 'none' !== $builder['graphicElement'];
+			}
+		)
+	),
+	'no shipped preset gained a graphic: only Corner frame draws one'
+);
 
 // --- Curated Motion menus. ---
 

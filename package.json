@@ -1,6 +1,6 @@
 {
 	"name": "modula-best-grid-gallery",
-	"version": "3.0.21",
+	"version": "3.0.22",
 	"description": "Modula Image Gallery build tools",
 	"author": "WPChill",
 	"license": "GPL-2.0-or-later",
@@ -136,6 +136,7 @@
 		"test:new-image-row-fill": "php tests/test-new-image-row-fill.php",
 		"test:item-rows-route": "php tests/test-gallery-item-rows-route.php",
 		"test:saved-state-marker": "php tests/test-saved-state-marker.php",
+		"test:gallery-sorting": "php tests/test-gallery-sorting-modes.php && wp-scripts test-unit-js apps/gallery-editor/utils/gallerySortingApply.test.js apps/gallery-editor/utils/attachmentSortFileName.test.js apps/gallery-editor/api/wpRestMediaBatchApi.test.js --watchAll=false",
 		"test:beta-caption": "php tests/test-beta-caption-media-library.php && php tests/test-beta-visitor-caption.php && php tests/test-caption-move-on-save.php",
 		"test:move-to-caption": "php tests/test-move-to-caption.php && wp-scripts test-unit-js apps/gallery-editor/components/preview/move-to-caption --watchAll=false",
 		"test:smart-captions-caption-only": "php tests/test-smart-captions-caption-only.php",
