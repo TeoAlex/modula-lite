@@ -482,6 +482,47 @@ $modula_motion_terry_moved = Motion_Settings::with_existing_gallery_values(
 );
 modula_motion_assert_same( 'custom', $modula_motion_terry_moved['motion']['hover'], 'a Terry gallery already moved keeps its stored hover choice' );
 
+// --- A classic Terry gallery mirrored before Corner frame gets it when it moves to the new editor. ---
+
+$modula_motion_terry_earlier = array(
+	'motion' => array( 'hover' => 'custom' ),
+	'hover'  => array(
+		'hoverColor' => '#c2255c',
+		'dimOverlay' => false,
+		'builder'    => array_merge( Modula\V2\Settings\Adapter::hover_builder_from_terry_before_corner_frame(), array( 'dimOverlay' => false ) ),
+	),
+);
+modula_motion_assert_same( 'legacy-terry', $modula_motion_terry_earlier['hover']['builder']['sourcePresetId'], 'the earlier Terry import is stamped as imported from Terry' );
+modula_motion_assert_same( 'none', $modula_motion_terry_earlier['hover']['builder']['graphicElement'], 'the earlier Terry import had no frame' );
+$modula_motion_terry_upgraded = Motion_Settings::with_earlier_terry_import_as_corner_frame( $modula_motion_terry_earlier );
+modula_motion_assert_same( 'corner-frame', $modula_motion_terry_upgraded['motion']['hover'], 'an untouched earlier Terry import becomes the Corner frame hover choice' );
+modula_motion_assert_same(
+	modula_motion_by_key( $modula_motion_terry_import['hover']['builder'] ),
+	modula_motion_by_key( $modula_motion_terry_upgraded['hover']['builder'] ),
+	'its builder is the one a Terry gallery imports with today'
+);
+modula_motion_assert_same(
+	array( '#c2255c', true ),
+	array( $modula_motion_terry_upgraded['hover']['hoverColor'], $modula_motion_terry_upgraded['hover']['dimOverlay'] ),
+	'it keeps its hover colour and darkens on hover, so the frame takes that colour'
+);
+modula_motion_assert_same(
+	$modula_motion_terry_upgraded,
+	Motion_Settings::with_earlier_terry_import_as_corner_frame( $modula_motion_terry_upgraded ),
+	'the upgrade applies once'
+);
+$modula_motion_terry_edited = $modula_motion_terry_earlier;
+$modula_motion_terry_edited['hover']['builder']['titleEnter'] = 'slide-up';
+modula_motion_assert_same( $modula_motion_terry_edited, Motion_Settings::with_earlier_terry_import_as_corner_frame( $modula_motion_terry_edited ), 'a Terry import edited since is left alone' );
+$modula_motion_terry_chosen                    = $modula_motion_terry_earlier;
+$modula_motion_terry_chosen['motion']['hover'] = 'zoom';
+modula_motion_assert_same( $modula_motion_terry_chosen, Motion_Settings::with_earlier_terry_import_as_corner_frame( $modula_motion_terry_chosen ), 'a hover chosen since the import stays' );
+$modula_motion_phoebe_earlier = array(
+	'motion' => array( 'hover' => 'custom' ),
+	'hover'  => array( 'builder' => Modula\V2\Settings\Adapter::hover_builder_from_legacy_effect_slug( 'phoebe' ) ),
+);
+modula_motion_assert_same( $modula_motion_phoebe_earlier, Motion_Settings::with_earlier_terry_import_as_corner_frame( $modula_motion_phoebe_earlier ), 'another title-only effect is left alone' );
+
 // --- Under Image is "Under the image" in Where it sits, not a hover (ticket 105). ---
 
 $modula_motion_under_import = Modula\V2\Settings\Adapter::to_grouped(

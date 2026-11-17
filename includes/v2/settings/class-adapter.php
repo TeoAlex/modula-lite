@@ -21,6 +21,11 @@ defined( 'ABSPATH' ) || exit;
 class Adapter {
 
 	/**
+	 * Slug of the classic Terry hover effect.
+	 */
+	public const TERRY_EFFECT = 'terry';
+
+	/**
 	 * Hover effect family of the classic Terry effect: the Corner frame hover choice.
 	 */
 	private const CORNER_FRAME_FAMILY = 'corner-frame';
@@ -462,7 +467,7 @@ class Adapter {
 		if ( 'under' === $slug ) {
 			return 'under';
 		}
-		if ( 'terry' === $slug ) {
+		if ( self::TERRY_EFFECT === $slug ) {
 			return self::CORNER_FRAME_FAMILY;
 		}
 		if ( 'greyscale' === $slug || false !== strpos( $slug, 'greyscale' ) ) {
@@ -768,10 +773,30 @@ class Adapter {
 	 * @return array<string, mixed>
 	 */
 	public static function hover_builder_from_legacy_effect_slug( $slug ) {
-		$slug   = is_string( $slug ) ? sanitize_key( $slug ) : '';
-		$family = self::hover_effect_family_for_slug( $slug );
-		$pack   = self::hover_builder_template_for_family( $family );
-		$b      = $pack['builder'];
+		$slug = is_string( $slug ) ? sanitize_key( $slug ) : '';
+		return self::hover_builder_for_family_and_slug( self::hover_effect_family_for_slug( $slug ), $slug );
+	}
+
+	/**
+	 * The builder a classic Terry gallery imported with before the Corner frame
+	 * hover choice: the title-only family's. Stored on galleries mirrored by
+	 * an earlier release; Motion_Settings::with_earlier_terry_import_as_corner_frame()
+	 * recognises it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function hover_builder_from_terry_before_corner_frame() {
+		return self::hover_builder_for_family_and_slug( 'title-only', self::TERRY_EFFECT );
+	}
+
+	/**
+	 * @param string $family Family id from {@see hover_effect_family_for_slug()}.
+	 * @param string $slug   Sanitized classic effect slug.
+	 * @return array<string, mixed> The family's builder, with the effect's slot paint and `legacy-{slug}` stamp.
+	 */
+	private static function hover_builder_for_family_and_slug( $family, $slug ) {
+		$pack = self::hover_builder_template_for_family( $family );
+		$b    = $pack['builder'];
 
 		if ( self::family_takes_classic_slot_paint( $family ) ) {
 			$paint                  = self::legacy_hover_slot_paint( $slug );
