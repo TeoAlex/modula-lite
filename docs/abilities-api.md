@@ -783,7 +783,9 @@ those same values. Album listing accepts `any`, `draft`, `publish`, `private`,
 `pending`, `trash`. Preset listing covers `draft`, `publish`, `private`.
 Pagination uses the common 1–100 page size. Sorting accepts `manual`,
 `dateCreatedNew`, `dateCreatedOld`, `dateModifiedFirst`, `dateModifiedLast`,
-`titleAZ`, `titleZA`, `random` (case-sensitive canonical keys).
+`titleAZ`, `titleZA`, `random` (case-sensitive canonical keys). Gallery presets
+also accept `fileNameAZ` and `fileNameZA` (file name in natural order); album
+presets do not, because an album sorts galleries.
 
 Mutation results share the request outcome envelope, with `album` or `preset`
 for their corresponding object and `gallery` for an application. Album summaries
