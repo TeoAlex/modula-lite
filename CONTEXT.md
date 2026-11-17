@@ -585,6 +585,10 @@ _Avoid_: Classic hover effect, hover effect (ambiguous), effect slug
 How Hover Effect Builder paints the item media on hover: `none`, `zoom`, `lift`, or `grayscale`. Stored on the builder document; visitor chrome follows the class `modula-hover-card--{treatment}`.
 _Avoid_: Zoom on hover (that is the product name for the zoom treatment control), enableZoom
 
+**Hover graphic element**:
+A shape Hover Effect Builder draws over the item media: `none`, Frame (`frame`), Diamond (`diamond`) or Corner frame (`corner-frame`). Corner frame is a solid frame that slides over the image edges from two opposite corners, thin along the top and left, thick along the right and bottom; it takes the Dim color while Darken on hover is on. Stored on the builder document as `graphicElement`, shown on hover or always (`graphicVisibility`); visitor chrome follows the class `modula-hover-graphic--{id}`. A graphic element has no colour or size option.
+_Avoid_: Hover frame (ambiguous between Frame and Corner frame), border, overlay
+
 **Zoom on hover**:
 Soft scale of the gallery-item image on pointer hover — the Hover card treatment value `zoom`. Controlled from Interact → On Hover in the gallery editor (Lite core). Not lightbox magnify and not the Modula ZOOM add-on.
 _Avoid_: enableZoom, Zoom options, lightbox zoom, Modula ZOOM
@@ -594,7 +598,7 @@ The optional add-on that magnifies inside the lightbox (window / lens / inner, t
 _Avoid_: Zoom on hover, Hover card treatment, lightbox.zoom (that is the built-in Fancybox toolbar zoom)
 
 **Hover effect family**:
-A bucket of classic hover effect names that share one approximate Hover Effect Builder starting point when a gallery moves to Beta. Approximate means editable starting point, not visual parity.
+A bucket of classic hover effect names that share one approximate Hover Effect Builder starting point when a gallery moves to Beta. Approximate means editable starting point, not visual parity. Terry is the exception: its family (`corner-frame`) is the Corner frame hover choice itself, so a classic gallery with Terry moves to that choice and not to its own (`custom`) hover.
 _Avoid_: Hover preset (UI templates inside the builder), 1:1 effect map
 
 **Gallery config**:

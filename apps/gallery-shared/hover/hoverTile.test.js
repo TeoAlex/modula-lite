@@ -77,6 +77,23 @@ describe('buildPreviewHoverTile', () => {
 		expect(tile.style['--modula-hover-dim-active-opacity']).toBe('0.5');
 	});
 
+	it('draws the Corner frame graphic in the Dim color', () => {
+		const tile = buildPreviewHoverTile({
+			builder: { dimOverlay: true, graphicElement: 'corner-frame' },
+			hover: { hoverColor: '#C2255C', hoverOpacity: 40 },
+			captionBelowImage: false,
+		});
+
+		expect(tile.className.split(' ')).toContain(
+			'modula-hover-graphic--corner-frame'
+		);
+		expect(tile.className.split(' ')).not.toContain(
+			'modula-hover-graphic-visibility--always'
+		);
+		// The stylesheet paints the frame with the tint (_hover-v2.scss).
+		expect(tile.style['--modula-hover-overlay-tint']).toBe('#c2255c');
+	});
+
 	it('leaves the dim vars out when Darken on hover is off', () => {
 		const tile = buildPreviewHoverTile({
 			builder: { dimOverlay: false },

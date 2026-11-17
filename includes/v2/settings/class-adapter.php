@@ -10,6 +10,7 @@
 
 namespace Modula\V2\Settings;
 
+use Modula\V2\Motion\Animation_Catalog;
 use Modula\V2\Motion\Motion_Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -18,6 +19,16 @@ defined( 'ABSPATH' ) || exit;
  * Class Adapter
  */
 class Adapter {
+
+	/**
+	 * Hover effect family of the classic Terry effect: the Corner frame hover choice.
+	 */
+	private const CORNER_FRAME_FAMILY = 'corner-frame';
+
+	/**
+	 * The catalog hover preset a classic gallery with Terry plays in the new editor.
+	 */
+	private const TERRY_HOVER_PRESET = 'corner-frame';
 
 
 	/** @var array<string, string>|null */
@@ -441,7 +452,7 @@ class Adapter {
 	 * Hover effect family for a classic effect slug (approximate builder starting point).
 	 *
 	 * @param string $slug Classic effect slug.
-	 * @return string Family id: none|reveal-center|title-only|social-forward|under|grayscale|tilt|fallback.
+	 * @return string Family id: none|reveal-center|title-only|social-forward|under|grayscale|tilt|corner-frame|fallback.
 	 */
 	public static function hover_effect_family_for_slug( $slug ) {
 		$slug = is_string( $slug ) ? sanitize_key( $slug ) : '';
@@ -450,6 +461,9 @@ class Adapter {
 		}
 		if ( 'under' === $slug ) {
 			return 'under';
+		}
+		if ( 'terry' === $slug ) {
+			return self::CORNER_FRAME_FAMILY;
 		}
 		if ( 'greyscale' === $slug || false !== strpos( $slug, 'greyscale' ) ) {
 			return 'grayscale';
@@ -469,7 +483,6 @@ class Adapter {
 			'honey',
 			'hera',
 			'winston',
-			'terry',
 			'phoebe',
 		);
 		if ( in_array( $slug, $title_only, true ) ) {
@@ -704,6 +717,11 @@ class Adapter {
 					'hoverOpacity' => 54,
 				);
 				break;
+			case self::CORNER_FRAME_FAMILY:
+				$composition = Animation_Catalog::presets( 'hover' )[ self::TERRY_HOVER_PRESET ]['composition'];
+				$base        = array_merge( $base, $composition['builder'] );
+				$hover       = $composition['hover'];
+				break;
 			case 'reveal-center':
 			case 'fallback':
 			default:
@@ -755,7 +773,7 @@ class Adapter {
 		$pack   = self::hover_builder_template_for_family( $family );
 		$b      = $pack['builder'];
 
-		if ( 'none' !== $family && 'under' !== $family ) {
+		if ( self::family_takes_classic_slot_paint( $family ) ) {
 			$paint                  = self::legacy_hover_slot_paint( $slug );
 			$b['titleVisibility']   = $paint['title'] ? 'on-hover' : 'hidden';
 			$b['captionVisibility'] = $paint['caption'] ? 'on-hover' : 'hidden';
@@ -765,6 +783,19 @@ class Adapter {
 		$stamp               = '' === $slug ? 'none' : $slug;
 		$b['sourcePresetId'] = 'legacy-' . $stamp;
 		return $b;
+	}
+
+	/**
+	 * Whether a family's builder shows only the slots the classic effect
+	 * painted. None and Under Image hide every slot. Corner frame is a catalog
+	 * hover choice: its slots are the preset's, so the gallery reads as that
+	 * choice and not as its own (`custom`) hover.
+	 *
+	 * @param string $family Family id from {@see hover_effect_family_for_slug()}.
+	 * @return bool
+	 */
+	private static function family_takes_classic_slot_paint( $family ) {
+		return ! in_array( $family, array( 'none', 'under', self::CORNER_FRAME_FAMILY ), true );
 	}
 
 	/**

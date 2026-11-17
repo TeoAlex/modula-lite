@@ -158,7 +158,7 @@ modula_motion_assert_same(
 	'the hover enum is generated from the catalog, so PHP and the generated JS schema cannot list different presets'
 );
 modula_motion_assert_same(
-	array( 'caption-spotlight', 'cinematic-dark', 'editorial-corner-left', 'editorial-corner-right', 'monochrome-frame', 'social-strip-bottom', 'product-card-clean', 'soft-zoom-stack', 'accessible-no-motion' ),
+	array( 'caption-spotlight', 'cinematic-dark', 'editorial-corner-left', 'editorial-corner-right', 'monochrome-frame', 'social-strip-bottom', 'product-card-clean', 'soft-zoom-stack', 'accessible-no-motion', 'corner-frame' ),
 	Settings_Schema_Document::get_settings_tree_raw()['motion']['hover']['proEnhancements']['base'],
 	'Pro hover presets lock in Lite through proEnhancements, the same presets the builder locks'
 );
@@ -436,6 +436,51 @@ modula_motion_assert_same(
 	'a classic gallery imported from flat settings gets explicit motion values from its loading effect and hover builder'
 );
 modula_motion_assert_same( false, Sanitizer::sanitize_grouped( $modula_motion_flat )['motion']['widen'], 'the migrated values survive the save that follows the import' );
+
+// --- The classic Terry effect is the Corner frame hover choice. ---
+
+$modula_motion_terry_import = Modula\V2\Settings\Adapter::to_grouped(
+	array(
+		'type'   => 'grid',
+		'effect' => 'terry',
+	),
+	array( 'legacy_import' => true )
+);
+$modula_motion_corner_frame = Animation_Catalog::presets( 'hover' )['corner-frame']['composition'];
+modula_motion_assert_same( 'corner-frame', $modula_motion_terry_import['motion']['hover'], 'a classic Terry gallery imports with the Corner frame hover choice' );
+modula_motion_assert_same(
+	modula_motion_by_key( array_merge( $modula_motion_corner_frame['builder'], array( 'sourcePresetId' => 'legacy-terry' ) ) ),
+	modula_motion_by_key( $modula_motion_terry_import['hover']['builder'] ),
+	'its builder is the Corner frame preset, stamped as imported from Terry'
+);
+modula_motion_assert_same(
+	array( $modula_motion_corner_frame['hover']['hoverColor'], $modula_motion_corner_frame['hover']['hoverOpacity'], true ),
+	array( $modula_motion_terry_import['hover']['hoverColor'], $modula_motion_terry_import['hover']['hoverOpacity'], $modula_motion_terry_import['hover']['dimOverlay'] ),
+	'a Terry gallery without a hover colour takes the preset\'s, and darkens on hover'
+);
+$modula_motion_terry_colored = Modula\V2\Settings\Adapter::to_grouped(
+	array(
+		'type'       => 'grid',
+		'effect'     => 'terry',
+		'hoverColor' => '#c2255c',
+	),
+	array( 'legacy_import' => true )
+);
+modula_motion_assert_same( '#c2255c', $modula_motion_terry_colored['hover']['hoverColor'], 'a Terry gallery keeps its own hover colour, which the frame takes' );
+modula_motion_assert_same( 'corner-frame', Sanitizer::sanitize_grouped( $modula_motion_terry_import )['hover']['builder']['graphicElement'], 'the Corner frame graphic survives the save that follows the import' );
+modula_motion_assert_same(
+	'none',
+	Sanitizer::sanitize_grouped( array( 'hover' => array( 'builder' => array_merge( $modula_motion_corner_frame['builder'], array( 'graphicElement' => 'not-a-graphic' ) ) ) ) )['hover']['builder']['graphicElement'],
+	'an unknown graphic element is still rejected'
+);
+modula_motion_assert_same( 'title-only', Modula\V2\Settings\Adapter::hover_effect_family_for_slug( 'phoebe' ), 'the other title-only effects keep their family' );
+$modula_motion_terry_moved = Motion_Settings::with_existing_gallery_values(
+	array(
+		'motion' => array( 'hover' => 'custom' ),
+		'hover'  => array( 'builder' => array_merge( $modula_motion_default_builder, array( 'sourcePresetId' => 'legacy-terry' ) ) ),
+	)
+);
+modula_motion_assert_same( 'custom', $modula_motion_terry_moved['motion']['hover'], 'a Terry gallery already moved keeps its stored hover choice' );
 
 // --- Under Image is "Under the image" in Where it sits, not a hover (ticket 105). ---
 
