@@ -1,0 +1,101 @@
+name: Deploy to WordPress.org trunk (review only)
+
+# Commits the built plugin to SVN trunk only, for the Plugin Review team.
+# It creates no SVN tag, no GitHub release and no release post, and it writes
+# the given Stable tag into trunk/readme.txt, so sites keep updating to the
+# version that tag names. Trunk stays downloadable as "Development version".
+#
+# The files sent match 10up/action-wordpress-plugin-deploy: the built
+# workspace, filtered by .distignore through rsync.
+on:
+    workflow_dispatch:
+        inputs:
+            branch:
+                description: 'Git branch to deploy (leave empty for the selected branch)'
+                required: false
+                default: ''
+            stable_tag:
+                description: 'Stable tag to keep in trunk readme.txt (the version users get, e.g. 3.0.22)'
+                required: true
+            commit_message:
+                description: 'SVN commit message'
+                required: false
+                default: 'Trunk update for plugin review (not released)'
+
+jobs:
+    deploy-trunk:
+        runs-on: ubuntu-latest
+        env:
+            SLUG: modula-best-grid-gallery
+            SVN_URL: https://plugins.svn.wordpress.org/modula-best-grid-gallery
+            STABLE_TAG: ${{ github.event.inputs.stable_tag }}
+        steps:
+            - name: Install Subversion
+              run: sudo apt-get update && sudo apt-get install -y subversion
+
+            - uses: actions/checkout@master
+              with:
+                  ref: ${{ github.event.inputs.branch || github.ref }}
+
+            # Users keep getting the Stable tag's folder, so it must already exist.
+            - name: Check the Stable tag exists on SVN
+              run: |
+                  if [[ ! "$STABLE_TAG" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+                    echo "Stable tag '$STABLE_TAG' is not a version number"
+                    exit 1
+                  fi
+                  svn info "$SVN_URL/tags/$STABLE_TAG" > /dev/null
+
+            # The package carries the folders library's source with Modula's text
+            # domain (paid-code-to-pro 14; readme "Source code and build").
+            - name: Folders library text domain
+              run: node scripts/wpchill-folders-text-domain.js
+
+            - name: Build Stage
+              run: |
+                  npm install
+                  npm run plugin-zip
+
+            # Checked out one level above trunk, as 10up does: the working copy's
+            # .svn folder stays outside the rsync --delete target.
+            - name: Check out SVN trunk
+              run: |
+                  svn checkout --depth immediates "$SVN_URL" "$RUNNER_TEMP/svn"
+                  svn update --set-depth infinity "$RUNNER_TEMP/svn/trunk"
+
+            - name: Copy the plugin into trunk
+              run: |
+                  rsync -rc --exclude-from="$GITHUB_WORKSPACE/.distignore" \
+                      --delete --delete-excluded \
+                      "$GITHUB_WORKSPACE/" "$RUNNER_TEMP/svn/trunk/"
+
+            - name: Keep the Stable tag in trunk readme.txt
+              working-directory: ${{ runner.temp }}/svn/trunk
+              run: |
+                  sed -i -E "s/^Stable tag:.*/Stable tag: $STABLE_TAG/I" readme.txt
+                  FOUND=$(grep -i '^Stable tag:' readme.txt | awk '{print $NF}' | tr -d '\r')
+                  if [[ "$FOUND" != "$STABLE_TAG" ]]; then
+                    echo "readme.txt Stable tag is '$FOUND', expected '$STABLE_TAG'"
+                    exit 1
+                  fi
+                  echo "trunk readme.txt Stable tag: $FOUND"
+
+            # Only trunk is staged and committed: tags/ and assets/ stay untouched.
+            - name: Stage SVN changes
+              working-directory: ${{ runner.temp }}/svn/trunk
+              run: |
+                  svn add . --force > /dev/null
+                  # Files removed from the package: `svn status` marks them `!`.
+                  svn status | grep '^\!' | sed 's/^! *//' | xargs -r -d '\n' -I{} svn rm "{}@"
+                  svn status
+
+            - name: Commit to SVN trunk
+              working-directory: ${{ runner.temp }}/svn/trunk
+              env:
+                  SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+                  SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+                  COMMIT_MESSAGE: ${{ github.event.inputs.commit_message }}
+              run: |
+                  svn commit -m "$COMMIT_MESSAGE" \
+                      --no-auth-cache --non-interactive \
+                      --username "$SVN_USERNAME" --password "$SVN_PASSWORD"
