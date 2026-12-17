@@ -1,0 +1,26 @@
+{
+	"content": "<!-- wp:divi/placeholder --><!-- wp:divi/section {\"module\":{\"decoration\":{\"layout\":{\"desktop\":{\"value\":{\"display\":\"block\"}}}}},\"themeBuilderArea\":{\"desktop\":{\"value\":\"post_content\"}},\"builderVersion\":\"5.0.0-public-alpha.18.2\",\"modulePreset\":[\"default\"]} -->\n<!-- wp:divi/row {\"module\":{\"decoration\":{\"layout\":{\"desktop\":{\"value\":{\"display\":\"block\"}}}}},\"builderVersion\":\"5.0.0-public-alpha.18.2\",\"modulePreset\":[\"default\"],\"themeBuilderArea\":{\"desktop\":{\"value\":\"post_content\"}}} -->\n<!-- wp:divi/column {\"module\":{\"advanced\":{\"type\":{\"desktop\":{\"value\":\"4_4\"}}},\"decoration\":{\"layout\":{\"desktop\":{\"value\":{\"display\":\"block\"}}}}},\"builderVersion\":\"5.0.0-public-alpha.18.2\",\"modulePreset\":[\"default\"],\"themeBuilderArea\":{\"desktop\":{\"value\":\"post_content\"}}} -->\n<!-- wp:divi/shortcode-module {\"builderVersion\":\"4.27.4\",\"modulePreset\":[\"default\"],\"shortcodeName\":\"modula_gallery\",\"nonconvertible\":\"yes\",\"innerHTML\":\"[modula_gallery admin_label=\\u0022Modula E2E label\\u0022 _builder_version=\\u00224.27.4\\u0022 _module_preset=\\u0022default\\u0022 theme_builder_area=\\u0022post_content\\u0022 gallery_select=__MODULA_GALLERY_ID__ custom_margin=\\u002211px||22px||false|false\\u0022 custom_padding=\\u00223px|4px|5px|6px|false|false\\u0022 hover_enabled=0 sticky_enabled=0][/modula_gallery]\"} -->\n[modula_gallery admin_label=\"Modula E2E label\" _builder_version=\"4.27.4\" _module_preset=\"default\" theme_builder_area=\"post_content\" gallery_select=__MODULA_GALLERY_ID__ custom_margin=\"11px||22px||false|false\" custom_padding=\"3px|4px|5px|6px|false|false\" hover_enabled=0 sticky_enabled=0][/modula_gallery]\n<!-- /wp:divi/shortcode-module -->\n<!-- /wp:divi/column -->\n<!-- /wp:divi/row -->\n<!-- /wp:divi/section --><!-- /wp:divi/placeholder -->",
+	"meta": {
+		"_et_builder_version": "VB|Divi|4.27.4",
+		"_et_gb_content_width": "",
+		"_et_pb_ab_subjects": "",
+		"_et_pb_built_for_post_type": "page",
+		"_et_pb_content_area_background_color": "",
+		"_et_pb_custom_css": "",
+		"_et_pb_enable_shortcode_tracking": "off",
+		"_et_pb_first_image": "",
+		"_et_pb_gutter_width": "3",
+		"_et_pb_page_gutter_width_is_default": "0",
+		"_et_pb_page_layout": "et_right_sidebar",
+		"_et_pb_post_hide_nav": "default",
+		"_et_pb_post_settings_excerpt": "",
+		"_et_pb_section_background_color": "",
+		"_et_pb_show_page_creation": "off",
+		"_et_pb_side_nav": "off",
+		"_et_pb_truncate_post": "",
+		"_et_pb_truncate_post_date": "",
+		"_et_pb_use_builder": "on",
+		"_et_pb_use_divi_5": "on",
+		"_global_colors_info": "{}"
+	}
+}

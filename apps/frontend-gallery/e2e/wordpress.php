@@ -540,6 +540,11 @@ if ( 'item-link-xss' === $action ) {
 	return;
 }
 
+if ( 0 === strpos( $action, 'divi-legacy-' ) ) {
+	require __DIR__ . '/divi-legacy-capture.php';
+	return;
+}
+
 if ( 'beta-caption-albums' === $action ) {
 	require __DIR__ . '/beta-caption-albums.php';
 	return;

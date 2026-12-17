@@ -707,6 +707,27 @@ transfers are counted separately. These controlled responses do not establish
 real CDN availability or compression. Initial HTML, reopened preview, bootstrap,
 candidate pixels, requests and response sizes are saved with the test results.
 
+## Divi legacy capture
+
+`divi-legacy-capture.spec.cjs` captures what Divi 5 stores for a Divi 4 Modula
+page: (b) after a Visual Builder save in compatibility mode, (c) after Divi's
+Migrator. It runs only when selected
+(`--skip-build --spec divi-legacy-capture.spec.cjs`); a full run skips it. It
+needs the Divi theme active and a Modula build without the native Divi 5
+module.
+
+- Pages: two run-owned pages built from `fixtures/divi-legacy/divi4-page.json`,
+  showing the catalog's classic gallery.
+- (c) calls Divi's Migrator endpoint for one of those pages only. The Migrator
+  page is not used: it converts every Divi 4 post on the site, fetches remote
+  roadmap data and writes site transients.
+- Results go to `<run>/<mode>/divi-legacy/`. Copying them into
+  `fixtures/divi-legacy/` is a manual step; its `README.md` records how the
+  committed fixtures were made.
+- Divi writes `wp-content/et-cache/<page id>/` for every page it renders, plus
+  `et-cache/<locale>/` for the run user's `en_US` locale. Cleanup does not
+  remove these files.
+
 ## Evidence and recovery
 
 The visibility journey saves lazy loading off and on, inspects the settings-editor

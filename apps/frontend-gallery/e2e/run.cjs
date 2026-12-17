@@ -111,6 +111,9 @@ const env = {
 	MODULA_E2E_RUN: run,
 	MODULA_E2E_AI_RETIREMENT:
 		selectedSpec === 'abilities-ai-retirement.spec.cjs' ? '1' : '',
+	// Capturing Divi legacy pages is a one-off on a Divi 5 site; a full run skips it.
+	MODULA_E2E_DIVI_CAPTURE:
+		selectedSpec === 'divi-legacy-capture.spec.cjs' ? '1' : '',
 	MODULA_E2E_RUN_DIR: runDir,
 	MODULA_E2E_LITE_ROOT: liteRoot,
 	MODULA_E2E_PRO_ROOT: proRoot,
