@@ -521,6 +521,18 @@ _Avoid_: Backend, admin gallery, metabox preview (when you mean this canvas), al
 The public gallery on the site, mounted from a shortcode (`frontend-gallery`).
 _Avoid_: Frontend (ambiguous with CSS/JS bundles)
 
+**Builder preview**:
+A gallery shown inside a page builder's editing canvas (Divi Visual Builder, Gutenberg, Elementor) while the page is edited. Its layout matches the visitor gallery, so the author sees what visitors will get. Filter bar and pagination show for layout; lightbox and link clicks stay off so a click selects the builder module. The visitor edit gallery link is hidden. Not the settings-editor preview.
+_Avoid_: Page builder preview, preview (alone), backend preview
+
+**Divi module**:
+The single "Modula Gallery" module an author adds in the Divi builder. On Divi 4 a page stores it as the `modula_gallery` shortcode; on Divi 5 as the native `modula/gallery` module. Authors see one module on either Divi version and never redo a page when the site moves to Divi 5.
+_Avoid_: Divi block, Divi 4 module / Divi 5 module (as two products), legacy module
+
+**Divi conversion**:
+Divi's own rewrite of a page's Divi 4 content into Divi 5 content. For a Modula page it turns the `modula_gallery` shortcode into the native Divi module with the same gallery and module settings, so the compatibility-mode notice never shows. Runs when Divi opens or migrates the page; the author does nothing.
+_Avoid_: Migration (when you mean this rewrite), manual upgrade, compatibility mode (that is what conversion removes)
+
 **Same-page classic and Beta**:
 A visitor page that includes both a classic gallery shortcode and a Beta gallery shortcode. Allowed for gradual migration at layout-paint quality; lightbox and Compatible Pro visitor chrome on that page are best-effort (ADR 0033).
 _Avoid_: Visitor mix error (retired shortcode gate), Mixed-stack listing notice (retired “cannot share a page” banner), mixed-stack as a product prohibition
