@@ -5,6 +5,7 @@ import { registerModule } from '@divi/module-library';
 import metadata from './module.json';
 import conversionOutline from './conversion-outline.json';
 import { GalleryEdit } from './edit';
+import { ModuleStyles } from './styles';
 
 // Divi 5 registers third-party modules once its module library store exists.
 addAction(
@@ -19,7 +20,7 @@ addAction(
 			},
 			{
 				conversionOutline,
-				renderers: { edit: GalleryEdit },
+				renderers: { edit: GalleryEdit, styles: ModuleStyles },
 			}
 		);
 	}

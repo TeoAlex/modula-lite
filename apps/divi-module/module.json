@@ -5,6 +5,7 @@
 	"titles": "Modula Galleries",
 	"moduleIcon": "divi/module-gallery",
 	"category": "module",
+	"customCssFields": {},
 	"attributes": {
 		"module": {
 			"type": "object",
@@ -12,6 +13,11 @@
 			"settings": {
 				"meta": {
 					"meta": {}
+				},
+				"decoration": {
+					"attributes": {},
+					"conditions": {},
+					"disabledOn": {}
 				}
 			}
 		},

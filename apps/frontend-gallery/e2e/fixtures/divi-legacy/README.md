@@ -73,6 +73,18 @@ To capture again, for example on a later Divi, run the same command before the
 native Divi 5 module exists. The spec writes to `<run>/<mode>/divi-legacy/`, and
 each file's `fixture` key holds what is committed here.
 
+Ticket 13 added, by hand, to the Divi 4 module in all three files (inside
+the wrapped shortcode in (b) and (c), its `innerHTML` attribute and
+`_et_pb_divi_4_content` included) the advanced fields that conversion keeps:
+`module_id="modula-e2e-id"`, `module_class="modula-e2e-class"`,
+`disabled_on="on|off|off"` (hidden on phone),
+`custom_css_main_element="outline: 3px solid rgb(255, 0, 0);"` and
+`display_conditions` with one "Logged In Status: user is logged out" condition.
+Their format is the one a real save in Divi 4.27.9's Visual Builder stored on
+2026-12-17: base64-encoded JSON for the conditions, and the order phone,
+tablet, desktop for `disabled_on`. The outline does not move the layout,
+and anonymous visitors still see the gallery.
+
 ## What the capture confirmed on Divi 5.20.1
 
 - **App-window iframe.**

@@ -743,10 +743,17 @@ reason names the theme it found. It runs in full runs and in both passes.
   in Divi 5 and again after the Visual Builder save. Both reads must match: tile
   boxes relative to the gallery root, and the gallery height, within 2 px or 1%
   (`divi-layout.cjs`).
-- In the Visual Builder the module's settings show no compatibility notice. The
-  saved page stores one `modula/divi-gallery` block with the same gallery and
-  the fixture's admin label (`module.meta.adminLabel`), and no wrapper or Divi 4
-  shortcode.
+- In the Visual Builder the module's settings show no compatibility notice, and
+  their Advanced tab offers Attributes (CSS ID and classes), CSS (custom CSS),
+  Conditions and Visibility. The saved page stores one `modula/divi-gallery`
+  block with the same gallery and the fixture's admin label
+  (`module.meta.adminLabel`), and no wrapper or Divi 4 shortcode. The block also
+  keeps the fixture's advanced fields (ticket 13): CSS ID and class (as
+  `module.decoration.attributes` entries), main-element custom CSS, hidden on
+  phone, and a "logged out" display condition.
+- Visitors see those fields: before and after conversion the gallery is hidden at
+  phone width (375 px). After conversion the anonymous visitor's module has the
+  ID, class and outline, and the logged-in editor's page leaves the gallery out.
 - The module picker lists "Modula Gallery" once.
 - Fixture actions (`divi-legacy-capture.php`): `divi-legacy-environment` reports
   the active theme and Divi version. `divi-legacy-page` creates one owned page

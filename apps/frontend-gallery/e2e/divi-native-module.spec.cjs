@@ -8,7 +8,8 @@ const { galleryLayout, expectSameLayout } = require('./divi-layout.cjs');
 /*
  * The Divi module is native on Divi 5 (ADR 0060). A Modula page in each legacy state becomes
  * `modula/divi-gallery` through Divi conversion with the same gallery and admin label, without the
- * compatibility notice, and looks the same to visitors:
+ * compatibility notice, and looks the same to visitors. The Divi 4 module's advanced fields that the
+ * Divi 5 module offers carry over too (CSS ID and classes, custom CSS, visibility, display conditions):
  * (a) Divi 4 content never opened in Divi 5;
  * (b) saved in compatibility mode before the native module existed (the wrapped form);
  * (c) passed through Divi's Migrator before the native module existed (the wrapped form).
@@ -20,8 +21,14 @@ const BUILDER_FRAME = 'iframe#et-vb-app-frame';
 const NOTICE = '.et-vb-shortcode-module-warning';
 // Divi's class for modula/divi-gallery; the Divi 4 module's class is modula_gallery.
 const MODULE = '.et_pb_module.modula_divi_gallery';
-// The admin label the fixtures give the Divi 4 module.
+// The admin label and advanced fields the fixtures give the Divi 4 module (fixtures/divi-legacy/README.md).
 const ADMIN_LABEL = 'Modula E2E label';
+const HTML_ID = 'modula-e2e-id';
+const HTML_CLASS = 'modula-e2e-class';
+const MAIN_ELEMENT_CSS = 'outline: 3px solid rgb(255, 0, 0);';
+// The fixtures hide the module on phones (Divi's phone view ends at 767 px) and show it only to
+// logged-out users, which the anonymous visitor is and the editor is not.
+const PHONE = { width: 375, height: 812 };
 const STATES = [
 	{ state: 'a', fixture: 'divi4-page.json', title: 'a Divi 4 page' },
 	{
@@ -141,6 +148,48 @@ async function visitorLayout(evidence, url, name) {
 	}
 }
 
+/**
+ * The gallery is on the page and hidden from a phone visitor.
+ *
+ * @param {Object} evidence Evidence fixture.
+ * @param {string} url      Page permalink.
+ * @param {string} name     Screenshot name.
+ */
+async function expectHiddenOnPhone(evidence, url, name) {
+	const visitor = await evidence.anonymous(PHONE);
+	try {
+		const page = await visitor.newPage();
+		await page.goto(url);
+		const gallery = page.locator(`#jtg-${galleryId}`);
+		await expect(gallery).toBeAttached();
+		await expect(gallery).toBeHidden();
+		await evidence.capture(page, name);
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+}
+
+/**
+ * The visitor's module carries the converted CSS ID, class and custom CSS around its gallery.
+ *
+ * @param {Object} evidence Evidence fixture.
+ * @param {string} url      Page permalink.
+ */
+async function expectVisitorAdvancedFields(evidence, url) {
+	const visitor = await evidence.anonymous();
+	try {
+		const page = await visitor.newPage();
+		await page.goto(url);
+		const module = page.locator(`${MODULE}#${HTML_ID}.${HTML_CLASS}`);
+		await expect(module.locator(`#jtg-${galleryId}`)).toBeVisible();
+		await expect(module).toHaveCSS('outline-style', 'solid');
+		await expect(module).toHaveCSS('outline-width', '3px');
+		await expect(module).toHaveCSS('outline-color', 'rgb(255, 0, 0)');
+	} finally {
+		await evidence.closeVisitor(visitor);
+	}
+}
+
 test('a page with the Modula Gutenberg block still shows its gallery', async ({
 	evidence,
 }) => {
@@ -160,7 +209,7 @@ test('a page with the Modula Gutenberg block still shows its gallery', async ({
 });
 
 for (const { state, title } of STATES) {
-	test(`(${state}) ${title} becomes the native Divi module with the same gallery, admin label and layout`, async ({
+	test(`(${state}) ${title} becomes the native Divi module with the same gallery, admin label, advanced fields and layout`, async ({
 		page,
 		evidence,
 	}) => {
@@ -170,6 +219,11 @@ for (const { state, title } of STATES) {
 			evidence,
 			url,
 			`visitor-before-conversion-${state}`
+		);
+		await expectHiddenOnPhone(
+			evidence,
+			url,
+			`visitor-phone-before-conversion-${state}`
 		);
 
 		const frame = await openBuilder(page, url);
@@ -182,6 +236,11 @@ for (const { state, title } of STATES) {
 		).toBeVisible();
 		await expect(page.locator(NOTICE)).toHaveCount(0);
 		await evidence.capture(page, `builder-native-settings-${state}`);
+		await page.getByText('Advanced', { exact: true }).click();
+		for (const group of ['Attributes', 'CSS', 'Conditions', 'Visibility']) {
+			await expect(page.getByText(group, { exact: true })).toBeVisible();
+		}
+		await evidence.capture(page, `builder-native-advanced-${state}`);
 		await page.keyboard.press('Escape');
 
 		const saved = page.waitForResponse(
@@ -204,6 +263,25 @@ for (const { state, title } of STATES) {
 		expect(attrs.module?.meta?.adminLabel?.desktop?.value).toBe(
 			ADMIN_LABEL
 		);
+		// Divi keeps the CSS ID and classes as entries of the Attributes group.
+		expect(
+			attrs.module?.decoration?.attributes?.desktop?.value?.attributes
+		).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({ name: 'id', value: HTML_ID }),
+				expect.objectContaining({ name: 'class', value: HTML_CLASS }),
+			])
+		);
+		expect(attrs.css?.desktop?.value?.mainElement).toBe(MAIN_ELEMENT_CSS);
+		expect(attrs.module?.decoration?.disabledOn?.phone?.value).toBe('on');
+		expect(
+			attrs.module?.decoration?.conditions?.desktop?.value
+		).toMatchObject([
+			{
+				conditionName: 'loggedInStatus',
+				conditionSettings: { displayRule: 'loggedOut' },
+			},
+		]);
 
 		expectSameLayout(
 			await visitorLayout(
@@ -213,6 +291,18 @@ for (const { state, title } of STATES) {
 			),
 			before
 		);
+		await expectVisitorAdvancedFields(evidence, url);
+		await expectHiddenOnPhone(
+			evidence,
+			url,
+			`visitor-phone-after-conversion-${state}`
+		);
+
+		// The editor is logged in, so the display condition leaves the gallery out of the page.
+		await page.goto(url);
+		await expect(page.locator('.et_pb_row').first()).toBeAttached();
+		await expect(page.locator(`#jtg-${galleryId}`)).toHaveCount(0);
+		await evidence.capture(page, `logged-in-after-conversion-${state}`);
 	});
 }
 

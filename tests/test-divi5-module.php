@@ -57,11 +57,54 @@ class Modula_Divi5_Test_Module_Registration {
 
 class Modula_Divi5_Test_Module {
 	/**
+	 * Like Divi, hands the module's styles component its attributes, settings and order class.
+	 *
 	 * @param array $args Render arguments.
 	 * @return string
 	 */
 	public static function render( array $args ): string {
-		return '<div class="et_pb_module ' . str_replace( array( '/', '-' ), '_', $args['name'] ) . '">' . $args['children'] . '</div>';
+		$class = str_replace( array( '/', '-' ), '_', $args['name'] );
+		if ( isset( $args['stylesComponent'] ) ) {
+			call_user_func(
+				$args['stylesComponent'],
+				array(
+					'id'            => $args['id'],
+					'name'          => $args['name'],
+					'attrs'         => $args['attrs'],
+					'elements'      => $args['elements'],
+					'settings'      => array( 'disabledModuleVisibility' => 'hidden' ),
+					'orderClass'    => ".{$class}_0",
+					'orderIndex'    => $args['orderIndex'],
+					'storeInstance' => $args['storeInstance'],
+				)
+			);
+		}
+		return '<div class="et_pb_module ' . $class . '">' . $args['children'] . '</div>';
+	}
+}
+
+class Modula_Divi5_Test_Style {
+	/**
+	 * @var array[] Style::add() calls.
+	 */
+	public static $added = array();
+
+	/**
+	 * @param array $args Module styles.
+	 * @return void
+	 */
+	public static function add( array $args ): void {
+		self::$added[] = $args;
+	}
+}
+
+class Modula_Divi5_Test_Css_Style {
+	/**
+	 * @param array $args Custom CSS selector and attribute.
+	 * @return array What Divi would print the custom CSS from.
+	 */
+	public static function style( array $args ): array {
+		return array( 'customCss' => $args );
 	}
 }
 
@@ -71,6 +114,14 @@ class Modula_Divi5_Test_Module_Elements {
 	 */
 	public function style_components(): string {
 		return '';
+	}
+
+	/**
+	 * @param array $args Element style arguments.
+	 * @return array What Divi would print the element's styles from.
+	 */
+	public function style( array $args ): array {
+		return array( 'elementStyle' => $args );
 	}
 }
 
@@ -105,6 +156,8 @@ class_alias( 'Modula_Divi5_Test_Module', 'ET\Builder\Packages\Module\Module' );
 class_alias( 'Modula_Divi5_Test_Module_Elements', 'ET\Builder\Packages\Module\Layout\Components\ModuleElements\ModuleElements' );
 class_alias( 'Modula_Divi5_Test_Block_Parser_Store', 'ET\Builder\FrontEnd\BlockParser\BlockParserStore' );
 class_alias( 'Modula_Divi5_Test_Package_Build_Manager', 'ET\Builder\VisualBuilder\Assets\PackageBuildManager' );
+class_alias( 'Modula_Divi5_Test_Style', 'ET\Builder\FrontEnd\Module\Style' );
+class_alias( 'Modula_Divi5_Test_Css_Style', 'ET\Builder\Packages\Module\Options\Css\CssStyle' );
 
 
 $modula_divi5_failures = 0;
@@ -292,6 +345,38 @@ modula_divi5_test_assert(
 	'a malformed gallery value never reaches the shortcode'
 );
 
+// Advanced fields on the front end: Divi prints the visibility and custom CSS the module's styles give it.
+$modula_divi5_css = array( 'desktop' => array( 'value' => array( 'mainElement' => 'outline: 3px solid red;' ) ) );
+modula_divi5_test_render( array_merge( modula_divi5_test_gallery_attrs( '12' ), array( 'css' => $modula_divi5_css ) ) );
+// The styles of this render, the last one.
+$modula_divi5_styles = array_pop( Modula_Divi5_Test_Style::$added )['styles'] ?? array();
+modula_divi5_test_assert(
+	in_array(
+		array(
+			'elementStyle' => array(
+				'attrName'   => 'module',
+				'styleProps' => array( 'disabledOn' => array( 'disabledModuleVisibility' => 'hidden' ) ),
+			),
+		),
+		$modula_divi5_styles,
+		true
+	),
+	"the module's styles apply its visibility"
+);
+modula_divi5_test_assert(
+	in_array(
+		array(
+			'customCss' => array(
+				'selector' => '.modula_divi_gallery_0',
+				'attr'     => $modula_divi5_css,
+			),
+		),
+		$modula_divi5_styles,
+		true
+	),
+	"the module's styles apply its custom CSS to the module"
+);
+
 // Builder script: only for the Visual Builder app window, from the built asset file.
 do_action( 'divi_visual_builder_assets_before_enqueue_scripts' );
 modula_divi5_test_assert( array() === Modula_Divi5_Test_Package_Build_Manager::$builds, 'no builder script is registered while the module is not built' );
@@ -339,6 +424,39 @@ modula_divi5_test_assert( 'gallery.innerContent.*' === ( $modula_divi5_outline['
 modula_divi5_test_assert( 'module.meta.adminLabel' === ( $modula_divi5_outline['advanced']['admin_label'] ?? '' ), "the conversion outline maps the admin label to the module's admin label" );
 // The Divi 4 module turned spacing off, so real pages carry none.
 modula_divi5_test_assert( ! isset( $modula_divi5_outline['advanced']['margin_padding'] ), 'the conversion outline maps no spacing' );
+// Advanced fields the Divi 4 module offers and the Divi 5 module keeps (ticket 13), at the paths Divi's own outlines use.
+modula_divi5_test_assert( 'module.advanced.htmlAttributes' === ( $modula_divi5_outline['advanced']['module'] ?? '' ), 'the conversion outline maps the CSS ID and classes' );
+modula_divi5_test_assert( 'module.decoration.disabledOn' === ( $modula_divi5_outline['advanced']['disabled_on'] ?? '' ), 'the conversion outline maps the visibility' );
+modula_divi5_test_assert( 'module.decoration.conditions' === ( $modula_divi5_outline['advanced']['display_conditions'] ?? '' ), 'the conversion outline maps the display conditions' );
+modula_divi5_test_assert(
+	array(
+		'before'       => 'css.*.before',
+		'main_element' => 'css.*.mainElement',
+		'after'        => 'css.*.after',
+		'free_form'    => 'css.*.freeForm',
+	) === ( $modula_divi5_outline['css'] ?? array() ),
+	'the conversion outline maps the custom CSS'
+);
+// Divi drops a mapped value whose field the module does not offer; its builder adds each Advanced group
+// from these settings. Divi 5's AttributeMigration moves the converted CSS ID and classes from
+// `module.advanced.htmlAttributes` into the Attributes group, `module.decoration.attributes`.
+$modula_divi5_module_settings = $modula_divi5_metadata['attributes']['module']['settings'] ?? array();
+modula_divi5_test_assert( isset( $modula_divi5_module_settings['decoration']['attributes'] ), 'the module offers the CSS ID and classes, as attributes' );
+// The builder adds the Custom CSS group to a module that declares customCssFields, even none.
+modula_divi5_test_assert( array() === ( $modula_divi5_metadata['customCssFields'] ?? null ), 'the module offers custom CSS' );
+modula_divi5_test_assert( isset( $modula_divi5_module_settings['decoration']['disabledOn'] ), 'the module offers the visibility' );
+modula_divi5_test_assert( isset( $modula_divi5_module_settings['decoration']['conditions'] ), 'the module offers the display conditions' );
+// Gallery appearance belongs to Modula (spec: Divi design groups that would style the gallery are not offered).
+modula_divi5_test_assert(
+	array() === array_intersect( array( 'background', 'border', 'boxShadow', 'filters', 'transform', 'animation' ), array_keys( $modula_divi5_module_settings['decoration'] ?? array() ) )
+		&& ! isset( $modula_divi5_module_settings['advanced']['text'] ),
+	'the module offers no Divi design group that styles the gallery'
+);
+// Not offered, so conversion drops them (ticket 13): position, sticky, scroll effects, overflow, transitions.
+modula_divi5_test_assert(
+	array() === array_intersect( array( 'position', 'zIndex', 'sticky', 'scroll', 'overflow', 'transition' ), array_keys( $modula_divi5_module_settings['decoration'] ?? array() ) ),
+	'the module offers no position, sticky, scroll, overflow or transition group'
+);
 
 echo 0 === $modula_divi5_failures ? "\nAll Divi 5 module tests passed.\n" : "\n{$modula_divi5_failures} Divi 5 module test(s) failed.\n";
 exit( 0 === $modula_divi5_failures ? 0 : 1 );

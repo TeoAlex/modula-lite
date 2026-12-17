@@ -1,6 +1,15 @@
 {
 	"advanced": {
-		"admin_label": "module.meta.adminLabel"
+		"admin_label": "module.meta.adminLabel",
+		"disabled_on": "module.decoration.disabledOn",
+		"display_conditions": "module.decoration.conditions",
+		"module": "module.advanced.htmlAttributes"
+	},
+	"css": {
+		"before": "css.*.before",
+		"main_element": "css.*.mainElement",
+		"after": "css.*.after",
+		"free_form": "css.*.freeForm"
 	},
 	"module": {
 		"gallery_select": "gallery.innerContent.*"

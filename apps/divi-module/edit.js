@@ -1,6 +1,8 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { ModuleContainer } from '@divi/module';
 
+import { ModuleStyles } from './styles';
+
 /**
  * The module in the Divi 5 Visual Builder: a label for the chosen gallery until the Builder
  * preview renders the gallery itself.
@@ -30,7 +32,13 @@ export function GalleryEdit({ attrs, elements, id, name }) {
 		: __('Select a gallery', 'modula-best-grid-gallery');
 
 	return (
-		<ModuleContainer attrs={attrs} elements={elements} id={id} name={name}>
+		<ModuleContainer
+			attrs={attrs}
+			elements={elements}
+			id={id}
+			name={name}
+			stylesComponent={ModuleStyles}
+		>
 			{elements.styleComponents({ attrName: 'module' })}
 			<div className="modula-divi-module-placeholder">{label}</div>
 		</ModuleContainer>
