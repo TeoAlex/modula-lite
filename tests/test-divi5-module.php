@@ -3,7 +3,8 @@
  * CLI tests: the native Divi 5 registration of the Divi module (ADR 0060).
  *
  * Seams: the Divi 5 hooks Modula_Divi5 adds (`divi_module_library_modules_dependency_tree`,
- * `divi_visual_builder_assets_before_enqueue_scripts`), the module's front-end render callback,
+ * `divi_visual_builder_assets_before_enqueue_scripts`,
+ * `divi_visual_builder_assets_before_enqueue_app_window_scripts`), the module's front-end render callback,
  * and the module.json / conversion outline the build ships. Divi 5 and WordPress are stubbed.
  *
  * php tests/test-divi5-module.php
@@ -159,6 +160,27 @@ class_alias( 'Modula_Divi5_Test_Package_Build_Manager', 'ET\Builder\VisualBuilde
 class_alias( 'Modula_Divi5_Test_Style', 'ET\Builder\FrontEnd\Module\Style' );
 class_alias( 'Modula_Divi5_Test_Css_Style', 'ET\Builder\Packages\Module\Options\Css\CssStyle' );
 
+// Modula stubs for the Builder preview assets: the Beta renderer and the lightbox share buttons.
+
+class Modula_Divi5_Test_Modern_Gallery {
+	/**
+	 * @return void
+	 */
+	public static function enqueue_visitor_renderer_assets() {
+		wp_enqueue_script( 'modula-gallery-renderer' );
+	}
+}
+
+class Modula_Helper {
+	/**
+	 * @return void
+	 */
+	public static function add_lightbox_share_buttons_inline_script() {
+	}
+}
+
+class_alias( 'Modula_Divi5_Test_Modern_Gallery', 'Modula\V2\Modern_Gallery' );
+
 
 $modula_divi5_failures = 0;
 
@@ -181,9 +203,11 @@ define( 'ABSPATH', true );
 $modula_divi5_root = sys_get_temp_dir() . '/modula-divi5-test-' . getmypid() . '/';
 define( 'MODULA_PATH', $modula_divi5_root );
 define( 'MODULA_URL', 'https://example.test/wp-content/plugins/modula-best-grid-gallery/' );
+define( 'MODULA_LITE_VERSION', '0.0.0' );
 
-$GLOBALS['modula_divi5_test_actions'] = array();
-$GLOBALS['modula_divi5_test_posts']   = array(
+$GLOBALS['modula_divi5_test_actions']          = array();
+$GLOBALS['modula_divi5_test_enqueued_scripts'] = array();
+$GLOBALS['modula_divi5_test_posts']            = array(
 	12 => (object) array(
 		'ID'        => 12,
 		'post_type' => 'modula-gallery',
@@ -213,6 +237,32 @@ function do_action( $hook, ...$args ) {
 	foreach ( $GLOBALS['modula_divi5_test_actions'][ $hook ] ?? array() as $callback ) {
 		$callback( ...$args );
 	}
+}
+
+/**
+ * @return void
+ */
+function wp_register_style() {
+}
+
+/**
+ * @return void
+ */
+function wp_register_script() {
+}
+
+/**
+ * @return void
+ */
+function wp_enqueue_style() {
+}
+
+/**
+ * @param string $handle Script handle.
+ * @return void
+ */
+function wp_enqueue_script( $handle ) {
+	$GLOBALS['modula_divi5_test_enqueued_scripts'][] = $handle;
 }
 
 /**
@@ -408,6 +458,21 @@ modula_divi5_test_assert( array( 'divi-module-library', 'divi-vendor-react', 'mo
 modula_divi5_test_assert(
 	true === ( $modula_divi5_build['script']['enqueue_app_window'] ?? null ) && false === ( $modula_divi5_build['script']['enqueue_top_window'] ?? null ),
 	'the builder script loads in the app window only'
+);
+
+// Compatible Pro loads its slider in the Divi builder on this action, already fired by Divi 4.
+$modula_divi5_pro_action_scripts = array();
+add_action(
+	'modula_divi_builder_sripts_after_modula',
+	static function () use ( &$modula_divi5_pro_action_scripts ) {
+		$modula_divi5_pro_action_scripts[] = $GLOBALS['modula_divi5_test_enqueued_scripts'];
+	}
+);
+do_action( 'divi_visual_builder_assets_before_enqueue_app_window_scripts' );
+modula_divi5_test_assert( 1 === count( $modula_divi5_pro_action_scripts ), "Pro's Divi builder action fires once in the app-window enqueue" );
+modula_divi5_test_assert(
+	in_array( 'modula', $modula_divi5_pro_action_scripts[0] ?? array(), true ),
+	"Pro's Divi builder action fires after the classic gallery script is enqueued, as on Divi 4"
 );
 
 // What the build ships next to the bundle: Divi converts modula_gallery into modula/divi-gallery.

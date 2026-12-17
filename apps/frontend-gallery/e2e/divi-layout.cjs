@@ -2,9 +2,29 @@
 
 const { expect } = require('./evidence.cjs');
 
+// Gallery entrance effects and transitions, off; the suite's contexts already prefer reduced motion.
+const NO_GALLERY_MOTION =
+	'.modula-gallery,.modula-gallery *{transition:none!important;animation:none!important}';
+
 /**
- * The settled layout of one gallery: read until the images in view have loaded and two reads in
- * a row agree.
+ * Turn gallery motion off in every document the page or context loads, iframes included.
+ *
+ * @param {import('@playwright/test').Page|import('@playwright/test').BrowserContext} target Builder page or visitor context.
+ * @return {Promise<void>}
+ */
+async function withoutGalleryMotion(target) {
+	await target.addInitScript((css) => {
+		document.addEventListener('DOMContentLoaded', () => {
+			const style = document.createElement('style');
+			style.textContent = css;
+			document.head.append(style);
+		});
+	}, NO_GALLERY_MOTION);
+}
+
+/**
+ * The settled layout of one gallery: lazy images are made to load, then the layout is read until
+ * every image shown has loaded and two reads in a row agree.
  *
  * @param {import('@playwright/test').Page|import('@playwright/test').Locator} scope        Page, or the Divi module in the builder frame.
  * @param {string}                                                             rootSelector Gallery root: `#jtg-<id>` (classic) or `#modula-<id>` (Beta).
@@ -14,14 +34,21 @@ async function galleryLayout(scope, rootSelector) {
 	const root = scope.locator(rootSelector);
 	await expect(root).toBeVisible({ timeout: 60000 });
 	await root.scrollIntoViewIfNeeded();
+	const loadLazyImages = () =>
+		root.evaluate((element) => {
+			for (const image of element.querySelectorAll('img')) {
+				if ('lazy' === image.loading) {
+					image.loading = 'eager';
+				}
+				if (image.classList.contains('lazyload') && window.lazySizes) {
+					window.lazySizes.loader.unveil(image);
+				}
+			}
+		});
 	const read = () =>
 		root.evaluate((element) => {
 			const box = element.getBoundingClientRect();
-			const inView = (rect) =>
-				rect.bottom > 0 &&
-				rect.top < window.innerHeight &&
-				rect.right > 0 &&
-				rect.left < window.innerWidth;
+			const images = [...element.querySelectorAll('img')];
 			// lazysizes keeps a placeholder src until it swaps the class to lazyloaded.
 			const loaded = (image) =>
 				image.complete &&
@@ -29,9 +56,10 @@ async function galleryLayout(scope, rootSelector) {
 				!image.classList.contains('lazyload') &&
 				!image.classList.contains('lazyloading');
 			return {
-				imagesInViewLoaded: [...element.querySelectorAll('img')].every(
+				// Images not rendered (hidden pages, filtered out) are not part of the layout.
+				imagesLoaded: images.every(
 					(image) =>
-						!inView(image.getBoundingClientRect()) || loaded(image)
+						0 === image.getClientRects().length || loaded(image)
 				),
 				layout: {
 					width: Math.round(box.width),
@@ -56,10 +84,12 @@ async function galleryLayout(scope, rootSelector) {
 		.poll(
 			async () => {
 				previous = layout;
+				// Before every read: the Beta renderer can mount images after the first one.
+				await loadLazyImages();
 				const reading = await read();
 				layout = reading.layout;
 				return (
-					reading.imagesInViewLoaded &&
+					reading.imagesLoaded &&
 					layout.tiles.length > 0 &&
 					JSON.stringify(layout) === JSON.stringify(previous)
 				);
@@ -89,6 +119,7 @@ async function visitorGalleryLayout(
 ) {
 	const visitor = await evidence.anonymous(viewport);
 	try {
+		await withoutGalleryMotion(visitor);
 		const page = await visitor.newPage();
 		await page.goto(url);
 		const layout = await galleryLayout(page, rootSelector);
@@ -126,4 +157,9 @@ function expectSameLayout(actual, expected) {
 	});
 }
 
-module.exports = { galleryLayout, visitorGalleryLayout, expectSameLayout };
+module.exports = {
+	galleryLayout,
+	visitorGalleryLayout,
+	expectSameLayout,
+	withoutGalleryMotion,
+};

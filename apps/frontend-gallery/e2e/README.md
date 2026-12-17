@@ -765,19 +765,49 @@ reason names the theme it found. It runs in full runs and in both passes.
 `divi-builder-preview.spec.cjs` checks the Builder preview of the native Divi
 module on a Divi 5 site; elsewhere it skips like the native module spec.
 
-- Pages: one run-owned page per gallery kind, the catalog's `classic` gallery and
-  its Beta `visible` gallery. Each holds the native `modula/divi-gallery` module in
-  the Divi 5 layout of `migrated.json` (`nativePageFromFixture` in
-  `divi-legacy-fixtures.cjs`).
-- The Visual Builder opens in a 1600 px window; Divi's panels leave a narrower
-  canvas (1272 px on 5.20.1). The anonymous visitor then gets a viewport as wide
-  as that canvas, and the gallery must lay out the same in both: same root width
-  and height, same tiles within 2 px or 1%. A Beta gallery is read once its
-  renderer has mounted (`.modula-gallery-initialized`). Every layout read waits
-  for the gallery's images in view to load, lazysizes ones included.
-- The builder's gallery has no visitor edit gallery link.
-- Evidence: `visitor-<kind>.png` and `builder-preview-<kind>.png`.
-- `divi-builder.cjs` opens a page in the Visual Builder for both Divi 5 specs.
+- Galleries: the spec's own, made in `beforeAll` by `divi-legacy-galleries`. Each
+  copies a catalog gallery's images and settings and sets its type, so edits
+  other specs make to the catalog do not change what is compared.
+  - Lite and Pro passes: classic Creative (Tiles), Custom grid, Masonry with
+    columns and Masonry justified; Beta Masonry, Justified, Tiles, Custom grid
+    and Uniform grid.
+  - Pro pass only: classic and Beta Slider, Beta Bento and Beta Showcase.
+- Pages: one run-owned page per test, holding one native `modula/divi-gallery`
+  module per gallery in the Divi 5 layout of `migrated.json`
+  (`nativePageFromFixture` in `divi-legacy-fixtures.cjs`).
+- Layout parity, per gallery type. The Visual Builder opens in a 1600 px
+  window; Divi's panels leave a narrower canvas (1272 px on 5.20.1). The layout
+  is read there, then again after a click on the page bar's phone view, which
+  narrows the canvas under Divi's 768 px phone breakpoint once the gallery has
+  laid out. The anonymous visitor gets a viewport as wide as the canvas in each
+  view, and the gallery must lay out the same: same root width and height, same
+  tiles within 2 px or 1%. A Beta gallery is read once its renderer has mounted
+  (`.modula-gallery-initialized`).
+- Every layout read first makes lazy images load (native `loading="lazy"` and
+  lazysizes), then waits until every image shown has loaded. Gallery motion is
+  off on both sides: the suite's contexts prefer reduced motion, and
+  `withoutGalleryMotion` turns gallery transitions and animations off in every
+  document, the builder's app frame included.
+- Visitor chrome, for a Beta gallery whose tiles open the lightbox and a classic
+  gallery whose tiles link to `#modula-e2e-link` ("Go to URL"), both with filters
+  and pagination: the builder shows the same filter bar and pagination as the
+  visitor (the Beta filter bar in both passes; pagination and the classic filter
+  bar need Pro) and no visitor edit gallery link. A click on a tile selects the
+  module (Divi's `divi/events` store in the app frame), opens no lightbox and
+  leaves the frame's URL unchanged; the same click opens the lightbox or follows
+  the link for the visitor.
+- A page with a classic and a Beta gallery shows both, each laid out like the
+  visitor gallery.
+- Evidence: `builder-preview-<type>.png`, `builder-preview-<type>-phone.png`,
+  `visitor-<type>.png` and `visitor-<type>-phone.png`; the chrome screenshots
+  before and after the click; `builder-preview-classic-and-Beta.png`.
+- `divi-builder.cjs` opens a page in the Visual Builder for both Divi 5 specs,
+  switches to phone view and reads the selected modules.
+- Fixture action `divi-legacy-galleries` (`divi-legacy-capture.php`): owned
+  galleries from `MODULA_E2E_DIVI_GALLERIES`, a JSON list of
+  `{title, source, beta, settings, item_link?}`. The source must be a gallery the
+  run owns; `item_link`, when given, becomes every item's link. Every entry is
+  checked before any gallery is made.
 
 ## Evidence and recovery
 

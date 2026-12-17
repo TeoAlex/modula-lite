@@ -1,12 +1,14 @@
 <?php
 /**
  * Divi page fixtures within the shared WordPress fixture lock, for the Divi specs
- * (divi-legacy-capture.spec.cjs, divi-native-module.spec.cjs); all content belongs to this run.
+ * (divi-legacy-capture, divi-native-module, divi-builder-preview); all content belongs to this run.
  *
  * - divi-legacy-environment:    the active theme and Divi version, so Divi 5 specs can skip elsewhere.
  * - divi-legacy-capture:        two owned Divi 4 pages from MODULA_E2E_DIVI_PAGE (content + meta),
  *                               one to save in the Visual Builder, one for the Migrator.
  * - divi-legacy-page:           one owned page from MODULA_E2E_DIVI_PAGE, titled MODULA_E2E_DIVI_TITLE.
+ * - divi-legacy-galleries:      owned galleries from MODULA_E2E_DIVI_GALLERIES, each a copy of an
+ *                               owned gallery with some settings changed, classic or Beta.
  * - divi-legacy-read:           stored content and Divi meta of one owned page.
  * - divi-legacy-migrator-nonce: the Migrator's nonce for the browser's own session, so the spec can
  *                               call Divi's Migrator endpoint without loading the Migrator page
@@ -153,6 +155,104 @@ function modula_e2e_divi_page( $run, $marker ) {
 }
 
 /**
+ * @param mixed  $gallery_id Source gallery ID from the request.
+ * @param string $run        Run identifier.
+ * @param string $marker     Ownership meta key.
+ * @return bool Whether it names a gallery this run owns.
+ */
+function modula_e2e_divi_is_owned_gallery( $gallery_id, $run, $marker ) {
+	return is_int( $gallery_id )
+		&& 'modula-gallery' === get_post_type( $gallery_id )
+		&& get_post_meta( $gallery_id, $marker, true ) === $run;
+}
+
+/**
+ * @param mixed  $copy   One entry of MODULA_E2E_DIVI_GALLERIES.
+ * @param string $run    Run identifier.
+ * @param string $marker Ownership meta key.
+ * @return bool Whether it is a complete gallery copy of an owned gallery.
+ */
+function modula_e2e_divi_is_gallery_copy( $copy, $run, $marker ) {
+	return is_array( $copy )
+		&& is_string( $copy['title'] ?? null ) && '' !== $copy['title']
+		&& modula_e2e_divi_is_owned_gallery( $copy['source'] ?? null, $run, $marker )
+		&& is_bool( $copy['beta'] ?? null )
+		&& is_array( $copy['settings'] ?? null )
+		&& ( ! isset( $copy['item_link'] ) || is_string( $copy['item_link'] ) );
+}
+
+/**
+ * The gallery copies in MODULA_E2E_DIVI_GALLERIES, checked before any is made.
+ *
+ * @param string $run    Run identifier.
+ * @param string $marker Ownership meta key.
+ * @return array<int, array{title: string, source: int, beta: bool, settings: array, item_link?: string}> Copies, in order.
+ */
+function modula_e2e_divi_gallery_copies( $run, $marker ) {
+	$copies = json_decode( (string) getenv( 'MODULA_E2E_DIVI_GALLERIES' ), true );
+	if ( ! is_array( $copies ) || array() === $copies || array_values( $copies ) !== $copies ) {
+		WP_CLI::error( 'MODULA_E2E_DIVI_GALLERIES must be a list of gallery copies.' );
+	}
+	foreach ( $copies as $copy ) {
+		if ( ! modula_e2e_divi_is_gallery_copy( $copy, $run, $marker ) ) {
+			WP_CLI::error( 'Each gallery copy needs a title, an owned source gallery, a Beta flag and settings; an item link is optional text.' );
+		}
+	}
+	return $copies;
+}
+
+/**
+ * The source gallery's items, each linking to the copy's item link when it has one.
+ *
+ * @param array{source: int, item_link?: string} $copy Gallery copy.
+ * @return array Items to store.
+ */
+function modula_e2e_divi_copy_items( $copy ) {
+	$items = (array) get_post_meta( $copy['source'], 'modula-images', true );
+	if ( ! isset( $copy['item_link'] ) ) {
+		return $items;
+	}
+	foreach ( $items as &$item ) {
+		$item['link'] = $copy['item_link'];
+	}
+	unset( $item );
+	return $items;
+}
+
+/**
+ * Owned published galleries, each with the items and settings of its source gallery, the given
+ * settings changed, and saved through the normal gallery save hooks in the order the catalog
+ * seed uses (the Beta flag after the save).
+ *
+ * @param string $run    Run identifier.
+ * @param string $marker Ownership meta key.
+ * @return array<int, array{id: int}> Galleries, in the order of MODULA_E2E_DIVI_GALLERIES.
+ */
+function modula_e2e_divi_galleries( $run, $marker ) {
+	$galleries = array();
+	foreach ( modula_e2e_divi_gallery_copies( $run, $marker ) as $copy ) {
+		$gallery_id = modula_e2e_insert(
+			array(
+				'post_type'   => 'modula-gallery',
+				'post_status' => 'publish',
+				'post_title'  => $copy['title'],
+			)
+		);
+		update_post_meta( $gallery_id, 'modula-settings', array_merge( (array) get_post_meta( $copy['source'], 'modula-settings', true ), $copy['settings'] ) );
+		update_post_meta( $gallery_id, 'modula-images', modula_e2e_divi_copy_items( $copy ) );
+		$saved = wp_update_post( array( 'ID' => $gallery_id ), true );
+		if ( is_wp_error( $saved ) ) {
+			WP_CLI::error( $saved );
+		}
+		if ( $copy['beta'] ) {
+			update_post_meta( $gallery_id, '_modula_beta', 1 );
+		}
+		$galleries[] = array( 'id' => $gallery_id );
+	}
+	return $galleries;
+}
+
+/**
  * Stored state of one page this run owns.
  *
  * @param string $run    Run identifier.
@@ -190,6 +290,7 @@ $modula_e2e_divi_actions = array(
 	'divi-legacy-environment'    => 'modula_e2e_divi_environment',
 	'divi-legacy-capture'        => 'modula_e2e_divi_capture_pages',
 	'divi-legacy-page'           => 'modula_e2e_divi_page',
+	'divi-legacy-galleries'      => 'modula_e2e_divi_galleries',
 	'divi-legacy-read'           => 'modula_e2e_divi_read_page',
 	'divi-legacy-migrator-nonce' => 'modula_e2e_divi_migrator_nonce',
 );

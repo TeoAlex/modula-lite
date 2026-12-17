@@ -39,11 +39,13 @@ class Modula_Divi_Gallery {
 	/**
 	 * Everything the Builder preview needs in a Divi builder window: the classic and Beta visitor
 	 * assets, and the shared Builder preview script that starts them on injected gallery HTML.
+	 * Compatible Pro adds its slider assets on `modula_divi_builder_sripts_after_modula`.
 	 *
 	 * @return void
 	 */
 	public static function enqueue_builder_preview_assets(): void {
 		self::enqueue_classic_builder_assets();
+		do_action( 'modula_divi_builder_sripts_after_modula' );
 		\Modula\V2\Modern_Gallery::enqueue_visitor_renderer_assets( array(), array(), false );
 		wp_enqueue_script( 'modula-builder-preview', MODULA_URL . 'assets/js/admin/modula-builder-preview.js', array( 'jquery' ), MODULA_LITE_VERSION, true );
 	}

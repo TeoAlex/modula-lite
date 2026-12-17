@@ -71,15 +71,15 @@ function pageFromFixture(fixture, galleryId) {
 }
 
 /**
- * A native Divi 5 page showing the given gallery, made from a fixture Divi 5 saved with the
- * wrapped Divi 4 module: the wrapper becomes `modula/divi-gallery` in the same column, and the
- * Divi 4 copy of the page that Divi keeps for its rollback is left out.
+ * A native Divi 5 page showing the given galleries, made from a fixture Divi 5 saved with the
+ * wrapped Divi 4 module: the wrapper becomes one `modula/divi-gallery` per gallery, in order, in
+ * the same column, and the Divi 4 copy of the page that Divi keeps for its rollback is left out.
  *
- * @param {{content: string, meta: Object<string, string>}} fixture   Wrapped fixture (compat-saved, migrated).
- * @param {number}                                          galleryId Gallery to show.
+ * @param {{content: string, meta: Object<string, string>}} fixture    Wrapped fixture (compat-saved, migrated).
+ * @param {...number}                                       galleryIds Galleries to show.
  * @return {{content: string, meta: Object<string, string>}} Page content and meta to store.
  */
-function nativePageFromFixture(fixture, galleryId) {
+function nativePageFromFixture(fixture, ...galleryIds) {
 	const wrapped =
 		/<!-- wp:divi\/shortcode-module \{[^}]*"shortcodeName":"modula_gallery"[\s\S]*?<!-- \/wp:divi\/shortcode-module -->/;
 	if (!wrapped.test(fixture.content)) {
@@ -87,15 +87,17 @@ function nativePageFromFixture(fixture, galleryId) {
 			'The fixture content has no wrapped modula_gallery module.'
 		);
 	}
-	const page = pageFromFixture(fixture, galleryId);
-	const attrs = {
-		gallery: { innerContent: { desktop: { value: String(galleryId) } } },
-	};
+	const page = pageFromFixture(fixture, galleryIds[0]);
+	const modules = galleryIds.map((galleryId) => {
+		const attrs = {
+			gallery: {
+				innerContent: { desktop: { value: String(galleryId) } },
+			},
+		};
+		return `<!-- wp:modula/divi-gallery ${JSON.stringify(attrs)} /-->`;
+	});
 	return {
-		content: page.content.replace(
-			wrapped,
-			`<!-- wp:modula/divi-gallery ${JSON.stringify(attrs)} /-->`
-		),
+		content: page.content.replace(wrapped, modules.join('')),
 		meta: Object.fromEntries(
 			Object.entries(page.meta).filter(
 				([key]) => '_et_pb_divi_4_content' !== key

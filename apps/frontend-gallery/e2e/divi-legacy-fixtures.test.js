@@ -123,6 +123,25 @@ describe('nativePageFromFixture', () => {
 		});
 	});
 
+	test('puts one native Divi module per gallery, in order, in the same column', () => {
+		const fixture = {
+			content:
+				'<!-- wp:divi/column {"builderVersion":"5"} -->' +
+				'<!-- wp:divi/shortcode-module {"shortcodeName":"modula_gallery","nonconvertible":"yes"} -->' +
+				'[modula_gallery gallery_select=__MODULA_GALLERY_ID__][/modula_gallery]' +
+				'<!-- /wp:divi/shortcode-module -->' +
+				'<!-- /wp:divi/column -->',
+			meta: {},
+		};
+
+		expect(nativePageFromFixture(fixture, 42, 7).content).toBe(
+			'<!-- wp:divi/column {"builderVersion":"5"} -->' +
+				'<!-- wp:modula/divi-gallery {"gallery":{"innerContent":{"desktop":{"value":"42"}}}} /-->' +
+				'<!-- wp:modula/divi-gallery {"gallery":{"innerContent":{"desktop":{"value":"7"}}}} /-->' +
+				'<!-- /wp:divi/column -->'
+		);
+	});
+
 	test('refuses a fixture without the wrapped Divi module', () => {
 		const fixture = {
 			content: '[modula_gallery gallery_select="__MODULA_GALLERY_ID__"]',
