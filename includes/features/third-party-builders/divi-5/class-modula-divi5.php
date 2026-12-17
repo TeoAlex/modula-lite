@@ -26,6 +26,7 @@ class Modula_Divi5 {
 		// Divi 5 bootstraps its module library on `init` priority 0, after plugins load.
 		add_action( 'divi_module_library_modules_dependency_tree', array( $this, 'add_module' ) );
 		add_action( 'divi_visual_builder_assets_before_enqueue_scripts', array( $this, 'register_builder_script' ) );
+		add_action( 'divi_visual_builder_assets_before_enqueue_app_window_scripts', array( Modula_Divi_Gallery::class, 'enqueue_builder_preview_assets' ) );
 	}
 
 	/**
@@ -43,6 +44,7 @@ class Modula_Divi5 {
 
 	/**
 	 * Load the module's builder script in the Visual Builder app window, where Divi renders modules.
+	 * It hands the Builder preview to the shared script, which the app-window enqueue loads.
 	 *
 	 * @return void
 	 */
@@ -61,7 +63,7 @@ class Modula_Divi5 {
 				'version' => $asset['version'],
 				'script'  => array(
 					'src'                => MODULA_URL . self::BUILD_DIR . 'index.js',
-					'deps'               => $asset['dependencies'],
+					'deps'               => array_merge( $asset['dependencies'], array( 'modula-builder-preview' ) ),
 					'enqueue_top_window' => false,
 					'enqueue_app_window' => true,
 				),

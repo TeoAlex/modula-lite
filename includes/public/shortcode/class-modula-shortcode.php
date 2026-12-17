@@ -420,6 +420,16 @@ class Modula_Shortcode {
 	}
 
 	/**
+	 * The CSS a classic gallery rendered in this request queued for the footer.
+	 *
+	 * @param int $gallery_id Gallery post ID.
+	 * @return string CSS, or '' when the gallery was not rendered by the classic shortcode.
+	 */
+	public static function queued_gallery_css( $gallery_id ) {
+		return self::$footer_css[ Modula_Helper::classic_gallery_css_root_id( absint( $gallery_id ) ) ] ?? '';
+	}
+
+	/**
 	 * Print collected gallery CSS in the footer.
 	 *
 	 * Uses the wp_footer action so gallery styles load in the footer

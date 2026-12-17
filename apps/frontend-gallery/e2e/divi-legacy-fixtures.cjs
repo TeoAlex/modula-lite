@@ -71,6 +71,40 @@ function pageFromFixture(fixture, galleryId) {
 }
 
 /**
+ * A native Divi 5 page showing the given gallery, made from a fixture Divi 5 saved with the
+ * wrapped Divi 4 module: the wrapper becomes `modula/divi-gallery` in the same column, and the
+ * Divi 4 copy of the page that Divi keeps for its rollback is left out.
+ *
+ * @param {{content: string, meta: Object<string, string>}} fixture   Wrapped fixture (compat-saved, migrated).
+ * @param {number}                                          galleryId Gallery to show.
+ * @return {{content: string, meta: Object<string, string>}} Page content and meta to store.
+ */
+function nativePageFromFixture(fixture, galleryId) {
+	const wrapped =
+		/<!-- wp:divi\/shortcode-module \{[^}]*"shortcodeName":"modula_gallery"[\s\S]*?<!-- \/wp:divi\/shortcode-module -->/;
+	if (!wrapped.test(fixture.content)) {
+		throw new Error(
+			'The fixture content has no wrapped modula_gallery module.'
+		);
+	}
+	const page = pageFromFixture(fixture, galleryId);
+	const attrs = {
+		gallery: { innerContent: { desktop: { value: String(galleryId) } } },
+	};
+	return {
+		content: page.content.replace(
+			wrapped,
+			`<!-- wp:modula/divi-gallery ${JSON.stringify(attrs)} /-->`
+		),
+		meta: Object.fromEntries(
+			Object.entries(page.meta).filter(
+				([key]) => '_et_pb_divi_4_content' !== key
+			)
+		),
+	};
+}
+
+/**
  * @param {Object<string, string>}   object Meta values by key.
  * @param {function(string): string} change Change for each value.
  * @return {Object<string, string>} Changed copy.
@@ -81,4 +115,4 @@ function mapValues(object, change) {
 	);
 }
 
-module.exports = { fixtureFromCapture, pageFromFixture };
+module.exports = { fixtureFromCapture, nativePageFromFixture, pageFromFixture };

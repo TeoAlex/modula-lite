@@ -65,6 +65,8 @@ class Loader {
 		Rest\Content_Page_Controller::init();
 		// REST: folder/ZIP import helpers (gallery upload browser — no admin-ajax).
 		Rest\Gallery_Upload_Controller::init();
+		// REST: Builder preview of a gallery for page builders (Divi 5 module).
+		Rest\Builder_Preview_Controller::init();
 		// REST: AI-assisted custom CSS generation.
 		Rest\Gallery_Css_Ai_Controller::init();
 		// REST: MCP Connections panel on the AI settings tab.

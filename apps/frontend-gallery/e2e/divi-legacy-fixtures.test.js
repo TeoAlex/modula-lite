@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const {
 	fixtureFromCapture,
+	nativePageFromFixture,
 	pageFromFixture,
 } = require('./divi-legacy-fixtures.cjs');
 
@@ -97,6 +98,42 @@ describe('pageFromFixture', () => {
 		);
 	});
 });
+describe('nativePageFromFixture', () => {
+	test('puts the native Divi module with the gallery where the fixture keeps the wrapped one', () => {
+		const fixture = {
+			content:
+				'<!-- wp:divi/column {"builderVersion":"5"} -->' +
+				'<!-- wp:divi/shortcode-module {"shortcodeName":"modula_gallery","nonconvertible":"yes"} -->' +
+				'[modula_gallery gallery_select=__MODULA_GALLERY_ID__][/modula_gallery]' +
+				'<!-- /wp:divi/shortcode-module -->' +
+				'<!-- /wp:divi/column -->',
+			meta: {
+				_et_pb_divi_4_content:
+					'[modula_gallery gallery_select="__MODULA_GALLERY_ID__"]',
+				_et_pb_use_divi_5: 'on',
+			},
+		};
+
+		expect(nativePageFromFixture(fixture, 42)).toEqual({
+			content:
+				'<!-- wp:divi/column {"builderVersion":"5"} -->' +
+				'<!-- wp:modula/divi-gallery {"gallery":{"innerContent":{"desktop":{"value":"42"}}}} /-->' +
+				'<!-- /wp:divi/column -->',
+			meta: { _et_pb_use_divi_5: 'on' },
+		});
+	});
+
+	test('refuses a fixture without the wrapped Divi module', () => {
+		const fixture = {
+			content: '[modula_gallery gallery_select="__MODULA_GALLERY_ID__"]',
+			meta: {},
+		};
+
+		expect(() => nativePageFromFixture(fixture, 42)).toThrow(
+			'The fixture content has no wrapped modula_gallery module.'
+		);
+	});
+});
 
 describe('committed Divi page fixtures', () => {
 	/**
@@ -143,6 +180,24 @@ describe('committed Divi page fixtures', () => {
 		expect(content).toMatch(/^\[et_pb_section /);
 		expect(meta._et_pb_use_builder).toBe('on');
 		expect(meta).not.toHaveProperty('_et_pb_use_divi_5');
+	});
+
+	test('migrated becomes a native Divi 5 page with one Divi module', () => {
+		const { content, meta } = nativePageFromFixture(
+			fixture('migrated'),
+			42
+		);
+
+		expect(content).not.toContain('divi/shortcode-module');
+		expect(content).not.toContain('modula_gallery');
+		expect(
+			content.match(/<!-- wp:modula\/divi-gallery [^>]*\/-->/g)
+		).toEqual([
+			'<!-- wp:modula/divi-gallery {"gallery":{"innerContent":{"desktop":{"value":"42"}}}} /-->',
+		]);
+		expect(content).toMatch(/<!-- \/wp:divi\/placeholder -->$/);
+		expect(meta._et_pb_use_divi_5).toBe('on');
+		expect(meta).not.toHaveProperty('_et_pb_divi_4_content');
 	});
 
 	test.each(['compat-saved', 'migrated'])(

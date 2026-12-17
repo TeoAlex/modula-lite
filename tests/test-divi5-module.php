@@ -404,7 +404,7 @@ do_action( 'divi_visual_builder_assets_before_enqueue_scripts' );
 $modula_divi5_build = Modula_Divi5_Test_Package_Build_Manager::$builds[0] ?? array();
 modula_divi5_test_assert( MODULA_URL . 'assets/js/divi-module/index.js' === ( $modula_divi5_build['script']['src'] ?? '' ), 'the builder script is the built divi-module bundle' );
 modula_divi5_test_assert( 'abc123' === ( $modula_divi5_build['version'] ?? '' ), 'the builder script is versioned by its build' );
-modula_divi5_test_assert( array( 'divi-module-library', 'divi-vendor-react' ) === ( $modula_divi5_build['script']['deps'] ?? array() ), 'the builder script depends on the Divi handles its build names' );
+modula_divi5_test_assert( array( 'divi-module-library', 'divi-vendor-react', 'modula-builder-preview' ) === ( $modula_divi5_build['script']['deps'] ?? array() ), 'the builder script depends on the Divi handles its build names and the shared Builder preview script' );
 modula_divi5_test_assert(
 	true === ( $modula_divi5_build['script']['enqueue_app_window'] ?? null ) && false === ( $modula_divi5_build['script']['enqueue_top_window'] ?? null ),
 	'the builder script loads in the app window only'

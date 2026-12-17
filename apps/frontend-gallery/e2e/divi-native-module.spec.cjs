@@ -3,7 +3,8 @@ const path = require('path');
 const { test, expect } = require('./evidence.cjs');
 const { wordpress } = require('./wordpress-driver.cjs');
 const { pageFromFixture } = require('./divi-legacy-fixtures.cjs');
-const { galleryLayout, expectSameLayout } = require('./divi-layout.cjs');
+const { visitorGalleryLayout, expectSameLayout } = require('./divi-layout.cjs');
+const { MODULE, openBuilder } = require('./divi-builder.cjs');
 
 /*
  * The Divi module is native on Divi 5 (ADR 0060). A Modula page in each legacy state becomes
@@ -17,10 +18,7 @@ const { galleryLayout, expectSameLayout } = require('./divi-layout.cjs');
  */
 const dir = process.env.MODULA_E2E_RUN_DIR;
 const mode = process.env.MODULA_E2E_MODE;
-const BUILDER_FRAME = 'iframe#et-vb-app-frame';
 const NOTICE = '.et-vb-shortcode-module-warning';
-// Divi's class for modula/divi-gallery; the Divi 4 module's class is modula_gallery.
-const MODULE = '.et_pb_module.modula_divi_gallery';
 // The admin label and advanced fields the fixtures give the Divi 4 module (fixtures/divi-legacy/README.md).
 const ADMIN_LABEL = 'Modula E2E label';
 const HTML_ID = 'modula-e2e-id';
@@ -111,44 +109,6 @@ function storedModuleAttrs(content) {
 }
 
 /**
- * Open a page in the Divi 5 Visual Builder and wait for the Divi module inside its app frame.
- *
- * @param {import('@playwright/test').Page} page
- * @param {string}                          url Page permalink.
- * @return {Promise<import('@playwright/test').FrameLocator>} App frame.
- */
-async function openBuilder(page, url) {
-	const builder = new URL(url);
-	builder.searchParams.set('et_fb', '1');
-	await page.goto(builder.toString());
-	await expect(page.locator(BUILDER_FRAME)).toBeAttached({ timeout: 60000 });
-	const frame = page.frameLocator(BUILDER_FRAME);
-	await expect(frame.locator(MODULE)).toBeVisible({ timeout: 60000 });
-	return frame;
-}
-
-/**
- * The visitor gallery layout of a page.
- *
- * @param {Object} evidence Evidence fixture.
- * @param {string} url      Page permalink.
- * @param {string} name     Screenshot name.
- * @return {Promise<Object>} Layout.
- */
-async function visitorLayout(evidence, url, name) {
-	const visitor = await evidence.anonymous();
-	try {
-		const page = await visitor.newPage();
-		await page.goto(url);
-		const layout = await galleryLayout(page, galleryId);
-		await evidence.capture(page, name);
-		return layout;
-	} finally {
-		await evidence.closeVisitor(visitor);
-	}
-}
-
-/**
  * The gallery is on the page and hidden from a phone visitor.
  *
  * @param {Object} evidence Evidence fixture.
@@ -215,9 +175,10 @@ for (const { state, title } of STATES) {
 	}) => {
 		const { id, url } = legacyPages[state];
 		// Not opened in Divi 5 by this run: the Divi 4 registration still renders it.
-		const before = await visitorLayout(
+		const before = await visitorGalleryLayout(
 			evidence,
 			url,
+			`#jtg-${galleryId}`,
 			`visitor-before-conversion-${state}`
 		);
 		await expectHiddenOnPhone(
@@ -284,9 +245,10 @@ for (const { state, title } of STATES) {
 		]);
 
 		expectSameLayout(
-			await visitorLayout(
+			await visitorGalleryLayout(
 				evidence,
 				url,
+				`#jtg-${galleryId}`,
 				`visitor-after-conversion-${state}`
 			),
 			before
@@ -311,9 +273,12 @@ test('the module picker lists one "Modula Gallery"', async ({
 	evidence,
 }) => {
 	const frame = await openBuilder(page, legacyPages.a.url);
-	await frame.locator(MODULE).hover();
+	const module = frame.locator(MODULE);
+	// With its gallery shown the module is no longer short, so Divi puts the add button under it, not in its toolbar.
+	await expect(module.locator(`#jtg-${galleryId}`)).toBeVisible();
+	await module.hover();
 	await frame
-		.locator('button[data-tooltip-id^="add-module-"]')
+		.locator('button[data-tooltip-id^="add-new-module-"]')
 		.first()
 		.click();
 	// The picker's header depends on where it opens ("Insert Module", "Insert Module Or Row").

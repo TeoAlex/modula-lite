@@ -14,6 +14,10 @@ const vendorExternals = {
 		global: ['vendor', 'ReactDOM'],
 		handle: 'divi-vendor-react-dom',
 	},
+	'@wordpress/data': {
+		global: ['vendor', 'wp', 'data'],
+		handle: 'divi-vendor-wp-data',
+	},
 	'@wordpress/hooks': {
 		global: ['vendor', 'wp', 'hooks'],
 		handle: 'divi-vendor-wp-hooks',

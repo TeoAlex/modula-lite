@@ -741,8 +741,8 @@ reason names the theme it found. It runs in full runs and in both passes.
     stored before the native module existed.
 - For each page, the visitor gallery layout is read before the page is opened
   in Divi 5 and again after the Visual Builder save. Both reads must match: tile
-  boxes relative to the gallery root, and the gallery height, within 2 px or 1%
-  (`divi-layout.cjs`).
+  boxes relative to the gallery root, and the gallery width and height, within
+  2 px or 1% (`divi-layout.cjs`).
 - In the Visual Builder the module's settings show no compatibility notice, and
   their Advanced tab offers Attributes (CSS ID and classes), CSS (custom CSS),
   Conditions and Visibility. The saved page stores one `modula/divi-gallery`
@@ -759,6 +759,25 @@ reason names the theme it found. It runs in full runs and in both passes.
   the active theme and Divi version. `divi-legacy-page` creates one owned page
   from `MODULA_E2E_DIVI_PAGE`, titled `MODULA_E2E_DIVI_TITLE`.
 - The `et-cache` note above applies here too.
+
+## Divi 5 Builder preview
+
+`divi-builder-preview.spec.cjs` checks the Builder preview of the native Divi
+module on a Divi 5 site; elsewhere it skips like the native module spec.
+
+- Pages: one run-owned page per gallery kind, the catalog's `classic` gallery and
+  its Beta `visible` gallery. Each holds the native `modula/divi-gallery` module in
+  the Divi 5 layout of `migrated.json` (`nativePageFromFixture` in
+  `divi-legacy-fixtures.cjs`).
+- The Visual Builder opens in a 1600 px window; Divi's panels leave a narrower
+  canvas (1272 px on 5.20.1). The anonymous visitor then gets a viewport as wide
+  as that canvas, and the gallery must lay out the same in both: same root width
+  and height, same tiles within 2 px or 1%. A Beta gallery is read once its
+  renderer has mounted (`.modula-gallery-initialized`). Every layout read waits
+  for the gallery's images in view to load, lazysizes ones included.
+- The builder's gallery has no visitor edit gallery link.
+- Evidence: `visitor-<kind>.png` and `builder-preview-<kind>.png`.
+- `divi-builder.cjs` opens a page in the Visual Builder for both Divi 5 specs.
 
 ## Evidence and recovery
 

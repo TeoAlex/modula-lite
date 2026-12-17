@@ -1,11 +1,29 @@
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { ModuleContainer } from '@divi/module';
 
+import { GalleryPreview } from './gallery-preview';
+import { Placeholder } from './placeholder';
 import { ModuleStyles } from './styles';
 
 /**
- * The module in the Divi 5 Visual Builder: a label for the chosen gallery until the Builder
- * preview renders the gallery itself.
+ * The chosen gallery's ID, or '' when none is chosen. 'none' is the Divi 4 module's default,
+ * carried over by Divi conversion; anything but a positive whole number names no gallery.
+ *
+ * @param {Object} attrs Module attributes.
+ * @return {string} Gallery ID.
+ */
+function chosenGalleryId(attrs) {
+	const value = attrs?.gallery?.innerContent?.desktop?.value;
+	const galleryId =
+		'string' === typeof value || 'number' === typeof value
+			? String(value).trim()
+			: '';
+	return /^[1-9]\d*$/.test(galleryId) ? galleryId : '';
+}
+
+/**
+ * The module in the Divi 5 Visual Builder: the Builder preview of the chosen gallery, or a
+ * placeholder until one is chosen.
  *
  * @param {Object} props          Divi module edit props.
  * @param {Object} props.attrs    Module attributes.
@@ -15,21 +33,7 @@ import { ModuleStyles } from './styles';
  * @return {Element} Module.
  */
 export function GalleryEdit({ attrs, elements, id, name }) {
-	const value = attrs?.gallery?.innerContent?.desktop?.value;
-	// Same rule as the PHP render: only a string or number names a gallery.
-	const galleryId =
-		'string' === typeof value || 'number' === typeof value
-			? String(value)
-			: '';
-	// 'none' is the Divi 4 module's default, carried over by Divi conversion.
-	const hasGallery = '' !== galleryId && 'none' !== galleryId;
-	const label = hasGallery
-		? sprintf(
-				/* translators: %s: gallery ID. */
-				__('Modula gallery #%s', 'modula-best-grid-gallery'),
-				galleryId
-			)
-		: __('Select a gallery', 'modula-best-grid-gallery');
+	const galleryId = chosenGalleryId(attrs);
 
 	return (
 		<ModuleContainer
@@ -40,7 +44,13 @@ export function GalleryEdit({ attrs, elements, id, name }) {
 			stylesComponent={ModuleStyles}
 		>
 			{elements.styleComponents({ attrName: 'module' })}
-			<div className="modula-divi-module-placeholder">{label}</div>
+			{'' === galleryId ? (
+				<Placeholder>
+					{__('Select a gallery', 'modula-best-grid-gallery')}
+				</Placeholder>
+			) : (
+				<GalleryPreview key={galleryId} galleryId={galleryId} />
+			)}
 		</ModuleContainer>
 	);
 }
