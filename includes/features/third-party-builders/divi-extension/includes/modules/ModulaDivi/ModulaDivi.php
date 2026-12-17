@@ -89,24 +89,7 @@ class Modula_Divi_Module extends ET_Builder_Module {
 	}
 
 	public function render( $attrs, $content = null, $render_slug = null ) {
-
-		$gallery_id = $this->props['gallery_select'];
-
-		if ( empty( $gallery_id ) || 'none' === $gallery_id ) {
-			return esc_html__( 'Please select a Modula gallery.', 'modula-best-grid-gallery' );
-		}
-
-		$gallery = get_post( $gallery_id );
-
-		if ( ! $gallery ) {
-			return esc_html__( 'Please select a Modula gallery.', 'modula-best-grid-gallery' );
-		}
-
-		if ( 'modula-gallery' != $gallery->post_type ) {
-			return esc_html__( 'Selected ID is not a Modula gallery', 'modula-best-grid-gallery' );
-		}
-
-		return do_shortcode( '[modula id="' . absint( $gallery_id ) . '"]' );
+		return Modula_Divi_Gallery::render( $this->props['gallery_select'] );
 	}
 
 

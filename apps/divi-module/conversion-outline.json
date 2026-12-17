@@ -1,0 +1,5 @@
+{
+	"module": {
+		"gallery_select": "gallery.innerContent.*"
+	}
+}

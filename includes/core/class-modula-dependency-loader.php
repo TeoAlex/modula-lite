@@ -71,6 +71,8 @@ class Modula_Dependency_Loader {
 		'third_party'       => array(
 			'features/third-party-builders/elementor/class-modula-elementor-check.php',
 			'features/third-party-builders/modula-beaver-block/class-modula-beaver.php',
+			'features/third-party-builders/class-modula-divi-gallery.php',
+			'features/third-party-builders/divi-5/class-modula-divi5.php',
 			'features/widget/class-modula-widget.php',
 			'features/duplicator/class-modula-duplicator.php',
 		),

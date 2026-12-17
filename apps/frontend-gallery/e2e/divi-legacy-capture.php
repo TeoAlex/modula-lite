@@ -1,10 +1,12 @@
 <?php
 /**
- * Divi legacy capture fixtures within the shared WordPress fixture lock.
- * Invoked only by wordpress.php for divi-legacy-capture.spec.cjs; all content belongs to this run.
+ * Divi page fixtures within the shared WordPress fixture lock, for the Divi specs
+ * (divi-legacy-capture.spec.cjs, divi-native-module.spec.cjs); all content belongs to this run.
  *
+ * - divi-legacy-environment:    the active theme and Divi version, so Divi 5 specs can skip elsewhere.
  * - divi-legacy-capture:        two owned Divi 4 pages from MODULA_E2E_DIVI_PAGE (content + meta),
  *                               one to save in the Visual Builder, one for the Migrator.
+ * - divi-legacy-page:           one owned page from MODULA_E2E_DIVI_PAGE, titled MODULA_E2E_DIVI_TITLE.
  * - divi-legacy-read:           stored content and Divi meta of one owned page.
  * - divi-legacy-migrator-nonce: the Migrator's nonce for the browser's own session, so the spec can
  *                               call Divi's Migrator endpoint without loading the Migrator page
@@ -58,6 +60,63 @@ function modula_e2e_divi_stored( $page_id ) {
 }
 
 /**
+ * The active theme and, when it is Divi, its builder version.
+ *
+ * @return array{template: string, divi_version: string}
+ */
+function modula_e2e_divi_environment() {
+	return array(
+		'template'     => get_template(),
+		'divi_version' => defined( 'ET_BUILDER_PRODUCT_VERSION' ) ? ET_BUILDER_PRODUCT_VERSION : '',
+	);
+}
+
+/**
+ * The Divi page in MODULA_E2E_DIVI_PAGE; stops the action unless the Divi theme is active.
+ *
+ * @return array{content: string, meta: array<string, string>}
+ */
+function modula_e2e_divi_source_page() {
+	if ( ! defined( 'ET_BUILDER_PRODUCT_VERSION' ) || 'Divi' !== get_template() ) {
+		WP_CLI::error( 'The Divi theme must be active to create Divi pages.' );
+	}
+	$source = json_decode( (string) getenv( 'MODULA_E2E_DIVI_PAGE' ), true );
+	if ( ! is_array( $source ) || ! is_string( $source['content'] ?? null ) || ! is_array( $source['meta'] ?? null ) ) {
+		WP_CLI::error( 'MODULA_E2E_DIVI_PAGE must hold the page content and meta.' );
+	}
+	return $source;
+}
+
+/**
+ * One owned published page storing the given Divi content and meta unchanged.
+ *
+ * @param array{content: string, meta: array<string, string>} $source Page content and meta.
+ * @param int                                                 $author Author ID.
+ * @param string                                              $title  Title suffix.
+ * @return array{id: int, url: string}
+ */
+function modula_e2e_divi_insert_page( $source, $author, $title ) {
+	$page_id = modula_e2e_insert(
+		array(
+			'post_type'    => 'page',
+			'post_status'  => 'publish',
+			'post_author'  => $author,
+			'post_title'   => $title,
+			// wp_insert_post() unslashes content and meta; Divi's attributes hold backslash escapes.
+			'post_content' => wp_slash( $source['content'] ),
+			'meta_input'   => wp_slash( $source['meta'] ),
+		)
+	);
+	if ( modula_e2e_divi_stored( $page_id )['content'] !== $source['content'] ) {
+		WP_CLI::error( "The page \"{$title}\" must store the Divi content unchanged." );
+	}
+	return array(
+		'id'  => $page_id,
+		'url' => get_permalink( $page_id ),
+	);
+}
+
+/**
  * Two owned published pages holding the given Divi 4 page.
  *
  * @param string $run    Run identifier.
@@ -65,40 +124,32 @@ function modula_e2e_divi_stored( $page_id ) {
  * @return array{divi_version: string, theme: string, pages: array<string, array{id: int, url: string}>}
  */
 function modula_e2e_divi_capture_pages( $run, $marker ) {
-	if ( ! defined( 'ET_BUILDER_PRODUCT_VERSION' ) || 'Divi' !== get_template() ) {
-		WP_CLI::error( 'The Divi theme must be active to capture Divi pages.' );
-	}
-	$source = json_decode( (string) getenv( 'MODULA_E2E_DIVI_PAGE' ), true );
-	if ( ! is_array( $source ) || ! is_string( $source['content'] ?? null ) || ! is_array( $source['meta'] ?? null ) ) {
-		WP_CLI::error( 'MODULA_E2E_DIVI_PAGE must hold the page content and meta.' );
-	}
+	$source = modula_e2e_divi_source_page();
 	$author = modula_e2e_divi_actor( $run, $marker );
 	$pages  = array();
 	foreach ( array( 'compat', 'migrated' ) as $page_state ) {
-		$page_id = modula_e2e_insert(
-			array(
-				'post_type'    => 'page',
-				'post_status'  => 'publish',
-				'post_author'  => $author,
-				'post_title'   => 'divi legacy ' . $page_state . ' ' . getenv( 'MODULA_E2E_MODE' ),
-				// wp_insert_post() unslashes content and meta; Divi's attributes hold backslash escapes.
-				'post_content' => wp_slash( $source['content'] ),
-				'meta_input'   => wp_slash( $source['meta'] ),
-			)
-		);
-		if ( modula_e2e_divi_stored( $page_id )['content'] !== $source['content'] ) {
-			WP_CLI::error( "The {$page_state} page must store the Divi 4 content unchanged." );
-		}
-		$pages[ $page_state ] = array(
-			'id'  => $page_id,
-			'url' => get_permalink( $page_id ),
-		);
+		$pages[ $page_state ] = modula_e2e_divi_insert_page( $source, $author, 'divi legacy ' . $page_state . ' ' . getenv( 'MODULA_E2E_MODE' ) );
 	}
 	return array(
 		'divi_version' => ET_BUILDER_PRODUCT_VERSION,
 		'theme'        => wp_get_theme()->get( 'Version' ),
 		'pages'        => $pages,
 	);
+}
+
+/**
+ * One owned published page holding the Divi page in MODULA_E2E_DIVI_PAGE.
+ *
+ * @param string $run    Run identifier.
+ * @param string $marker Ownership meta key.
+ * @return array{id: int, url: string}
+ */
+function modula_e2e_divi_page( $run, $marker ) {
+	$title = (string) getenv( 'MODULA_E2E_DIVI_TITLE' );
+	if ( '' === $title ) {
+		WP_CLI::error( 'MODULA_E2E_DIVI_TITLE must name the page.' );
+	}
+	return modula_e2e_divi_insert_page( modula_e2e_divi_source_page(), modula_e2e_divi_actor( $run, $marker ), $title );
 }
 
 /**
@@ -136,7 +187,9 @@ function modula_e2e_divi_migrator_nonce( $run, $marker ) {
 }
 
 $modula_e2e_divi_actions = array(
+	'divi-legacy-environment'    => 'modula_e2e_divi_environment',
 	'divi-legacy-capture'        => 'modula_e2e_divi_capture_pages',
+	'divi-legacy-page'           => 'modula_e2e_divi_page',
 	'divi-legacy-read'           => 'modula_e2e_divi_read_page',
 	'divi-legacy-migrator-nonce' => 'modula_e2e_divi_migrator_nonce',
 );

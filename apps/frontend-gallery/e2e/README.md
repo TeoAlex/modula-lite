@@ -728,6 +728,27 @@ module.
   `et-cache/<locale>/` for the run user's `en_US` locale. Cleanup does not
   remove these files.
 
+## Divi 5 native module
+
+`divi-native-module.spec.cjs` checks the native Divi module (ADR 0060) on a
+site whose active theme is Divi 5. On any other site it skips, and the skip
+reason names the theme it found. It runs in full runs and in both passes.
+
+- Page: one run-owned page from `fixtures/divi-legacy/divi4-page.json`, state
+  (a), showing the catalog's classic gallery.
+- The visitor gallery layout is read before the page is opened in Divi 5 and
+  again after the Visual Builder save. Both reads must match: tile boxes
+  relative to the gallery root, and the gallery height, within 2 px or 1%
+  (`divi-layout.cjs`).
+- In the Visual Builder the module's settings show no compatibility notice. The
+  saved page stores `modula/divi-gallery` with the same gallery and no Divi 4
+  shortcode.
+- The module picker lists "Modula Gallery" once.
+- Fixture actions (`divi-legacy-capture.php`): `divi-legacy-environment` reports
+  the active theme and Divi version. `divi-legacy-page` creates one owned page
+  from `MODULA_E2E_DIVI_PAGE`, titled `MODULA_E2E_DIVI_TITLE`.
+- The `et-cache` note above applies here too.
+
 ## Evidence and recovery
 
 The visibility journey saves lazy loading off and on, inspects the settings-editor

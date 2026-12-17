@@ -526,7 +526,7 @@ A gallery shown inside a page builder's editing canvas (Divi Visual Builder, Gut
 _Avoid_: Page builder preview, preview (alone), backend preview
 
 **Divi module**:
-The single "Modula Gallery" module an author adds in the Divi builder. On Divi 4 a page stores it as the `modula_gallery` shortcode; on Divi 5 as the native `modula/gallery` module. Authors see one module on either Divi version and never redo a page when the site moves to Divi 5.
+The single "Modula Gallery" module an author adds in the Divi builder. On Divi 4 a page stores it as the `modula_gallery` shortcode; on Divi 5 as the native `modula/divi-gallery` module. Authors see one module on either Divi version and never redo a page when the site moves to Divi 5.
 _Avoid_: Divi block, Divi 4 module / Divi 5 module (as two products), legacy module
 
 **Divi conversion**:

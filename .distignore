@@ -46,6 +46,7 @@ webpack.config.react-apps.js
 /includes/libraries/action-scheduler/tests
 # Development tooling and fixtures.
 webpack.config.frontend-gallery.js
+webpack.config.divi-module.js
 .prettierrc.js
 .prettierignore
 /modula-settings-v2-sample-export.json
