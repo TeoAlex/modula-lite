@@ -734,14 +734,18 @@ module.
 site whose active theme is Divi 5. On any other site it skips, and the skip
 reason names the theme it found. It runs in full runs and in both passes.
 
-- Page: one run-owned page from `fixtures/divi-legacy/divi4-page.json`, state
-  (a), showing the catalog's classic gallery.
-- The visitor gallery layout is read before the page is opened in Divi 5 and
-  again after the Visual Builder save. Both reads must match: tile boxes
-  relative to the gallery root, and the gallery height, within 2 px or 1%
+- Pages: one run-owned page per legacy state, each showing the catalog's
+  classic gallery:
+  - (a) `fixtures/divi-legacy/divi4-page.json`, Divi 4 content;
+  - (b) `compat-saved.json` and (c) `migrated.json`, the wrapped form Divi 5
+    stored before the native module existed.
+- For each page, the visitor gallery layout is read before the page is opened
+  in Divi 5 and again after the Visual Builder save. Both reads must match: tile
+  boxes relative to the gallery root, and the gallery height, within 2 px or 1%
   (`divi-layout.cjs`).
 - In the Visual Builder the module's settings show no compatibility notice. The
-  saved page stores `modula/divi-gallery` with the same gallery and no Divi 4
+  saved page stores one `modula/divi-gallery` block with the same gallery and
+  the fixture's admin label (`module.meta.adminLabel`), and no wrapper or Divi 4
   shortcode.
 - The module picker lists "Modula Gallery" once.
 - Fixture actions (`divi-legacy-capture.php`): `divi-legacy-environment` reports

@@ -335,6 +335,10 @@ modula_divi5_test_assert( 'modula/gallery' !== ( $modula_divi5_metadata['name'] 
 modula_divi5_test_assert( 'modula_gallery' === ( $modula_divi5_metadata['d4Shortcode'] ?? '' ), 'module.json declares the Divi 4 shortcode it replaces' );
 modula_divi5_test_assert( isset( $modula_divi5_metadata['attributes']['gallery'] ), 'module.json declares the gallery attribute' );
 modula_divi5_test_assert( 'gallery.innerContent.*' === ( $modula_divi5_outline['module']['gallery_select'] ?? '' ), 'the conversion outline maps gallery_select to gallery' );
+// Divi's own modules keep the admin label here; without the mapping Divi stores it in a top-level attribute.
+modula_divi5_test_assert( 'module.meta.adminLabel' === ( $modula_divi5_outline['advanced']['admin_label'] ?? '' ), "the conversion outline maps the admin label to the module's admin label" );
+// The Divi 4 module turned spacing off, so real pages carry none.
+modula_divi5_test_assert( ! isset( $modula_divi5_outline['advanced']['margin_padding'] ), 'the conversion outline maps no spacing' );
 
 echo 0 === $modula_divi5_failures ? "\nAll Divi 5 module tests passed.\n" : "\n{$modula_divi5_failures} Divi 5 module test(s) failed.\n";
 exit( 0 === $modula_divi5_failures ? 0 : 1 );

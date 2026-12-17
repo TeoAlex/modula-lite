@@ -1,4 +1,7 @@
 {
+	"advanced": {
+		"admin_label": "module.meta.adminLabel"
+	},
 	"module": {
 		"gallery_select": "gallery.innerContent.*"
 	}

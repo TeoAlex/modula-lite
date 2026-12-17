@@ -530,7 +530,7 @@ The single "Modula Gallery" module an author adds in the Divi builder. On Divi 4
 _Avoid_: Divi block, Divi 4 module / Divi 5 module (as two products), legacy module
 
 **Divi conversion**:
-Divi's own rewrite of a page's Divi 4 content into Divi 5 content. For a Modula page it turns the `modula_gallery` shortcode into the native Divi module with the same gallery and module settings, so the compatibility-mode notice never shows. Runs when Divi opens or migrates the page; the author does nothing.
+Divi's own rewrite of a page's Divi 4 content into Divi 5 content. For a Modula page it turns the `modula_gallery` shortcode into the native Divi module with the same gallery and module settings, so the compatibility-mode notice never shows. Runs when Divi opens or migrates the page; the author does nothing. It also upgrades a Modula module that Divi 5 had kept in its legacy wrapper (a compatibility-mode save or a Migrator run before the native module existed).
 _Avoid_: Migration (when you mean this rewrite), manual upgrade, compatibility mode (that is what conversion removes)
 
 **Same-page classic and Beta**:

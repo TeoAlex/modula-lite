@@ -39,8 +39,9 @@ The Compatible Pro pass stored the same content and meta.
     attribute format.
 
   The Divi 4 Modula module turns off margin and padding in its settings, so no
-  real save can produce spacing. The values are there so conversion tests can
-  check that admin label and spacing are carried over.
+  real save can produce spacing. Conversion carries the admin label over and
+  maps no spacing (ticket 04); the spacing values show that conversion drops
+  it without changing the visitor layout.
 - **(b)**: the spec opened a page holding (a) with `?et_fb=1` and opened the
   module's settings. It then clicked **Save**, and the save (a POST to
   `sync-to-server`) returned 200. The file is what WordPress then stored.
