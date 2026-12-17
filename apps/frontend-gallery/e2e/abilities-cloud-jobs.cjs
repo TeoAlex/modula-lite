@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { request } = require('@playwright/test');
+const { siteUrl } = require('./local-site.cjs');
 module.exports = async ({ write, env, mode, password, runDir, wordpress }) => {
 	const fixture = JSON.parse(
 		fs.readFileSync(
@@ -11,7 +12,7 @@ module.exports = async ({ write, env, mode, password, runDir, wordpress }) => {
 	);
 	const run = env.MODULA_E2E_RUN;
 	const http = await request.newContext({
-		baseURL: 'http://localhost:10003',
+		baseURL: siteUrl(),
 	});
 	let session;
 	let storageProfile = '';
@@ -160,9 +161,7 @@ module.exports = async ({ write, env, mode, password, runDir, wordpress }) => {
 				);
 				assert.equal(response.status(), 200);
 				const media = await response.json();
-				assert.ok(
-					!media.source_url.startsWith('http://localhost:10003/')
-				);
+				assert.ok(!media.source_url.startsWith(`${siteUrl()}/`));
 			}
 			const remove = {
 				request_id: `${run}-cloud-delete-http`,
@@ -317,7 +316,7 @@ module.exports = async ({ write, env, mode, password, runDir, wordpress }) => {
 			}
 		}
 		const anonymous = await request.newContext({
-			baseURL: 'http://localhost:10003',
+			baseURL: siteUrl(),
 		});
 		try {
 			const denied = await anonymous.post(

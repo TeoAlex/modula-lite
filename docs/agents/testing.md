@@ -112,9 +112,10 @@ spec that already passed on the current code and assets does not need repeating.
 Propose level 3 only for its listed triggers, and do not repeat it for later,
 unrelated tickets.
 
-The real WordPress runner is invoked from Lite and currently targets the existing
-Local dev installation shared by both plugin checkouts. Follow its README for
-environment prerequisites and build modes. Serialize runs that change plugin
+The real WordPress runner is invoked from Lite and targets one Local site shared
+by both plugin checkouts: by default the macOS dev installation, or the site
+configured per machine (for example on Windows). Follow its README for
+environment prerequisites, site configuration and build modes. Serialize runs that change plugin
 activation, and keep builds and performance measurements from overlapping. Use
 the runner's fixture ownership, site lock and cleanup/recovery lifecycle so
 existing development content and plugin activation are preserved.

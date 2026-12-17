@@ -13,8 +13,10 @@ $run    = getenv( 'MODULA_E2E_RUN' );
 $key    = 'modula_wordpress_e2e_lock';
 $marker = '_modula_wordpress_e2e_run';
 
-if ( ! preg_match( '/^modula-e2e-[a-f0-9]{16}$/', $run ) || 'http://localhost:10003' !== untrailingslashit( get_option( 'siteurl' ) ) || is_multisite() ) {
-	WP_CLI::error( 'Only the designated single-site localhost:10003 dev installation is supported.' );
+// run.cjs passes the site address it was configured with; a different siteurl means the wrong site.
+$modula_e2e_site_url = getenv( 'MODULA_E2E_BASE_URL' );
+if ( ! preg_match( '/^modula-e2e-[a-f0-9]{16}$/', $run ) || ! $modula_e2e_site_url || untrailingslashit( get_option( 'siteurl' ) ) !== $modula_e2e_site_url || is_multisite() ) {
+	WP_CLI::error( 'Only the designated single-site Local installation (' . ( $modula_e2e_site_url ? $modula_e2e_site_url : 'no site address given' ) . ') is supported.' );
 }
 
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
@@ -53,7 +55,7 @@ if ( 'begin' === $action ) {
 		}
 	}
 	if ( count( $owned ) !== 2 || ! is_plugin_active( $owned['lite'] ) || version_compare( $plugins[ $owned['pro'] ]['Version'], '3.0.0', '<' ) ) {
-		WP_CLI::error( 'Expected active workspace Lite and installed Compatible Pro symlinks.' );
+		WP_CLI::error( 'Expected active workspace Lite and installed Compatible Pro checkouts.' );
 	}
 	$state = array( 'run' => $run, 'active_plugins' => get_option( 'active_plugins' ), 'plugins' => $owned, 'ability_cleanup_event' => wp_next_scheduled( 'modula_abilities_cleanup' ), 'ability_cleanup_cursor' => get_option( 'modula_ability_cleanup_cursor', null ) );
 	if ( ! add_option( $key, $state, '', false ) ) {
@@ -552,7 +554,8 @@ if ( ! wp_mkdir_p( WPMU_PLUGIN_DIR ) || ! copy( __DIR__ . '/visitor-fixtures.php
 	WP_CLI::error( 'Owned visitor fixture could not be installed.' );
 }
 
-$user_id = wp_insert_user( array( 'user_login' => $run, 'user_pass' => getenv( 'MODULA_E2E_PASSWORD' ), 'role' => 'administrator', 'user_email' => $run . '@example.invalid', 'meta_input' => array( $marker => $run ) ) );
+// Specs select English admin labels; an English locale for the run user leaves the site's language alone.
+$user_id = wp_insert_user( array( 'user_login' => $run, 'user_pass' => getenv( 'MODULA_E2E_PASSWORD' ), 'role' => 'administrator', 'user_email' => $run . '@example.invalid', 'locale' => 'en_US', 'meta_input' => array( $marker => $run ) ) );
 if ( is_wp_error( $user_id ) ) {
 	WP_CLI::error( $user_id );
 }

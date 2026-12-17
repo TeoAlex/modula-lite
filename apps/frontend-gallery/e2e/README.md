@@ -1,12 +1,71 @@
 # Real WordPress gallery browser checks
 
-Run `npm run test:wordpress-browser` from the Lite repository with the existing
-Local site **dev** running at **http://localhost:10003**. This suite deliberately
-supports that installation only. Its plugin directories must resolve to this
-Lite checkout and the sibling `modula-pro` checkout, with Lite already active
-and Compatible Pro (3.0.0+) installed. It requires macOS Local, its PHP/WP-CLI
-runtime, Google Chrome, and the existing npm dependencies in both repositories.
-The browser runner comes from the locked WordPress scripts dependencies.
+Run `npm run test:wordpress-browser` from the Lite repository. Without
+configuration it targets the existing macOS Local site **dev** running at
+`http://localhost:10003`; [Choosing the Local site](#choosing-the-local-site)
+points it at another Local site, for example on Windows. The suite runs only
+against the one site it is configured for. Its plugin directories must resolve
+to this Lite checkout and the Pro checkout (by default the sibling
+`modula-pro`), with Lite already active and Compatible Pro (3.0.0+) installed.
+It requires Local (macOS or Windows), its PHP/WP-CLI runtime, Google Chrome,
+and the existing npm dependencies in both repositories. The browser runner
+comes from the locked WordPress scripts dependencies.
+
+## Choosing the Local site
+
+Four settings choose the site. Each one comes from an environment variable,
+else from `apps/frontend-gallery/e2e/local-site.json` (gitignored, one per
+machine), else from the macOS default:
+
+| Setting    | Environment variable   | Default                  | Meaning                                                                                      |
+| ---------- | ---------------------- | ------------------------ | -------------------------------------------------------------------------------------------- |
+| `site`     | `MODULA_E2E_SITE`      | `dev`                    | The site's name in Local.                                                                    |
+| `url`      | `MODULA_E2E_SITE_URL`  | `http://localhost:10003` | The site's address, as its `siteurl` option stores it. http or https, without a path.        |
+| `proRoot`  | `MODULA_E2E_PRO_PATH`  | `../modula-pro`          | The Pro checkout. A relative path starts from this Lite checkout.                            |
+| `localApp` | `MODULA_E2E_LOCAL_APP` | the default install      | The folder Local is installed in, for its bundled WP-CLI. Needed only for a custom location. |
+
+The runner finds the site in Local's `sites.json`, then uses the PHP build,
+`php.ini` and WP-CLI that Local runs it with. Before changing anything, the
+fixture driver checks that WordPress's `siteurl` equals `url`. A wrong site, an
+unknown setting in the file or an address with a path stops the run. Evidence
+records the site as `site` and `localSite` in `environment.json`.
+
+**Windows.** Local keeps its data in `%APPDATA%\Local`, and its PHP builds in
+`lightning-services\php-<version>+<n>\bin\win64`. The runner looks for Local in
+`%ProgramFiles%\Local`, `%ProgramFiles(x86)%\Local` and
+`%LOCALAPPDATA%\Programs\Local`. Set `localApp` if Local lives elsewhere. Pro is
+an ordinary folder in `wp-content\plugins`; a symlink is not needed. Example
+for a site `modula` served at `https://modula.com`, with Pro in the sibling
+`modula` folder and Local installed in `C:\sites\Local`:
+
+```json
+{
+	"site": "modula",
+	"url": "https://modula.com",
+	"proRoot": "../modula",
+	"localApp": "C:\\sites\\Local"
+}
+```
+
+Run it from PowerShell or Git Bash, like on macOS:
+`npm run test:wordpress-browser -- --skip-build --spec journey.spec.cjs`.
+Notes for Windows:
+
+- **https sites.** Local's router serves an https site with its own
+  certificate, `%APPDATA%\Local\run\router\nginx\certs\<host>.crt`. Chrome
+  trusts it once Local has added it to Windows (Local's *Trust* button for the
+  site's SSL). Node does not read the Windows store, so the runner restarts
+  itself with `NODE_EXTRA_CA_CERTS` set to that one certificate. TLS checks stay
+  on for every other host. If you set `NODE_EXTRA_CA_CERTS` yourself, the
+  runner keeps it, and your bundle must include the site's certificate.
+- **ImageMagick.** The runner puts the PHP build's `ImageMagick` folder first
+  in `Path`, so `php_imagick.dll` loads as it does in Local's own shell.
+- **Ctrl+C** reaches the runner and every build, Playwright and WP-CLI process
+  in the same console. The runner then restores the site, as on macOS.
+- **Not covered on Windows yet:** `--pro-package` redirects a Pro *symlink*
+  (macOS layout), and the proofing mail checks read Local's Mailpit at
+  `localhost:10000`, which on Windows is the site's own Mailpit web port in
+  `sites.json`.
 
 The command rebuilds both plugins, including the editor, visitor, and classic
 assets, then runs the same tests sequentially in Lite-only and Compatible Pro
@@ -28,7 +87,12 @@ The runner also installs an owned temporary visitor fixture. On run-owned pages
 only, it removes run-owned pages from `get_pages` results used by automatic theme
 navigation. This keeps the initial viewport stable as native and browser cases
 create more pages, without disabling gallery lazy loading or changing ordinary
-site pages. Cleanup verifies and removes the fixture file. Use
+site pages. On run-owned pages it also restores the browser's `[hidden]` rule,
+which some themes (Divi) override, so hidden-tab fixtures stay hidden. Cleanup
+verifies and removes the fixture file. The run's administrator uses the
+`en_US` locale and signs in through `wp-login.php?wp_lang=en_US`, so specs find
+English admin labels on a site in another language. The site's language is not
+changed. Use
 `--spec fixture-isolation.spec.cjs` to check both the isolated navigation and the
 unchanged navigation on the ordinary home page.
 

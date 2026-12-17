@@ -1,16 +1,36 @@
 <?php
 /** Temporary MU fixture: keep generated pages out of navigation on owned pages. */
 // The locked runner installs this file and verifies/removes it during cleanup.
-add_filter( 'get_pages', static function ( $pages ) {
+
+/**
+ * Whether this front-end request shows a page the locked run owns.
+ *
+ * @return bool
+ */
+function modula_e2e_is_owned_page_request() {
 	$lock = get_option( 'modula_wordpress_e2e_lock' );
-	$marker = '_modula_wordpress_e2e_run';
-	if ( is_admin() || ! is_array( $lock ) || empty( $lock['run'] ) || get_post_meta( get_queried_object_id(), $marker, true ) !== $lock['run'] ) {
+	return ! is_admin() && is_array( $lock ) && ! empty( $lock['run'] ) && get_post_meta( get_queried_object_id(), '_modula_wordpress_e2e_run', true ) === $lock['run'];
+}
+
+add_filter( 'get_pages', static function ( $pages ) {
+	if ( ! modula_e2e_is_owned_page_request() ) {
 		return $pages;
 	}
-	return array_values( array_filter( $pages, static function ( $page ) use ( $marker, $lock ) {
-		return get_post_meta( $page->ID, $marker, true ) !== $lock['run'];
+	$run = get_option( 'modula_wordpress_e2e_lock' )['run'];
+	return array_values( array_filter( $pages, static function ( $page ) use ( $run ) {
+		return get_post_meta( $page->ID, '_modula_wordpress_e2e_run', true ) !== $run;
 	} ) );
 } );
+
+// Owned pages hide sections with the `hidden` attribute; some themes (Divi) display them anyway.
+add_action(
+	'wp_head',
+	static function () {
+		if ( modula_e2e_is_owned_page_request() ) {
+			echo "<style id=\"modula-e2e-hidden\">[hidden]{display:none!important}</style>\n";
+		}
+	}
+);
 
 // An owned, opt-in transport probe: no production ability or attachment access.
 $probe_run = $_SERVER['HTTP_X_MODULA_E2E_VISUAL_PROBE'] ?? '';

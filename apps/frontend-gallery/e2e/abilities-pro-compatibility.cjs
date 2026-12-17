@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { request } = require('@playwright/test');
+const { siteUrl } = require('./local-site.cjs');
 module.exports = async ({ wordpress, write, env, runDir, proRoot }) => {
 	const oldCommit = 'bff39529d5233afabae6d283a20790be5b507ba2';
 	const currentCommit = execFileSync('git', ['rev-parse', 'HEAD'], {
@@ -203,7 +204,7 @@ module.exports = async ({ wordpress, write, env, runDir, proRoot }) => {
 		fs.readFileSync(path.join(runDir, 'catalog.json'))
 	);
 	const http = await request.newContext({
-		baseURL: 'http://localhost:10003',
+		baseURL: siteUrl(),
 	});
 	try {
 		await http.get('/wp-login.php');
@@ -258,7 +259,7 @@ module.exports = async ({ wordpress, write, env, runDir, proRoot }) => {
 				profile + ' does not explain Abilities to administrators'
 			);
 			const visitor = await request.newContext({
-				baseURL: 'http://localhost:10003',
+				baseURL: siteUrl(),
 			});
 			try {
 				const response = await visitor.get(catalog.pages.visible, {

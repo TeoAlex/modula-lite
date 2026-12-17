@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { request } = require('@playwright/test');
+const { siteUrl } = require('./local-site.cjs');
 module.exports = async ({ wordpress, write, env, runDir }) => {
 	const run = env.MODULA_E2E_RUN;
 	const catalog = JSON.parse(
@@ -10,7 +11,7 @@ module.exports = async ({ wordpress, write, env, runDir }) => {
 	);
 	const attachment = catalog.attachments[0].id;
 	const http = await request.newContext({
-		baseURL: 'http://localhost:10003',
+		baseURL: siteUrl(),
 	});
 	try {
 		await http.get('/wp-login.php');

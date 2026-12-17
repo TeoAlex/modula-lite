@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { request } = require('@playwright/test');
+const { siteUrl } = require('./local-site.cjs');
 module.exports = async ({ write, env, mode, password, runDir }) => {
 	const fixture = JSON.parse(
 		fs.readFileSync(
@@ -11,7 +12,7 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 	);
 	const run = env.MODULA_E2E_RUN;
 	const http = await request.newContext({
-		baseURL: 'http://localhost:10003',
+		baseURL: siteUrl(),
 	});
 	let session;
 	try {
@@ -295,7 +296,7 @@ module.exports = async ({ write, env, mode, password, runDir }) => {
 			}
 		}
 		const anonymous = await request.newContext({
-			baseURL: 'http://localhost:10003',
+			baseURL: siteUrl(),
 		});
 		try {
 			const denied = await anonymous.post(

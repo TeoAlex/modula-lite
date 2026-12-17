@@ -1,10 +1,11 @@
 /* Native and authenticated MCP policy matrix; the shared runner owns all fixtures. */
 const assert = require('node:assert/strict');
 const { request } = require('@playwright/test');
+const { siteUrl } = require('./local-site.cjs');
 module.exports = async ({ wordpress, write, env, mode, password }) => {
 	const run = env.MODULA_E2E_RUN;
 	const http = await request.newContext({
-		baseURL: 'http://localhost:10003',
+		baseURL: siteUrl(),
 	});
 	let session;
 	let profile = 'baseline';

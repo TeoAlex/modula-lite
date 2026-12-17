@@ -1,13 +1,14 @@
 /* Authenticated HTTP MCP only; native runner owns fixtures, lock and cleanup. */
 const assert = require('node:assert/strict');
 const { request } = require('@playwright/test');
+const { siteUrl } = require('./local-site.cjs');
 module.exports = async ({ wordpress, write, env, mode, password }) => {
 	const run = env.MODULA_E2E_RUN;
 	const fixture = wordpress('abilities-operations-http-prepare', {
 		MODULA_E2E_MODE: mode,
 	});
 	const http = await request.newContext({
-		baseURL: 'http://localhost:10003',
+		baseURL: siteUrl(),
 	});
 	let profile = 'server';
 	let session;
@@ -204,7 +205,7 @@ module.exports = async ({ wordpress, write, env, mode, password }) => {
 		);
 		assert.equal(raw.status(), 404);
 		const anon = await request.newContext({
-			baseURL: 'http://localhost:10003',
+			baseURL: siteUrl(),
 		});
 		try {
 			const response = await anon.post(

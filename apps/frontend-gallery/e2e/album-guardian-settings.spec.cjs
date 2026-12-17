@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('./evidence.cjs');
+const { siteUrl } = require('./local-site.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -30,7 +31,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 				const publicPage = await visitor.newPage();
 				for (const url of [
 					catalog.pages.albumBetaGuardian,
-					'http://localhost:10003/wp-login.php',
+					`${siteUrl()}/wp-login.php`,
 				]) {
 					const response = await publicPage.goto(url);
 					expect(response.status()).toBe(200);
@@ -39,7 +40,7 @@ if (process.env.MODULA_E2E_MODE !== 'pro') {
 					);
 				}
 				const admin = await page.goto(
-					'http://localhost:10003/wp-admin/index.php'
+					`${siteUrl()}/wp-admin/index.php`
 				);
 				expect(admin.status()).toBe(200);
 				expect(admin.url()).toContain('/wp-admin/');

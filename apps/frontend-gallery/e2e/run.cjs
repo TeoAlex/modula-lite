@@ -6,32 +6,33 @@ const crypto = require('crypto');
 const { execFileSync, spawn } = require('child_process');
 const { chromium } = require('@playwright/test');
 const { expiredRuns, retentionPolicy } = require('./run-retention.cjs');
+const { siteConfig, localRuntime } = require('./local-site.cjs');
 
 const liteRoot = path.resolve(__dirname, '../../..');
-const proRoot = path.resolve(liteRoot, '../modula-pro');
+const siteSettings = siteConfig({
+	platform: process.platform,
+	env: process.env,
+	liteRoot,
+	configFile: path.join(__dirname, 'local-site.json'),
+	fs,
+});
+const proRoot = siteSettings.proRoot;
 const artifacts = path.join(liteRoot, '.scratch/wordpress-e2e');
-const localRoot = path.join(os.homedir(), 'Library/Application Support/Local');
-const sites = Object.values(
-	JSON.parse(fs.readFileSync(path.join(localRoot, 'sites.json')))
+const { php, phpIni, wpCli, wpPath, phpEnv, caFile } = localRuntime(
+	siteSettings,
+	{
+		platform: process.platform,
+		arch: os.arch(),
+		env: process.env,
+		homedir: os.homedir(),
+		fs,
+	}
 );
-const site = sites.find((entry) => entry.name === 'dev');
-if (!site || site.services.nginx.ports.HTTP[0] !== 10003) {
-	throw new Error('Expected the existing Local site dev on port 10003.');
-}
-const phpService = fs
-	.readdirSync(path.join(localRoot, 'lightning-services'))
-	.find((name) => name.startsWith(`php-${site.services.php.version}+`));
-const php = path.join(
-	localRoot,
-	'lightning-services',
-	phpService,
-	'bin',
-	`darwin-${os.arch()}`,
-	'bin/php'
-);
-const wpCli =
-	'/Applications/Local.app/Contents/Resources/extraResources/bin/wp-cli/wp-cli.phar';
-const wpPath = path.join(site.path.replace(/^~/, os.homedir()), 'app/public');
+// Node reads NODE_EXTRA_CA_CERTS only at startup, so a run against an https site whose
+// certificate only Local issued restarts itself trusting that certificate (see relaunch()).
+// An existing NODE_EXTRA_CA_CERTS is the maintainer's choice and is kept.
+const relaunching = Boolean(caFile) && !process.env.NODE_EXTRA_CA_CERTS;
+const windows = process.platform === 'win32';
 const recovery = process.argv[2] === '--cleanup' ? process.argv[3] : null;
 const specIndex = process.argv.indexOf('--spec');
 const grepIndex = process.argv.indexOf('--grep');
@@ -96,22 +97,15 @@ if (!/^modula-e2e-[a-f0-9]{16}$/.test(run)) {
 	throw new Error('Invalid run identifier.');
 }
 const runDir = path.join(artifacts, run);
-fs.mkdirSync(runDir, { recursive: true, mode: 0o700 });
+// In-process helpers read the site address through siteUrl(), as spawned specs do.
+process.env.MODULA_E2E_BASE_URL = siteSettings.url;
 const env = {
 	...process.env,
-	MAGICK_CODER_MODULE_PATH: path.join(
-		path.dirname(path.dirname(php)),
-		'ImageMagick/modules-Q16/coders'
-	),
+	...phpEnv,
 	MODULA_E2E_CLOUD_IMAGE_ONLY:
 		selectedSpec === 'abilities-cloud-image.spec.cjs' ? '1' : '',
 	MODULA_E2E_PHP: php,
-	MODULA_E2E_PHP_INI: path.join(
-		localRoot,
-		'run',
-		site.id,
-		'conf/php/php.ini'
-	),
+	MODULA_E2E_PHP_INI: phpIni,
 	MODULA_E2E_WP_CLI: wpCli,
 	MODULA_E2E_WP_PATH: wpPath,
 	MODULA_E2E_RUN: run,
@@ -254,7 +248,8 @@ function hashAssets(root, directory, output = {}) {
 		if (entry.isDirectory()) {
 			hashAssets(root, relative, output);
 		} else if (/\.(js|css)$/.test(entry.name)) {
-			output[relative] = crypto
+			// Keyed by URL path, which evidence.cjs matches served assets against.
+			output[relative.split(path.sep).join('/')] = crypto
 				.createHash('sha256')
 				.update(fs.readFileSync(path.join(root, relative)))
 				.digest('hex');
@@ -334,7 +329,8 @@ let ownsLock = false;
 for (const signal of ['SIGINT', 'SIGTERM']) {
 	process.on(signal, () => {
 		interrupted = true;
-		if (child) {
+		// Windows has no process groups to signal; Ctrl+C reaches every process on the console.
+		if (child && !windows) {
 			process.kill(-child.pid, 'SIGTERM');
 		}
 	});
@@ -349,7 +345,10 @@ async function command(bin, args, cwd, log, extraEnv = {}) {
 		const code = await new Promise((resolve, reject) => {
 			child = spawn(bin, args, {
 				cwd,
-				detached: true,
+				// On Windows a detached child gets its own console and misses Ctrl+C.
+				detached: !windows,
+				// npm is a .cmd script on Windows, which Node starts only through a shell.
+				shell: windows && bin === 'npm',
 				env: { ...env, ...extraEnv },
 				stdio: fd === null ? 'inherit' : ['ignore', fd, fd],
 			});
@@ -385,6 +384,7 @@ async function cleanupProofingMail() {
 }
 
 async function main() {
+	fs.mkdirSync(runDir, { recursive: true, mode: 0o700 });
 	console.log(`WordPress E2E artifacts: ${runDir}`);
 	if (recovery) {
 		write('cleanup.json', cleanupWordpress());
@@ -396,7 +396,7 @@ async function main() {
 		}
 		return;
 	}
-	const response = await fetch('http://localhost:10003/wp-login.php', {
+	const response = await fetch(`${siteSettings.url}/wp-login.php`, {
 		signal: AbortSignal.timeout(15000),
 	});
 	if (!response.ok) {
@@ -409,7 +409,8 @@ async function main() {
 		write('environment.json', {
 			...original,
 			proPackageRoot: env.MODULA_E2E_PRO_PACKAGE_ROOT || null,
-			site: 'http://localhost:10003',
+			site: siteSettings.url,
+			localSite: siteSettings.site,
 			startedAt: new Date().toISOString(),
 			node: process.version,
 			playwright: require('@playwright/test/package.json').version,
@@ -516,7 +517,10 @@ async function main() {
 				// Authenticate before tracing: neither login POST nor password enters traces.
 				const context = await browser.newContext();
 				const page = await context.newPage();
-				await page.goto('http://localhost:10003/wp-login.php');
+				// The login form follows the site's language unless the request asks for one.
+				await page.goto(
+					`${siteSettings.url}/wp-login.php?wp_lang=en_US`
+				);
 				await page.getByLabel('Username or Email Address').fill(run);
 				await page
 					.getByLabel('Password', { exact: true })
@@ -1190,12 +1194,33 @@ async function main() {
 	}
 }
 
-main().catch((error) => {
-	console.error(error.message);
-	if (ownsLock) {
-		console.error(
-			`Recover with: npm run test:wordpress-browser -- --cleanup ${run}`
-		);
-	}
-	process.exitCode = 1;
-});
+/** Run this runner again in a child that trusts Local's site certificate, and pass on its exit code. */
+function relaunch() {
+	const trusted = spawn(process.execPath, process.argv.slice(1), {
+		stdio: 'inherit',
+		env: { ...process.env, NODE_EXTRA_CA_CERTS: caFile },
+	});
+	// The child receives Ctrl+C itself and restores the site; this process only waits for it.
+	trusted.once('error', (error) => {
+		process.stderr.write(`${error.message}\n`);
+		process.exitCode = 1;
+	});
+	trusted.once('exit', (code) => {
+		// A child ended by a signal has no code.
+		process.exitCode = code ?? 1;
+	});
+}
+
+if (relaunching) {
+	relaunch();
+} else {
+	main().catch((error) => {
+		console.error(error.message);
+		if (ownsLock) {
+			console.error(
+				`Recover with: npm run test:wordpress-browser -- --cleanup ${run}`
+			);
+		}
+		process.exitCode = 1;
+	});
+}

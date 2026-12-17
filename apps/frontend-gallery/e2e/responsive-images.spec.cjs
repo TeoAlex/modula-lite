@@ -12,6 +12,7 @@ const {
 	settingSwitch,
 } = require('./settings-panel.cjs');
 const { saveEditor } = require('./editor-save.cjs');
+const { siteUrl } = require('./local-site.cjs');
 
 const OPTIMIZATION = 'Use smaller modern image files';
 const LAZY_LOAD = 'Load images as people scroll';
@@ -60,10 +61,10 @@ async function saveChange(page, change, expected, target = gallery) {
 async function localCdn(context) {
 	await context.route('https://wp-modula.b-cdn.net/**', async (route) => {
 		const url = route.request().url();
-		const origin = url.slice(url.indexOf('/http://localhost:10003/') + 1);
+		const origin = url.slice(url.indexOf(`/${siteUrl()}/`) + 1);
 		if (
 			!origin.startsWith(
-				`http://localhost:10003/wp-content/uploads/${catalog.run}/`
+				`${siteUrl()}/wp-content/uploads/${catalog.run}/`
 			)
 		) {
 			throw new Error(`Unexpected CDN source: ${url}`);
@@ -74,8 +75,8 @@ async function localCdn(context) {
 }
 
 async function selectedImagePixels(page, selectedUrl) {
-	const source = selectedUrl.includes('/http://localhost:10003/')
-		? selectedUrl.slice(selectedUrl.indexOf('/http://localhost:10003/') + 1)
+	const source = selectedUrl.includes(`/${siteUrl()}/`)
+		? selectedUrl.slice(selectedUrl.indexOf(`/${siteUrl()}/`) + 1)
 		: selectedUrl;
 	const response = await page.request.get(source);
 	expect(response.ok()).toBe(true);
@@ -533,7 +534,7 @@ test('saved lazy loading and disabled optimization retain responsive origin deli
 				scenario.compression !== 'disabled';
 			const family = optimized
 				? 'https://wp-modula.b-cdn.net/'
-				: 'http://localhost:10003/';
+				: `${siteUrl()}/`;
 			expect(requests.length).toBeGreaterThan(0);
 			expect(requests.filter((url) => !url.startsWith(family))).toEqual(
 				[]

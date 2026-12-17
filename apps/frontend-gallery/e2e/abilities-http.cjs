@@ -1,9 +1,10 @@
 /* Authenticated official MCP sessions inside the shared Local runner lifecycle. */
 const assert = require('node:assert/strict');
 const { request } = require('@playwright/test');
+const { siteUrl } = require('./local-site.cjs');
 module.exports = async function withMcp({ env, password }, verify) {
 	const http = await request.newContext({
-		baseURL: 'http://localhost:10003',
+		baseURL: siteUrl(),
 	});
 	let session;
 	let profile = '';

@@ -2,6 +2,7 @@ const { test, expect } = require('./evidence.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { siteUrl } = require('./local-site.cjs');
 const mode = process.env.MODULA_E2E_MODE;
 const fixture = JSON.parse(
 	fs.readFileSync(
@@ -20,7 +21,7 @@ test('watermark and video operations are extension gated', async ({ page }) => {
 	);
 	await page.goto(
 		catalog.galleries.visible.editor_url ||
-			`http://localhost:10003/wp-admin/post.php?post=${catalog.galleries.visible.id}&action=edit`
+			`${siteUrl()}/wp-admin/post.php?post=${catalog.galleries.visible.id}&action=edit`
 	);
 	await expect(page.locator('main .modula-masonry-react')).toBeVisible();
 	expect(fixture.passed).toBe(true);
@@ -111,7 +112,7 @@ test.describe('Compatible Pro file and video journey', () => {
 			}
 			const media = await (
 				await publicPage.request.get(
-					`http://localhost:10003/wp-json/wp/v2/media/${fixture.attachment_id}`
+					`${siteUrl()}/wp-json/wp/v2/media/${fixture.attachment_id}`
 				)
 			).json();
 			const bytes = await (

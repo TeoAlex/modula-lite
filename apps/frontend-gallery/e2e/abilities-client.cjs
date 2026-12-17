@@ -1,6 +1,7 @@
 const path = require('path');
 const { request } = require('@playwright/test');
 const { expect } = require('./evidence.cjs');
+const { siteUrl } = require('./local-site.cjs');
 async function native(page, name, input, method = 'GET') {
 	return page.evaluate(
 		async ({ name: abilityName, input: payload, method: httpMethod }) =>
@@ -73,7 +74,7 @@ async function mcp(page, method, params, session, mediaTrash = false) {
  */
 async function basicMcp(username, password) {
 	const http = await request.newContext({
-		baseURL: 'http://localhost:10003',
+		baseURL: siteUrl(),
 		// No admin cookie from the configured storage state: WordPress would authenticate it
 		// first, then drop the user for a missing nonce, and never try the password.
 		storageState: { cookies: [], origins: [] },

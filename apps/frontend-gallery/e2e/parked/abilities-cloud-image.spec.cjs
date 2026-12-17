@@ -1,6 +1,7 @@
 const { test, expect } = require('./evidence.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
+const { siteUrl } = require('./local-site.cjs');
 const fixture = JSON.parse(
 	fs.readFileSync(
 		path.join(
@@ -25,14 +26,14 @@ test('cloud shared text survives Media Library, both editors and public markup',
 	}
 	const cloud = fixture.cloud_image;
 	await page.goto(
-		`http://localhost:10003/wp-admin/post.php?post=${cloud.id}&action=edit`
+		`${siteUrl()}/wp-admin/post.php?post=${cloud.id}&action=edit`
 	);
 	await expect(page.locator('#attachment_alt')).toHaveValue(
 		'Private cloud MCP alt'
 	);
 	for (const id of cloud.galleries) {
 		await page.goto(
-			`http://localhost:10003/wp-admin/post.php?post=${id}&action=edit`
+			`${siteUrl()}/wp-admin/post.php?post=${id}&action=edit`
 		);
 		await expect(page.locator('main .modula-masonry-react')).toBeVisible();
 		const read = () =>

@@ -12,6 +12,7 @@ const {
 	settingSwitch,
 } = require('./settings-panel.cjs');
 const { saveEditor } = require('./editor-save.cjs');
+const { siteUrl } = require('./local-site.cjs');
 
 const catalog = JSON.parse(
 	fs.readFileSync(path.join(process.env.MODULA_E2E_RUN_DIR, 'catalog.json'))
@@ -265,12 +266,10 @@ for (const lazyEnabled of [false, true]) {
 async function cdn(context, delivery) {
 	await context.route('https://wp-modula.b-cdn.net/**', async (route) => {
 		const url = route.request().url();
-		const origin = url.slice(url.indexOf('/http://localhost:10003/') + 1);
-		expect(origin).toMatch(
-			new RegExp(
-				`^http://localhost:10003/wp-content/uploads/${catalog.run}/`
-			)
-		);
+		const origin = url.slice(url.indexOf(`/${siteUrl()}/`) + 1);
+		expect(
+			origin.startsWith(`${siteUrl()}/wp-content/uploads/${catalog.run}/`)
+		).toBe(true);
 		if (delivery === 'redirect') {
 			await route.fulfill({
 				status: 307,
@@ -326,11 +325,9 @@ for (const scenario of pro
 		await page.reload();
 		await expect(page.locator('main .modula-item').first()).toBeVisible();
 		const preview = await state(page.locator('main'));
-		const previewUrl = preview.currentSrc.includes(
-			'/http://localhost:10003/'
-		)
+		const previewUrl = preview.currentSrc.includes(`/${siteUrl()}/`)
 			? preview.currentSrc.slice(
-					preview.currentSrc.indexOf('/http://localhost:10003/') + 1
+					preview.currentSrc.indexOf(`/${siteUrl()}/`) + 1
 				)
 			: preview.currentSrc;
 		const previewPixels = await pixels(
@@ -424,13 +421,9 @@ for (const scenario of pro
 						'/spai/q_lossless'
 					)
 				).toBe(scenario.optimized);
-				const origin = mounted.currentSrc.includes(
-					'/http://localhost:10003/'
-				)
+				const origin = mounted.currentSrc.includes(`/${siteUrl()}/`)
 					? mounted.currentSrc.slice(
-							mounted.currentSrc.indexOf(
-								'/http://localhost:10003/'
-							) + 1
+							mounted.currentSrc.indexOf(`/${siteUrl()}/`) + 1
 						)
 					: mounted.currentSrc;
 				const body = await (

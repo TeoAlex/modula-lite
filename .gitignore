@@ -47,3 +47,6 @@ import_file.txt
 .out-of-scope/ 
 
 modula-settings-schema.json
+
+# Per-machine site for the real WordPress E2E runner (apps/frontend-gallery/e2e/README.md).
+apps/frontend-gallery/e2e/local-site.json

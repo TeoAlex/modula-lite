@@ -1,6 +1,7 @@
 const { test, expect } = require('./evidence.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
+const { siteUrl } = require('./local-site.cjs');
 const fixture = JSON.parse(
 	fs.readFileSync(
 		path.join(
@@ -44,7 +45,7 @@ test('library offload keeps gallery identity and serves remote bytes after edito
 			.poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 0))
 			.toBe(true);
 		const source = await img.evaluate((i) => i.currentSrc || i.src);
-		expect(source).not.toContain('localhost:10003');
+		expect(source).not.toContain(new URL(siteUrl()).host);
 		await evidence.flush();
 	} finally {
 		await evidence.closeVisitor(visitor);

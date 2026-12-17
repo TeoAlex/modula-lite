@@ -1,5 +1,6 @@
 const path = require('path');
 const { defineConfig } = require('@playwright/test');
+const { siteUrl } = require('./local-site.cjs');
 
 if (!process.env.MODULA_E2E_RUN_DIR) {
 	throw new Error(
@@ -39,7 +40,7 @@ module.exports = defineConfig({
 		],
 	],
 	use: {
-		baseURL: 'http://localhost:10003',
+		baseURL: siteUrl(),
 		storageState: path.join(process.env.MODULA_E2E_RUN_DIR, 'auth.json'),
 		browserName: 'chromium',
 		actionTimeout: 15000,

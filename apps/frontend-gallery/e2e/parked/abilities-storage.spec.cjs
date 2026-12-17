@@ -2,6 +2,7 @@ const { test, expect } = require('./evidence.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { siteUrl } = require('./local-site.cjs');
 const fixture = JSON.parse(
 	fs.readFileSync(
 		path.join(
@@ -62,7 +63,7 @@ test('shared file replacement survives both editors, Media Library and anonymous
 		await expect(page.locator('main .modula-masonry-react')).toBeVisible();
 	}
 	await page.goto(
-		`http://localhost:10003/wp-admin/post.php?post=${fixture.id}&action=edit`
+		`${siteUrl()}/wp-admin/post.php?post=${fixture.id}&action=edit`
 	);
 	await expect(page.locator('#title')).toHaveValue('Preserved shared title');
 	const visitor = await evidence.anonymous();
@@ -84,7 +85,7 @@ test('shared file replacement survives both editors, Media Library and anonymous
 				.toBe(true);
 		}
 		const original = await publicPage.request.get(
-			`http://localhost:10003/wp-json/wp/v2/media/${fixture.id}`
+			`${siteUrl()}/wp-json/wp/v2/media/${fixture.id}`
 		);
 		expect(original.status()).toBe(200);
 		const media = await original.json();
