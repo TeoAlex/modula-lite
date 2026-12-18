@@ -1382,6 +1382,11 @@ jQuery(window).on('elementor/frontend/init', function () {
 
 		if (options === undefined || typeof options === 'object') {
 			return this.each(function () {
+				// A Beta root belongs to the Beta renderer, which skips roots this script marked
+				// initialized. The Divi 4 builder bundle starts `#modula-<id>`, a Beta root's ID.
+				if ($(this).hasClass('modula-gallery-modern')) {
+					return;
+				}
 				if (!$.data(this, 'plugin_' + pluginName)) {
 					$.data(
 						this,

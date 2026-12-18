@@ -841,6 +841,42 @@ settings panel on a Divi 5 site; elsewhere it skips like the native module spec.
   `builder-draft-gallery.png`, `visitor-draft-gallery.png` and
   `builder-design-tab.png`.
 
+## Divi 4 Builder preview
+
+`divi-four-builder-preview.spec.cjs` checks the Divi module's Builder preview in
+the Divi 4 Visual Builder, through the Divi Builder plugin 4.x on Twenty
+Twenty-Five. It runs in full runs and in both passes, and skips when the site
+has no Divi Builder plugin 4.x (the skip reason names the version found).
+
+- Site: `beforeAll` switches to Twenty Twenty-Five (not `WP_DEFAULT_THEME`: on
+  WordPress betas it names a theme that logs notices on every request) and
+  activates `divi-builder/divi-builder.php`; `afterAll` puts back the theme and
+  the plugin's activation as the run began. Both write the `template`,
+  `stylesheet` and `active_plugins` options only: `switch_theme()` would remap
+  widgets and run the themes' switch hooks, and the plugin is never loaded in
+  the WP-CLI process that switches. The run lock keeps the original theme, so
+  the runner's `restore` and `cleanup` put it back if the spec stops early.
+- Galleries: a classic and a Beta Masonry with columns, and in the Pro pass a
+  classic Slider (Pro loads it on `modula_divi_builder_sripts_after_modula` and
+  starts it on `modula_builder_preview_init`); copies made by
+  `divi-legacy-galleries`.
+- Pages: one run-owned page per gallery from
+  `fixtures/divi-legacy/divi4-page.json`. The visitor seeing the gallery shows
+  that Divi still renders the page's `modula_gallery` shortcode.
+- Layout parity at desktop for the classic and Beta galleries: the builder's
+  app frame (`iframe#et-fb-app-frame`) in a 1600 px window against an anonymous
+  visitor as wide as that frame, as in the Divi 5 spec, and no visitor edit
+  gallery link in the module.
+- The classic Slider is only checked to start (its track gets `.f-carousel`):
+  in the builder the carousel measures its height before the lazy images load.
+  The maintainer accepted that.
+- Evidence: `divi4-builder-preview-<classic|Beta|classic-Slider>.png` and
+  `divi4-visitor-<classic|Beta>.png`.
+- Fixture actions (`divi-legacy-capture.php`): `divi-legacy-builder-plugin-activate`
+  (refuses when Twenty Twenty-Five is not installed) and
+  `divi-legacy-builder-plugin-restore`. `divi-legacy-page` needs a Divi builder
+  active, the Divi theme or this plugin.
+
 ## Evidence and recovery
 
 The visibility journey saves lazy loading off and on, inspects the settings-editor

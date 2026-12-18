@@ -117,6 +117,21 @@ if ( in_array( $action, array( 'freeform-lifecycle', 'freeform-snapshot' ), true
 	return;
 }
 
+/**
+ * Put back the theme a spec switched away from (the lock's `theme`, set by
+ * divi-legacy-builder-plugin-activate). Options only, as the switch was: switch_theme() would
+ * remap widgets and run the themes' hooks.
+ */
+function modula_e2e_restore_theme( &$state, $key ) {
+	if ( ! isset( $state['theme'] ) ) {
+		return;
+	}
+	update_option( 'template', $state['theme']['template'] );
+	update_option( 'stylesheet', $state['theme']['stylesheet'] );
+	unset( $state['theme'] );
+	update_option( $key, $state, false );
+}
+
 if ( 'restore' === $action || 'cleanup' === $action ) {
 	if ( 'cleanup' === $action ) { modula_e2e_restore_pro_package( $state, $key ); }
 	foreach ( $state['ability_site_options'] ?? array() as $option => $original ) {
@@ -129,6 +144,7 @@ if ( 'restore' === $action || 'cleanup' === $action ) {
 	}
 	// Preserve the exact original activation order as well as membership.
 	update_option( 'active_plugins', $state['active_plugins'] );
+	modula_e2e_restore_theme( $state, $key );
 	if ( 'cleanup' === $action ) {
 		// The settings-page header bell's notification (`settings-page-notification-seed`), if not dismissed.
 		WPChill_Notifications::remove_notification( 'settings-bell-' . $run );

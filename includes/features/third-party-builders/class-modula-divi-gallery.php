@@ -37,6 +37,27 @@ class Modula_Divi_Gallery {
 	}
 
 	/**
+	 * The Divi 4 builder's Builder preview: the Builder preview route's render, with the per-gallery
+	 * CSS printed before the gallery, or the route's message.
+	 *
+	 * @param mixed $gallery_id Stored gallery choice: an ID or the Divi 4 default 'none'.
+	 * @return string
+	 */
+	public static function builder_preview( $gallery_id ): string {
+		$is_chosen = is_scalar( $gallery_id ) && 1 === preg_match( '/^\d+$/', (string) $gallery_id );
+		$preview   = \Modula\V2\Rest\Builder_Preview_Controller::gallery_preview( $is_chosen ? (int) $gallery_id : 0 );
+
+		if ( is_wp_error( $preview ) ) {
+			return esc_html( $preview->get_error_message() );
+		}
+		if ( '' === $preview['css'] ) {
+			return $preview['html'];
+		}
+		// The CSS is built from sanitized settings, and custom CSS cannot contain `<` (sanitize_custom_css()).
+		return '<style>' . $preview['css'] . '</style>' . $preview['html'];
+	}
+
+	/**
 	 * Everything the Builder preview needs in a Divi builder window: the classic and Beta visitor
 	 * assets, and the shared Builder preview script that starts them on injected gallery HTML.
 	 * Compatible Pro adds its slider assets on `modula_divi_builder_sripts_after_modula`.

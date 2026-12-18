@@ -14,11 +14,19 @@
  * - divi-legacy-migrator-nonce: the Migrator's nonce for the browser's own session, so the spec can
  *                               call Divi's Migrator endpoint without loading the Migrator page
  *                               (which fetches remote roadmap data and writes site transients).
+ * - divi-legacy-builder-plugin-activate: Divi 4 through the Divi Builder plugin on Twenty
+ *                               Twenty-Five.
+ * - divi-legacy-builder-plugin-restore: the theme and that plugin's activation as the run began.
  */
 
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI || ! isset( $state['run'] ) || getenv( 'MODULA_E2E_RUN' ) !== $state['run'] ) {
 	exit( 1 );
 }
+
+// The Divi Builder plugin, which runs Divi 4 on a theme without its own builder.
+const MODULA_E2E_DIVI_BUILDER_PLUGIN = 'divi-builder/divi-builder.php';
+// Not WP_DEFAULT_THEME: on WordPress betas that names a theme that logs notices on every request.
+const MODULA_E2E_DIVI_BUILDER_THEME = 'twentytwentyfive';
 
 /**
  * The run's primary administrator.
@@ -75,13 +83,13 @@ function modula_e2e_divi_environment() {
 }
 
 /**
- * The Divi page in MODULA_E2E_DIVI_PAGE; stops the action unless the Divi theme is active.
+ * The Divi page in MODULA_E2E_DIVI_PAGE; stops the action unless a Divi builder is active.
  *
  * @return array{content: string, meta: array<string, string>}
  */
 function modula_e2e_divi_source_page() {
-	if ( ! defined( 'ET_BUILDER_PRODUCT_VERSION' ) || 'Divi' !== get_template() ) {
-		WP_CLI::error( 'The Divi theme must be active to create Divi pages.' );
+	if ( ! defined( 'ET_BUILDER_PRODUCT_VERSION' ) ) {
+		WP_CLI::error( 'The Divi theme or the Divi Builder plugin must be active to create Divi pages.' );
 	}
 	$source = json_decode( (string) getenv( 'MODULA_E2E_DIVI_PAGE' ), true );
 	if ( ! is_array( $source ) || ! is_string( $source['content'] ?? null ) || ! is_array( $source['meta'] ?? null ) ) {
@@ -291,15 +299,79 @@ function modula_e2e_divi_migrator_nonce( $run, $marker ) {
 	return array( 'nonce' => wp_create_nonce( 'et_d5_readiness_convert_d4_to_d5_nonce' ) );
 }
 
+/**
+ * Divi 4 through the Divi Builder plugin (4.x) on Twenty Twenty-Five. Options only:
+ * switch_theme() would remap widgets and run the themes' switch hooks, and loading the plugin here
+ * would put its builder next to the Divi theme's. The run lock keeps the original theme, so the
+ * runner's restore and cleanup put it back after an interrupted spec; they restore the plugins too.
+ *
+ * @param string $run    Run identifier.
+ * @param string $marker Ownership meta key.
+ * @param array  $state  The run lock.
+ * @param string $key    The run lock's option name.
+ * @return array{plugin_version: string} The plugin's version; empty when it is not installed. Only
+ *                                       a 4.x version switches the site.
+ */
+function modula_e2e_divi_builder_plugin_activate( $run, $marker, $state, $key ) {
+	$version = get_plugins()[ MODULA_E2E_DIVI_BUILDER_PLUGIN ]['Version'] ?? '';
+	if ( 0 !== strpos( $version, '4.' ) ) {
+		return array( 'plugin_version' => $version );
+	}
+	if ( ! wp_get_theme( MODULA_E2E_DIVI_BUILDER_THEME )->exists() ) {
+		WP_CLI::error( 'The theme ' . MODULA_E2E_DIVI_BUILDER_THEME . ' must be installed to run the Divi Builder plugin.' );
+	}
+	// An interrupted spec may have switched already; the theme the run began with is the one to keep.
+	if ( ! isset( $state['theme'] ) ) {
+		$state['theme'] = array(
+			'template'   => get_option( 'template' ),
+			'stylesheet' => get_option( 'stylesheet' ),
+		);
+		update_option( $key, $state, false );
+	}
+	update_option( 'template', MODULA_E2E_DIVI_BUILDER_THEME );
+	update_option( 'stylesheet', MODULA_E2E_DIVI_BUILDER_THEME );
+	update_option( 'active_plugins', array_merge( modula_e2e_divi_plugins_without_builder(), array( MODULA_E2E_DIVI_BUILDER_PLUGIN ) ) );
+	return array( 'plugin_version' => $version );
+}
+
+/**
+ * The theme and the Divi Builder plugin's activation as the run began (the other plugins stay as
+ * the pass set them, e.g. Pro).
+ *
+ * @param string $run    Run identifier.
+ * @param string $marker Ownership meta key.
+ * @param array  $state  The run lock.
+ * @param string $key    The run lock's option name.
+ * @return array{restored: true}
+ */
+function modula_e2e_divi_builder_plugin_restore( $run, $marker, $state, $key ) {
+	$active_plugins = modula_e2e_divi_plugins_without_builder();
+	if ( in_array( MODULA_E2E_DIVI_BUILDER_PLUGIN, $state['active_plugins'], true ) ) {
+		$active_plugins[] = MODULA_E2E_DIVI_BUILDER_PLUGIN;
+	}
+	update_option( 'active_plugins', $active_plugins );
+	modula_e2e_restore_theme( $state, $key );
+	return array( 'restored' => true );
+}
+
+/**
+ * @return string[] Active plugins, without the Divi Builder plugin.
+ */
+function modula_e2e_divi_plugins_without_builder() {
+	return array_values( array_diff( (array) get_option( 'active_plugins' ), array( MODULA_E2E_DIVI_BUILDER_PLUGIN ) ) );
+}
+
 $modula_e2e_divi_actions = array(
-	'divi-legacy-environment'    => 'modula_e2e_divi_environment',
-	'divi-legacy-capture'        => 'modula_e2e_divi_capture_pages',
-	'divi-legacy-page'           => 'modula_e2e_divi_page',
-	'divi-legacy-galleries'      => 'modula_e2e_divi_galleries',
-	'divi-legacy-read'           => 'modula_e2e_divi_read_page',
-	'divi-legacy-migrator-nonce' => 'modula_e2e_divi_migrator_nonce',
+	'divi-legacy-environment'             => 'modula_e2e_divi_environment',
+	'divi-legacy-capture'                 => 'modula_e2e_divi_capture_pages',
+	'divi-legacy-page'                    => 'modula_e2e_divi_page',
+	'divi-legacy-galleries'               => 'modula_e2e_divi_galleries',
+	'divi-legacy-read'                    => 'modula_e2e_divi_read_page',
+	'divi-legacy-migrator-nonce'          => 'modula_e2e_divi_migrator_nonce',
+	'divi-legacy-builder-plugin-activate' => 'modula_e2e_divi_builder_plugin_activate',
+	'divi-legacy-builder-plugin-restore'  => 'modula_e2e_divi_builder_plugin_restore',
 );
 if ( ! isset( $modula_e2e_divi_actions[ $action ] ) ) {
 	WP_CLI::error( 'Unknown Divi legacy capture action.' );
 }
-modula_e2e_output( $modula_e2e_divi_actions[ $action ]( $run, $marker ) );
+modula_e2e_output( $modula_e2e_divi_actions[ $action ]( $run, $marker, $state, $key ) );

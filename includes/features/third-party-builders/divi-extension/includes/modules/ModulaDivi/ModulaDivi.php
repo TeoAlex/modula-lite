@@ -51,7 +51,7 @@ class Modula_Divi_Module extends ET_Builder_Module {
 				'options'          => Modula_Helper::get_galleries(),
 				'default'          => 'none',
 				'computed_affects' => array(
-					'__gallery',
+					'modula_images',
 				),
 			),
 			'modula_images'  => array(
@@ -67,25 +67,8 @@ class Modula_Divi_Module extends ET_Builder_Module {
 		);
 	}
 
-	static function render_images( $args = array(), $conditional_tags = array(), $current_page = array() ) {
-
-		$defaults = [
-			'gallery_select' => 'none',
-		];
-
-		$args    = wp_parse_args( $args, $defaults );
-		$gallery = get_post( $args['gallery_select'] );
-
-		if ( 'none' != $args['gallery_select'] ) {
-			if ( 'modula-gallery' != $gallery->post_type ) {
-				return esc_html__( 'Selected ID is not a Modula gallery', 'modula-best-grid-gallery' );
-			} else {
-				return do_shortcode( '[modula id="' . absint( $args['gallery_select'] ) . '"]' );
-			}
-		} else {
-			return __( 'No galleries selected', 'modula-best-grid-gallery' );
-		}
-
+	public static function render_images( $args = array(), $conditional_tags = array(), $current_page = array() ) {
+		return Modula_Divi_Gallery::builder_preview( $args['gallery_select'] ?? 'none' );
 	}
 
 	public function render( $attrs, $content = null, $render_slug = null ) {
@@ -93,13 +76,12 @@ class Modula_Divi_Module extends ET_Builder_Module {
 	}
 
 
-	static function enqueue_scripts( $args = array(), $conditional_tags = array(), $current_page = array() ) {
-		Modula_Divi_Gallery::enqueue_classic_builder_assets();
-
-		do_action( 'modula_divi_builder_sripts_after_modula' );
-
+	public static function enqueue_scripts( $args = array(), $conditional_tags = array(), $current_page = array() ) {
+		Modula_Divi_Gallery::enqueue_builder_preview_assets();
+		// The builder bundle injects the computed gallery HTML without starting it, and is not rebuilt.
+		// Before the script: Divi copies scripts into its app frame, where an inline one runs at once.
+		wp_add_inline_script( 'modula-builder-preview', 'window.modulaBuilderPreviewContainers = ".et_pb_module.modula_gallery";', 'before' );
 	}
-
 }
 
 new Modula_Divi_Module;

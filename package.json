@@ -54,7 +54,7 @@
 		"build:gallery-editor": "npm run generate:settings-schemas && wp-scripts build apps/gallery-editor/index.js --output-path=./assets/js/admin/gallery-editor --config webpack.config.react-apps.js",
 		"start:divi-module": "wp-scripts start --config webpack.config.divi-module.js",
 		"build:divi-module": "wp-scripts build --config webpack.config.divi-module.js",
-		"test:divi-module": "php tests/test-divi5-module.php && php tests/test-builder-preview-route.php && php tests/test-builder-galleries-route.php",
+		"test:divi-module": "php tests/test-divi5-module.php && php tests/test-divi4-module.php && php tests/test-builder-preview-route.php && php tests/test-builder-galleries-route.php",
 		"start:frontend-gallery": "cross-env NODE_ENV=development webpack --mode=development --watch --config webpack.config.frontend-gallery.js",
 		"build:frontend-gallery": "cross-env NODE_ENV=production webpack --mode=production --config webpack.config.frontend-gallery.js",
 		"build": "npm run build:notification-system && npm run build:gallery-listing-ai && npm run build:content-page && npm run build:general-settings && npm run build:extensions && npm run build:getting-started && npm run build:insights && npm run build:gallery-editor && npm run build:frontend-gallery && npm run build:divi-module && npm run build:wpchill-folders && wp-scripts build",

@@ -115,14 +115,27 @@ class Builder_Preview_Controller {
 
 		// A gallery that cannot be resolved is the callback's answer, not a permission decision.
 		$gallery = self::chosen_gallery( (int) $request['gallery'] );
-		if ( $gallery instanceof \WP_Post && ! \Modula_Helper::is_visitor_readable_gallery( $gallery ) ) {
-			return new \WP_Error(
-				'modula_gallery_unreadable',
-				__( 'This gallery is not published.', 'modula-best-grid-gallery' ),
-				array( 'status' => 403 )
-			);
+		if ( ! $gallery instanceof \WP_Post ) {
+			return true;
 		}
-		return true;
+		return self::check_gallery_readable( $gallery );
+	}
+
+	/**
+	 * Permission: the gallery is visitor-readable for the user (ADR 0028).
+	 *
+	 * @param \WP_Post $gallery Gallery.
+	 * @return true|\WP_Error
+	 */
+	private static function check_gallery_readable( $gallery ) {
+		if ( \Modula_Helper::is_visitor_readable_gallery( $gallery ) ) {
+			return true;
+		}
+		return new \WP_Error(
+			'modula_gallery_unreadable',
+			__( 'This gallery is not published.', 'modula-best-grid-gallery' ),
+			array( 'status' => 403 )
+		);
 	}
 
 	/**
@@ -160,16 +173,35 @@ class Builder_Preview_Controller {
 	}
 
 	/**
-	 * The gallery as the visitor gallery renders it, without the visitor edit gallery link, and the
-	 * per-gallery CSS a classic gallery otherwise prints only in the footer (empty for Beta).
+	 * The route's body: the chosen gallery's Builder preview, or why no gallery renders.
 	 *
 	 * @param \WP_REST_Request $request Request.
-	 * @return \WP_REST_Response|\WP_Error Body: `html` and `css`, both strings; or why no gallery renders.
+	 * @return \WP_REST_Response|\WP_Error Body: `html` and `css`, both strings.
 	 */
 	public static function render_preview( $request ) {
-		$gallery = self::chosen_gallery( (int) $request['gallery'] );
+		$preview = self::gallery_preview( (int) $request['gallery'] );
+		if ( is_wp_error( $preview ) ) {
+			return $preview;
+		}
+		return new \WP_REST_Response( $preview, 200 );
+	}
+
+	/**
+	 * The gallery as the visitor gallery renders it, without the visitor edit gallery link, and the
+	 * per-gallery CSS a classic gallery otherwise prints only in the footer (empty for Beta). Also
+	 * the Divi 4 module's Builder preview, which Divi 4 fetches through its own request.
+	 *
+	 * @param int $gallery_id Gallery ID; 0 when none is chosen.
+	 * @return array{html: string, css: string}|\WP_Error The preview, or why no gallery renders.
+	 */
+	public static function gallery_preview( $gallery_id ) {
+		$gallery = self::chosen_gallery( $gallery_id );
 		if ( is_wp_error( $gallery ) ) {
 			return $gallery;
+		}
+		$readable = self::check_gallery_readable( $gallery );
+		if ( true !== $readable ) {
+			return $readable;
 		}
 
 		add_filter( 'modula_troubleshooting_disable_edit', '__return_true', PHP_INT_MAX );
@@ -179,12 +211,9 @@ class Builder_Preview_Controller {
 			remove_filter( 'modula_troubleshooting_disable_edit', '__return_true', PHP_INT_MAX );
 		}
 
-		return new \WP_REST_Response(
-			array(
-				'html' => $html,
-				'css'  => \Modula_Shortcode::queued_gallery_css( $gallery->ID ),
-			),
-			200
+		return array(
+			'html' => $html,
+			'css'  => \Modula_Shortcode::queued_gallery_css( $gallery->ID ),
 		);
 	}
 
