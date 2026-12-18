@@ -23,14 +23,35 @@ async function withoutGalleryMotion(target) {
 }
 
 /**
+ * Scroll to the gallery as a visitor would. A Beta gallery mounts only near the viewport, and a
+ * theme header (Twenty Twenty-Five's list of every page) can push it below the fold.
+ *
+ * @param {import('@playwright/test').Page|import('@playwright/test').Locator} scope        Page, or the Divi module in the builder frame.
+ * @param {string}                                                             rootSelector Gallery root, starting with its `#id`.
+ * @return {Promise<void>}
+ */
+async function scrollToGallery(scope, rootSelector) {
+	const rootId = rootSelector.match(/^#[\w-]+/);
+	if (!rootId) {
+		throw new Error(`Gallery root selector has no #id: ${rootSelector}`);
+	}
+	const anchor = scope.locator(rootId[0]);
+	await anchor.waitFor({ state: 'attached', timeout: 60000 });
+	await anchor.evaluate((element) =>
+		element.scrollIntoView({ block: 'center' })
+	);
+}
+
+/**
  * The settled layout of one gallery: lazy images are made to load, then the layout is read until
  * every image shown has loaded and two reads in a row agree.
  *
  * @param {import('@playwright/test').Page|import('@playwright/test').Locator} scope        Page, or the Divi module in the builder frame.
- * @param {string}                                                             rootSelector Gallery root: `#jtg-<id>` (classic) or `#modula-<id>` (Beta).
+ * @param {string}                                                             rootSelector Gallery root: `#jtg-<id>` (classic) or `#modula-<id>.modula-gallery-initialized` (Beta, once mounted).
  * @return {Promise<{width: number, height: number, tiles: Object[]}>} Layout.
  */
 async function galleryLayout(scope, rootSelector) {
+	await scrollToGallery(scope, rootSelector);
 	const root = scope.locator(rootSelector);
 	await expect(root).toBeVisible({ timeout: 60000 });
 	await root.scrollIntoViewIfNeeded();

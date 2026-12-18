@@ -1,3 +1,7 @@
+= 3.0.23 - 18.12.2026 =
+Added: Modula module for Divi 5. Pages made with the Divi 4 module switch to it when Divi converts them.
+Fixed: The Divi 4 builder shows galleries made in the new editor.
+
 = 3.0.22 - 17.11.2026 =
 Changed: In a Video gallery made in the new editor, a playlist placed on the right moves under the player on phones and wherever the gallery has only a phone's width. There it scrolls sideways, and the video uses the full width. On wider screens it stays on the right, and existing galleries need no setting change.
 Added: The Sort menu of the new gallery editor can order images by file name, A–Z or Z–A. Numbers are read as numbers, so IMG_2 comes before IMG_10, and letter case and the file extension are ignored.
