@@ -743,8 +743,9 @@ reason names the theme it found. It runs in full runs and in both passes.
   in Divi 5 and again after the Visual Builder save. Both reads must match: tile
   boxes relative to the gallery root, and the gallery width and height, within
   2 px or 1% (`divi-layout.cjs`).
-- In the Visual Builder the module's settings show no compatibility notice, and
-  their Advanced tab offers Attributes (CSS ID and classes), CSS (custom CSS),
+- In the Visual Builder the module's settings show no compatibility notice, the
+  gallery picker shows the converted gallery by its title and ID, and their
+  Advanced tab offers Attributes (CSS ID and classes), CSS (custom CSS),
   Conditions and Visibility. The saved page stores one `modula/divi-gallery`
   block with the same gallery and the fixture's admin label
   (`module.meta.adminLabel`), and no wrapper or Divi 4 shortcode. The block also
@@ -771,7 +772,8 @@ module on a Divi 5 site; elsewhere it skips like the native module spec.
   - Lite and Pro passes: classic Creative (Tiles), Custom grid, Masonry with
     columns and Masonry justified; Beta Masonry, Justified, Tiles, Custom grid
     and Uniform grid.
-  - Pro pass only: classic and Beta Slider, Beta Bento and Beta Showcase.
+  - Pro pass only: classic and Beta Slider, classic BnB, Beta Bento and Beta
+    Showcase.
 - Pages: one run-owned page per test, holding one native `modula/divi-gallery`
   module per gallery in the Divi 5 layout of `migrated.json`
   (`nativePageFromFixture` in `divi-legacy-fixtures.cjs`).
@@ -782,7 +784,11 @@ module on a Divi 5 site; elsewhere it skips like the native module spec.
   laid out. The anonymous visitor gets a viewport as wide as the canvas in each
   view, and the gallery must lay out the same: same root width and height, same
   tiles within 2 px or 1%. A Beta gallery is read once its renderer has mounted
-  (`.modula-gallery-initialized`).
+  (`.modula-gallery-initialized`). Beta Tiles and Beta Custom grid in phone view
+  are the exception: they split tiles by width, and Divi's phone canvas gives the
+  gallery 1 px less than the visitor (386 vs 387 px on 5.20.1), which can reorder
+  and resize them; they must keep the same width and number of tiles
+  (`expectSameWidthAndTileCount`), and keep full parity at desktop width.
 - Every layout read first makes lazy images load (native `loading="lazy"` and
   lazysizes), then waits until every image shown has loaded. Gallery motion is
   off on both sides: the suite's contexts prefer reduced motion, and
@@ -791,9 +797,9 @@ module on a Divi 5 site; elsewhere it skips like the native module spec.
 - Visitor chrome, for a Beta gallery whose tiles open the lightbox and a classic
   gallery whose tiles link to `#modula-e2e-link` ("Go to URL"), both with filters
   and pagination: the builder shows the same filter bar and pagination as the
-  visitor (the Beta filter bar in both passes; pagination and the classic filter
-  bar need Pro) and no visitor edit gallery link. A click on a tile selects the
-  module (Divi's `divi/events` store in the app frame), opens no lightbox and
+  visitor (Beta filter bar and pagination in both passes; the classic ones need
+  Pro) and no visitor edit gallery link. A click on a tile selects the
+  module (Divi opens its "Modula Gallery" settings), opens no lightbox and
   leaves the frame's URL unchanged; the same click opens the lightbox or follows
   the link for the visitor.
 - A page with a classic and a Beta gallery shows both, each laid out like the
@@ -801,13 +807,39 @@ module on a Divi 5 site; elsewhere it skips like the native module spec.
 - Evidence: `builder-preview-<type>.png`, `builder-preview-<type>-phone.png`,
   `visitor-<type>.png` and `visitor-<type>-phone.png`; the chrome screenshots
   before and after the click; `builder-preview-classic-and-Beta.png`.
-- `divi-builder.cjs` opens a page in the Visual Builder for both Divi 5 specs,
-  switches to phone view and reads the selected modules.
+- `divi-builder.cjs` opens a page in the Visual Builder for the Divi 5 specs,
+  opens the module's settings and switches to phone view.
 - Fixture action `divi-legacy-galleries` (`divi-legacy-capture.php`): owned
   galleries from `MODULA_E2E_DIVI_GALLERIES`, a JSON list of
-  `{title, source, beta, settings, item_link?}`. The source must be a gallery the
-  run owns; `item_link`, when given, becomes every item's link. Every entry is
-  checked before any gallery is made.
+  `{title, source, beta, settings, item_link?, status?}`. The source must be a
+  gallery the run owns; `item_link`, when given, becomes every item's link.
+  `status` is `publish` (the default), `draft` or `trash`; a trashed gallery is
+  saved published, then trashed with `wp_trash_post`. Every entry is checked
+  before any gallery is made.
+
+## Divi 5 gallery picker
+
+`divi-gallery-picker.spec.cjs` checks the Divi module's gallery picker and
+settings panel on a Divi 5 site; elsewhere it skips like the native module spec.
+
+- Galleries, made in `beforeAll` by `divi-legacy-galleries` and titled
+  `divi gallery picker <mode> <key>`: two published (one classic, one Beta), one
+  draft and one trashed.
+- A module with no gallery shows "Select a gallery" in the builder. The picker
+  in its settings, searched by the shared title, lists both published galleries
+  as `<title> (#<ID>)`, the draft with "(Draft)" after it, and not the trashed
+  one. Choosing the classic gallery shows it in the Builder preview; searching
+  the Beta gallery's ID and choosing it replaces it.
+- A module showing the draft gallery renders it in the Builder preview; the
+  anonymous visitor's module says "This gallery is not published." instead.
+- The module's Design tab offers Spacing and none of Background, Border, Box
+  Shadow, Filters, Transform, Animation or Text.
+- The draft label checks that the picker's request follows the author's language
+  (the run's user is `en_US`; the site may not be).
+- Evidence: `builder-placeholder.png`, `picker-list.png`,
+  `builder-first-gallery.png`, `builder-second-gallery.png`,
+  `builder-draft-gallery.png`, `visitor-draft-gallery.png` and
+  `builder-design-tab.png`.
 
 ## Evidence and recovery
 

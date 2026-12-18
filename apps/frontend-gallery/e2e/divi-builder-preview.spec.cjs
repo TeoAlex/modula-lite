@@ -7,6 +7,7 @@ const {
 	galleryLayout,
 	visitorGalleryLayout,
 	expectSameLayout,
+	expectSameWidthAndTileCount,
 	withoutGalleryMotion,
 } = require('./divi-layout.cjs');
 const {
@@ -14,7 +15,6 @@ const {
 	canvasWidth,
 	frameUrl,
 	openBuilder,
-	selectedModuleNames,
 	switchToPhoneView,
 } = require('./divi-builder.cjs');
 
@@ -28,6 +28,8 @@ const pro = 'pro' === mode;
 // The builder window; the visitor gets a viewport as wide as the builder's canvas, so Divi's row has
 // the same width in both (the canvas is narrower than the window: Divi's panels sit beside it).
 const BUILDER_WINDOW = { width: 1600, height: 1000 };
+// A tile's link: a classic "Go to URL" tile has only modula-simple-link.
+const TILE_LINK = '.modula-item-link, a.modula-simple-link';
 // Where the classic chrome gallery's tiles link to: following it changes the document's URL.
 const ITEM_LINK_HASH = '#modula-e2e-link';
 
@@ -52,7 +54,8 @@ const LAYOUTS = [
 		name: 'classic Creative (Tiles)',
 		source: 'classicCreative',
 		beta: false,
-		settings: { type: 'creative-gallery' },
+		// The classic Creative layout splits tiles with Math.random() unless randomFactor is 0.
+		settings: { type: 'creative-gallery', randomFactor: 0 },
 	},
 	{
 		name: 'classic Custom grid',
@@ -79,12 +82,16 @@ const LAYOUTS = [
 		source: 'visible',
 		beta: true,
 		settings: { type: 'creative-gallery' },
+		// Splits tiles by width, so 1 px less in Divi's phone canvas can reorder and resize them.
+		phoneOrderFollowsWidth: true,
 	},
 	{
 		name: 'Beta Custom grid',
 		source: 'betaCustomGrid',
 		beta: true,
 		settings: { type: 'custom-grid' },
+		// Packs tiles in pixels: 1 px less width in Divi's phone canvas can reorder and resize them.
+		phoneOrderFollowsWidth: true,
 	},
 	{
 		name: 'Beta Uniform grid',
@@ -97,6 +104,13 @@ const LAYOUTS = [
 		source: 'classicSlider',
 		beta: false,
 		settings: { type: 'slider' },
+		needsPro: true,
+	},
+	{
+		name: 'classic BnB',
+		source: 'classic',
+		beta: false,
+		settings: { type: 'bnb' },
 		needsPro: true,
 	},
 	{
@@ -122,7 +136,7 @@ const LAYOUTS = [
 	},
 ].filter((layout) => pro || !layout.needsPro);
 
-// Pagination needs Compatible Pro, and so does the classic filter bar; the Beta filter bar is Lite.
+// A Beta gallery's filter bar and pagination are Lite; a classic gallery's need Compatible Pro.
 const PAGINATION = {
 	enable_pagination: 1,
 	maxImagesCount: 2,
@@ -145,7 +159,7 @@ const CHROME = [
 			showFilterCount: 0,
 		},
 		click: 'lightbox',
-		expected: { filterBar: true, pagination: pro },
+		expected: { filterBar: true, pagination: true },
 	},
 	{
 		name: 'classic',
@@ -301,7 +315,10 @@ for (const layout of LAYOUTS) {
 				{ width: desktopWidth, height: BUILDER_WINDOW.height }
 			)
 		);
-		expectSameLayout(
+		const expectSamePhoneLayout = layout.phoneOrderFollowsWidth
+			? expectSameWidthAndTileCount
+			: expectSameLayout;
+		expectSamePhoneLayout(
 			builderPhone,
 			await visitorGalleryLayout(
 				evidence,
@@ -334,10 +351,17 @@ for (const chrome of CHROME) {
 		await expect(module.locator('a.post-edit-link')).toHaveCount(0);
 
 		const builderUrl = await frameUrl(frame);
-		await module.locator(root).locator('.modula-item-link').first().click();
-		await expect
-			.poll(() => selectedModuleNames(frame))
-			.toContain('modula/divi-gallery');
+		// Divi lays its module mousetrap over a hovered module, so the click lands on whatever is
+		// on top at the tile's centre, as it does for a user.
+		await module
+			.locator(root)
+			.locator(TILE_LINK)
+			.first()
+			.click({ force: true });
+		// Selecting a module opens its settings, titled with the module's name, in the top page.
+		await expect(
+			page.getByText('Modula Gallery', { exact: true })
+		).toBeVisible();
 		// A Beta lightbox loads on demand, so it would open a moment after the click.
 		await page.waitForTimeout(1500);
 		await expect(frame.locator('.modula-fancybox-container')).toHaveCount(
@@ -367,11 +391,7 @@ for (const chrome of CHROME) {
 				`visitor-${chrome.name}-chrome`
 			);
 			// The same click opens the lightbox or follows the link for a visitor.
-			await visitorPage
-				.locator(root)
-				.locator('.modula-item-link')
-				.first()
-				.click();
+			await visitorPage.locator(root).locator(TILE_LINK).first().click();
 			if ('lightbox' === chrome.click) {
 				await expect(
 					visitorPage.locator('.modula-fancybox-container')

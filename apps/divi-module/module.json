@@ -17,7 +17,8 @@
 				"decoration": {
 					"attributes": {},
 					"conditions": {},
-					"disabledOn": {}
+					"disabledOn": {},
+					"spacing": {}
 				}
 			}
 		},
@@ -31,7 +32,8 @@
 						"priority": 5,
 						"render": true,
 						"attrName": "gallery.innerContent",
-						"label": "Gallery ID",
+						"label": "Gallery",
+						"description": "Choose the Modula gallery to show.",
 						"category": "basic_option",
 						"features": {
 							"responsive": false,
@@ -40,7 +42,7 @@
 							"preset": "content"
 						},
 						"component": {
-							"name": "divi/text",
+							"name": "modula/select-gallery",
 							"type": "field"
 						}
 					}

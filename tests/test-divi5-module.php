@@ -167,7 +167,30 @@ class Modula_Divi5_Test_Modern_Gallery {
 	 * @return void
 	 */
 	public static function enqueue_visitor_renderer_assets() {
+		wp_enqueue_style( 'modula-gallery' );
+		wp_enqueue_style( 'modula-gallery-bootstrap' );
 		wp_enqueue_script( 'modula-gallery-renderer' );
+	}
+
+	/**
+	 * @return bool
+	 */
+	public static function visitor_renderer_assets_available() {
+		return true;
+	}
+
+	/**
+	 * @return string
+	 */
+	public static function visitor_renderer_asset_version() {
+		return '3.0.0.42';
+	}
+
+	/**
+	 * @return string
+	 */
+	public static function gallery_chrome_inline_css() {
+		return '.modula .filters{margin-bottom:1rem}';
 	}
 }
 
@@ -207,6 +230,8 @@ define( 'MODULA_LITE_VERSION', '0.0.0' );
 
 $GLOBALS['modula_divi5_test_actions']          = array();
 $GLOBALS['modula_divi5_test_enqueued_scripts'] = array();
+$GLOBALS['modula_divi5_test_enqueued_styles']  = array();
+$GLOBALS['modula_divi5_test_inline_scripts']  = array();
 $GLOBALS['modula_divi5_test_posts']            = array(
 	12 => (object) array(
 		'ID'        => 12,
@@ -252,9 +277,48 @@ function wp_register_script() {
 }
 
 /**
+ * @param string $handle Style handle.
  * @return void
  */
-function wp_enqueue_style() {
+function wp_enqueue_style( $handle ) {
+	$GLOBALS['modula_divi5_test_enqueued_styles'][ $handle ] = true;
+}
+
+/**
+ * @param string $handle Style handle.
+ * @return void
+ */
+function wp_dequeue_style( $handle ) {
+	unset( $GLOBALS['modula_divi5_test_enqueued_styles'][ $handle ] );
+}
+
+/**
+ * @param string $handle   Script handle.
+ * @param string $data     Inline script.
+ * @param string $position 'before' or 'after'.
+ * @return bool
+ */
+function wp_add_inline_script( $handle, $data, $position = 'after' ) {
+	$GLOBALS['modula_divi5_test_inline_scripts'][ $handle ][ $position ][] = $data;
+	return true;
+}
+
+/**
+ * @param mixed $value Value.
+ * @return string|false
+ */
+function wp_json_encode( $value ) {
+	return json_encode( $value );
+}
+
+/**
+ * @param string $key   Query key.
+ * @param string $value Query value.
+ * @param string $url   URL.
+ * @return string
+ */
+function add_query_arg( $key, $value, $url ) {
+	return $url . '?' . $key . '=' . $value;
 }
 
 /**
@@ -475,6 +539,25 @@ modula_divi5_test_assert(
 	"Pro's Divi builder action fires after the classic gallery script is enqueued, as on Divi 4"
 );
 
+// The Beta styles also style a classic gallery's filter bar: the Builder preview adds them for a Beta gallery only.
+modula_divi5_test_assert(
+	! isset( $GLOBALS['modula_divi5_test_enqueued_styles']['modula-gallery'] ) && ! isset( $GLOBALS['modula_divi5_test_enqueued_styles']['modula-gallery-bootstrap'] ),
+	'the builder window does not load the Beta stylesheets with the page'
+);
+$modula_divi5_beta_styles = null;
+foreach ( $GLOBALS['modula_divi5_test_inline_scripts']['modula-builder-preview']['before'] ?? array() as $modula_divi5_inline ) {
+	if ( 1 === preg_match( '/^window\.modulaBuilderPreviewBetaStyles = (.+);$/', $modula_divi5_inline, $modula_divi5_match ) ) {
+		$modula_divi5_beta_styles = json_decode( $modula_divi5_match[1], true );
+	}
+}
+modula_divi5_test_assert(
+	array(
+		'href'      => MODULA_URL . 'assets/css/front/modula-gallery.css?ver=3.0.0.42',
+		'inlineCss' => '.modula .filters{margin-bottom:1rem}',
+	) === $modula_divi5_beta_styles,
+	'the Builder preview script gets the Beta stylesheet, versioned as on the visitor page, and its inline styles'
+);
+
 // What the build ships next to the bundle: Divi converts modula_gallery into modula/divi-gallery.
 $modula_divi5_app      = dirname( __DIR__ ) . '/apps/divi-module/';
 $modula_divi5_metadata = json_decode( (string) file_get_contents( $modula_divi5_app . 'module.json' ), true );
@@ -516,6 +599,13 @@ modula_divi5_test_assert(
 	array() === array_intersect( array( 'background', 'border', 'boxShadow', 'filters', 'transform', 'animation' ), array_keys( $modula_divi5_module_settings['decoration'] ?? array() ) )
 		&& ! isset( $modula_divi5_module_settings['advanced']['text'] ),
 	'the module offers no Divi design group that styles the gallery'
+);
+// Spacing is the one Design group: authors place the module like other Divi modules.
+modula_divi5_test_assert( isset( $modula_divi5_module_settings['decoration']['spacing'] ), 'the module offers spacing' );
+// The gallery is picked from the searchable gallery list, not typed in as an ID.
+modula_divi5_test_assert(
+	'modula/select-gallery' === ( $modula_divi5_metadata['attributes']['gallery']['settings']['innerContent']['item']['component']['name'] ?? '' ),
+	'the gallery is chosen with the gallery picker'
 );
 // Not offered, so conversion drops them (ticket 13): position, sticky, scroll effects, overflow, transitions.
 modula_divi5_test_assert(

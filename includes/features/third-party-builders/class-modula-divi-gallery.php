@@ -48,6 +48,29 @@ class Modula_Divi_Gallery {
 		do_action( 'modula_divi_builder_sripts_after_modula' );
 		\Modula\V2\Modern_Gallery::enqueue_visitor_renderer_assets( array(), array(), false );
 		wp_enqueue_script( 'modula-builder-preview', MODULA_URL . 'assets/js/admin/modula-builder-preview.js', array( 'jquery' ), MODULA_LITE_VERSION, true );
+		self::defer_beta_styles();
+	}
+
+	/**
+	 * The Beta styles also style a classic gallery's filter bar, and a visitor page loads them only
+	 * for a Beta gallery. So the builder window doesn't load them with the page: the Builder preview
+	 * script adds them when it shows a Beta gallery.
+	 *
+	 * @return void
+	 */
+	private static function defer_beta_styles(): void {
+		wp_dequeue_style( 'modula-gallery' );
+		wp_dequeue_style( 'modula-gallery-bootstrap' );
+
+		if ( ! \Modula\V2\Modern_Gallery::visitor_renderer_assets_available() ) {
+			return;
+		}
+
+		$beta_styles = array(
+			'href'      => add_query_arg( 'ver', \Modula\V2\Modern_Gallery::visitor_renderer_asset_version(), MODULA_URL . 'assets/css/front/modula-gallery.css' ),
+			'inlineCss' => \Modula\V2\Modern_Gallery::gallery_chrome_inline_css(),
+		);
+		wp_add_inline_script( 'modula-builder-preview', 'window.modulaBuilderPreviewBetaStyles = ' . wp_json_encode( $beta_styles ) . ';', 'before' );
 	}
 
 	/**

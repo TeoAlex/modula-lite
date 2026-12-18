@@ -4,7 +4,12 @@ const { test, expect } = require('./evidence.cjs');
 const { wordpress } = require('./wordpress-driver.cjs');
 const { pageFromFixture } = require('./divi-legacy-fixtures.cjs');
 const { visitorGalleryLayout, expectSameLayout } = require('./divi-layout.cjs');
-const { MODULE, openBuilder } = require('./divi-builder.cjs');
+const {
+	GALLERY_PICKER,
+	MODULE,
+	openBuilder,
+	openModuleSettings,
+} = require('./divi-builder.cjs');
 
 /*
  * The Divi module is native on Divi 5 (ADR 0060). A Modula page in each legacy state becomes
@@ -188,13 +193,11 @@ for (const { state, title } of STATES) {
 		);
 
 		const frame = await openBuilder(page, url);
-		await frame.locator(MODULE).hover();
-		await frame
-			.locator('button[data-tooltip-id^="module-options-settings-"]')
-			.click();
-		await expect(
-			page.getByText('Gallery ID', { exact: true })
-		).toBeVisible();
+		await openModuleSettings(frame);
+		// The gallery picker shows the converted gallery by its title and ID.
+		await expect(page.locator(GALLERY_PICKER)).toContainText(
+			`(#${galleryId})`
+		);
 		await expect(page.locator(NOTICE)).toHaveCount(0);
 		await evidence.capture(page, `builder-native-settings-${state}`);
 		await page.getByText('Advanced', { exact: true }).click();

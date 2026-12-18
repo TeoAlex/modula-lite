@@ -8,7 +8,8 @@
  *                               one to save in the Visual Builder, one for the Migrator.
  * - divi-legacy-page:           one owned page from MODULA_E2E_DIVI_PAGE, titled MODULA_E2E_DIVI_TITLE.
  * - divi-legacy-galleries:      owned galleries from MODULA_E2E_DIVI_GALLERIES, each a copy of an
- *                               owned gallery with some settings changed, classic or Beta.
+ *                               owned gallery with some settings changed, classic or Beta, published
+ *                               unless the copy asks for a draft or a trashed gallery.
  * - divi-legacy-read:           stored content and Divi meta of one owned page.
  * - divi-legacy-migrator-nonce: the Migrator's nonce for the browser's own session, so the spec can
  *                               call Divi's Migrator endpoint without loading the Migrator page
@@ -178,7 +179,8 @@ function modula_e2e_divi_is_gallery_copy( $copy, $run, $marker ) {
 		&& modula_e2e_divi_is_owned_gallery( $copy['source'] ?? null, $run, $marker )
 		&& is_bool( $copy['beta'] ?? null )
 		&& is_array( $copy['settings'] ?? null )
-		&& ( ! isset( $copy['item_link'] ) || is_string( $copy['item_link'] ) );
+		&& ( ! isset( $copy['item_link'] ) || is_string( $copy['item_link'] ) )
+		&& ( ! isset( $copy['status'] ) || in_array( $copy['status'], array( 'publish', 'draft', 'trash' ), true ) );
 }
 
 /**
@@ -186,7 +188,7 @@ function modula_e2e_divi_is_gallery_copy( $copy, $run, $marker ) {
  *
  * @param string $run    Run identifier.
  * @param string $marker Ownership meta key.
- * @return array<int, array{title: string, source: int, beta: bool, settings: array, item_link?: string}> Copies, in order.
+ * @return array<int, array{title: string, source: int, beta: bool, settings: array, item_link?: string, status?: string}> Copies, in order.
  */
 function modula_e2e_divi_gallery_copies( $run, $marker ) {
 	$copies = json_decode( (string) getenv( 'MODULA_E2E_DIVI_GALLERIES' ), true );
@@ -195,7 +197,7 @@ function modula_e2e_divi_gallery_copies( $run, $marker ) {
 	}
 	foreach ( $copies as $copy ) {
 		if ( ! modula_e2e_divi_is_gallery_copy( $copy, $run, $marker ) ) {
-			WP_CLI::error( 'Each gallery copy needs a title, an owned source gallery, a Beta flag and settings; an item link is optional text.' );
+			WP_CLI::error( 'Each gallery copy needs a title, an owned source gallery, a Beta flag and settings; an item link is optional text, and a status publish, draft or trash.' );
 		}
 	}
 	return $copies;
@@ -220,9 +222,9 @@ function modula_e2e_divi_copy_items( $copy ) {
 }
 
 /**
- * Owned published galleries, each with the items and settings of its source gallery, the given
- * settings changed, and saved through the normal gallery save hooks in the order the catalog
- * seed uses (the Beta flag after the save).
+ * Owned galleries, each with the items and settings of its source gallery, the given settings
+ * changed, and saved through the normal gallery save hooks in the order the catalog seed uses (the
+ * Beta flag after the save). A trashed copy is saved published, then trashed as an author would.
  *
  * @param string $run    Run identifier.
  * @param string $marker Ownership meta key.
@@ -234,7 +236,7 @@ function modula_e2e_divi_galleries( $run, $marker ) {
 		$gallery_id = modula_e2e_insert(
 			array(
 				'post_type'   => 'modula-gallery',
-				'post_status' => 'publish',
+				'post_status' => 'draft' === ( $copy['status'] ?? '' ) ? 'draft' : 'publish',
 				'post_title'  => $copy['title'],
 			)
 		);
@@ -246,6 +248,9 @@ function modula_e2e_divi_galleries( $run, $marker ) {
 		}
 		if ( $copy['beta'] ) {
 			update_post_meta( $gallery_id, '_modula_beta', 1 );
+		}
+		if ( 'trash' === ( $copy['status'] ?? '' ) && ! wp_trash_post( $gallery_id ) ) {
+			WP_CLI::error( 'Could not trash the gallery copy.' );
 		}
 		$galleries[] = array( 'id' => $gallery_id );
 	}

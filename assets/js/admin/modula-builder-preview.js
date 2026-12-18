@@ -5,6 +5,8 @@
  * gallery scripts relayout by themselves when their root changes width.
  *
  * window.ModulaBuilderPreview.init( container ) / .destroy( container )
+ *
+ * init() then fires the jQuery event `modula_builder_preview_init` on document, with the container.
  */
 (function ($, window) {
 	// Beta galleries: the visitor renderer mounts them.
@@ -38,6 +40,39 @@
 			destroyClassicGallery($gallery);
 			$gallery.modulaGallery($gallery.data('config'));
 		});
+	}
+
+	let betaStylesLoaded;
+
+	/**
+	 * Add the Beta stylesheet and inline styles once. They also style a classic gallery's filter
+	 * bar, so the builder adds them only for a Beta gallery, as a visitor page loads them.
+	 *
+	 * @return {Promise<void>} Settles once the stylesheet has loaded or failed; the gallery mounts either way.
+	 */
+	function loadBetaStyles() {
+		if (betaStylesLoaded) {
+			return betaStylesLoaded;
+		}
+		const styles = window.modulaBuilderPreviewBetaStyles;
+
+		if (!styles) {
+			betaStylesLoaded = Promise.resolve();
+			return betaStylesLoaded;
+		}
+		const inline = document.createElement('style');
+		inline.textContent = styles.inlineCss;
+		document.head.appendChild(inline);
+
+		betaStylesLoaded = new Promise((resolve) => {
+			const link = document.createElement('link');
+			link.rel = 'stylesheet';
+			link.href = styles.href;
+			link.addEventListener('load', () => resolve());
+			link.addEventListener('error', () => resolve());
+			document.head.appendChild(link);
+		});
+		return betaStylesLoaded;
 	}
 
 	// Events that open the lightbox or follow a link. Divi selects a module on mousedown and
@@ -74,8 +109,11 @@
 			$galleries.filter(betaGallerySelector).length > 0 &&
 			'function' === typeof window.ModulaGalleryInit
 		) {
-			window.ModulaGalleryInit();
+			loadBetaStyles().then(() => window.ModulaGalleryInit());
 		}
+
+		// For add-ons whose gallery roots are not .modula-gallery, such as Pro's classic Slider.
+		$(document).trigger('modula_builder_preview_init', [container]);
 	}
 
 	/**

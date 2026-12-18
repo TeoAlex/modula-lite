@@ -131,13 +131,19 @@ async function visitorGalleryLayout(
 }
 
 /**
+ * @param {number} a Measured px.
+ * @param {number} b Reference px.
+ * @return {boolean} Within 2 px or 1% of the reference.
+ */
+const close = (a, b) => Math.abs(a - b) <= Math.max(2, Math.abs(b) * 0.01);
+
+/**
  * Two layouts match: same tiles, each position and size within 2 px or 1%, same width and height.
  *
  * @param {{width: number, height: number, tiles: Object[]}} actual   Layout under test.
  * @param {{width: number, height: number, tiles: Object[]}} expected Reference layout.
  */
 function expectSameLayout(actual, expected) {
-	const close = (a, b) => Math.abs(a - b) <= Math.max(2, Math.abs(b) * 0.01);
 	expect(
 		close(actual.width, expected.width),
 		`gallery width ${actual.width} vs ${expected.width}`
@@ -145,7 +151,7 @@ function expectSameLayout(actual, expected) {
 	expect(actual.tiles).toHaveLength(expected.tiles.length);
 	expect(
 		close(actual.height, expected.height),
-		`gallery height ${actual.height} vs ${expected.height}`
+		`gallery height ${actual.height} vs ${expected.height} (width ${actual.width} vs ${expected.width})`
 	).toBe(true);
 	expected.tiles.forEach((tile, index) => {
 		for (const key of ['x', 'y', 'width', 'height']) {
@@ -157,9 +163,25 @@ function expectSameLayout(actual, expected) {
 	});
 }
 
+/**
+ * Two layouts have the same width and the same number of tiles: for a layout whose tile order
+ * and sizes follow the gallery's width to the pixel.
+ *
+ * @param {{width: number, tiles: Object[]}} actual   Layout under test.
+ * @param {{width: number, tiles: Object[]}} expected Reference layout.
+ */
+function expectSameWidthAndTileCount(actual, expected) {
+	expect(
+		close(actual.width, expected.width),
+		`gallery width ${actual.width} vs ${expected.width}`
+	).toBe(true);
+	expect(actual.tiles).toHaveLength(expected.tiles.length);
+}
+
 module.exports = {
 	galleryLayout,
 	visitorGalleryLayout,
 	expectSameLayout,
+	expectSameWidthAndTileCount,
 	withoutGalleryMotion,
 };

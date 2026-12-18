@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { select } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import { fetch as diviFetch } from '@divi/rest';
 
+import { builderRouteData } from './builder-route';
 import { Placeholder } from './placeholder';
 
 const ROUTE = '/modula/v2/builder-preview';
@@ -44,10 +44,7 @@ export function GalleryPreview({ galleryId }) {
 		diviFetch({
 			restRoute: ROUTE,
 			method: 'GET',
-			data: {
-				gallery: galleryId,
-				post: select('divi/settings').getSetting(['currentPage', 'id']),
-			},
+			data: builderRouteData({ gallery: galleryId }),
 			signal: controller.signal,
 		})
 			.then((body) => {

@@ -5,6 +5,8 @@ const { expect } = require('./evidence.cjs');
 const BUILDER_FRAME = 'iframe#et-vb-app-frame';
 // Divi's class for modula/divi-gallery; the Divi 4 module's class is modula_gallery.
 const MODULE = '.et_pb_module.modula_divi_gallery';
+// The module's gallery picker in its settings panel: Divi's select for the `gallery.innerContent` field.
+const GALLERY_PICKER = '#et-vb-gallery-innerContent';
 // Divi's default phone view applies below this canvas width.
 const DIVI_PHONE_BREAKPOINT = 768;
 
@@ -75,27 +77,37 @@ async function switchToPhoneView(page, frame) {
 }
 
 /**
- * Names of the modules selected in the builder. Selection is Divi state, so it is read from
- * Divi's own stores in the app frame.
+ * Open the settings of the page's first Divi module from its hover toolbar. The settings panel is
+ * drawn in the top page, outside the app frame.
  *
  * @param {import('@playwright/test').FrameLocator} frame App frame.
- * @return {Promise<string[]>} Module names, such as modula/divi-gallery.
+ * @return {Promise<void>}
  */
-function selectedModuleNames(frame) {
-	return frame.locator('body').evaluate(() => {
-		const { select } = window.vendor.wp.data;
-		return Array.from(
-			select('divi/events').getSelectedModules(),
-			({ id }) => select('divi/edit-post').getModuleName(id)
-		);
-	});
+async function openModuleSettings(frame) {
+	await frame.locator(MODULE).first().hover();
+	await frame
+		.locator('button[data-tooltip-id^="module-options-settings-"]')
+		.first()
+		.click();
+}
+
+/**
+ * Titles of the groups the open settings tab shows, such as "Spacing".
+ *
+ * @param {import('@playwright/test').Page} page Builder page.
+ * @return {Promise<string[]>} Group titles.
+ */
+function settingsGroupTitles(page) {
+	return page.locator('.et-vb-modal-group-title:visible').allInnerTexts();
 }
 
 module.exports = {
+	GALLERY_PICKER,
 	MODULE,
 	canvasWidth,
 	frameUrl,
 	openBuilder,
-	selectedModuleNames,
+	openModuleSettings,
+	settingsGroupTitles,
 	switchToPhoneView,
 };
