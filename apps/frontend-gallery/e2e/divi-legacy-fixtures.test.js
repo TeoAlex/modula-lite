@@ -142,6 +142,29 @@ describe('nativePageFromFixture', () => {
 		);
 	});
 
+	test('leaves the column empty when given no gallery', () => {
+		const fixture = {
+			content:
+				'<!-- wp:divi/column {"builderVersion":"5"} -->' +
+				'<!-- wp:divi/shortcode-module {"shortcodeName":"modula_gallery","nonconvertible":"yes"} -->' +
+				'[modula_gallery gallery_select=__MODULA_GALLERY_ID__][/modula_gallery]' +
+				'<!-- /wp:divi/shortcode-module -->' +
+				'<!-- /wp:divi/column -->',
+			meta: {
+				_et_pb_divi_4_content:
+					'[modula_gallery gallery_select="__MODULA_GALLERY_ID__"]',
+				_et_pb_use_divi_5: 'on',
+			},
+		};
+
+		expect(nativePageFromFixture(fixture)).toEqual({
+			content:
+				'<!-- wp:divi/column {"builderVersion":"5"} -->' +
+				'<!-- /wp:divi/column -->',
+			meta: { _et_pb_use_divi_5: 'on' },
+		});
+	});
+
 	test('refuses a fixture without the wrapped Divi module', () => {
 		const fixture = {
 			content: '[modula_gallery gallery_select="__MODULA_GALLERY_ID__"]',

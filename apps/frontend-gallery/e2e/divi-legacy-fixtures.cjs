@@ -74,9 +74,10 @@ function pageFromFixture(fixture, galleryId) {
  * A native Divi 5 page showing the given galleries, made from a fixture Divi 5 saved with the
  * wrapped Divi 4 module: the wrapper becomes one `modula/divi-gallery` per gallery, in order, in
  * the same column, and the Divi 4 copy of the page that Divi keeps for its rollback is left out.
+ * With no gallery the column stays empty: a Divi page without Modula content.
  *
  * @param {{content: string, meta: Object<string, string>}} fixture    Wrapped fixture (compat-saved, migrated).
- * @param {...number}                                       galleryIds Galleries to show.
+ * @param {...number}                                       galleryIds Galleries to show; none for an empty column.
  * @return {{content: string, meta: Object<string, string>}} Page content and meta to store.
  */
 function nativePageFromFixture(fixture, ...galleryIds) {

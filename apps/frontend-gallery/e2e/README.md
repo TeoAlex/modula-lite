@@ -877,6 +877,31 @@ has no Divi Builder plugin 4.x (the skip reason names the version found).
   `divi-legacy-builder-plugin-restore`. `divi-legacy-page` needs a Divi builder
   active, the Divi theme or this plugin.
 
+## Divi 5 visitor assets
+
+`divi-visitor-assets.spec.cjs` checks what a visitor's Divi page loads on a
+Divi 5 site; elsewhere it skips like the native module spec.
+
+- Galleries: the catalog's `visible` (Beta) and `classic`.
+- Pages: run-owned, made by `divi-legacy-page` in the two forms a page stores
+  the Divi module in: native (`nativePageFromFixture` from `migrated.json`) and
+  unconverted Divi 4 (`pageFromFixture` from `divi4-page.json`). A third,
+  native page with an empty column (`nativePageFromFixture` with no gallery)
+  holds no Modula content.
+- A Beta gallery in either form has its stylesheet tags in the same place as on
+  the catalog's `[modula]` page (`pages.visible`): in the head, read from the
+  served HTML. The bootstrap preload is compared too; it is currently missing
+  on every page (ticket 11 of the Divi 5 module spec).
+- A classic gallery in either form keeps its per-gallery CSS
+  (`style#modula-gallery-styles` names `#jtg-<ID>`).
+- The page without Modula content has no gallery asset tags. The Divi
+  extension's own `modula-divi-styles` and frontend bundle load on every page
+  and are not checked.
+- Evidence: per Beta page, the tag places, first contentful paint and the
+  stylesheet request times as JSON attachments; screenshots
+  `divi-beta-<native|divi4>.png`, `divi-classic-<native|divi4>.png`,
+  `shortcode-beta-for-<native|divi4>.png` and `divi-no-modula.png`.
+
 ## Evidence and recovery
 
 The visibility journey saves lazy loading off and on, inspects the settings-editor
